@@ -67,7 +67,7 @@ local function drawList()
 		end
 	end
 	local st = SquadClient.state
-	list.Visible = SquadClient.inSquad()
+	list.Visible = SquadClient.inSquad() and list.Size.Y.Offset > 0 -- gaps151: off on the bare phone screen
 	if not list.Visible then
 		return
 	end
@@ -447,6 +447,9 @@ function SquadHud.init()
 		local b = Kit.hudBoxes().squad
 		list.Position = UDim2.fromOffset(b.x, b.y)
 		list.Size = UDim2.fromOffset(b.w, b.h)
+		if b.h <= 0 then
+			list.Visible = false
+		end
 	end
 	place()
 	Kit.LayoutChanged:Connect(place)

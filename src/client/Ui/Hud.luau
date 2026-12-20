@@ -82,6 +82,7 @@ local rageFill: Frame
 local rageText: TextLabel
 local keyLine: TextLabel -- mouse and keyboard: the movement keys as one line (Config.Ui.dock.keyLine)
 local keyMode = false -- the device is mouse and keyboard
+local bareCard = false -- gaps151: the bare phone screen's health bar (TouchLayout.hud's bare boxes)
 local buffRow: Frame
 local renownFill: Frame
 local renownText: TextLabel
@@ -832,6 +833,10 @@ end
 
 local function refreshInfo()
 	local h = State.hero
+	if bareCard then
+		infoText.Text = string.format("LV %d", h.level) -- gaps151: the bare phone screen's one line
+		return
+	end
 	-- (Lane C) a narrowed status card (a phone beside the cluster) keeps single gaps so the line stays 10 px
 	infoText.Text = string.format(
 		if statusCard and statusCard.Size.X.Offset < U.phone.statusCompactW
@@ -1047,6 +1052,42 @@ local meterShown = false
 local rageShown = false -- the Rage row (2026-11-21) adds one more row under the Awakening meter
 local METER_ROW = 18
 fitCard = function()
+	local back = healthFill.Parent :: Frame
+	local stam = statusCard:FindFirstChild("StaminaBar") :: Frame?
+	for _, g in { meterBar, rageBar, renownBar, statusCard:FindFirstChild("StaminaBar"), walletText } do
+		(g :: Instance):SetAttribute("BareOff", if bareCard then true else nil) -- (tests: kept off while bare)
+	end
+	if bareCard then
+		-- gaps151: the bare phone screen: the health bar and LV under it, no paper card, no other rows
+		statusCard.BackgroundTransparency = 1
+		statusCard.Rotation = 0
+		meterBar.Visible = false
+		rageBar.Visible = false
+		renownBar.Visible = false
+		if stam then
+			stam.Visible = false
+		end
+		back.Position = UDim2.fromOffset(0, 0)
+		back.Size = UDim2.new(1, 0, 0, 14)
+		infoText.Position = UDim2.fromOffset(2, 16)
+		infoText.Size = UDim2.new(1, -4, 0, 14)
+		infoText.TextColor3 = Kit.color.paper
+		infoText.TextStrokeTransparency = 0
+		statusCard.Size = UDim2.fromOffset(cardFull.X, cardFull.Y)
+		return
+	end
+	statusCard.BackgroundTransparency = 0
+	statusCard.Rotation = -U.ink.tilt * 0.7
+	renownBar.Visible = true
+	if stam then
+		stam.Visible = true
+	end
+	back.Position = UDim2.fromOffset(8, 28)
+	back.Size = UDim2.new(1, -16, 0, 16)
+	infoText.Position = UDim2.fromOffset(8, 4)
+	infoText.Size = UDim2.new(1, -16, 0, 20)
+	infoText.TextColor3 = Kit.color.ink
+	infoText.TextStrokeTransparency = 1
 	meterBar.Visible = meterShown
 	rageBar.Visible = rageShown
 	local y = if meterShown then 82 else 82 - METER_ROW
@@ -1306,6 +1347,7 @@ local function applyMerge()
 		stash = overlay("FoldedMoves")
 	end
 	merged = want
+	Kit.setHudOpts({ bare = merged and U.phone.bare.on or nil }) -- gaps151: the bare corner goes with the 4 buttons
 	for _, action in WHEEL do
 		moveTo(action, if merged then wheel :: Frame else cluster)
 	end
@@ -1426,8 +1468,10 @@ layout = function()
 	statusCard.Position = UDim2.fromOffset(hb.status.x, hb.status.y)
 	local wasW = cardFull.X
 	cardFull = Vector2.new(hb.status.w, hb.status.h)
+	local wasBare = bareCard
+	bareCard = hb.bare == true
 	fitCard()
-	if cardFull.X ~= wasW then
+	if cardFull.X ~= wasW or bareCard ~= wasBare then
 		refreshInfo() -- (Lane C) the renown line's words follow the card's width
 	end
 	buffRow.Position = UDim2.fromOffset(hb.buffs.x, hb.buffs.y)
@@ -1436,6 +1480,7 @@ layout = function()
 	walletText.Position = UDim2.fromOffset(hb.wallet.x, hb.wallet.y)
 	walletText.Size = UDim2.fromOffset(hb.wallet.w, hb.wallet.h)
 	walletText.TextXAlignment = if hb.compact then Enum.TextXAlignment.Left else Enum.TextXAlignment.Right
+	walletText.Visible = hb.wallet.h > 0 -- gaps151: the bare phone screen's Credits are in MENU's screens
 	Kit.dockSpan(hb.dockLo, hb.dockHi, hb.dockFromLo)
 	-- (polish pass 12) the left-handed and one-hand stick's zone, under the buttons
 	if stickPad then

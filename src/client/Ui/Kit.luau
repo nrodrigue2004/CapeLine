@@ -434,7 +434,10 @@ function layoutDock()
 	local hi = if dockSpan.hi < 0 then a.X - Config.Ui.safe else dockSpan.hi
 	local items = {}
 	local byId: { [string]: DockEntry } = {}
-	local rowIds = if TouchLayout.compact(Config, a.X, a.Y) and Config.Ui.dock.rowCompact
+	local rowIds = if Kit.hudOpts.bare
+		then Config.Ui.phone.bare.row -- gaps151: the bare phone screen's top row is MENU (and LEAVE HQ inside one)
+		elseif
+			TouchLayout.compact(Config, a.X, a.Y) and Config.Ui.dock.rowCompact
 		then Config.Ui.dock.rowCompact
 		else Config.Ui.dock.row -- gaps149: a phone's top row keeps fewer screens
 	for _, e in dockEntries do

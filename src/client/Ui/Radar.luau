@@ -464,8 +464,17 @@ function Radar.init()
 	local function place()
 		local hb = Kit.hudBoxes()
 		local r, t = hb.radar, hb.radarText
+		-- gaps151: the bare phone screen has no radar or radar lines (the map is in MENU)
+		local off = r.w <= 0
+		disc.Visible = not off
+		for _, l in { clockText, bossText, boostText } do
+			l.Visible = not off
+		end
+		for _, g in { disc, clockText, bossText, boostText } do
+			g:SetAttribute("BareOff", if off then true else nil) -- (tests: a part the bare screen keeps off)
+		end
 		disc.Position = UDim2.fromOffset(r.x, r.y)
-		fit.Scale = r.w / SIZE
+		fit.Scale = if off then 1 else r.w / SIZE
 		disc:SetAttribute("FitScale", fit.Scale)
 		disc.Interactable = hb.radarTaps
 		disc.Active = hb.radarTaps

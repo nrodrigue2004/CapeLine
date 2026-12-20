@@ -260,6 +260,11 @@ return {
 		-- they do something. Spots are design pixels from
 		-- the Basic's centre (TouchLayout.SLOTS scale); the wheel's ring runs arcFrom to arcTo degrees (0 right,
 		-- 90 down) at `ring` out, its buttons ringButton across
+		-- gaps151 (nate: "the stuff on the left side of the screen are too much"; picked the bare screen): with the
+		-- 4 buttons on, a phone's corner is a thin health bar with the level (barH tall, w wide), one goal chip
+		-- (chipH) and the buffs; the radar, day and boss lines, credits and squad list are off, and the top row is
+		-- MENU (plus the row ids below while they apply)
+		bare = { on = true, w = 190, barH = 34, chipH = 28, rowW = 220, row = { VisitLeave = true } },
 		merge = {
 			on = true,
 			basic = 100,

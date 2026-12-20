@@ -101,6 +101,7 @@ export type ClusterOpts = {
 	boss: boolean?, -- (Lane C) the world boss bar is up: on a phone it takes the tracker's top
 	stealth: boolean?, -- (Lane C) the stealth eye meter shows (a phone's tracker column gives it its top)
 	fakeBoss: boolean?, -- (Lane C) the prologue's Skylance bar is up: the same spot
+	bare: boolean?, -- gaps151: the phone's bare screen (Hud's 4-button layout is on)
 }
 
 function TouchLayout.clusterScale(Config: any, w: number, h: number, opts: ClusterOpts?): number
@@ -251,6 +252,7 @@ export type HudBoxes = {
 	radarTaps: boolean, -- false when the radar sits in the move stick's zone (MAP opens the map instead)
 	boss: Box?, -- (Lane C) a phone's world boss bar, when one is up (elsewhere WorldHud places it in the top's free span)
 	stealth: Box?, -- (Lane C) a phone's stealth eye meter, while it shows (elsewhere StealthHud centres it under the row)
+	bare: boolean?, -- gaps151: the phone's bare screen (Config.Ui.phone.bare)
 }
 
 -- The HUD's display parts for a w x h safe area. Elsewhere it is the M10 layout (status, buffs and radar
@@ -334,6 +336,34 @@ function TouchLayout.hud(Config: any, w: number, h: number, opts: ClusterOpts?):
 			out.tracker = { x = sx, y = ty3, w = out.tracker.w, h = math.max(0, rows3 * rowH - 6) }
 			out.trackerRows = rows3
 		end
+		if o.bare then
+			-- gaps151 (nate, live 2026-12-20: "the stuff on the left side of the screen are too much"; picked the bare
+			-- screen): the phone's 4-button layout keeps a thin health bar with the level, one goal chip under it and
+			-- the buffs; the radar, its lines, the wallet and the squad list are off (all in MENU)
+			local B = P.bare
+			local bw = math.min(B.w, math.floor(inner - gap - m))
+			local cy = m + B.barH + gap
+			out.status = { x = m, y = m, w = bw, h = B.barH }
+			out.wallet = { x = m, y = m + B.barH, w = bw, h = 0 }
+			out.radar = { x = m, y = m, w = 0, h = 0 }
+			out.radarText = { x = m, y = m, w = 0, h = 0 }
+			out.squad = { x = m, y = m, w = 0, h = 0 }
+			local ty = cy
+			if out.boss then
+				out.boss = { x = m, y = ty, w = bw, h = out.boss.h }
+				ty += out.boss.h + gap
+			end
+			if out.stealth then
+				out.stealth = { x = m, y = ty, w = bw, h = out.stealth.h }
+				ty += out.stealth.h + gap
+			end
+			out.tracker = { x = m, y = ty, w = bw, h = B.chipH }
+			out.trackerRows = 1
+			out.buffs = { x = m, y = ty + B.chipH + gap, w = bw, h = 22 }
+			-- the row holds MENU (and LEAVE HQ): its span stops at rowW, so corner cards keep their full width
+			out.dockLo = math.max(m + bw + gap, w - m - B.rowW)
+			out.bare = true
+		end
 		if o.leftHanded then
 			-- the cluster is on the left: the corner group moves to the right and the row fills from the left
 			for _, key in
@@ -344,7 +374,10 @@ function TouchLayout.hud(Config: any, w: number, h: number, opts: ClusterOpts?):
 					b.x = w - b.x - b.w
 				end
 			end
-			out.dockLo, out.dockHi, out.dockFromLo = m, w - (sx + sw + gap), true
+			local edge = if out.bare
+				then math.max(m + out.status.w + gap, w - m - P.bare.rowW)
+				else sx + sw + gap
+			out.dockLo, out.dockHi, out.dockFromLo = m, w - edge, true
 		end
 	else
 		local size = 132

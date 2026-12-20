@@ -874,8 +874,9 @@ return function(
 			-- gaps149: a phone's row is MAP and SHOP (POWERS and GEAR join the MENU grid)
 			local compactRow = d.touch
 				and TouchLayout.compact(Config, d.w - d.left - d.right, d.h - d.top - d.bottom)
-			local want = if compactRow then Config.Ui.dock.rowCompact else Config.Ui.dock.row
-			for _, id in (if compactRow then { "Map", "Shop" } else { "Loadout", "Gear", "Map", "Shop" }) do
+			-- gaps151: with the phone's 4 buttons the row is MENU alone (LEAVE HQ inside one)
+			local want = if compactRow then Config.Ui.phone.bare.row else Config.Ui.dock.row
+			for _, id in (if compactRow then {} else { "Loadout", "Gear", "Map", "Shop" }) do
 				check(inRow[id] == true, d.name .. ": " .. id .. " in the top row")
 			end
 			for id in inRow do

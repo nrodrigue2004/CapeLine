@@ -1909,7 +1909,7 @@ function UiSim:deepIssues(screen: any, opts: { [string]: any }, skip: { string }
 	local function skipped(c: any): boolean
 		local n = c
 		while n and n ~= screen do
-			if ignore[n.Name] then
+			if ignore[n.Name] or n:GetAttribute("BareOff") == true then -- gaps151: kept off on the bare phone screen
 				return true
 			end
 			n = n._parent

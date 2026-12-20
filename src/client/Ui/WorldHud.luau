@@ -61,6 +61,7 @@ local resultCard: Frame? = nil
 
 local MAX_ROWS = 6
 local shownRows = MAX_ROWS -- the rows that fit this screen (Kit.hudBoxes)
+local chip = false -- gaps151: the bare phone screen's one-line goal chip
 -- the boss's world marker shows this far away (the whole city)
 local BOSS_MARKER_RANGE = 100000
 -- the gap between the result card's rows popping in
@@ -165,11 +166,11 @@ local function setRow(f: Frame, title: string, sub: string, frac: number, color:
 	if not on then
 		Kit.showMark(holder, "circle", color, nil, nil)
 	end
-	local x = if on then 42 else 6
+	local x = if on then (if chip then f.Size.Y.Offset else 42) else 6
 	local t = f:FindFirstChild("Title") :: TextLabel
 	t.Text = title
 	t.TextColor3 = color
-	t.Position = UDim2.fromOffset(x, 2)
+	t.Position = UDim2.fromOffset(x, if chip then math.floor((f.Size.Y.Offset - 20) / 2) else 2)
 	-- (polish pass 2026-11-23) the top row's title stops short of the tracker's X (it ran under it)
 	local clear = if f.LayoutOrder == 1 then U.popups.dismiss.toastX + 12 else 0
 	t.Size = UDim2.new(1, -(x + 6 + clear), 0, 20)
@@ -949,6 +950,17 @@ function WorldHud.init()
 		tracker.Position = UDim2.fromOffset(t.x, t.y)
 		tracker.Size = UDim2.fromOffset(t.w, math.max(t.h, 0))
 		shownRows = math.clamp(hb.trackerRows, 0, MAX_ROWS)
+		-- gaps151: the bare phone screen's goal chip: one short row, its name only (the world marker shows where)
+		chip = hb.bare == true
+		for _, r in rows do
+			r.Size = UDim2.new(1, 0, 0, if chip then t.h else 46)
+			local sub = r:FindFirstChild("Sub") :: TextLabel
+			local barF = r:FindFirstChild("Bar") :: Frame
+			sub.Visible = not chip
+			barF.Visible = not chip
+			local mark = r:FindFirstChild("Mark") :: Frame
+			mark.Size = if chip then UDim2.fromOffset(t.h - 4, t.h - 4) else UDim2.fromOffset(34, 34)
+		end
 		for i = shownRows + 1, MAX_ROWS do
 			rows[i].Visible = false
 		end
