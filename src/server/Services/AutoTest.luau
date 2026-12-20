@@ -869,6 +869,11 @@ end
 
 function AutoTest.init()
 	local Players = game:GetService("Players")
+	-- (gaps145, nate publishing: "live check button is showing") the LIVE CHECK is off in every published build
+	-- unless Config.Dev.liveCheck is turned on for a private test
+	if not Config.Dev.liveCheck then
+		return
+	end
 	local function mark(player: Player)
 		if AutoTest.isOwner(player) then
 			player:SetAttribute("LiveCheck", true)

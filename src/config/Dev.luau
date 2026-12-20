@@ -17,5 +17,8 @@ return {
 	-- cooldown: seconds every non-basic use waits with "Cooldowns off" (the held M1 keeps its own rate);
 	-- dummies: the most training dummies at once; ahead / gap: studs in front of the hero and apart; robotAhead:
 	-- studs in front a spawned robot lands
+	-- (gaps145) the owner's LIVE CHECK button in a published game (Services.AutoTest.live): off for release; turn on
+	-- only for a private test publish
+	liveCheck = false,
 	lab = { cooldown = 0.35, dummies = 6, ahead = 18, gap = 8, robotAhead = 30, flyUp = 14 },
 }

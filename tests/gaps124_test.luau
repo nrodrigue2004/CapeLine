@@ -192,6 +192,17 @@ return function(env: any)
 			"the server boots AFK and LIVE CHECK"
 		)
 		check(Remotes.LiveCheck ~= nil and Remotes.LiveCheck.dir == "C2S", "the LiveCheck remote")
+		-- gaps145 (nate on the published game: "live check button is showing"): off for release
+		check(Config.Dev.liveCheck == false, "LIVE CHECK is off in the release build")
+		check(
+			string.find(
+				require("@lune/fs").readFile("src/server/Services/AutoTest.luau"),
+				"if not Config.Dev.liveCheck then",
+				1,
+				true
+			) ~= nil,
+			"AutoTest marks no owner while it is off"
+		)
 	end)
 	test(
 		"Gaps127: the rail yard's 74 imported meshes are in every build and cover every yard look",
