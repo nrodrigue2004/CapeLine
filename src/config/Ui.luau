@@ -113,6 +113,7 @@ return {
 	-- (PVP while flagged); a drawer button whose label ends in "!" (DAILY !) makes it "MENU !" in gold.
 	dock = {
 		row = { VisitLeave = true, Loadout = true, Gear = true, Map = true, Shop = true },
+		rowCompact = { VisitLeave = true, Map = true, Shop = true }, -- gaps149: a phone's top row
 		menu = "MENU",
 		columns = 2, -- the drawer's grid
 		text = 22, -- every tab's largest lettering (row and drawer alike)
@@ -247,6 +248,13 @@ return {
 		minTap = 40, -- any other button
 		minText = 10, -- the smallest text on a phone (pixels, at 100% text size)
 		radarCompact = 88, -- the radar on a phone (132 elsewhere)
+		-- gaps149 (nate, live: "mobile is unplayable on capeline theres so much on my screen"): on a phone the
+		-- action cluster draws at this share of its size (every primary button stays over minPrimary), the
+		-- tracker shows one row, and the top row keeps only the screens in dock.rowCompact (the rest go in MENU)
+		clusterPhone = 0.82,
+		clusterPhoneFloor = 0.8, -- every button over 44 px (the smallest slots are 55 px)
+		trackerRowsCompact = 1,
+		toastW = 280, -- gaps149: a phone's toast line, not a full-width banner
 		statusCompactW = 210, -- the status card's width on a phone (250 elsewhere)
 		giveUpHold = 0.5, -- (Lane C) seconds a touch holds GIVE UP while Downed (it lies over the cluster on a phone)
 		statusMinW = 150, -- (Lane C) it narrows to this to keep clear of the cluster on a 640 px phone

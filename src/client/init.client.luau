@@ -7,6 +7,12 @@ local Config = require(ReplicatedStorage:WaitForChild("Config"))
 
 local Net = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Net"))
 
+-- gaps149 (nate: "get rid of the Roblox health bar that pops up in top right, we already have our own"): the
+-- status card is the health bar, so Roblox's top-bar one stays off (CaptureMode turns it off again after a shot)
+pcall(function()
+	game:GetService("StarterGui"):SetCoreGuiEnabled(Enum.CoreGuiType.Health, false)
+end)
+
 Net.waitForRemotes()
 
 local State = require(script.State)

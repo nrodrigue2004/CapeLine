@@ -380,6 +380,7 @@ nate's asks: smart enemy heroes that fight like players with the camera, cause t
 - [ ] 4435. (gaps142) The fountain behind the Hero Hall and the Uptown green fountain: no blue wedges flickering through the stone top, from near and far.
 - [ ] 4436. (gaps143) The costume contest stage at the Hall's back corner: no light-blue sliver at its edge as you walk round it; the skirt stars show all round; the plinth fills the step down to the road.
 - [ ] 4437. (gaps144) Side quest scenes (Halo Academy gates, a chain's closing scene): a crane in, then a cut on each line with the giver close when they speak; no camera inside a wall in the tight places (sea cave, labs).
+- [ ] 4438. (gaps149) On a phone: no black squares behind the round buttons or the radar; buttons smaller with no overlaps; LOCK appears only while locked, SNEAK only on a quiet route or near a takedown; one incident card; toasts a short line; top row MAP, SHOP, MENU; no Roblox health bar top right (PC too).
 
 ### Playtest gaps124: start here (2026-12-18, build playtest-gaps124)
 gaps123 with nate's 19:55Z notes: the QTE prompt is back exactly as it was ("it wasnt the circle"), and the prologue's jumps ("he wasnt jumping onto the proper locations", "like he was going through buildings") land on the real roofs and clear the real city. Place: placefiles/Capeline-gaps124.rbxl. 4225 and 4226 (the new prompt) are withdrawn.

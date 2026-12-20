@@ -164,6 +164,7 @@ local function showAll()
 	hidden = {}
 	pcall(function()
 		StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.All, true)
+		StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Health, false) -- gaps149: ours is the status card
 	end)
 end
 

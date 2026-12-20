@@ -434,7 +434,9 @@ function layoutDock()
 	local hi = if dockSpan.hi < 0 then a.X - Config.Ui.safe else dockSpan.hi
 	local items = {}
 	local byId: { [string]: DockEntry } = {}
-	local rowIds = Config.Ui.dock.row
+	local rowIds = if TouchLayout.compact(Config, a.X, a.Y) and Config.Ui.dock.rowCompact
+		then Config.Ui.dock.rowCompact
+		else Config.Ui.dock.row -- gaps149: a phone's top row keeps fewer screens
 	for _, e in dockEntries do
 		if e.button.Parent == e.slot and e.button.Visible then
 			local menu = not rowIds[e.id] and e.button:GetAttribute("DockPin") ~= true
@@ -1001,6 +1003,9 @@ function Kit.ink(inst: GuiObject, opts: { [string]: any }?)
 		end
 		line.Enabled = shown
 		line.Transparency = t
+		-- gaps149: a mitred outline squares off a circle's corners (nate's phone: black squares behind every
+		-- round button and the radar), so a circle or pill keeps a round join
+		line.LineJoinMode = if round then Enum.LineJoinMode.Round else Enum.LineJoinMode.Miter
 		local w = line.Thickness
 		local d = INK.shadow
 		-- the outline draws outside the box, so the shadow is the outlined shape moved d down-right; a

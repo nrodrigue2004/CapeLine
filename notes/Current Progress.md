@@ -2,6 +2,7 @@
 
 Under 20 lines. The full dated history is in `notes/Progress Log.md`.
 
+- 2026-12-20 release-gaps149 (nate, live: "mobile is unplayable ... so much on my screen"): round buttons and the radar lose their black squares (round ink join); on a phone the action buttons draw 18% smaller, LOCK shows only while locked, SNEAK only near stealth, one tracker card, short toast lines, top row MAP and SHOP (+ MENU); Roblox's own health bar is off.
 - 2026-12-20 release-gaps148: all 56 Robux items carry nate's developer product ids (prices match the dashboard); every item is for sale.
 - 2026-12-20 release-gaps147: nate's 16 product ids in Config.Shop (14 products; Quick Swap and 2x made as developer products, sold once and kept on the profile); Hero Pass season 1 starts Monday 2026-12-21. Not made yet (show Coming soon): Rope Dart, slots 4-10, tints, emotes, poses, travel styles.
 - 2026-12-20 release-gaps146: costume pack 2 "Storm Front" renamed "Tempest" (Roblox filters the old name): pack, its 4 pieces, contest theme.

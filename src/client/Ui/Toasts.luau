@@ -153,9 +153,12 @@ local function draw(text: string, color: Color3, big: boolean?, life: number?): 
 	local fill = if color == Kit.color.paper then Kit.color.white else color
 	local dark = Kit.luma(fill) < 0.5
 	local order = math.floor(os.clock() * 100)
+	local area = Kit.area()
+	local phone = TouchLayout.compact(Config, area.X, area.Y)
 	local l = Kit.label({
 		Text = text,
-		Size = UDim2.new(1, 0, 0, if big then 42 else 34), -- big ones smaller (nate 2026-11-21: unlocks too big)
+		-- big ones smaller (nate 2026-11-21: unlocks too big); a phone's line thinner still (gaps149)
+		Size = UDim2.new(1, 0, 0, if phone then (if big then 30 else 24) elseif big then 42 else 34),
 		BackgroundColor3 = fill,
 		BackgroundTransparency = 0,
 		TextColor3 = if dark then Kit.color.white else Kit.color.ink,
@@ -1294,7 +1297,7 @@ function Toasts.init()
 					if not band or band.w < Config.Ui.phone.toastMinW or by > floor then
 						break
 					end
-					local wide = math.min(420, band.w)
+					local wide = math.min(Config.Ui.phone.toastW or 420, band.w) -- gaps149: a short line, not a banner
 					local x0 = band.x + (band.w - wide) / 2
 					local moved = false
 					for _, b in blockers do

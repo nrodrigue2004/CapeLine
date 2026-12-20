@@ -101,7 +101,33 @@ return function(
 		check(big > normal and big <= P.maxScale, "a roomy screen takes the bigger buttons")
 		local phoneBig = TouchLayout.clusterScale(Config, 667, 317, { touch = true, user = 1.3 })
 		local phone = TouchLayout.clusterScale(Config, 667, 317, { touch = true, user = 1 })
-		check(phoneBig == phone, "a phone already at its fit stays at its fit")
+		check(phoneBig >= phone, "a bigger Button size never draws a phone's cluster smaller")
+		-- gaps149 (nate, live: "so much on my screen"): a phone's default cluster draws smaller than its fit
+		local fitPhone = TouchLayout.clusterScale(Config, 667, 317, { touch = true, user = 1.6 })
+		check(phone < fitPhone, "gaps149: a phone's cluster draws smaller than it could")
+		-- gaps149: the round buttons and the radar keep a round ink join (a mitred one drew black squares), SNEAK
+		-- and LOCK hide on a phone until they are needed, and Roblox's own health bar stays off
+		local fs = require("@lune/fs")
+		local kit = fs.readFile("src/client/Ui/Kit.luau")
+		check(
+			string.find(kit, "LineJoinMode = if round then Enum.LineJoinMode.Round", 1, true) ~= nil,
+			"gaps149: round ink join"
+		)
+		local stealth = fs.readFile("src/client/Ui/StealthHud.luau")
+		check(
+			string.find(stealth, "or head ~= nil or not TouchLayout.compact", 1, true) ~= nil,
+			"gaps149: SNEAK only near stealth on a phone"
+		)
+		local hud = fs.readFile("src/client/Ui/Hud.luau")
+		check(
+			string.find(hud, "(not phone or LockClient.locked())", 1, true) ~= nil,
+			"gaps149: LOCK only while locked on a phone"
+		)
+		local boot = fs.readFile("src/client/init.client.luau")
+		check(
+			string.find(boot, "CoreGuiType.Health, false", 1, true) ~= nil,
+			"gaps149: Roblox's health bar off"
+		)
 		check(
 			TouchLayout.clusterScale(Config, 1920, 1080, { touch = false }) < normal,
 			"mouse and gamepad draw it a little smaller"
@@ -845,14 +871,15 @@ return function(
 					inRow[c.Name] = true
 				end
 			end
-			for _, id in { "Loadout", "Gear", "Map", "Shop" } do
+			-- gaps149: a phone's row is MAP and SHOP (POWERS and GEAR join the MENU grid)
+			local compactRow = d.touch
+				and TouchLayout.compact(Config, d.w - d.left - d.right, d.h - d.top - d.bottom)
+			local want = if compactRow then Config.Ui.dock.rowCompact else Config.Ui.dock.row
+			for _, id in (if compactRow then { "Map", "Shop" } else { "Loadout", "Gear", "Map", "Shop" }) do
 				check(inRow[id] == true, d.name .. ": " .. id .. " in the top row")
 			end
 			for id in inRow do
-				check(
-					Config.Ui.dock.row[id] == true,
-					d.name .. ": only row buttons in the top row, not " .. id
-				)
+				check(want[id] == true, d.name .. ": only row buttons in the top row, not " .. id)
 			end
 			check(dock:FindFirstChild("More").Visible, d.name .. ": MENU shows")
 		end

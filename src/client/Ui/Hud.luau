@@ -1491,7 +1491,11 @@ function Hud.init()
 		-- lock-on: the LOCK button while the setting is on (PC uses middle mouse and Tab), lit while locked
 		local lockBtn = buttons.Lock
 		if lockBtn then
-			lockBtn.button.Visible = LockClient.hardOn and not keys
+			-- gaps149 (nate: "so much on my screen"): a phone keeps LOCK off until a lock is on (the fight's auto
+			-- lock takes targets), so the button only shows to let one go
+			local a = Kit.area()
+			local phone = TouchLayout.compact(Config, a.X, a.Y)
+			lockBtn.button.Visible = LockClient.hardOn and not keys and (not phone or LockClient.locked())
 			lockBtn.button.BackgroundColor3 = if LockClient.locked()
 				then Color3.fromRGB(255, 70, 60)
 				else Color3.fromRGB(255, 160, 140)

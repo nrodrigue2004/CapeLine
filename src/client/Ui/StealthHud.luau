@@ -458,7 +458,10 @@ local function step(now: number)
 	end
 	takedownButton.Visible = touch and head ~= nil
 	-- the touch buttons
-	sneakButton.Visible = touch
+	-- gaps149 (nate: "so much on my screen"): a phone shows SNEAK only around stealth (a quiet route, sneaking,
+	-- spotted, a takedown in reach); a tablet keeps it out
+	local a = Kit.area()
+	sneakButton.Visible = touch and (on or head ~= nil or not TouchLayout.compact(Config, a.X, a.Y))
 	sneakButton.Text = if sneaking then "STAND" else "SNEAK"
 	local rogue = StealthClient.isRogue()
 	cloakButton.Visible = touch and rogue

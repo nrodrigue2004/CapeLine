@@ -111,6 +111,11 @@ function TouchLayout.clusterScale(Config: any, w: number, h: number, opts: Clust
 	local fitH = (h - TouchLayout.topReserve(Config, w, h) - m) / (b - t)
 	local fitW = (w * P.clusterWidth - m) / (r - l)
 	local want = (if o.touch == false then P.desktopScale else 1) * (o.user or 1)
+	if o.touch ~= false and TouchLayout.compact(Config, w, h) then
+		-- gaps149: a phone draws the cluster smaller, never under the floor that keeps the primaries over
+		-- minPrimary (a smaller Button size setting stops there too)
+		want = math.max(want * (P.clusterPhone or 1), math.min(want, P.clusterPhoneFloor or 0))
+	end
 	return math.clamp(math.min(fitH, fitW, want, P.maxScale), P.minScale, P.maxScale)
 end
 
@@ -290,7 +295,8 @@ function TouchLayout.hud(Config: any, w: number, h: number, opts: ClusterOpts?):
 		end
 		local sw = math.clamp(math.floor(reach - gap - sx), P.statusMinW, P.statusCompactW)
 		local ty = m + 104 + 46
-		local rows = math.clamp(math.floor((h - m - ty + 6) / rowH), 0, 2)
+		local maxRows = P.trackerRowsCompact or 2 -- gaps149: a phone shows one tracker row
+		local rows = math.clamp(math.floor((h - m - ty + 6) / rowH), 0, maxRows)
 		out = {
 			status = { x = sx, y = m, w = sw, h = 104 },
 			wallet = { x = sx, y = m + 104 + 4, w = sw, h = 16 },
@@ -312,7 +318,7 @@ function TouchLayout.hud(Config: any, w: number, h: number, opts: ClusterOpts?):
 			local bh = Config.Ui.bossBar.hCompact
 			out.boss = { x = sx, y = ty, w = out.tracker.w, h = bh }
 			local ty2 = ty + bh + gap
-			local rows2 = math.clamp(math.floor((h - m - ty2 + 6) / rowH), 0, 2)
+			local rows2 = math.clamp(math.floor((h - m - ty2 + 6) / rowH), 0, maxRows)
 			out.tracker = { x = sx, y = ty2, w = out.tracker.w, h = math.max(0, rows2 * rowH - 6) }
 			out.trackerRows = rows2
 		end
@@ -324,7 +330,7 @@ function TouchLayout.hud(Config: any, w: number, h: number, opts: ClusterOpts?):
 			local sy = math.min(out.tracker.y, h - m - sh)
 			out.stealth = { x = sx, y = sy, w = out.tracker.w, h = sh }
 			local ty3 = sy + sh + gap
-			local rows3 = math.clamp(math.floor((h - m - ty3 + 6) / rowH), 0, 2)
+			local rows3 = math.clamp(math.floor((h - m - ty3 + 6) / rowH), 0, maxRows)
 			out.tracker = { x = sx, y = ty3, w = out.tracker.w, h = math.max(0, rows3 * rowH - 6) }
 			out.trackerRows = rows3
 		end
