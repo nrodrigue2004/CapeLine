@@ -255,6 +255,27 @@ return {
 		clusterPhoneFloor = 0.8, -- every button over 44 px (the smallest slots are 55 px)
 		trackerRowsCompact = 1,
 		toastW = 280, -- gaps149: a phone's toast line, not a full-width banner
+		-- gaps150 (nate: "the after is still way too much, too many buttons"; picked 4 buttons, keep BLOCK): a
+		-- phone's cluster is ATTACK, MOVE, POWER and BLOCK (Hud's phone controls), plus DOWN and LOCK only while
+		-- they do something. Spots are design pixels from
+		-- the Basic's centre (TouchLayout.SLOTS scale); the wheel's ring runs arcFrom to arcTo degrees (0 right,
+		-- 90 down) at `ring` out, its buttons ringButton across
+		merge = {
+			on = true,
+			basic = 100,
+			move = { x = -128, y = 6, d = 76 },
+			power = { x = -92, y = -104, d = 76 },
+			block = { x = 4, y = -128, d = 56 },
+			lock = { x = -196, y = -70, d = 58 },
+			down = { x = -218, y = 6, d = 56 }, -- a down move pops up left of MOVE (POUND, FLIP, DIVE, flight's DOWN)
+			ring = 104,
+			ringButton = 54,
+			arcFrom = 150,
+			arcTo = 345,
+			tapHold = 0.06, -- seconds a wheel cast or a MOVE tap holds its action down
+			holdAfter = 0.22, -- seconds MOVE is held before it sprints
+			doubleTap = 0.32, -- a second MOVE tap this soon after a leap turns flight on or off
+		},
 		statusCompactW = 210, -- the status card's width on a phone (250 elsewhere)
 		giveUpHold = 0.5, -- (Lane C) seconds a touch holds GIVE UP while Downed (it lies over the cluster on a phone)
 		statusMinW = 150, -- (Lane C) it narrows to this to keep clear of the cluster on a 640 px phone

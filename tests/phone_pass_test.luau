@@ -233,10 +233,15 @@ return function(ctx: { [string]: any })
 							c.Visible = if mv then (wset[2] :: any)[string.lower(c.Name)] ~= nil else true
 						end
 					end
+					-- gaps150: on a phone FLY (double-tap) and the sprint (hold) are MOVE's, so MOVE shows for them
+					local power = cluster:FindFirstChild("Power")
+					local folded = power ~= nil and power.Visible
 					for action, word in wset[2] do
-						local b = cluster:FindFirstChild(
-							string.upper(string.sub(action, 1, 1)) .. string.sub(action, 2)
-						)
+						local name = string.upper(string.sub(action, 1, 1)) .. string.sub(action, 2)
+						if folded and (name == "Fly" or name == "Boost") then
+							name = "Leap"
+						end
+						local b = cluster:FindFirstChild(name)
 						check(b ~= nil and b.Visible, d.name .. " " .. wset[1] .. ": " .. word .. " shows")
 					end
 					report("HUD " .. wset[1], { thumb = thumb })

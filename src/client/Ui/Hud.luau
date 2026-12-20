@@ -127,6 +127,12 @@ end
 -- console lane (EL 890): on a TV (Kit.tenFoot) the buttons' hint and caption lines and the status card read bigger
 local TV = if Kit.tenFoot then Config.Input.tenFoot.text else 1
 
+-- gaps150: a button whose press the phone controls take over (true when taken) and the touches they follow
+local pressHooks: { [string]: (InputObject) -> boolean } = {}
+local ownedTouches: { [InputObject]: boolean } = {}
+local powerBtn: TextButton? = nil -- the phone's POWER button (gaps150)
+local powerEntry: Entry? = nil
+
 -- A hold button feeding an input action. Touch and mouse both press it.
 local function actionButton(
 	parent: Instance,
@@ -216,6 +222,11 @@ local function actionButton(
 	caption.Parent = b
 	b.InputBegan:Connect(function(input)
 		local t = input.UserInputType
+		local own = pressHooks[action] -- gaps150: the phone's MOVE and POWER buttons press their own way
+		if own and t == Enum.UserInputType.Touch and own(input) then
+			Kit.bounce(b)
+			return
+		end
 		if t == Enum.UserInputType.Touch or t == Enum.UserInputType.MouseButton1 then
 			InputController.set(action, true)
 			if t == Enum.UserInputType.Touch then
@@ -229,6 +240,9 @@ local function actionButton(
 	end)
 	b.InputEnded:Connect(function(input)
 		local t = input.UserInputType
+		if pressHooks[action] and t == Enum.UserInputType.Touch and ownedTouches[input] then
+			return -- that press is followed to its lift by the phone controls
+		end
 		if t == Enum.UserInputType.Touch or t == Enum.UserInputType.MouseButton1 then
 			InputController.set(action, false)
 		end
@@ -654,6 +668,13 @@ local function buildCluster()
 		Color3.fromRGB(110, 180, 255)
 	)
 	buildGuardRing(block)
+	-- gaps150: the phone's POWER button (the wheel of folded powers); shown only while the phone layout is on
+	local power = actionButton(cluster, "Power", "POWER", s, UDim2.fromOffset(0, 0), gold)
+	powerEntry = buttons.Power
+	buttons.Power = nil -- not a verb: the focus, device and sweep passes leave it to the phone controls
+	powerBtn = power
+	power.Visible = false
+	power.TextColor3 = Kit.color.ink
 	-- lock-on (nate's playtest 2026-11-19): tap LOCK to lock the target in front or let go, hold it for the next
 	-- (LockClient); placed by TouchLayout between FLY and the skills
 	actionButton(
@@ -1037,6 +1058,275 @@ fitCard = function()
 	statusCard.Size = UDim2.fromOffset(cardFull.X, cardFull.Y + (y - 82))
 end
 
+---------------------------------------------------------------------------
+-- gaps150, the phone's 4 buttons (nate, live 2026-12-20: "mobile is unplayable ... so much on my screen", then
+-- "the after is still way too much, too many buttons"; picked "4 buttons, keep BLOCK"): on a phone the cluster is
+-- ATTACK (Basic: tap to hit, hold to charge), MOVE (the Leap button: tap to leap, hold to sprint, double-tap to
+-- fly), POWER (a wheel of the skills, Super, Awakening, gadget and weapon swap: slide and let go to cast, or tap
+-- it open and tap a power) and BLOCK. The folded buttons keep working as they are: the wheel's ring is the real
+-- buttons (cooldowns, icons, holds), moved into a hidden frame while it is shut. Off during the opening's verb
+-- focus, on a tablet, a TV and with mouse or gamepad. Config.Ui.phone.merge.
+---------------------------------------------------------------------------
+local PM = U.phone.merge
+local WHEEL = { "Skill1", "Skill2", "Skill3", "Skill4", "Super", "Awaken", "Gadget", "Swap" }
+local FOLD = { "Fly", "Boost" } -- DOWN stays: its moves (POUND, FLIP, DIVE, LET GO, flight's DOWN) pop up beside MOVE
+local merged = false
+local wheel: Frame? = nil -- the open wheel's ring (the folded powers)
+local stash: Frame? = nil -- the folded move buttons
+local wheelOpen = false
+local powerAt = Vector2.zero -- POWER's centre (screen pixels)
+local ringSize = 50
+local mirror = 1 -- -1 while left-handed
+local picked: string? = nil
+
+-- A full-screen frame at the cluster's place (so a moved button keeps its offsets and its round shadow lines up)
+local function overlay(name: string): Frame
+	local f = Instance.new("Frame")
+	f.Name = name
+	f.BackgroundTransparency = 1
+	f.Size = UDim2.fromScale(1, 1)
+	f.Visible = false
+	f.ZIndex = cluster.ZIndex + 2
+	f.Parent = gui
+	local ink = Instance.new("Folder")
+	ink.Name = "Ink"
+	ink.Parent = f
+	return f
+end
+
+-- A cluster button (and its round shadow and starburst) into `to`, or back into the cluster
+local function moveTo(action: string, to: Instance)
+	local entry = if action ~= "Power" then buttons[action] else powerEntry
+	if not entry then
+		return
+	end
+	entry.button.Parent = to
+	local toInk = to:FindFirstChild("Ink")
+	for _, holder in { cluster, wheel, stash } do
+		local ink = holder and holder:FindFirstChild("Ink")
+		if ink and ink ~= toInk then
+			for _, d in ink:GetChildren() do
+				if string.sub(d.Name, 1, #action) == action and not buttons[d.Name] then
+					local rest = string.sub(d.Name, #action + 1)
+					if rest == "Shadow" or string.match(rest, "^Burst%d$") then
+						d.Parent = toInk
+					end
+				end
+			end
+		end
+	end
+end
+
+-- Shown powers in the ring round POWER: from down-left over the top to the right
+local function placeRing(all: boolean?)
+	local list = {}
+	for _, action in WHEEL do
+		local entry = buttons[action]
+		if entry and (all or entry.button.Visible) then
+			table.insert(list, entry)
+		end
+	end
+	local n = #list
+	local r = PM.ring * (ringSize / PM.ringButton)
+	local from, to = math.rad(PM.arcFrom), math.rad(PM.arcTo)
+	for i, entry in list do
+		local t = if n == 1 then 0.5 else (i - 1) / (n - 1)
+		local ang = from + (to - from) * t
+		local b = entry.button
+		b.AnchorPoint = Vector2.new(0.5, 0.5)
+		b.Position = UDim2.fromOffset(
+			math.floor(powerAt.X + mirror * math.cos(ang) * r + 0.5), -- left-handed: the ring mirrors
+			math.floor(powerAt.Y + math.sin(ang) * r + 0.5)
+		)
+		b.Size = UDim2.fromOffset(ringSize, ringSize)
+		entry.corner.CornerRadius = UDim.new(0, ringSize // 2)
+		local py, px = math.floor(ringSize * 0.18), math.floor(ringSize * 0.1)
+		entry.pad.PaddingTop = UDim.new(0, py)
+		entry.pad.PaddingBottom = UDim.new(0, py)
+		entry.pad.PaddingLeft = UDim.new(0, px)
+		entry.pad.PaddingRight = UDim.new(0, px)
+		entry.hint.Visible = false
+	end
+	return n
+end
+
+local function setWheel(open: boolean)
+	if not wheel then
+		return
+	end
+	wheelOpen = open and merged
+	picked = nil
+	if wheelOpen then
+		placeRing()
+	end
+	wheel.Visible = wheelOpen
+	if powerBtn then
+		powerBtn.Text = if wheelOpen then "X" else "POWER"
+	end
+end
+
+-- The power the finger is over (a little past each button's edge), or nil
+local function powerUnder(p: Vector2): string?
+	local best, bestD = nil, ringSize * 0.75
+	for _, action in WHEEL do
+		local entry = buttons[action]
+		if entry and entry.button.Visible and entry.button.Parent == wheel then
+			local b = entry.button
+			local c = b.AbsolutePosition + b.AbsoluteSize / 2
+			local d = (c - p).Magnitude
+			if d < bestD then
+				best, bestD = action, d
+			end
+		end
+	end
+	return best
+end
+
+-- One quick press of an action (a cast from the wheel, a leap, flight on or off)
+local function tap(action: string)
+	InputController.set(action, true)
+	task.delay(PM.tapHold, function()
+		InputController.set(action, false)
+	end)
+end
+
+local function markPicked(action: string?)
+	if action == picked then
+		return
+	end
+	picked = action
+	for _, a in WHEEL do
+		local entry = buttons[a]
+		if entry then
+			entry.charge.Enabled = a == action
+			if a == action then
+				entry.charge.Thickness = 4
+				entry.charge.Color = Color3.new(1, 1, 1)
+			end
+		end
+	end
+end
+
+-- POWER: a press opens the wheel (or shuts an open one); slide onto a power and let go to cast it
+local powerTouch: InputObject? = nil
+local powerOpened = false
+pressHooks.Power = function(input: InputObject): boolean
+	if not merged then
+		return false
+	end
+	powerTouch = input
+	ownedTouches[input] = true
+	powerOpened = not wheelOpen
+	if not wheelOpen then
+		setWheel(true)
+	end
+	return true
+end
+
+-- MOVE (the Leap button): a tap leaps, a hold sprints (or holds the leap where there is no sprint), a second tap
+-- right after a leap turns flight on or off
+local moveTouch: InputObject? = nil
+local moveAt = 0
+local lastLeap = -math.huge
+local moveHeld: string? = nil
+local moveDouble = false
+pressHooks.Leap = function(input: InputObject): boolean
+	if not merged then
+		return false
+	end
+	moveTouch = input
+	ownedTouches[input] = true
+	local now = os.clock()
+	moveAt = now
+	moveHeld = nil
+	moveDouble = now - lastLeap < PM.doubleTap and MoveController.labels().fly ~= nil
+	if moveDouble then
+		lastLeap = -math.huge
+		tap("Fly")
+		return true
+	end
+	task.delay(PM.holdAfter, function()
+		if moveTouch == input and moveAt == now and not moveHeld then
+			moveHeld = if MoveController.labels().boost ~= nil then "Boost" else "Leap"
+			InputController.set(moveHeld, true)
+		end
+	end)
+	return true
+end
+
+local UIS = game:GetService("UserInputService")
+UIS.TouchMoved:Connect(function(input: InputObject)
+	if input == powerTouch and wheelOpen then
+		markPicked(powerUnder(Vector2.new(input.Position.X, input.Position.Y)))
+	end
+end)
+UIS.TouchEnded:Connect(function(input: InputObject)
+	ownedTouches[input] = nil
+	if input == powerTouch then
+		powerTouch = nil
+		local cast = picked
+		if cast then
+			markPicked(nil)
+			tap(cast)
+			setWheel(false)
+		elseif not powerOpened then
+			setWheel(false) -- a tap on an open wheel's POWER shuts it
+		end
+	elseif input == moveTouch then
+		moveTouch = nil
+		if moveHeld then
+			InputController.set(moveHeld, false)
+			moveHeld = nil
+		elseif not moveDouble then
+			tap("Leap")
+			lastLeap = os.clock()
+		end
+	end
+end)
+-- a power tapped in the open wheel casts as its own button does, then the wheel shuts
+InputController.Released:Connect(function(action: string)
+	if wheelOpen and table.find(WHEEL, action) and picked == nil then
+		setWheel(false)
+	end
+end)
+
+-- On or off for this screen and device; the folded buttons move into their frames (or back)
+local function applyMerge()
+	local a = Kit.area()
+	local want = PM.on
+		and InputController.device == "touch"
+		and not Kit.tenFoot
+		and focus == nil
+		and TouchLayout.compact(Config, a.X, a.Y)
+	if want == merged and wheel then
+		return
+	end
+	if not wheel then
+		wheel = overlay("PowerWheel")
+		stash = overlay("FoldedMoves")
+	end
+	merged = want
+	for _, action in WHEEL do
+		moveTo(action, if merged then wheel :: Frame else cluster)
+	end
+	for _, action in FOLD do
+		moveTo(action, if merged then stash :: Frame else cluster)
+	end
+	setWheel(false)
+	if powerBtn then
+		powerBtn.Visible = merged
+		moveTo("Power", if merged then cluster else stash :: Frame) -- off the cluster's layout when not in use
+	end
+	if not merged then
+		for _, action in WHEEL do
+			local entry = buttons[action]
+			if entry then
+				entry.charge.Enabled = false
+			end
+		end
+	end
+end
+
 -- Place every action button and the display parts for this screen (Shared.TouchLayout): on rotation, a
 -- resize, the device changing, left-handed and the Button size setting
 layout = function()
@@ -1046,7 +1336,49 @@ layout = function()
 	local a = Kit.area()
 	local opts = Kit.hudOptions()
 	opts.present = { Block = buttons.Block ~= nil }
+	applyMerge()
 	local placed = TouchLayout.cluster(Config, a.X, a.Y, opts :: any)
+	if merged and placed.Basic then
+		-- gaps150: the phone's 4 buttons, placed from the Basic slot at the cluster's scale (the rest are folded)
+		local k = placed.Basic.size / TouchLayout.SLOTS.Basic.d
+		mirror = if opts.leftHanded then -1 else 1
+		local bx = placed.Basic.x - mirror * (PM.basic - TouchLayout.SLOTS.Basic.d) / 2 * k
+		local by = placed.Basic.y - (PM.basic - TouchLayout.SLOTS.Basic.d) / 2 * k
+		local function at(spot: { x: number, y: number, d: number }): any
+			return { x = bx + mirror * spot.x * k, y = by + spot.y * k, size = spot.d * k }
+		end
+		placed.Basic = { x = bx, y = by, size = PM.basic * k }
+		placed.Leap = at(PM.move)
+		if placed.Block then
+			placed.Block = at(PM.block)
+		end
+		placed.Power = at(PM.power)
+		if placed.Lock then
+			placed.Lock = at(PM.lock) -- shown only while locked on
+		end
+		if placed.Down then
+			placed.Down = at(PM.down) -- shown only while a down move is there
+		end
+		powerAt = Vector2.new(placed.Power.x, placed.Power.y)
+		ringSize = math.max(math.floor(PM.ringButton * k + 0.5), U.phone.minPrimary)
+		-- the folded buttons wait on screen in their hidden frames: the ring's spots, and MOVE's for the moves
+		placeRing(true)
+		local mv = placed.Leap
+		for _, action in FOLD do
+			local entry = buttons[action]
+			if entry then
+				entry.button.Position = UDim2.fromOffset(math.floor(mv.x + 0.5), math.floor(mv.y + 0.5))
+				entry.button.Size = UDim2.fromOffset(math.floor(mv.size), math.floor(mv.size))
+				entry.hint.Visible = false
+			end
+		end
+	end
+	if not merged and powerBtn and placed.Super then
+		-- folded away: it waits (hidden) on the Super's spot
+		powerBtn.Position =
+			UDim2.fromOffset(math.floor(placed.Super.x + 0.5), math.floor(placed.Super.y + 0.5))
+		powerBtn.Size = UDim2.fromOffset(math.floor(placed.Super.size), math.floor(placed.Super.size))
+	end
 	if keyMode and placed.Block and placed.Leap then
 		-- mouse and keyboard: no movement column (the key line), so the shield closes up beside the skills
 		placed.Block = { x = placed.Leap.x, y = placed.Leap.y, size = placed.Block.size }
@@ -1055,7 +1387,7 @@ layout = function()
 	cluster.Position = UDim2.new()
 	cluster.Size = UDim2.fromScale(1, 1)
 	for action, p in placed do
-		local entry = buttons[action]
+		local entry = if action ~= "Power" then buttons[action] else powerEntry
 		if entry and entry.button.Parent == cluster then
 			local size = math.floor(p.size + 0.5)
 			local b = entry.button
@@ -1510,6 +1842,12 @@ function Hud.init()
 			if icon then
 				icon.ImageTransparency = if blocking then 0.4 else 0 -- lit: the pale fill shows through
 			end
+		end
+		-- gaps150: the phone's 4 buttons follow the device, the screen and the opening's focus
+		local wasMerged = merged
+		applyMerge()
+		if merged ~= wasMerged then
+			layout()
 		end
 		applyFocus()
 	end))
