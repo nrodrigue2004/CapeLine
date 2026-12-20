@@ -13,14 +13,14 @@ return {
 
 	-- Developer products: each grants once per receipt (receipts are kept on the profile, last 50)
 	products = {
-		pack1 = { id = 0, robux = 149, kind = "pack", pack = 1 },
-		pack2 = { id = 0, robux = 199, kind = "pack", pack = 2 },
-		pack3 = { id = 0, robux = 249, kind = "pack", pack = 3 },
-		pack4 = { id = 0, robux = 299, kind = "pack", pack = 4 },
-		pack5 = { id = 0, robux = 399, kind = "pack", pack = 5 },
-		pack6 = { id = 0, robux = 249, kind = "pack", pack = 6 },
-		pack7 = { id = 0, robux = 299, kind = "pack", pack = 7 }, -- the 2026-11-16 creator plan's new slots
-		starter = { id = 0, robux = 79, kind = "starter" }, -- A/B: 49, 79, 99
+		pack1 = { id = 3748942235, robux = 149, kind = "pack", pack = 1 },
+		pack2 = { id = 3748942387, robux = 199, kind = "pack", pack = 2 },
+		pack3 = { id = 3748943080, robux = 249, kind = "pack", pack = 3 },
+		pack4 = { id = 3748943219, robux = 299, kind = "pack", pack = 4 },
+		pack5 = { id = 3748943404, robux = 399, kind = "pack", pack = 5 },
+		pack6 = { id = 3748943636, robux = 249, kind = "pack", pack = 6 },
+		pack7 = { id = 3748943775, robux = 299, kind = "pack", pack = 7 }, -- the 2026-11-16 creator plan's new slots
+		starter = { id = 3748942103, robux = 79, kind = "starter" }, -- A/B: 49, 79, 99
 		-- extra hero slots (nate, 2026-11-20: "99 Robux each, up to 10"): 3 free, slots 4 to 10 bought in order
 		slot4 = { id = 0, robux = 99, kind = "slot", slot = 4 },
 		slot5 = { id = 0, robux = 99, kind = "slot", slot = 5 },
@@ -53,15 +53,15 @@ return {
 		pose24 = { id = 0, robux = 99, kind = "emote", emote = 24 },
 		-- the 6 Exotic weapons (nate 2026-11-16: "exotic should be robux"; 2026-11-21 card: "Robux only"):
 		-- equal-strength sidegrades, owned for life. No other weapon is sold for Robux.
-		weaponWhip = { id = 0, robux = 199, kind = "weapon", weapon = 32 },
-		weaponFan = { id = 0, robux = 249, kind = "weapon", weapon = 33 },
-		weaponYoyo = { id = 0, robux = 249, kind = "weapon", weapon = 34 },
+		weaponWhip = { id = 3748943921, robux = 199, kind = "weapon", weapon = 32 },
+		weaponFan = { id = 3748944015, robux = 249, kind = "weapon", weapon = 33 },
+		weaponYoyo = { id = 3748944138, robux = 249, kind = "weapon", weapon = 34 },
 		weaponDart = { id = 0, robux = 249, kind = "weapon", weapon = 35 },
-		weaponBoomerang = { id = 0, robux = 149, kind = "weapon", weapon = 36 },
-		weaponCards = { id = 0, robux = 199, kind = "weapon", weapon = 39 }, -- Trick Cards (2026-11-23)
+		weaponBoomerang = { id = 3748944242, robux = 149, kind = "weapon", weapon = 36 },
+		weaponCards = { id = 3748944345, robux = 199, kind = "weapon", weapon = 39 }, -- Trick Cards (2026-11-23)
 		-- H8: the Hero Pass's paid track for the current season (one product, every season; nate's call 4:
 		-- 499 Robux, no tier skips). Cosmetics only; every reward is shown before buying (Config.Pass).
-		heroPass = { id = 0, robux = 499, kind = "heroPass" },
+		heroPass = { id = 3748941912, robux = 499, kind = "heroPass" },
 		-- H8: travel power styles sold in the shop (Config.TravelStyles ids; 2 per mobility, 99 to 199 Robux)
 		travel3 = { id = 0, robux = 99, kind = "travel", style = 3 },
 		travel4 = { id = 0, robux = 149, kind = "travel", style = 4 },
@@ -74,10 +74,12 @@ return {
 		travel27 = { id = 0, robux = 149, kind = "travel", style = 27 },
 		travel28 = { id = 0, robux = 199, kind = "travel", style = 28 },
 	},
-	-- Game passes (owned for life; checked on join and after a purchase)
+	-- Game passes (owned for life; checked on join and after a purchase). product = true (gaps147, 2026-12-20:
+	-- nate made both on the dashboard as developer products): the id is a developer product, sold once and kept on
+	-- the profile (purchases.passes) like a pass, never sold again
 	passes = {
-		quickSwap = { id = 0, robux = 149 }, -- change loadout anywhere outside combat
-		double = { id = 0, robux = 249 }, -- x2 earned Credits and Renown only (Config.Economy.bonus.doublePass)
+		quickSwap = { id = 3748941376, robux = 149, product = true }, -- change loadout anywhere outside combat
+		double = { id = 3748941708, robux = 249, product = true }, -- x2 earned Credits and Renown only (Config.Economy.bonus.doublePass)
 	},
 	-- Robux shop tabs (spec: Packs, Effects, Emotes, Passes, Slots) and what each lists, in order
 	tabs = {

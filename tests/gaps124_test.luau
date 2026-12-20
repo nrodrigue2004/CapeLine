@@ -433,4 +433,32 @@ return function(env: any)
 			has(sq, "table.insert(goal.pickups, h)", "the fetch keeps its pieces")
 		end
 	)
+
+	-- gaps147 (nate made Quick Swap and 2x Credits and Renown as developer products): sold once, kept for life
+	test("gaps147: the two passes made as developer products grant once and stay", function()
+		local ShopRules = require("../src/shared/ShopRules")
+		local ProfileSchema = require("../src/shared/ProfileSchema")
+		local S = Config.Shop
+		local made = 0
+		for _, row in S.products do
+			if row.id ~= 0 then
+				made += 1
+			end
+		end
+		check(made == 14, "14 products carry nate's ids (" .. made .. ")")
+		for key, row in S.passes do
+			check(row.product == true and row.id ~= 0, key .. " is a developer product with its id")
+			check(ShopRules.byProductId(Config, row.id) == key, key .. ": its receipt finds it")
+			check(ShopRules.byPassId(Config, row.id) == nil, key .. ": never asked as a game pass")
+			local p = ProfileSchema.default()
+			check(ShopRules.available(Config, p, key, os.time()) == true, key .. " is for sale")
+			local ok = ShopRules.grant(Config, p, key, "r-" .. key, os.time())
+			check(ok and p.purchases.passes[key] == true, key .. " is kept on the profile")
+			local again = ShopRules.grant(Config, p, key, "r-" .. key, os.time())
+			check(again == false, key .. ": the same receipt grants nothing")
+			local can, why = ShopRules.available(Config, p, key, os.time())
+			check(can == false and why == "owned", key .. " is never sold twice")
+		end
+		check(Config.Pass.startWeek == 2973, "Hero Pass season 1 starts Monday 2026-12-21")
+	end)
 end

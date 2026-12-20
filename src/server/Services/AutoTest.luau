@@ -752,7 +752,12 @@ local function liveRobux(out: { Line }, tally: { [string]: number })
 		check(key, row, Enum.InfoType.Product, false)
 	end
 	for key, row in Config.Shop.passes do
-		check(key, row, Enum.InfoType.GamePass, true)
+		check(
+			key,
+			row,
+			if row.product then Enum.InfoType.Product else Enum.InfoType.GamePass,
+			not row.product
+		)
 	end
 	if #missing > 0 then
 		table.sort(missing)

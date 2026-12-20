@@ -1579,8 +1579,8 @@ return function(T: any)
 			check(PS.tiers == 40 and PS.weeks == 8, "8 weeks, 40 tiers")
 			local prod = Config.Shop.products.heroPass
 			check(
-				prod.robux == 499 and prod.id == 0 and prod.kind == "heroPass",
-				"499 Robux, id 0 until nate"
+				prod.robux == 499 and prod.id ~= nil and prod.kind == "heroPass",
+				"499 Robux (gaps147: nate's product id)"
 			)
 			local CreatorRules = require("../src/shared/CreatorRules")
 			local shopTints = {}

@@ -118,7 +118,7 @@ local function checkPasses(player: Player)
 	end
 	local changed = false
 	for key, row in Config.Shop.passes do
-		if row.id ~= 0 and not profile.purchases.passes[key] then
+		if row.id ~= 0 and not row.product and not profile.purchases.passes[key] then
 			local ok, owns =
 				pcall(MarketplaceService.UserOwnsGamePassAsync, MarketplaceService, player.UserId, row.id)
 			if ok and owns and ShopRules.grantPass(profile, key) then
@@ -181,7 +181,7 @@ local function buy(player: Player, index: number)
 			-- Studio test purchase: the same grant path with a test receipt id
 			testSeq += 1
 			local receiptId = string.format("studio-%s-%d-%d", key, os.time(), testSeq)
-			if kind == "pass" then
+			if kind == "pass" and not row.product then
 				if ShopRules.grantPass(profile, key) then
 					landed(player, { key = key, kind = "pass", pieces = {} })
 				end
@@ -193,7 +193,7 @@ local function buy(player: Player, index: number)
 		no("soon")
 		return
 	end
-	if kind == "pass" then
+	if kind == "pass" and not row.product then
 		MarketplaceService:PromptGamePassPurchase(player, row.id)
 	else
 		MarketplaceService:PromptProductPurchase(player, row.id)

@@ -23,7 +23,7 @@ return {
 	-- win and the weekly episode's 4,000), leaving 4 to 6 weeks of an 8-week season with nothing to earn on it. Now 23,
 	-- 36 and 50 days: a daily player of any length finishes inside the season (tests/polish_pass30_test.luau). NATE TO TUNE
 	xpPerTier = 2000,
-	startWeek = 2970, -- the Monday week season 1 starts (Monday 2026-11-30); nate sets it for launch
+	startWeek = 2973, -- the Monday week season 1 starts (Monday 2026-12-21, the launch week; gaps147)
 	titleBase = 3000, -- a pass title's id in the title list (Config.Badges ids sit below)
 	trimBase = 100, -- a pass trim's value in a hero's mmo.trim (badge accolade groups sit below)
 	dailyKinds = { incident = true, contract = true, mission = true, taskForce = true, boss = true },

@@ -60,6 +60,12 @@ function ShopRules.byProductId(Config: any, productId: number): string?
 			return key
 		end
 	end
+	-- (gaps147) a pass made as a developer product
+	for key, row in Config.Shop.passes do
+		if row.product and row.id == productId then
+			return key
+		end
+	end
 	return nil
 end
 
@@ -68,7 +74,7 @@ function ShopRules.byPassId(Config: any, passId: number): string?
 		return nil
 	end
 	for key, row in Config.Shop.passes do
-		if row.id == passId then
+		if not row.product and row.id == passId then
 			return key
 		end
 	end
@@ -174,11 +180,14 @@ function ShopRules.grant(
 		return false, nil
 	end
 	local row, kind = ShopRules.item(Config, key)
-	if not row or kind == "pass" then
+	if not row or (kind == "pass" and not row.product) then
 		return false, nil
 	end
 	local got: { [string]: any } = { key = key, kind = kind, pieces = {} }
-	if kind == "pack" or kind == "starter" then
+	if kind == "pass" then
+		-- (gaps147) a pass sold as a developer product: kept on the profile for life, like a game pass
+		profile.purchases.passes[key] = true
+	elseif kind == "pack" or kind == "starter" then
 		for _, p in CreatorRules.packPieces(Config, if kind == "pack" then row.pack else nil) do
 			if CreatorRules.grant(profile, p) then
 				table.insert(got.pieces, p.name)

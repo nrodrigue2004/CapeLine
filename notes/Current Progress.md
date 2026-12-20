@@ -2,6 +2,7 @@
 
 Under 20 lines. The full dated history is in `notes/Progress Log.md`.
 
+- 2026-12-20 release-gaps147: nate's 16 product ids in Config.Shop (14 products; Quick Swap and 2x made as developer products, sold once and kept on the profile); Hero Pass season 1 starts Monday 2026-12-21. Not made yet (show Coming soon): Rope Dart, slots 4-10, tints, emotes, poses, travel styles.
 - 2026-12-20 release-gaps146: costume pack 2 "Storm Front" renamed "Tempest" (Roblox filters the old name): pack, its 4 pieces, contest theme.
 - 2026-12-20 release-gaps145: LIVE CHECK off in published games (Config.Dev.liveCheck = false); audit: every other dev/test UI and command is Studio only. No gameplay change.
 - 2026-12-19 playtest-gaps144 (release candidate): every side quest scene and closing scene with shots is cut like the mission scenes (crane in, a cut on each line, the speaking giver or helper close). Studio 4437.
