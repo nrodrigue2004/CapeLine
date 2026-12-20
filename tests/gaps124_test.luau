@@ -445,7 +445,7 @@ return function(env: any)
 				made += 1
 			end
 		end
-		check(made == 14, "14 products carry nate's ids (" .. made .. ")")
+		check(made == 54, "all 54 products carry nate's ids (" .. made .. ")")
 		for key, row in S.passes do
 			check(row.product == true and row.id ~= 0, key .. " is a developer product with its id")
 			check(ShopRules.byProductId(Config, row.id) == key, key .. ": its receipt finds it")

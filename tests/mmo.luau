@@ -1506,8 +1506,8 @@ return function(T: any)
 					local row = Config.Shop.products[s.product]
 					check(row and row.kind == "travel" and row.style == s.id, s.name .. ": its product")
 					check(
-						row.robux >= 99 and row.robux <= 199 and row.id == 0,
-						"99 to 199 Robux, id 0 until nate"
+						row.robux >= 99 and row.robux <= 199 and row.id ~= nil,
+						"99 to 199 Robux (gaps148: nate's product id)"
 					)
 				elseif s.source == "badge" then
 					local ok = false
