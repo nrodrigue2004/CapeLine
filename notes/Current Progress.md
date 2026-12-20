@@ -2,6 +2,7 @@
 
 Under 20 lines. The full dated history is in `notes/Progress Log.md`.
 
+- 2026-12-20 release-gaps146: costume pack 2 "Storm Front" renamed "Tempest" (Roblox filters the old name): pack, its 4 pieces, contest theme.
 - 2026-12-20 release-gaps145: LIVE CHECK off in published games (Config.Dev.liveCheck = false); audit: every other dev/test UI and command is Studio only. No gameplay change.
 - 2026-12-19 playtest-gaps144 (release candidate): every side quest scene and closing scene with shots is cut like the mission scenes (crane in, a cut on each line, the speaking giver or helper close). Studio 4437.
 - 2026-12-19 playtest-gaps143: the contest stage by the Hero Hall stands on the plaza's top (it straddled the plaza edge and a crosswalk, its skirt stars half buried) with a plinth down to the road; deck and skirt meet no ground top. Studio 4436.

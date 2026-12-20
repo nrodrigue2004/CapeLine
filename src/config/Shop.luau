@@ -149,7 +149,7 @@ return {
 	-- anime pieces in pack 6 (nate's anime addition)
 	packs = {
 		{ name = "Night Patrol", color = { 40, 50, 110 } },
-		{ name = "Storm Front", color = { 110, 210, 255 } },
+		{ name = "Tempest", color = { 110, 210, 255 } },
 		{ name = "Iron Bastion", color = { 175, 180, 190 } },
 		{ name = "Neon Rogue", color = { 240, 110, 190 } },
 		{ name = "Solar Crown", color = { 255, 210, 60 } },

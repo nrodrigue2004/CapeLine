@@ -40,7 +40,7 @@ return {
 		"Robot Fan",
 		"Night Patrol",
 		"Sunny Day",
-		"Storm Front",
+		"Tempest",
 		"Galaxy",
 		"All Gold",
 		"Shadow Play",
