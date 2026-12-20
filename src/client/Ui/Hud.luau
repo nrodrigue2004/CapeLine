@@ -132,6 +132,8 @@ local TV = if Kit.tenFoot then Config.Input.tenFoot.text else 1
 local pressHooks: { [string]: (InputObject) -> boolean } = {}
 local ownedTouches: { [InputObject]: boolean } = {}
 local powerBtn: TextButton? = nil -- the phone's POWER button (gaps150)
+local wheelOpen = false
+local powerWord = "POWER" -- MOVES while the weapon is out (gaps152)
 local powerEntry: Entry? = nil
 
 -- A hold button feeding an input action. Touch and mouse both press it.
@@ -915,12 +917,17 @@ local function refreshInfo()
 			then "POWER"
 			else string.upper(string.split(if w then w.name else "WEAPON", " ")[1])
 		-- the swap shows what a tap takes up: the power's fist, or the carried weapon's silhouette
+		-- (gaps152, nate: "i dont see how to switch to weapon on mobile") the icon wears its word as a caption
 		if kit.weapon then
-			showIcon(swap, "action", "Power", swapText)
+			showIcon(swap, "action", "Power", swapText, "POWERS")
 		else
-			showIcon(swap, "weapon", h.weapon or 0, swapText)
+			showIcon(swap, "weapon", h.weapon or 0, swapText, "WEAPON")
 		end
 		swap.button.Visible = WeaponRules.skillId(Config, h.weapon or 0, "M1") ~= nil
+		powerWord = if kit.weapon then "MOVES" else "POWER"
+		if powerBtn and not wheelOpen then
+			powerBtn.Text = powerWord
+		end
 	end
 end
 
@@ -1109,15 +1116,21 @@ end
 -- focus, on a tablet, a TV and with mouse or gamepad. Config.Ui.phone.merge.
 ---------------------------------------------------------------------------
 local PM = U.phone.merge
-local WHEEL = { "Skill1", "Skill2", "Skill3", "Skill4", "Super", "Awaken", "Gadget", "Swap" }
+-- (gaps152, nate: "i dont see how to switch to weapon on mobile") WEAPON (Swap) stays its own button, not in the wheel
+local WHEEL = { "Skill1", "Skill2", "Skill3", "Skill4", "Super", "Awaken", "Gadget" }
 local FOLD = { "Fly", "Boost" } -- DOWN stays: its moves (POUND, FLIP, DIVE, LET GO, flight's DOWN) pop up beside MOVE
 local merged = false
 local wheel: Frame? = nil -- the open wheel's ring (the folded powers)
 local stash: Frame? = nil -- the folded move buttons
-local wheelOpen = false
 local powerAt = Vector2.zero -- POWER's centre (screen pixels)
 local ringSize = 50
 local mirror = 1 -- -1 while left-handed
+-- gaps152 (nate: "didnt know that i had to double tap leap to fly"): a small tip over MOVE while you can fly and
+-- have not yet flown with a double-tap this session
+local moveTip: TextLabel
+local flewByTap = false
+-- (gaps152, nate: "remember the weapons has a set of powers too") with the weapon out the wheel holds its moves,
+-- and the button says so
 local picked: string? = nil
 
 -- A full-screen frame at the cluster's place (so a moved button keeps its offsets and its round shadow lines up)
@@ -1202,7 +1215,7 @@ local function setWheel(open: boolean)
 	end
 	wheel.Visible = wheelOpen
 	if powerBtn then
-		powerBtn.Text = if wheelOpen then "X" else "POWER"
+		powerBtn.Text = if wheelOpen then "X" else powerWord
 	end
 end
 
@@ -1283,6 +1296,7 @@ pressHooks.Leap = function(input: InputObject): boolean
 	moveDouble = now - lastLeap < PM.doubleTap and MoveController.labels().fly ~= nil
 	if moveDouble then
 		lastLeap = -math.huge
+		flewByTap = true -- (gaps152) the tip has done its job
 		tap("Fly")
 		return true
 	end
@@ -1345,8 +1359,23 @@ local function applyMerge()
 	if not wheel then
 		wheel = overlay("PowerWheel")
 		stash = overlay("FoldedMoves")
+		moveTip = Kit.label({
+			Name = "MoveTip",
+			Text = PM.tip,
+			AnchorPoint = Vector2.new(0.5, 1),
+			Size = UDim2.fromOffset(PM.tipW, 18),
+			BackgroundColor3 = Kit.color.paper,
+			BackgroundTransparency = 0,
+			TextColor3 = Kit.color.ink,
+			Font = Kit.bodyFont,
+			Visible = false,
+			maxText = 12,
+		})
+		Kit.round(moveTip, 9)
+		moveTip.Parent = gui
 	end
 	merged = want
+	moveTip:SetAttribute("BareOff", if merged then nil else true) -- (tests: off unless the 4 buttons are on)
 	Kit.setHudOpts({ bare = merged and U.phone.bare.on or nil }) -- gaps151: the bare corner goes with the 4 buttons
 	for _, action in WHEEL do
 		moveTo(action, if merged then wheel :: Frame else cluster)
@@ -1401,6 +1430,11 @@ layout = function()
 		if placed.Down then
 			placed.Down = at(PM.down) -- shown only while a down move is there
 		end
+		if placed.Swap then
+			placed.Swap = at(PM.swap) -- gaps152: shown while a weapon is carried
+		end
+		local mv = at(PM.move)
+		moveTip.Position = UDim2.fromOffset(math.floor(mv.x + 0.5), math.floor(mv.y - mv.size / 2 - 4))
 		powerAt = Vector2.new(placed.Power.x, placed.Power.y)
 		ringSize = math.max(math.floor(PM.ringButton * k + 0.5), U.phone.minPrimary)
 		-- the folded buttons wait on screen in their hidden frames: the ring's spots, and MOVE's for the moves
@@ -1893,6 +1927,10 @@ function Hud.init()
 		applyMerge()
 		if merged ~= wasMerged then
 			layout()
+		end
+		if moveTip then
+			moveTip.Visible = merged and not flewByTap and labels.fly == "FLY"
+			moveTip:SetAttribute("BareOff", if merged then nil else true) -- (tests: off unless the 4 buttons are on)
 		end
 		applyFocus()
 	end))

@@ -271,12 +271,15 @@ return {
 			move = { x = -128, y = 6, d = 76 },
 			power = { x = -92, y = -104, d = 76 },
 			block = { x = 4, y = -128, d = 56 },
-			lock = { x = -196, y = -70, d = 58 },
+			lock = { x = -214, y = -84, d = 58 },
+			swap = { x = -196, y = -150, d = 58 }, -- gaps152: WEAPON, its own button while a weapon is carried
 			down = { x = -218, y = 6, d = 56 }, -- a down move pops up left of MOVE (POUND, FLIP, DIVE, flight's DOWN)
 			ring = 104,
 			ringButton = 54,
 			arcFrom = 150,
 			arcTo = 345,
+			tip = "2x TAP: FLY", -- gaps152: over MOVE until you fly with a double-tap
+			tipW = 84,
 			tapHold = 0.06, -- seconds a wheel cast or a MOVE tap holds its action down
 			holdAfter = 0.22, -- seconds MOVE is held before it sprints
 			doubleTap = 0.32, -- a second MOVE tap this soon after a leap turns flight on or off

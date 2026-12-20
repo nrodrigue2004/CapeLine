@@ -2,6 +2,7 @@
 
 Under 20 lines. The full dated history is in `notes/Progress Log.md`.
 
+- 2026-12-20 release-gaps152 (nate: "i dont see how to switch to weapon on mobile", "didnt know that i had to double tap leap to fly", "the weapons has a set of powers too"): phone WEAPON is its own small button again (captioned WEAPON / POWERS); with the weapon out POWER reads MOVES and the wheel holds the weapon's moves; a "2x TAP: FLY" tip sits over MOVE until you fly with a double-tap.
 - 2026-12-20 release-gaps151 (nate: "the stuff on the left side of the screen are too much"; picked the bare screen): with the phone's 4 buttons the corner is a thin health bar with LV, one goal chip and the buffs; radar, day/boss lines, credits and squad list off; top row MENU only (LEAVE HQ inside one). The boss bar still shows in a fight.
 - 2026-12-20 release-gaps150 (nate: "the after is still way too much, too many buttons"; picked 4 buttons, keep BLOCK): a phone's cluster is ATTACK, MOVE (tap leap, hold sprint, double-tap fly), POWER (a wheel of the skills, Super, Awakening, gadget and swap: slide and let go, or tap open and tap) and BLOCK; DOWN and LOCK pop up only while they do something. Tablets, PC and gamepad unchanged.
 - 2026-12-20 release-gaps149 (nate, live: "mobile is unplayable ... so much on my screen"): round buttons and the radar lose their black squares (round ink join); on a phone the action buttons draw 18% smaller, LOCK shows only while locked, SNEAK only near stealth, one tracker card, short toast lines, top row MAP and SHOP (+ MENU); Roblox's own health bar is off.
