@@ -50,6 +50,8 @@ local State = require(script.Parent.Parent.State)
 local StoryClient = require(script.Parent.Parent.Controllers.StoryClient)
 local MoveController = require(script.Parent.Parent.Controllers.MoveController)
 local CameraController = require(script.Parent.Parent.Controllers.CameraController)
+local PhaseClient = require(script.Parent.Parent.Controllers.PhaseClient) -- (gaps153) plates follow the phase rule
+local SquadClient = require(script.Parent.Parent.Controllers.SquadClient)
 local EnemyRenderer = require(script.Parent.Parent.Controllers.EnemyRenderer)
 local QualityController = require(script.Parent.Parent.Controllers.QualityController)
 local AudioController = require(script.Parent.Parent.Controllers.AudioController)
@@ -758,16 +760,62 @@ local function shots(step: string, o: { [string]: any }): { Shot }
 			})
 		end
 	elseif step == "rescue" and r then
+		-- (gaps153, nate: "the cutscene after the skylance fight is usually messed or in like one of those train
+		-- cars"): the rail yard's carriages are hidden collision boxes under their meshes, which the scene camera's
+		-- wall check does not count (it skips see-through parts), so a camera 16 studs to one side sat inside a
+		-- carriage. The shot now takes the clearest of 8 directions round the hero (every solid part counted, seen
+		-- or not) and stops 2.5 studs short of what it meets
 		local p = r.Position
 		local fwd = r.CFrame.LookVector
-		local side = Vector3.new(-fwd.Z, 0, fwd.X)
+		local params = RaycastParams.new()
+		params.FilterType = Enum.RaycastFilterType.Exclude
+		local skip: { Instance } = {}
+		for _, pl in Players:GetPlayers() do
+			if pl.Character then
+				table.insert(skip, pl.Character)
+			end
+		end
+		for _, name in { "Enemies", "StoryFx", "Debris", "Rubble" } do
+			local f = Workspace:FindFirstChild(name)
+			if f then
+				table.insert(skip, f)
+			end
+		end
+		params.FilterDescendantsInstances = skip
+		local eye = p + up * 2
+		local best, bestRoom = Vector3.new(-fwd.Z, 0, fwd.X), -1
+		for i = 0, 7 do
+			local ang = i * math.pi / 4
+			local dir = (CFrame.Angles(0, ang, 0) * CFrame.new(Vector3.new(-fwd.Z, 0, fwd.X))).Position
+			local hit = Workspace:Raycast(eye, dir * 18, params)
+			local room = if hit then hit.Distance else 18
+			if room > bestRoom + 0.5 then
+				best, bestRoom = dir, room
+			end
+		end
+		local far = math.clamp(bestRoom - 2.5, 4, 16)
+		local near = math.min(far, 11) * 0.8
 		table.insert(list, {
 			t0 = 0,
 			t1 = O.beats.rescue,
-			a = look(p + side * 16 + up * 1.5, p + up * 6),
-			b = look(p + side * 11 + up * 2.5, p + up * 4),
+			a = look(p + best * far + up * 1.5, p + up * 6),
+			b = look(p + best * near + up * 2.5, p + up * 4),
 			ease = "out",
 		})
+	elseif step == "title" and O.titleShot.off then
+		-- (gaps153, nate: "get rid of the crane cutscene when it zooms in on his building after the fight") no tower:
+		-- a short push in from behind the hero, back in the city, under the CAPELINE title
+		if r then
+			local p = r.Position
+			local back = -r.CFrame.LookVector
+			table.insert(list, {
+				t0 = 0,
+				t1 = O.beats.title,
+				a = look(p + back * 16 + up * 7, p + up * 3),
+				b = look(p + back * 10 + up * 4, p + up * 3),
+				ease = "out",
+			})
+		end
 	elseif step == "title" then
 		-- (nate's playtest 2026-11-21: "the zooming into the building after the prologue with capeline title is
 		-- lame... maybe the crane building") under CAPELINE the camera rises from the street up Crane Tower, the
@@ -1849,7 +1897,11 @@ local function veilOthers(on: boolean)
 		if p ~= player then
 			local plate = pg and pg:FindFirstChild("Plate_" .. p.UserId)
 			if plate and plate:IsA("BillboardGui") then
+				-- (gaps153, nate: "i cant see other player's models at all, just their name") back on only for a hero
+				-- this device sees (a hero in its own prologue or mission is hidden whole, its plate too; Plates' rule)
 				plate.Enabled = not on
+					and PhaseClient.seesPlayer(p)
+					and (p:GetAttribute("Cloaked") ~= true or SquadClient.isMate(p))
 			end
 			-- (2026-11-21) their bodies: the prologue is a private phase now (OpeningService, PhaseClient hides every
 			-- hero outside it, and stops them colliding), so they are not veiled here too (two savers of the same
