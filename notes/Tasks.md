@@ -387,6 +387,7 @@ nate's asks: smart enemy heroes that fight like players with the camera, cause t
 - [ ] 4442. (gaps153) Two players, one in the city and one starting the prologue: the city player sees no stray name tag for the prologue player; once the prologue ends, both see each other's full hero body and name.
 - [ ] 4443. (gaps153) The prologue's rail yard: after the Skylance fight Lodestar's shot frames you and him from open space, never from inside a train carriage or a wall.
 - [ ] 4444. (gaps153) After that shot: no zoom up Crane Tower and no Crane line; a short push in on your hero in the city under CAPELINE, then play.
+- [ ] 4445. (gaps154) Central park: every jogger, walker and dog walker has both feet on the path or grass, never sunk to the waist, on flat paths and over the small rises.
 
 ### Playtest gaps124: start here (2026-12-18, build playtest-gaps124)
 gaps123 with nate's 19:55Z notes: the QTE prompt is back exactly as it was ("it wasnt the circle"), and the prologue's jumps ("he wasnt jumping onto the proper locations", "like he was going through buildings") land on the real roofs and clear the real city. Place: placefiles/Capeline-gaps124.rbxl. 4225 and 4226 (the new prompt) are withdrawn.

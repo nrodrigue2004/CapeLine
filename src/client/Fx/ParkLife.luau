@@ -168,6 +168,8 @@ local function borrow(p: Person): any
 end
 local function giveBack(p: Person)
 	if p.body then
+		p.body.parkFix = nil
+		p.body.parkPlaced = nil
 		CitizenRenderer.giveBack(p.body)
 		p.body = nil
 	end
@@ -216,6 +218,31 @@ end
 
 local roots: { BasePart } = {}
 local rootCFrames: { CFrame } = {}
+
+-- (gaps154, nate 2026-12-22: "the npcs around the central park area are still like walking normally but half their
+-- body is inside the terrain") a walker's height is no longer trusted to the rig's numbers alone: each frame the
+-- ground under it is read (Terrain, or the path's top) and the gap from its lower foot to that ground, as last
+-- drawn, is eased away, so a body whose meshes sit lower than its layout says, or a Terrain top the voxels round
+-- up, can never leave it waist deep
+local groundRay = RaycastParams.new()
+groundRay.FilterType = Enum.RaycastFilterType.Include
+groundRay.FilterDescendantsInstances = { Workspace.Terrain }
+local function footFix(body: any, x: number, z: number, floorY: number, dt: number): number
+	local fix = body.parkFix or 0
+	local hit = Workspace:Raycast(Vector3.new(x, floorY + 20, z), Vector3.new(0, -40, 0), groundRay)
+	local ground = if hit then math.max(hit.Position.Y, floorY) else floorY
+	local parts = body.rig.parts
+	local lf, rf = parts and parts.LeftFoot, parts and parts.RightFoot
+	if lf and rf and body.parkPlaced then
+		local low = math.min(lf.Position.Y - lf.Size.Y / 2, rf.Position.Y - rf.Size.Y / 2)
+		local err = ground - (low - body.parkPlaced)
+		fix = math.clamp(fix + err * math.min(1, dt * 8), -1, 6)
+	else
+		fix = math.max(fix, ground - floorY)
+	end
+	body.parkFix = fix
+	return floorY + fix
+end
 local function placeBody(body: any, x: number, y: number, z: number, yaw: number, drop: number)
 	table.insert(roots, body.rig.root)
 	table.insert(rootCFrames, CFrame.new(x, y + body.rig.layout.ground - drop, z) * CFrame.Angles(0, yaw, 0))
@@ -741,7 +768,8 @@ local function step(dt: number)
 		local x, z, yaw = moverPos(m, now)
 		local phase = (m.s0 + now * m.speed) * (if m.jog then 0.95 else 1.25)
 		local bob = if m.jog then math.abs(math.sin(phase)) * L.jog.bob else 0
-		placeBody(body, x, pathY + bob, z, yaw, 0)
+		placeBody(body, x, footFix(body, x, z, pathY, dt) + bob, z, yaw, 0)
+		body.parkPlaced = bob -- (what footFix takes off the last drawn feet: this frame's bob)
 		stride(body.rig, phase, if m.jog then 0.85 else 0.5, m.jog)
 		local dog = m.dog
 		if dog then
