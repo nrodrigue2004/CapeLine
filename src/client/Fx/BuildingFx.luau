@@ -1286,7 +1286,9 @@ local function chipAt(center: Vector3, radius: number)
 	if best then
 		crackAt(best, 1.6)
 	end
-	AudioController.play("wallSmash", at, { volume = 0.35, pitch = 1.5 })
+	-- (gaps156, nate: impact sounds on "objects/buildings/etc") a chip is heard: the crunch over a dull thud
+	AudioController.playSpec(Config.Audio.impact.object, at)
+	AudioController.playSpec(Config.Audio.impact.objectThud, at, { volume = 0.55 })
 end
 
 local function cracks(center: Vector3, radius: number)
@@ -1682,6 +1684,14 @@ local function smashStreet(center: Vector3, radius: number, only: BasePart?, hea
 			end
 		end
 	end
+	if left < max then
+		-- (gaps156) a lamp, a bench, a sign or a car part knocked loose is heard (a big one also crunches, breakDress)
+		AudioController.playSpec(
+			Config.Audio.impact.object,
+			center,
+			{ volume = 0.5 + 0.1 * (max - left), pitch = 1.35 }
+		)
+	end
 	return max - left
 end
 
@@ -1753,6 +1763,14 @@ local function impact(center: Vector3, radius: number, kind: number, dir: Vector
 	end
 	cracks(center, radius)
 	smashStreet(center, radius)
+	-- (gaps156) a big hit on a wall or the ground is heard where it lands, bigger the wider it was
+	local big = math.clamp(radius / 12, 0, 1)
+	AudioController.playSpec(
+		Config.Audio.impact.object,
+		center,
+		{ volume = 0.8 + 0.3 * big, pitch = 1.1 - 0.35 * big }
+	)
+	AudioController.playSpec(Config.Audio.impact.objectThud, center, { volume = 0.8 + 0.3 * big })
 end
 
 -- Repair drones: fly in over the building and hover while working: the Fix-It Drone's look, a textured energy beam

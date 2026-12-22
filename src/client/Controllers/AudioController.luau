@@ -88,7 +88,16 @@ local function group(name: string, parent: Instance?): SoundGroup
 end
 
 -- The group a row plays in: Ui rows by id, else by its atlas (Hits -> Combat, World -> World, Ui -> Ui)
-local ATLAS_GROUP = { Hits = "Combat", World = "World", Ui = "Ui", Loops = "World", Ambient = "World" }
+-- (gaps156) the weapons' and the moves' own hits play in Combat too, under its punch (mix.combatFx)
+local ATLAS_GROUP = {
+	Hits = "Combat",
+	Weapons = "Combat",
+	Moves = "Combat",
+	World = "World",
+	Ui = "Ui",
+	Loops = "World",
+	Ambient = "World",
+}
 local function groupFor(_spec: { [string]: any }, id: string?, pick: SoundPick.Pick?): SoundGroup
 	local name = if id and uiSet[id] then "Ui" elseif pick then ATLAS_GROUP[pick.atlas] or "World" else nil
 	if not name then
@@ -605,6 +614,19 @@ function AudioController.init()
 		comp.Release = C.release
 		comp.GainMakeup = C.makeup
 		comp.Parent = fx
+	end
+	-- (gaps156, nate: "our hits sounds need to feel more ferocious") the Combat group's punch: low end up, a little grit
+	local combat = group("Combat", fx)
+	local CF = MIX.combatFx
+	if CF and not combat:FindFirstChildOfClass("EqualizerSoundEffect") then
+		local eq = Instance.new("EqualizerSoundEffect")
+		eq.LowGain, eq.MidGain, eq.HighGain = CF.low, CF.mid, CF.high
+		eq.Priority = 2
+		eq.Parent = combat
+		local dist = Instance.new("DistortionSoundEffect")
+		dist.Level = CF.distortion
+		dist.Priority = 1
+		dist.Parent = combat
 	end
 	-- load the atlases up front, so the first punch is not silent while its file streams in
 	task.spawn(function()

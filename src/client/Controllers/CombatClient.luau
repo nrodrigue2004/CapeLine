@@ -1115,6 +1115,8 @@ local function drawHits(r: any, row: any, style: string, mine: boolean)
 					then IMPACT.heavy
 					else IMPACT.hit
 				AudioController.playSpec(spec, nil, { pitch = (spec.pitch or 1) * ramp })
+				-- (gaps156, "more ferocious") the body under it, and on a big one the crunch of something giving
+				AudioController.playSpec(if spec == IMPACT.heavy then IMPACT.crunch else IMPACT.sub, nil)
 				AudioController.playSpec(IMPACT.clank, nil)
 			end
 		end

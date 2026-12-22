@@ -101,7 +101,8 @@ local function itemText(key: string, row: any, kind: string?): (string, string, 
 		end
 		-- (Lane B phone pass 2026-11-23) the count, then a few names: the whole list ran off a phone's card;
 		-- the picture and the preview show the rest
-		local shown = if Kit.compact() then 3 else 6
+		-- (gaps156 UI audit: six names filled a PC card edge to edge too) three names on every screen
+		local shown = 3
 		local list = table.concat(table.move(names, 1, math.min(shown, #names), 1, {}), ", ")
 		if #names > shown then
 			list ..= string.format(" +%d more", #names - shown)

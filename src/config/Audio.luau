@@ -144,9 +144,19 @@ local Audio = {
 	-- (nate's playtest 2026-11-23: "my attacks and powers arent making noise", "I want to FEEL like a superhero")
 	-- every combat row about 1.6 times louder, with the Effects slider's 5 now full volume (SettingsClient)
 	impact = {
-		hit = s("action_jump_land.mp3", 0.9, 0.8, { range = 90, vary = 0.08 }),
-		heavy = s("action_jump_land.mp3", 1.3, 0.55, { range = 140, vary = 0.06 }),
-		clank = s("clickfast.wav", 0.5, 0.75, { range = 80, vary = 0.12 }),
+		-- (gaps156, nate 2026-12-22: "our hits sounds need to feel more ferocious") louder, and every landed blow is
+		-- layered: a hit over `sub` (the heavy punch pitched down, a body under it), a heavy over `crunch` (the wall
+		-- crunch pitched up: something gives); the Combat group adds a low boost and a little grit (mix.combatFx)
+		hit = s("action_jump_land.mp3", 1.2, 0.8, { range = 90, vary = 0.08 }),
+		heavy = s("action_jump_land.mp3", 1.6, 0.55, { range = 140, vary = 0.06 }),
+		clank = s("clickfast.wav", 0.6, 0.75, { range = 80, vary = 0.12 }),
+		sub = s("action_jump_land.mp3", 0.7, 0.72, { clip = "heavy", range = 90, vary = 0.05 }),
+		crunch = s("action_jump_land.mp3", 0.7, 1.3, { clip = "wallSmash", range = 140, vary = 0.08 }),
+		-- (gaps156, nate: "i should hear impact noises" on "objects/buildings/etc"; misses into the air stay silent)
+		-- a hit on a wall that breaks nothing yet, on the ground, or a street thing knocked loose (Fx.BuildingFx,
+		-- Fx.GroundFx): the wall crunch pitched by size over a dull body thud
+		object = s("action_jump_land.mp3", 0.75, 1.25, { clip = "wallSmash", range = 160, vary = 0.1 }),
+		objectThud = s("action_jump_land.mp3", 0.75, 0.7, { clip = "heavy", range = 160, vary = 0.08 }),
 		whoosh = s("swoosh.wav", 0.35, 0.9, { clip = "robotSwing", range = 70, vary = 0.1 }), -- a robot's melee blow (list-combat; own clip gaps51)
 		-- your killing blow's fling (EnemyRenderer.fling; Everything Left 839): a metal whomp as the robot leaves, a
 		-- heavy slam and scrap clattering out where it comes down
@@ -1202,6 +1212,8 @@ local Audio = {
 	mix = {
 		groups = { "Combat", "World", "Ui", "Ambience" },
 		compressor = { threshold = -14, ratio = 3, attack = 0.005, release = 0.15, makeup = 2 },
+		-- (gaps156, "more ferocious") the Combat group's colour: a low shelf up (dB), mids a touch up, and light grit
+		combatFx = { low = 5, mid = 1.5, high = 0, distortion = 0.12 },
 		-- big moments lower the city bed and the music for `time` seconds (to `to` of their level)
 		duck = {
 			to = 0.45,

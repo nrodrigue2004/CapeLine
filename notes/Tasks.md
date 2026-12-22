@@ -391,6 +391,9 @@ nate's asks: smart enemy heroes that fight like players with the camera, cause t
 - [ ] 4446. (gaps155) Ceremony choice, each of the 4 options (2 a side): right after the card you see it happen (the kid yanked to your side as the sign smashes her spot; a cameraman caught in a bubble beside you; the medal or keycard flying into your hand and held), then the leap.
 - [ ] 4447. (gaps155) The rooftop chase: no hop ends hanging on a wall or inside a building; every arc lands on the roof top, up or down.
 - [ ] 4448. (gaps155) The chase's landings and spear hits throw pieces of the roof in its own texture (no grey gears or bolts).
+- [ ] 4449. (gaps156) Punch robots with basics, heavies, crits and a weapon: every landed hit sounds heavy and punchy (a body under each hit, a crunch under heavies), never harsh or clipped; the Effects slider still sets the level.
+- [ ] 4450. (gaps156) Punch a wall without breaking it, slam the ground, hit a lamp, a bench and a car: each makes an impact sound; swinging at the air makes none.
+- [ ] 4451. (gaps156) The shop's pack cards show the count and three piece names on PC and phone.
 
 ### Playtest gaps124: start here (2026-12-18, build playtest-gaps124)
 gaps123 with nate's 19:55Z notes: the QTE prompt is back exactly as it was ("it wasnt the circle"), and the prologue's jumps ("he wasnt jumping onto the proper locations", "like he was going through buildings") land on the real roofs and clear the real city. Place: placefiles/Capeline-gaps124.rbxl. 4225 and 4226 (the new prompt) are withdrawn.

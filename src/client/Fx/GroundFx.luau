@@ -31,6 +31,7 @@ local MeshFix = require(Shared:WaitForChild("MeshFix"))
 
 local QualityController = require(script.Parent.Parent.Controllers.QualityController)
 local Juice = require(script.Parent.Juice)
+local AudioController = require(script.Parent.Parent.Controllers.AudioController)
 local DebrisBudget = require(script.Parent.DebrisBudget)
 local TweenService = game:GetService("TweenService")
 
@@ -410,6 +411,13 @@ function GroundFx.init()
 			if (c.tier or 0) == 0 then
 				Juice.fire("crater", Vector3.new(c.x, c.y, c.z), { mine = false })
 				clods(c)
+			else
+				-- (gaps156, nate: impact sounds on "objects/buildings/etc") a hit's mark on the ground is heard too
+				AudioController.playSpec(
+					Config.Audio.impact.objectThud,
+					Vector3.new(c.x, c.y, c.z),
+					{ volume = 0.6 }
+				)
 			end
 		end
 	end)
