@@ -3230,7 +3230,10 @@ return {
 			-- A prompt shows `lead` s before the move in front of it ends, so a quick player never stops.
 			mash = { count = 6, window = 3.4 },
 			hold = { seconds = 1.0, window = 4 },
-			grab = 5, -- the chase hop (route roof number) that falls short: GRAB the ledge, then climb
+			-- the chase hop (route roof number) that falls short: GRAB the ledge, then climb. (gaps155, nate 2026-12-22: "at
+			-- one point he jumps inside the building. then inside the building he double jumps back on top of that
+			-- building") 5 -> 0: the ledge hang sat in the facade, so every hop now lands clean on the roof
+			grab = 0,
 			-- the authored motion: studs a second on the runs (the server grants the travel, MoveGuard), the arcs'
 			-- heights, the slow-mo leap's length and the drop's
 			speed = { run = 30, tunnel = 34, roll = 16 },

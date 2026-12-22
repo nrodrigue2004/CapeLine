@@ -82,7 +82,13 @@ return function(T: any)
 				check(s.land == "wallGrab", "the hang is the ledge grab")
 			end
 		end
-		check(hangs == 1, "one held ledge on the grab hop: " .. hangs)
+		-- (gaps155, nate: "he jumps inside the building ... double jumps back on top") no hop falls short now (grab 0)
+		check(Q.grab == 0 and hangs == 0, "no ledge hang in the chase: " .. hangs)
+		for hop = 2, 6 do
+			for _, s in PrologueCine.beat(Config, o, "chase", hop) do
+				check(not s.hang, "hop " .. hop .. " lands on the roof")
+			end
+		end
 		local qte = fs.readFile("src/client/Fx/PrologueQte.luau")
 		check(
 			string.find(qte, "MoveController.holdTravel(true)", 1, true) ~= nil,

@@ -388,6 +388,9 @@ nate's asks: smart enemy heroes that fight like players with the camera, cause t
 - [ ] 4443. (gaps153) The prologue's rail yard: after the Skylance fight Lodestar's shot frames you and him from open space, never from inside a train carriage or a wall.
 - [ ] 4444. (gaps153) After that shot: no zoom up Crane Tower and no Crane line; a short push in on your hero in the city under CAPELINE, then play.
 - [ ] 4445. (gaps154) Central park: every jogger, walker and dog walker has both feet on the path or grass, never sunk to the waist, on flat paths and over the small rises.
+- [ ] 4446. (gaps155) Ceremony choice, each of the 4 options (2 a side): right after the card you see it happen (the kid yanked to your side as the sign smashes her spot; a cameraman caught in a bubble beside you; the medal or keycard flying into your hand and held), then the leap.
+- [ ] 4447. (gaps155) The rooftop chase: no hop ends hanging on a wall or inside a building; every arc lands on the roof top, up or down.
+- [ ] 4448. (gaps155) The chase's landings and spear hits throw pieces of the roof in its own texture (no grey gears or bolts).
 
 ### Playtest gaps124: start here (2026-12-18, build playtest-gaps124)
 gaps123 with nate's 19:55Z notes: the QTE prompt is back exactly as it was ("it wasnt the circle"), and the prologue's jumps ("he wasnt jumping onto the proper locations", "like he was going through buildings") land on the real roofs and clear the real city. Place: placefiles/Capeline-gaps124.rbxl. 4225 and 4226 (the new prompt) are withdrawn.

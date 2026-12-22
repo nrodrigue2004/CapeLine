@@ -246,8 +246,13 @@ function OpeningPlan.hopArc(Config: any, from: { number }, to: { number }): (num
 	local H = Config.Story.opening.hop
 	local flat = dist(from[1], from[3], to[1], to[3])
 	local drop = math.max(0, from[2] - to[2])
-	local time = math.clamp(flat / H.speed + drop / H.fall, H.time[1], H.time[2])
-	local height = math.clamp(flat * H.lift, H.height[1], H.height[2])
+	-- (gaps155, nate 2026-12-22: "at one point he jumps inside the building. then inside the building he double jumps
+	-- back on top") the arc is a lerp plus a symmetric bump, so a hop up to a taller roof came in under its edge and
+	-- through the wall, and a hop down dipped under the edge it left: the bump grows by the climb (and by a drop, up
+	-- to 12 studs: the long fall to the subway steps stays a fall), so the arc stays over both edges
+	local rise = math.max(0, to[2] - from[2])
+	local time = math.clamp(flat / H.speed + (drop + rise) / H.fall, H.time[1], H.time[2])
+	local height = math.clamp(flat * H.lift, H.height[1], H.height[2]) + rise + math.min(drop, 12)
 	return time, height
 end
 

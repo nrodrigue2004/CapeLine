@@ -465,7 +465,7 @@ local function endMove()
 		CameraController.shake(0.25, 0.5)
 		local r = root()
 		if r then
-			CombatFx.burst(r.Position - Vector3.new(0, 2.5, 0), State.hero.fxStyle)
+			PrologueFx.rubble(r.Position - Vector3.new(0, 2.5, 0)) -- (gaps155) the roof's own pieces, not robot scrap
 		end
 	end
 end

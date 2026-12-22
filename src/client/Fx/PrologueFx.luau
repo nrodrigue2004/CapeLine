@@ -27,6 +27,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
+local Debris = game:GetService("Debris")
 local Lighting = game:GetService("Lighting")
 local Workspace = game:GetService("Workspace")
 
@@ -154,6 +155,83 @@ local function part(size: Vector3, cf: CFrame, color: Color3, mat: Enum.Material
 	p.BottomSurface = Enum.SurfaceType.Smooth
 	p.Parent = folder
 	return p
+end
+
+-- (gaps155, nate 2026-12-22: "there arent any texytures on the debris that he jumps/smashed/etc while chasing
+-- skylance") the prologue's knocks threw a robot's scrap (CombatFx.burst: bare grey gears and bolts). Now a knock
+-- breaks off pieces of what it hit: Art.Rubble's broken blocks (plain blocks before they are imported) in the
+-- surface's own material, city kit texture and colour, with a dust ring and, for a power hit, its colour's shock
+local rubbleRay = RaycastParams.new()
+rubbleRay.FilterType = Enum.RaycastFilterType.Exclude
+local function rubble(pos: Vector3, _style: string?, power: Color3?)
+	local skip: { Instance } = {}
+	for _, pl in Players:GetPlayers() do
+		if pl.Character then
+			table.insert(skip, pl.Character)
+		end
+	end
+	if folder then
+		table.insert(skip, folder)
+	end
+	rubbleRay.FilterDescendantsInstances = skip
+	local hit = Workspace:Raycast(pos + Vector3.new(0, 3, 0), Vector3.new(0, -12, 0), rubbleRay)
+	local at = if hit then hit.Position else pos
+	local like = hit and hit.Instance
+	local color = if like and like:IsA("BasePart") then like.Color else Color3.fromRGB(150, 146, 140)
+	local mat = if like and like:IsA("BasePart") then like.Material else Enum.Material.Concrete
+	local variant = if like and like:IsA("BasePart") then like.MaterialVariant else ""
+	if like and like:IsA("Terrain") then
+		color, mat, variant = Color3.fromRGB(120, 110, 96), hit.Material, ""
+	end
+	if mat == Enum.Material.Neon or mat == Enum.Material.Glass or mat == Enum.Material.ForceField then
+		mat, variant = Enum.Material.Concrete, ""
+	end
+	local art = ReplicatedStorage:FindFirstChild("Art")
+	local set = art and art:FindFirstChild("Rubble")
+	local n = if QualityController.name == "low" then 3 else 6
+	for i = 1, n do
+		local k = 0.5 + math.random() * 0.8
+		local size = Vector3.new(k * (1 + math.random() * 0.5), k * 0.7, k)
+		local src = set and set:FindFirstChild("Chunk" .. (i - 1) % 3 + 1, true)
+		local b: BasePart
+		if src and src:IsA("MeshPart") then
+			local m = MeshFix.clone(src)
+			m:ClearAllChildren()
+			m.Size = size
+			b = m
+		else
+			b = Instance.new("Part")
+			b.Size = size
+		end
+		b.CFrame = CFrame.new(at + Vector3.new(0, 0.6, 0))
+			* CFrame.Angles(math.random() * 6, math.random() * 6, 0)
+		b.Color = color
+		b.Material = mat
+		b.MaterialVariant = variant
+		b.CanCollide = false
+		b.CanQuery = false
+		b.CanTouch = false
+		b.CastShadow = false
+		b.Anchored = false
+		b.Parent = folder or Workspace
+		local a = math.random() * math.pi * 2
+		b.AssemblyLinearVelocity = Vector3.new(math.cos(a) * 14, 22 + math.random() * 14, math.sin(a) * 14)
+		b.AssemblyAngularVelocity = Vector3.new(math.random(), math.random(), math.random()) * 9
+		task.delay(1.1, function()
+			if b.Parent then
+				TweenService:Create(b, TweenInfo.new(0.4), { Transparency = 1 }):Play()
+			end
+		end)
+		Debris:AddItem(b, 1.6)
+	end
+	FxLib.dust(at, 4, color:Lerp(Color3.fromRGB(200, 190, 170), 0.5))
+	if power then
+		FxLib.shock(at + Vector3.new(0, 0.2, 0), 4, power)
+	end
+end
+
+function PrologueFx.rubble(pos: Vector3, power: Color3?)
+	rubble(pos, nil, power)
 end
 
 local function sign(p: BasePart, face: Enum.NormalId, lines: { { any } }, bg: Color3)
@@ -927,6 +1005,270 @@ local function playPick(o: { [string]: any })
 	frozeAt = frozeAt or os.clock()
 end
 
+-- (gaps155, nate 2026-12-22: "for both decisions for both sides. the decision isn't really actually shown") the
+-- Ceremony's pick is acted out on this device in the beat after the card (Config.Story.opening.pick.after): the Spark
+-- yanks the kid clear as the sign smashes her spot; a news cameraman drops off the Hall's camera rig into a Spark
+-- bubble beside the hero; Crane's medal or a guard's keycard is torn loose and flies into the hero's hand. A short
+-- camera shot frames the hero and the thing picked.
+local function heroHand(): BasePart?
+	local char = player.Character
+	return char and (char:FindFirstChild("RightHand") or char:FindFirstChild("HumanoidRootPart")) :: BasePart?
+end
+
+local function arcTo(
+	p: BasePart,
+	from: Vector3,
+	toFn: () -> Vector3,
+	secs: number,
+	lift: number,
+	spin: boolean
+)
+	local t0 = os.clock()
+	local conn: RBXScriptConnection? = nil
+	conn = RunService.RenderStepped:Connect(function()
+		local k = math.min(1, (os.clock() - t0) / secs)
+		local e = 1 - (1 - k) ^ 2
+		local to = toFn()
+		local at = from:Lerp(to, e) + Vector3.new(0, math.sin(k * math.pi) * lift, 0)
+		p.CFrame = CFrame.new(at) * (if spin then CFrame.Angles(0, os.clock() * 14, 0) else CFrame.identity)
+		if k >= 1 and conn then
+			conn:Disconnect()
+		end
+	end)
+end
+
+local function holdInHand(p: BasePart, secs: number)
+	local t0 = os.clock()
+	local conn: RBXScriptConnection? = nil
+	conn = RunService.RenderStepped:Connect(function()
+		local h = heroHand()
+		if not p.Parent or os.clock() - t0 > secs or not h then
+			if conn then
+				conn:Disconnect()
+			end
+			if p.Parent then
+				TweenService:Create(p, TweenInfo.new(0.3), { Transparency = 1 }):Play()
+				Debris:AddItem(p, 0.35)
+			end
+			return
+		end
+		p.CFrame = h.CFrame * CFrame.new(0, -0.7, -0.2) * CFrame.Angles(0, os.clock() * 2, 0)
+	end)
+end
+
+local function pickedShot(subject: Vector3)
+	local r = root()
+	if not r then
+		return
+	end
+	local p = r.Position
+	local flat = Vector3.new(subject.X - p.X, 0, subject.Z - p.Z)
+	local fwd = if flat.Magnitude > 0.5 then flat.Unit else r.CFrame.LookVector
+	local side = Vector3.new(-fwd.Z, 0, fwd.X)
+	local up = Vector3.new(0, 1, 0)
+	local mid = p:Lerp(subject, 0.5) + up * 2.5
+	local secs = O.pick.after
+	local startedAt = os.clock()
+	CinemaClient.play({
+		owner = "prologue",
+		key = "ceremonyPicked",
+		shots = toPlan({
+			{
+				t0 = 0,
+				t1 = secs,
+				a = look(mid - fwd * 4 + side * 13 + up * 4, mid),
+				b = look(mid - fwd * 3 + side * 10 + up * 3, mid),
+				ease = "out",
+			},
+		}),
+		seconds = secs,
+		beat = true,
+		clock = function(): number
+			return os.clock() - startedAt
+		end,
+		bars = function(): boolean
+			return true
+		end,
+		canSkip = function(): boolean
+			return false
+		end,
+		skip = function() end,
+	})
+end
+
+local function showPicked(option: number)
+	local o = StoryClient.opening
+	local r = root()
+	if not r or not folder then
+		return
+	end
+	local color = powerColor()
+	local hp = r.Position
+	local villain = o.side == "villain"
+	if not villain and option == 1 then
+		-- Pull the Kid Clear: a Spark tether snaps to her and drags her to the hero's side; the sign hits where she was
+		local k = kid
+		if not k then
+			return
+		end
+		local was = k.pos
+		local dest = hp + (r.CFrame.RightVector * 3) - Vector3.new(0, hp.Y - was.Y, 0)
+		local a0, a1 = Instance.new("Attachment"), Instance.new("Attachment")
+		local h = heroHand()
+		a0.Parent = h or r
+		local tie = part(Vector3.new(0.2, 0.2, 0.2), CFrame.new(was + Vector3.new(0, 2.5, 0)), color)
+		tie.Transparency = 1
+		a1.Parent = tie
+		local beam = Instance.new("Beam")
+		beam.Attachment0, beam.Attachment1 = a0, a1
+		beam.Color = ColorSequence.new(color)
+		beam.LightEmission = 1
+		beam.Width0, beam.Width1 = 0.5, 0.3
+		beam.FaceCamera = true
+		beam.Parent = tie
+		AudioController.play("super", was)
+		k.run, k.speed, k.gone = nil, 0, nil
+		local t0 = os.clock()
+		local conn: RBXScriptConnection? = nil
+		conn = RunService.RenderStepped:Connect(function()
+			local e = math.min(1, (os.clock() - t0) / 0.55)
+			local at = was:Lerp(dest, 1 - (1 - e) ^ 3) + Vector3.new(0, math.sin(e * math.pi) * 2, 0)
+			k.pos = at
+			k.yaw = yawTo(at, hp)
+			NpcRig.place(k.rig, CFrame.new(at) * CFrame.Angles(0, k.yaw, 0))
+			tie.CFrame = CFrame.new(at + Vector3.new(0, 2.5, 0))
+			if e >= 1 and conn then
+				conn:Disconnect()
+				a0:Destroy()
+				tie:Destroy()
+				k.gone = os.clock() + O.pick.after + 1
+			end
+		end)
+		task.delay(0.35, function()
+			local slab = part(
+				Vector3.new(8, 0.6, 4),
+				CFrame.new(was + Vector3.new(0, 12, 0)),
+				Color3.fromRGB(70, 74, 82)
+			)
+			TweenService:Create(
+				slab,
+				TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.In),
+				{ CFrame = CFrame.new(was + Vector3.new(0, 0.3, 0)) * CFrame.Angles(0.15, 0.4, 0.2) }
+			):Play()
+			task.delay(0.3, function()
+				FxLib.dust(was, 6)
+				FxLib.shock(was + Vector3.new(0, 0.2, 0), 6, color)
+				AudioController.play("clash", was)
+			end)
+			Debris:AddItem(slab, O.pick.after + 2)
+		end)
+		pickedShot(was)
+	elseif not villain and option == 2 then
+		-- Catch the News Crew: a cameraman tips off the Hall's camera rig; a Spark bubble catches him by the hero
+		local fwd = r.CFrame.LookVector
+		local from = hp + fwd * 10 + r.CFrame.RightVector * 6 + Vector3.new(0, 16, 0)
+		local land = hp + r.CFrame.RightVector * 4 + fwd * 2
+		local rig = PrologueFx.cast("citizen", folder, 7)
+		local cam = part(Vector3.new(0.9, 0.8, 1.6), CFrame.new(from), Color3.fromRGB(40, 42, 48))
+		local lens = part(
+			Vector3.new(0.6, 0.6, 0.3),
+			CFrame.new(from),
+			Color3.fromRGB(20, 20, 24),
+			Enum.Material.Glass
+		)
+		local rec = part(
+			Vector3.new(0.18, 0.18, 0.1),
+			CFrame.new(from),
+			Color3.fromRGB(255, 40, 40),
+			Enum.Material.Neon
+		)
+		local bubble = part(Vector3.one, CFrame.new(from), color, Enum.Material.ForceField)
+		bubble.Shape = Enum.PartType.Ball
+		AudioController.play("super", from)
+		local t0 = os.clock()
+		local conn: RBXScriptConnection? = nil
+		conn = RunService.RenderStepped:Connect(function()
+			local t = os.clock() - t0
+			local e = math.min(1, t / 1.1)
+			local at = from:Lerp(land, e) + Vector3.new(0, math.sin(e * math.pi) * 1.5, 0)
+			local cf = CFrame.lookAt(at, Vector3.new(hp.X, at.Y, hp.Z))
+			NpcRig.place(rig, cf)
+			local shoulder = cf * CFrame.new(0.9, 2.4, -0.4)
+			cam.CFrame = shoulder
+			lens.CFrame = shoulder * CFrame.new(0, 0, -0.9)
+			rec.CFrame = shoulder * CFrame.new(0, 0.45, 0.2)
+			rec.Transparency = if math.floor(t * 3) % 2 == 0 then 0 else 1
+			bubble.Size = Vector3.one * (if e < 1 then 7 else math.max(0.1, 7 - (t - 1.1) * 20))
+			bubble.CFrame = CFrame.new(at + Vector3.new(0, 2.5, 0))
+			if e >= 1 and t > 1.45 then
+				bubble.Transparency = 1
+			end
+			if t > O.pick.after + 1 and conn then
+				conn:Disconnect()
+				for _, p in { cam, lens, rec, bubble } do
+					p:Destroy()
+				end
+				rig.model:Destroy()
+			end
+		end)
+		pickedShot(land)
+	else
+		-- Grab the Medal (Crane's chest) or Grab the Keycard (off the guard by the stage): torn loose, into the hand
+		local crane = stageNpcs.crane
+		local src = if crane
+			then crane.pos + Vector3.new(0, 3.2, 0)
+			else hp + r.CFrame.LookVector * 12 + Vector3.new(0, 3, 0)
+		local item: BasePart
+		if option == 1 then
+			item = part(
+				Vector3.new(0.25, 1.1, 1.1),
+				CFrame.new(src),
+				Color3.fromRGB(255, 200, 60),
+				Enum.Material.Neon
+			)
+			item.Shape = Enum.PartType.Cylinder
+			local ribbon = part(Vector3.new(0.1, 1, 0.5), CFrame.new(src), Color3.fromRGB(200, 40, 50))
+			local w = Instance.new("WeldConstraint")
+			ribbon.Anchored = false
+			ribbon.CFrame = item.CFrame * CFrame.new(0, 0.9, 0)
+			w.Part0, w.Part1 = item, ribbon
+			w.Parent = ribbon
+		else
+			src = hp + r.CFrame.LookVector * 7 + r.CFrame.RightVector * -4 + Vector3.new(0, 1, 0)
+			item = part(
+				Vector3.new(1.2, 0.08, 0.75),
+				CFrame.new(src),
+				Color3.fromRGB(235, 240, 250),
+				Enum.Material.Neon
+			)
+			local strip = part(
+				Vector3.new(1.22, 0.09, 0.16),
+				CFrame.new(src),
+				Color3.fromRGB(40, 120, 255),
+				Enum.Material.Neon
+			)
+			strip.Anchored = false
+			local w = Instance.new("WeldConstraint")
+			w.Part0, w.Part1 = item, strip
+			w.Parent = strip
+		end
+		FxLib.emit("spark", color, src, 8)
+		AudioController.play("super", src)
+		arcTo(item, src, function(): Vector3
+			local h = heroHand()
+			return if h then h.Position else hp
+		end, 0.7, 4, true)
+		task.delay(0.72, function()
+			local h = heroHand()
+			if h then
+				FxLib.emit("spark", Color3.fromRGB(255, 230, 140), h.Position, 10)
+			end
+			holdInHand(item, O.pick.after)
+		end)
+		pickedShot(src)
+	end
+end
+
 local function endPick()
 	local cur = CinemaClient.current
 	if cur and cur.owner == "prologue" and cur.key == PICK_KEY then
@@ -1112,7 +1454,7 @@ local function fireSpark(o: { [string]: any })
 				{ CFrame = CFrame.new(hit) }
 			):Play()
 			task.delay(0.32, function()
-				CombatFx.burst(hit, style, color)
+				rubble(hit, style, color)
 				AudioController.play("clash", hit)
 				CameraController.shake(0.25, 0.4)
 				-- the shell takes the hit: sparks and plates off the top, a quick ripple (none with Reduce flashing)
@@ -1168,7 +1510,7 @@ local function fireSpark(o: { [string]: any })
 			if u >= 1 and conn then
 				conn:Disconnect()
 				NpcRig.place(k.rig, CFrame.new(land) * CFrame.Angles(0, k.yaw, 0))
-				CombatFx.burst(land, style)
+				rubble(land, style)
 				task.delay(1.2, function()
 					if kid == k then
 						k.run = dir
@@ -1261,7 +1603,7 @@ local function spears(o: { [string]: any }, now: number)
 	CombatFx.warn(at, 4, O.chase.warn)
 	task.delay(O.chase.warn, function()
 		CombatFx.bolt(from + Vector3.new(0, 3, 0), at, "Comic", Color3.fromRGB(110, 210, 255), "Blade")
-		CombatFx.burst(at, "Comic")
+		rubble(at, "Comic")
 		AudioController.play("clash", at)
 	end)
 end
@@ -1319,7 +1661,7 @@ local function suitStep(now: number)
 		local p = table.remove(s.queue, 1) :: BasePart
 		if p.Parent then
 			p.LocalTransparencyModifier = 0
-			CombatFx.burst(p.Position, State.hero.fxStyle, powerColor())
+			rubble(p.Position, State.hero.fxStyle, powerColor())
 			AudioController.play("skillRank", p.Position)
 		end
 		if #s.queue == 0 and now >= s.until_ then
@@ -1458,7 +1800,7 @@ local function shoveHero(amount: number)
 	CameraController.shake(0.3, amount)
 	local r = root()
 	if r then
-		CombatFx.burst(r.Position - Vector3.new(0, 2, 0), "Comic")
+		rubble(r.Position - Vector3.new(0, 2, 0), "Comic")
 	end
 end
 
@@ -1468,7 +1810,7 @@ local function throwSpear(o: { [string]: any }, at: Vector3)
 	if from then
 		CombatFx.bolt(from + Vector3.new(0, 3, 0), at, "Comic", Color3.fromRGB(110, 210, 255), "Blade")
 	end
-	CombatFx.burst(at, "Comic")
+	rubble(at, "Comic")
 	AudioController.play("clash", at)
 end
 
@@ -1487,7 +1829,7 @@ local function chunk(at: Vector3)
 		CFrame = CFrame.new(at + Vector3.new(0, 1.5, 0)) * CFrame.Angles(0.3, 0.6, 0.2),
 	}):Play()
 	task.delay(0.3, function()
-		CombatFx.burst(at + Vector3.new(0, 1, 0), "Comic")
+		rubble(at + Vector3.new(0, 1, 0), "Comic")
 		AudioController.play("collapse", at)
 		CameraController.shake(0.3, 0.5)
 	end)
@@ -1561,7 +1903,7 @@ function PrologueFx.moment(kind: string?, seg: { [string]: any }, phase: string)
 				-- the sign slips lower over the kid: hurry!
 				local d = debris :: Part
 				d.CFrame = d.CFrame - Vector3.new(0, 3, 0)
-				CombatFx.burst(d.Position, "Comic")
+				rubble(d.Position, "Comic")
 				AudioController.play("clash", d.Position)
 			end
 			shoveHero(0.35)
@@ -1629,7 +1971,7 @@ function PrologueFx.moment(kind: string?, seg: { [string]: any }, phase: string)
 			local b = props.beam
 			props.beam = nil
 			CombatFx.word(b.Position + Vector3.new(0, 2, 0), State.hero.setId, powerColor(), true)
-			CombatFx.burst(b.Position, State.hero.fxStyle, powerColor())
+			rubble(b.Position, State.hero.fxStyle, powerColor())
 			TweenService:Create(b, TweenInfo.new(0.6, Enum.EasingStyle.Quad), {
 				CFrame = b.CFrame * CFrame.new(0, 9, 14) * CFrame.Angles(2.5, 0.4, 1.4),
 				Transparency = 1,
@@ -1689,7 +2031,7 @@ function PrologueFx.suitHold(f: number, done: boolean)
 		s.shown = (s.shown or 0) + 1
 		if p.Parent then
 			p.LocalTransparencyModifier = 0
-			CombatFx.burst(p.Position, State.hero.fxStyle, powerColor())
+			rubble(p.Position, State.hero.fxStyle, powerColor())
 			AudioController.play("skillRank", p.Position)
 		end
 	end
@@ -1756,7 +2098,7 @@ local function tunnelStep(o: { [string]: any })
 				else
 					slab.Transparency = 0
 				end
-				CombatFx.burst(floor + Vector3.new(0, 2, 0), "Comic")
+				rubble(floor + Vector3.new(0, 2, 0), "Comic")
 				AudioController.play("collapse", floor)
 				CameraController.shake(0.35, 0.6)
 			end)
@@ -1788,7 +2130,7 @@ local function rescueStep(t: number)
 				conn:Disconnect()
 				-- the landing: a shockwave, a crater ring, a big word and a shake
 				CombatFx.slam(land, 26)
-				CombatFx.burst(land + Vector3.new(0, 2, 0), "Comic", Color3.fromRGB(150, 190, 255))
+				rubble(land + Vector3.new(0, 2, 0), "Comic", Color3.fromRGB(150, 190, 255))
 				CombatFx.word(land + Vector3.new(0, 6, 0), "Titan", Color3.fromRGB(150, 190, 255), true)
 				AudioController.play("super", land)
 				CameraController.shake(0.6, 1.4)
@@ -2022,7 +2364,7 @@ local function onState()
 			end
 			for name, n in stageNpcs do
 				if name ~= "crane" then
-					CombatFx.burst(n.pos + Vector3.new(0, 3, 0), "Comic")
+					rubble(n.pos + Vector3.new(0, 3, 0), "Comic")
 					fade(n, 0.4)
 					stageNpcs[name] = nil
 				end
@@ -2201,6 +2543,12 @@ function PrologueFx.init()
 	StoryClient.Changed:Connect(function(what)
 		if what == "opening" then
 			onState()
+		end
+	end)
+	StoryClient.Picked:Connect(function(id: number, option: number)
+		if id == O.pick.choice and StoryClient.openingStep() == "spark" then
+			-- (gaps155) the card has just closed: the pick plays out once its own camera beat has stopped
+			task.defer(showPicked, option)
 		end
 	end)
 	-- the guided hops (kid-proof): on the leap, the chase and the descend, a Leap from the ground is a set arc to

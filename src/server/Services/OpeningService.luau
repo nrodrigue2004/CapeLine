@@ -508,7 +508,11 @@ local function grantHop(r: Run)
 	local to = target(r)
 	local pos = HeroService.position(r.hero)
 	if to and pos then
-		MoveGuard.grant(r.hero, (v3(to) - pos).Magnitude + O.hop.grant)
+		-- (gaps155) a hop between roofs of different heights arcs that much higher (OpeningPlan.hopArc): up and back down granted too
+		MoveGuard.grant(
+			r.hero,
+			(v3(to) - pos).Magnitude + O.hop.grant + 2 * math.max(to[2] - pos.Y, math.min(pos.Y - to[2], 12))
+		)
 	end
 end
 
