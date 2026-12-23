@@ -344,7 +344,8 @@ return {
 				["building:concrete:cylinder"] = CONCRETE, -- (gaps139) the water tanks
 				["building:steel"] = { kit = "SteelPlate" },
 				["building:slate"] = { kit = "SteelPlate", tint = "pkSteelDark" }, -- (gaps139) the city below
-				["building:glass"] = { mat = "Glass" },
+				-- (gaps156 audit) the city below's glass towers wear the curtain-wall kit, not bare glass
+				["building:glass"] = { kit = "Curtain", tint = "pkSteelDark" },
 				["prop:steel"] = METAL,
 				["prop:slate"] = METAL,
 				["prop:slate:cylinder"] = METAL,

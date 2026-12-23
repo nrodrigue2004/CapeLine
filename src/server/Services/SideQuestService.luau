@@ -146,6 +146,7 @@ type Goal = {
 	pins: { number }, -- buildings held whole while this goal stands on their roofs (BuildingService.pin)
 	person: any?, -- (gaps128) a carry's person (SiteKit.citizen): the mark is on them until picked up
 	pickups: { any }?, -- (gaps128) a fetch's pieces: the mark on the next one still lying there
+	retryAt: number?, -- (gaps156) an incident step's start found no spot: try again then
 	done: boolean,
 	-- the failsafes (missions lane 2026-11-23, Config.SideQuests.failsafe): when it last made progress, what it had
 	-- then, its robots' health then, how long each robot has been out of reach, SKIP AHEAD offered, and taken
@@ -734,6 +735,34 @@ local function photoBots(g: Group, goal: Goal, n: number)
 	end
 end
 
+-- The incident a side quest's incident step starts (gaps156): the step's named template, else the lowest-numbered
+-- street template of the first member's side; marks it, or leaves goal.retryAt for tickGoal
+local function incidentFor(side: string?): string?
+	local best, bestNum = nil, math.huge
+	for tid, t in Config.Incidents.templates do
+		if t.side == (side or "hero") and t.where == "street" and (t.num or 999) < bestNum then
+			best, bestNum = tid, t.num or 999
+		end
+	end
+	return best
+end
+
+local function forceIncident(g: Group, goal: any)
+	local h = heroesOf(g, goal.key)[1]
+	local tid = goal.st.template or (h and incidentFor(h.side))
+	if not h or not tid then
+		goal.retryAt = os.clock() + 3
+		return
+	end
+	local ok, at = IncidentService.force(h, tid)
+	if ok and at then
+		goal.target = at
+		goal.retryAt = nil
+	else
+		goal.retryAt = os.clock() + 3
+	end
+end
+
 local function build(g: Group, key: string, st: any): Goal
 	local home = g.home
 	local goal: Goal = {
@@ -773,13 +802,11 @@ local function build(g: Group, key: string, st: any): Goal
 		setNeed(g, goal, if n > 0 then n else SideQuestPlan.need(st))
 		goal.target = at
 	elseif k == "incident" then
-		if st.template then
-			-- a named incident starts near the first member; any clear of that template counts
-			local h = heroesOf(g, key)[1]
-			if h then
-				IncidentService.force(h, st.template)
-			end
-		end
+		-- a named incident starts near the first member; any clear of that template counts. (gaps156 audit: Fan Mail's
+		-- "Stop the attack the fan letter warned about" named none, so nothing started and nothing was marked: the
+		-- player had to find some incident somewhere. Now a step with no name starts its side's street incident and
+		-- marks it; a start that finds no spot is tried again from tickGoal)
+		forceIncident(g, goal)
 	elseif k == "fetch" then
 		goal.pickups = {}
 		for i = 1, st.count or 1 do
@@ -1678,6 +1705,10 @@ local function tickGoal(g: Group, goal: Goal, dt: number)
 				break
 			end
 			inside[p] = false -- refused or too soon: tried again next tick
+		end
+	elseif k == "incident" then
+		if goal.retryAt and os.clock() >= goal.retryAt then
+			forceIncident(g, goal)
 		end
 	elseif k == "finale" then
 		-- (a beaten one has left the sim before its Killed fires at the next event drain: dying waits for it)

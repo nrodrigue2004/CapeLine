@@ -1611,17 +1611,17 @@ end
 
 -- Studio: start a template next to a hero (at least at the level its robots unlock, so every template can
 -- be tried; heroic forces the Heroic tier)
-function IncidentService.force(hero: any, tid: string, heroic: boolean?): boolean
+function IncidentService.force(hero: any, tid: string, heroic: boolean?): (boolean, Vector3?)
 	local pos = HeroService.position(hero)
 	if not pos or not IC.templates[tid] then
-		return false
+		return false, nil
 	end
 	local hm = meta[hero.id] or { next = 0, last = nil }
 	meta[hero.id] = hm
 	local t = IC.templates[tid]
 	local spot = findSpot(t, pos, 30, 300)
 	if not spot then
-		return false
+		return false, nil
 	end
 	local level = math.max(
 		ZoneLevel.at(Config, spot.x, spot.z, hero.level, CityBuilder.world.tiles),
@@ -1633,7 +1633,7 @@ function IncidentService.force(hero: any, tid: string, heroic: boolean?): boolea
 	if inc.plan.heroic then
 		beat("heroic", inc.pos, inc.side)
 	end
-	return true
+	return true, Vector3.new(spot.x, spot.y, spot.z) -- (gaps156: where it is, for a side quest step's marker)
 end
 
 function IncidentService.clearAll()
