@@ -256,7 +256,11 @@ local function sideQuests(
 	for _, side in { "hero", "villain" } do
 		StoryService.setSide(player, side)
 		for i, chain in SQ.chains do
-			if chain.dev or (chain.unlock and chain.unlock.side and chain.unlock.side ~= side) then
+			if
+				chain.dev
+				or (SQ.bench or {})[chain.id]
+				or (chain.unlock and chain.unlock.side and chain.unlock.side ~= side)
+			then
 				continue -- (a chain for the other side only is walked on its own side)
 			end
 			status(string.format("Side quests (%s): %d/%d %s", side, i, #SQ.chains, chain.name))

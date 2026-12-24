@@ -124,7 +124,11 @@ function RoguesFile.list(Config: any): { Entry }
 			colors = bodyColors(def and def.body),
 		})
 	end
+	local bench = Config.SideQuests.bench or {}
 	for _, row in R.villains do
+		if bench[row.chain] then
+			continue -- (2026-12-24) its side quest is not offered, so its page could never be filled
+		end
 		local foe, chain = villainFoe(Config, row)
 		local goal = finaleGoal(chain)
 		local dress = foe and foe.dress and Config.SideQuests.dress[foe.dress]
@@ -470,7 +474,7 @@ function RoguesFile.validate(Config: any): { string }
 	-- every live chain's finale foes
 	for _, chain in Config.SideQuests.chains do
 		local goal = finaleGoal(chain)
-		if not chain.dev and goal then
+		if not chain.dev and goal and not (Config.SideQuests.bench or {})[chain.id] then
 			local pages = RoguesFile.forChain(Config, chain.id)
 			local want = if goal.encore then 2 else 1
 			if #pages ~= want then

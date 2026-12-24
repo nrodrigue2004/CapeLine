@@ -72,6 +72,40 @@ return {
 	-- played again, and a hero who already owns the path (or finished it) plays for Credits only. `early`: open
 	-- every event chain now (testing; DevService "eventchains 1/0" flips it in Studio).
 	events = { early = false },
+	-- benched (the 2026-12-24 overhaul, nate: "especially the kiddish part of capeline"): chains the game no longer
+	-- offers, by id. Their giver does not stand, the Journal and the map leave them out, and their villains leave the
+	-- Rogues File. A hero already on one may finish it, and a finished one still counts. Take a line out to bring
+	-- that chain back; nothing else has to change.
+	bench = {
+		BlueRibbon = true,
+		SweetShopWar = true,
+		LostPets = true,
+		GullRaids = true,
+		GlowReef = true,
+		LostLetters = true,
+		KiteFestival = true,
+		BottleMaps = true,
+		CountyFair = true,
+		LostReel = true,
+		Sandcastle = true,
+		HoneyHeist = true,
+		ScienceFair = true,
+		Stargazers = true,
+		KelpForest = true,
+		SealRescue = true,
+		CornMaze = true,
+		BigParade = true,
+		PuppetShow = true,
+		SurfContest = true,
+		SheepShow = true,
+		IceRink = true,
+		PearlFarm = true,
+		PonyRescue = true,
+		Carousel = true,
+		WishingFountain = true,
+		SummerConcert = true,
+		ChessTables = true,
+	},
 	-- a street race's rings stand this far over the street (missions QA 2026-11-23: every pick reaches them;
 	-- Shared.SideQuestSites.raceRings)
 	raceLift = 5,

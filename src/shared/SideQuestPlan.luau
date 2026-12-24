@@ -253,6 +253,15 @@ function SideQuestPlan.visible(chain: any, devOn: boolean): boolean
 	return not chain.dev or devOn
 end
 
+-- Is this chain benched (Config.SideQuests.bench): no longer offered, though a hero on it may finish it
+function SideQuestPlan.benched(Config: any, chain: any): boolean
+	local B = Q(Config).bench
+	return B ~= nil and B[chain.id] == true
+end
+
+-- The locked reasons a hero is never told about: the chain is simply not there for them
+local HIDDEN = { side = true, origin = true, season = true, bench = true }
+
 ---------------------------------------------------------------------------
 -- After a giver is gone (missions lane 2026-11-22): a chain's `gone` overlay
 ---------------------------------------------------------------------------
@@ -383,8 +392,8 @@ function SideQuestPlan.pinned(Config: any, c: any): (any?, number?)
 end
 
 -- Unlock state of a chain for a hero: "done", "active" (in progress), "open" (may be accepted) or "locked",
--- with the reason a locked one is locked ("level", "story", "after", "origin", "side", "season": an event
--- chain before its season is over) and its number. now: os.time() unless given (tests)
+-- with the reason a locked one is locked ("level", "story", "after", "origin", "side", "bench": no
+-- longer offered, "season": an event chain before its season is over) and its number. now: os.time() unless given (tests)
 function SideQuestPlan.state(
 	Config: any,
 	c: any,
@@ -398,6 +407,9 @@ function SideQuestPlan.state(
 	end
 	if SideQuestPlan.stepOf(c, chain) then
 		return "active", nil, nil
+	end
+	if SideQuestPlan.benched(Config, chain) then
+		return "locked", "bench", nil
 	end
 	-- a free event chain waits for its season to end (2026-11-23): n is the season that has to be over
 	if chain.event and not SideQuestPlan.eventOpen(Config, chain, now) then
@@ -544,7 +556,7 @@ function SideQuestPlan.journal(
 		if SideQuestPlan.visible(chain, devOn) then
 			local st, why, n = SideQuestPlan.state(Config, c, chain, level, side)
 			-- a line for another side or origin stays hidden, and so does an event that has not begun
-			if why ~= "side" and why ~= "origin" and why ~= "season" then
+			if not HIDDEN[why :: string] then
 				table.insert(rows, {
 					bit = chain.bit,
 					state = st,
@@ -613,7 +625,7 @@ function SideQuestPlan.giverWhy(
 	for _, chain in SideQuestPlan.byGiver(Config, giver, c) do
 		if SideQuestPlan.visible(chain, devOn) then
 			local st, why, n = SideQuestPlan.state(Config, c, chain, level, side)
-			if st == "locked" and why ~= "side" and why ~= "origin" and why ~= "season" then
+			if st == "locked" and not HIDDEN[why :: string] then
 				return why, n
 			end
 			if st ~= "locked" then
@@ -672,15 +684,23 @@ end
 -- giver always
 function SideQuestPlan.giverOpen(Config: any, giverId: string, now: number?): boolean
 	local g = Q(Config).givers[giverId]
-	if not (g and g.event) then
-		return g ~= nil
+	if not g then
+		return false
 	end
+	-- a giver whose every chain is benched does not stand either (one with no chain at all does)
+	local had, left = false, false
 	for _, chain in Q(Config).chains do
-		if chain.giver == giverId and SideQuestPlan.eventOpen(Config, chain, now) then
-			return true
+		if chain.giver == giverId then
+			had = true
+			if not SideQuestPlan.benched(Config, chain) then
+				left = true
+				if g.event and SideQuestPlan.eventOpen(Config, chain, now) then
+					return true
+				end
+			end
 		end
 	end
-	return false
+	return not g.event and (left or not had)
 end
 
 -- May this finished chain be played again now?
@@ -1018,6 +1038,7 @@ function SideQuestPlan.allDone(Config: any, c: any): boolean
 		if
 			not chain.dev
 			and not chain.event
+			and not SideQuestPlan.benched(Config, chain)
 			and (not u.side or u.side == c.side)
 			and (not u.origin or u.origin == c.origin)
 		then
