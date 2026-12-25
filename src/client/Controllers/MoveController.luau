@@ -25,8 +25,8 @@
 --            a vault over the top onto the roof, Leap with the stick away kicks off (Shared.ClimbMath)
 --   everyone sprints on Boost on the ground (Config.Move.sprint; nate 20:46Z), Super-speed far faster
 --   swing    Spider-Man swinging (nate's playtest 2026-11-19; Shared.SwingMath): hold Fly in the air to shoot a line
---            at a real building face or roof corner ahead and above along the camera (never the sky: a miss shows
---            the cue), `swing` through the pendulum, let go to fling forward and up (hold Fly to catch the next
+--            at a building face or roof corner ahead and above along the camera, or at the air itself where none
+--            stands (nate 2026-12-25; under a roof with no room a miss shows the cue), `swing` through the pendulum, let go to fling forward and up (hold Fly to catch the next
 --            line as the hero falls), Leap while swinging zips up the line and pops over the top; Fly on the
 --            ground zips to the spot aimed at. SwingFx draws the line, CameraController the speed feel
 -- The 20 mobility moves (nate's mobility upgrade rework, 2026-11-20; Config.Move.moves, Shared.MoveActs): the ones
@@ -47,6 +47,14 @@
 --   dolphin    Super-speed: Leap swimming fast at the surface arcs out of the water; held Leap chains them
 --   poleSwing  Acrobat: past a lamp post or pole (tagged Config.Move.feel.pole.tag) with Leap held swings round it
 --              and flings out
+-- The travel momentum (the mobility rework, nate 2026-12-25; Config.Move.momentum, Shared.Momentum,
+-- Controllers.TravelSpeed): out of a fight every pick gets faster the longer it keeps travelling its own way, up to
+-- about 205 studs/s, and drops back to the speeds above within a second of a fight. M is the hero's trained numbers
+-- moved toward its travel ones by that much (feel.travelStep), so every mode below just reads them. Each pick's own
+-- long-distance trick: a flyer dives for extra speed and keeps it pulling out; a runner looks up (or lets go of
+-- Boost) at a wall to run straight up it and off the top still running; a Leaping hero holding Boost bounds from
+-- landing to landing; an Acrobat's springs, air jumps, kicks and vaults keep and build its speed; a swinger's chain
+-- builds with every well timed release, pulls the line mid-swing (Boost) and zips off a roof edge as a slingshot.
 -- Fx.FeelFx draws and sounds them from the Feel signal; HeroAnimator poses them (Shared.FeelAnim).
 -- Car and tram surfing and the hero carry (nate 2026-11-23, Everything Left 879; Controllers.RideClient, Shared.RideMath):
 --   follow(at, mode) hands the body to RideClient: every frame it stands at at()'s pose with its velocity (a roof:
@@ -83,9 +91,11 @@ local ClimbMath = require(Shared:WaitForChild("ClimbMath"))
 local MoveActs = require(Shared:WaitForChild("MoveActs"))
 local RealityRules = require(Shared:WaitForChild("RealityRules")) -- Unreal Step's way (2026-11-21)
 local FeelMath = require(Shared:WaitForChild("FeelMath")) -- the feel moves (2026-11-23, EL 879)
+local Momentum = require(Shared:WaitForChild("Momentum")) -- the travel speed (the mobility rework, 2026-12-25)
 
 local InputController = require(script.Parent.InputController)
 local State = require(script.Parent.Parent.State)
+local TravelSpeed = require(script.Parent.TravelSpeed)
 
 -- side-content (2026-11-19): M is this hero's own Config.Move, its pick's trained ranks applied (Shared.MoveRanks;
 -- retune() swaps it when the hero state changes). The server's MoveGuard reads the very same copy for its caps.
@@ -113,12 +123,13 @@ MoveController.Bounded = Signal.new()
 MoveController.Vaulted = Signal.new()
 MoveController.Crawled = Signal.new()
 MoveController.Flipped = Signal.new()
--- the swing (SwingFx, CameraController, HeroAnimator): a line shot (anchor, edge), let go (velocity, sweet), a
+-- the swing (SwingFx, CameraController, HeroAnimator): a line shot (anchor, edge, air), let go (velocity, sweet, grade), a
 -- line with nothing real to hang from (from, look), a zip begun (target)
 MoveController.SwingShot = Signal.new()
 MoveController.SwingReleased = Signal.new()
 MoveController.SwingMissed = Signal.new()
 MoveController.Zipped = Signal.new()
+MoveController.SwingPulled = Signal.new() -- (position, velocity, up) the line pull mid-swing (2026-12-25)
 -- the mobility moves: one went off on this device (id, where, direction, extra), a wall kick-off (contact, wall
 -- normal, "climb" or "acrobat", the Kick Chain count), the ghost body starting or ending (on; Unreal Step)
 MoveController.Acted = Signal.new()
@@ -151,6 +162,10 @@ MoveController.swingPose = {
 	anchor = nil :: Vector3?,
 	shotAt = 0,
 	sweet = false,
+	-- (the mobility rework, 2026-12-25) the line grabbed the air; how good letting go right now would be (0 none,
+	-- 2 good, 3 perfect: the line's colour and tick, Fx.SwingFx); how far over the ground the hero is (the camera's skim)
+	air = false,
+	grade = 0,
 }
 
 local root: BasePart? = nil
@@ -212,7 +227,7 @@ local crawlAt = -math.huge -- when the last crawl ended (no re-stick at once)
 -- the flip (Acrobat): when the last one began and when this one ends, and its burst
 local flipAt = -math.huge
 local flipUntil = 0
-local swingSky = false -- the line hangs from the sky (SwingMath.skyAnchor): the weaker swing
+local swingSky = false -- the line hangs from the sky (SwingMath.skyAnchor)
 local drainAt = -math.huge -- when stamina last went down (regen waits Config.Move.stamina.regenDelay after it)
 local lastStamina = M.stamina.max
 local ride: { kind: string, speed: number, untilT: number, dir: Vector3 }? = nil
@@ -290,6 +305,17 @@ local fs = {
 	boostSpent = false,
 	scurrying = false,
 	scurrySpent = false,
+	-- the mobility rework (2026-12-25): the hero's trained Config.Move before the travel momentum, the momentum step M
+	-- is at, when BOOST went down on the ground (a phone's MOVE hold starts bounding by itself), the line pull's last
+	-- use, whether the line out was let go in a perfect window already cued, the swing's highness now
+	trained = M,
+	level = 0,
+	boostDown = nil :: number?,
+	yankAt = -math.huge,
+	high = 0,
+	highAt = -math.huge,
+	holdSwing = false,
+	sling = false, -- the zip now ends over a roof edge: its pop is the slingshot
 }
 -- the feel moves' functions (below, before the frame step)
 local feel = {}
@@ -336,7 +362,18 @@ local function retune()
 	end
 	tunedKey = key
 	activeMoves = active
-	M = MoveRanks.config(Config.Move, pick, rank)
+	fs.trained = MoveRanks.config(Config.Move, pick, rank)
+	fs.level = -1
+	TravelSpeed.reset()
+	feel.setTravel(0)
+end
+-- the hero's numbers at a momentum step (0: its trained ones, the control speeds)
+function feel.setTravel(level: number)
+	if level == fs.level then
+		return
+	end
+	fs.level = level
+	M = Momentum.config(fs.trained, mobility(), level)
 	ACRO_CFG = table.clone(M)
 	ACRO_CFG.glide = table.clone(M.glide)
 	ACRO_CFG.glide.forward = M.mobility.acrobat.glideForward
@@ -346,6 +383,38 @@ local function retune()
 	FLIGHT_UP.flight.boost = math.max(M.flight.boost, M.mobility.flight.up.boost)
 end
 MoveController.retune = retune
+MoveController.travel = TravelSpeed -- k (0 control speeds .. 1 full travel speed), surge, fight, Topped
+-- one frame of the travel momentum: M follows it
+function feel.travelStep(dt: number)
+	local mode = MoveController.mode
+	local pick = mobility()
+	local on
+	if pick == "flight" then
+		on = InputController.moveVector().Magnitude > 0.2
+			or InputController.isDown("Leap")
+			or InputController.isDown("Down")
+			or MoveController.autoTarget ~= nil
+	else
+		on = ClimbMath.sprinting(
+			M,
+			InputController.isDown("Boost"),
+			InputController.device == "touch",
+			InputController.moveVector().Magnitude
+		) and InputController.moveVector().Magnitude > 0.2
+	end
+	feel.setTravel(
+		TravelSpeed.step(
+			fs.trained,
+			pick,
+			mode,
+			MoveController.velocity.Magnitude,
+			on,
+			MoveController.boosting,
+			MoveController.held(),
+			dt
+		)
+	)
+end
 -- the hero's movement numbers as the device moves with them (the POWERS screen's MOBILITY tab, FX)
 function MoveController.config(): any
 	return M
@@ -791,6 +860,9 @@ local function enterWall(normal: Vector3, speed: number, drain: number, mode: st
 	wallNormal = wallNormal.Unit
 	wallSpeed, wallDrain = speed, drain
 	wallStart = os.clock()
+	if mode == "wallrun" then
+		feel.trick() -- an Acrobat's wall run is part of its free run's chain
+	end
 	if MoveController.mode == "ground" or MoveController.mode == "charge" then
 		enterAir(Vector3.zero)
 	end
@@ -823,6 +895,12 @@ end
 -- set below the ram (they need its building lookup): the smash rule's wall check and the crawl's start
 local isSmashable: (RaycastResult) -> boolean
 local enterCrawl: (Vector3, Vector3) -> ()
+
+-- (the mobility rework, 2026-12-25) a runner looking up the wall ahead runs straight up it even with Boost held; looking
+-- ahead, Boost still smashes through (nate's smash rule, 2026-11-19)
+function feel.looksUp(): boolean
+	return Workspace.CurrentCamera.CFrame.LookVector.Y >= M.mobility.speed.travel.lookUp
+end
 
 -- In the air beside or at a wall (Acrobat and Super-speed): grab it to climb or run up it (head-on) or run
 -- along it (glancing) at the speed the hero came in with. Returns whether it grabbed.
@@ -873,6 +951,7 @@ local function airWallGrab(flat: Vector3, now: number): boolean
 	local stickIn = flat.Magnitude > 0.3 and flat.Unit:Dot(-n) > 0.5
 	if
 		pick == "speed"
+		and not feel.looksUp()
 		and ClimbMath.speedSmash(M, InputController.isDown("Boost"), fv.Magnitude)
 		and isSmashable(hit)
 	then
@@ -942,15 +1021,62 @@ local function travelVel(): Vector3
 	return vel
 end
 
--- swing anywhere (nate's playtest 2026-11-19 20:42Z): SwingMath's wide fan catches trees, poles, rocks and cliffs
--- outside the city; with nothing at all in reach the weaker sky line (SwingMath.skyAnchor) hangs from the air
-local function swingAim(): (Vector3?, Vector3, boolean, boolean)
+-- how high the swinger is over what is under it (SwingMath.highness: past a cruising height the swings settle back
+-- down unless it looks up). now: checked at most every 0.1 s
+function feel.swingHigh(now: number): number
+	if now - fs.highAt >= 0.1 and root then
+		fs.highAt = now
+		local P = M.mobility.swing.pivot
+		local p = root.Position
+		local under = Workspace:Raycast(p, Vector3.new(0, -P.settle.full - 10, 0), rayParams)
+		local alt = if under then p.Y - under.Position.Y else P.settle.full
+		fs.high = SwingMath.highness(M, alt, Workspace.CurrentCamera.CFrame.LookVector.Y)
+	end
+	return fs.high
+end
+
+-- the highest thing under the arc's first half (the street, a car, a roof), within `reach` studs down
+function feel.groundUnder(p: Vector3, way: Vector3, reach: number): number?
+	local best: number? = nil
+	for i = 0, 2 do
+		local hit =
+			Workspace:Raycast(p + way * (i * 28) + Vector3.new(0, 2, 0), Vector3.new(0, -reach, 0), rayParams)
+		if hit and hit.Position.Y < p.Y and (not best or hit.Position.Y > best) then
+			best = hit.Position.Y
+		end
+	end
+	return best
+end
+
+-- The line (the mobility rework, nate 2026-12-25: "the line needs to grab the air sometimes"): the pivot is planned for
+-- the hero's speed and aim (SwingMath.plan); a building that stands high enough by the way holds the line
+-- (findAnchor, with the wide fan's trees, rocks and cliffs outside the city), else it grabs the air at the pivot;
+-- under a roof, that roof. Returns the anchor (nil: no room at all), its normal, whether it is a roof edge, whether it
+-- is the air, the pivot and the line's length.
+local function swingAim(): (Vector3?, Vector3, boolean, boolean, Vector3, number)
 	if not root then
-		return nil, Vector3.zero, false, false
+		return nil, Vector3.zero, false, false, Vector3.zero, 0
 	end
 	local p = root.Position
 	local look = Workspace.CurrentCamera.CFrame.LookVector
 	local v = travelVel()
+	local fv = Vector3.new(v.X, 0, v.Z)
+	-- along the travel; from a standstill (or with the stick turned well off it) the stick's way, else the look
+	local flat = wishDirs()
+	local way = fv
+	if fv.Magnitude < 14 then
+		way = if flat.Magnitude > 0.3 then flat else Vector3.new(look.X, 0, look.Z)
+	elseif flat.Magnitude > 0.3 then
+		way = fv.Unit:Lerp(flat.Unit, 0.45) -- a new line leans into the turn the player is steering
+	end
+	if way.Magnitude < 1e-3 then
+		way = Vector3.new(0, 0, -1)
+	end
+	way = way.Unit
+	local high = feel.swingHigh(os.clock())
+	local under = feel.groundUnder(p, way, 160)
+	local qx, qy, qz = SwingMath.plan(M, p.X, p.Y, p.Z, way.X, way.Z, v.Magnitude, look.Y, under, high)
+	local sky, skyLen = SwingMath.skyAnchor(M, p.X, p.Y, p.Z, qx, qy, qz, worldCast)
 	local a = SwingMath.findAnchor(
 		M,
 		p.X,
@@ -965,18 +1091,28 @@ local function swingAim(): (Vector3?, Vector3, boolean, boolean)
 		worldCast,
 		not SwingMath.inCity(Config.City.districts, p.X, p.Z)
 	)
-	if not a then
-		a = SwingMath.skyAnchor(M, p.X, p.Y, p.Z, look.X, look.Z, v.X, v.Z, worldCast)
+	if a and sky and sky.sky and SwingMath.takes(M, p.Y, a.y, qy) then
+		-- a building by the way: it holds the line, the hero swings under the same pivot, leaning a little to its side
+		local sx, _, sz = SwingMath.pivot(M, p.X, p.Z, a.x, a.y, a.z, way.X, way.Z)
+		local side = Vector3.new(sx - p.X, 0, sz - p.Z)
+		side -= way * side:Dot(way)
+		local lean = if side.Magnitude > 10 then side.Unit * 10 else side
+		local pivot = Vector3.new(qx, qy, qz) + lean
+		return Vector3.new(a.x, a.y, a.z),
+			Vector3.new(a.nx, a.ny, a.nz),
+			a.edge,
+			false,
+			pivot,
+			(pivot - p).Magnitude
+	elseif sky then
+		local at = Vector3.new(sky.x, sky.y, sky.z)
+		return at, Vector3.new(sky.nx, sky.ny, sky.nz), false, sky.sky == true, at, skyLen
+	elseif a then
+		-- the way up is shut but something in reach holds: swing straight under it, as short as that is
+		local at = Vector3.new(a.x, a.y, a.z)
+		return at, Vector3.new(a.nx, a.ny, a.nz), a.edge, false, at, (at - p).Magnitude
 	end
-	if not a then
-		return nil, Vector3.zero, false, false
-	end
-	return Vector3.new(a.x, a.y, a.z), Vector3.new(a.nx, a.ny, a.nz), a.edge, a.sky == true
-end
-
--- the swing's numbers for the line out now (a sky line's are weaker: SwingMath.skyConfig)
-local function swingCfg(): any
-	return if swingSky then SwingMath.skyConfig(M) else M
+	return nil, Vector3.zero, false, false, Vector3.zero, 0
 end
 
 -- cue: show the miss (a pressed Fly; a held one retrying while falling stays quiet)
@@ -984,13 +1120,11 @@ local function startSwing(cue: boolean): boolean
 	if not root then
 		return false
 	end
-	local anchor, normal, edge, sky = swingAim()
-	local p = root.Position
-	if anchor and sky and canUse("skyHook") then
-		-- Sky Hook (Swing rank 5): the line from the sky swings at full strength, every cooldown s
-		sky = false
-		MoveController.act("skyHook", anchor, p, MOVES.skyHook.cooldown)
+	if cue and feel.skyHook() then
+		return true
 	end
+	local anchor, normal, edge, sky, pivot, len = swingAim()
+	local p = root.Position
 	if not anchor then
 		missedAt = os.clock()
 		if cue then
@@ -998,7 +1132,7 @@ local function startSwing(cue: boolean): boolean
 		end
 		return false
 	end
-	-- what it hangs from (a piece that breaks off drops the line), seen straight from the hero
+	-- what it hangs from (a piece that breaks off lets the line grab the air), seen straight from the hero
 	local to = anchor - p
 	local seen = Workspace:Raycast(p, to.Unit * (to.Magnitude + 2), rayParams)
 	swingAnchor = anchor
@@ -1006,17 +1140,9 @@ local function startSwing(cue: boolean): boolean
 	swingPart = if seen and not sky then seen.Instance else nil
 	swingNormal = normal
 	swingEdge = edge
-	-- the swing runs along the travel (or the camera's look from a standstill), under the anchor's height
-	local tv = travelVel()
-	local fv = Vector3.new(tv.X, 0, tv.Z)
-	local look = Workspace.CurrentCamera.CFrame.LookVector
-	local way = if fv.Magnitude > 10 then fv else Vector3.new(look.X, 0, look.Z)
-	local qx, qy, qz = SwingMath.pivot(M, p.X, p.Z, anchor.X, anchor.Y, anchor.Z, way.X, way.Z)
-	swingPivot = Vector3.new(qx, qy, qz)
-	-- the rope keeps the swing's low point (under the pivot) off the street
-	local below = Workspace:Raycast(swingPivot, Vector3.new(0, -(qy - p.Y + 200), 0), rayParams)
-	swingLen = SwingMath.rope(M, p.X, p.Y, p.Z, qx, qy, qz, nil)
-	swingTarget = SwingMath.rope(M, p.X, p.Y, p.Z, qx, qy, qz, if below then below.Position.Y else nil)
+	swingPivot = pivot
+	swingLen = math.max(len, M.mobility.swing.minLen)
+	swingTarget = swingLen
 	if MoveController.mode == "ground" or MoveController.mode == "charge" then
 		local run = root.AssemblyLinearVelocity
 		enterAir(Vector3.new(run.X, M.mobility.swing.groundPop, run.Z))
@@ -1024,13 +1150,16 @@ local function startSwing(cue: boolean): boolean
 	local pose = MoveController.swingPose
 	pose.anchor = anchor
 	pose.shotAt = os.clock()
+	pose.air = sky
+	pose.grade = 0
 	setMode("swing")
 	Net.send("MoveLine", anchor) -- other devices draw your line (MoveGuard checks the reach)
-	MoveController.SwingShot:Fire(anchor, edge)
+	MoveController.SwingShot:Fire(anchor, edge, sky)
 	return true
 end
 
--- Let go of the line: fling on with the swing's speed (SwingMath.release; sweet on the rising half)
+-- Let go of the line: fling on with the swing's speed (SwingMath.release: perfect, good or any other timing), at the
+-- pitch the camera looks; the release adds to the chain (the travel momentum)
 local function releaseSwing(now: number)
 	local a = if swingAnchor then swingPivot else nil
 	local phase = 0
@@ -1039,13 +1168,68 @@ local function releaseSwing(now: number)
 		phase = SwingMath.phase(p.X, p.Y, p.Z, a.X, a.Y, a.Z, vel.Y)
 	end
 	dropLine()
-	local vx, vy, vz, sweet = SwingMath.release(swingCfg(), vel.X, vel.Y, vel.Z, phase)
+	local lookY = Workspace.CurrentCamera.CFrame.LookVector.Y
+	local vx, vy, vz, sweet, grade =
+		SwingMath.release(M, vel.X, vel.Y, vel.Z, phase, lookY, feel.swingHigh(now))
 	vel = Vector3.new(vx, vy, vz)
 	airSince = now
 	releasedAt = now
+	TravelSpeed.trick(M.mobility.swing.travel.chain[grade])
 	MoveController.swingPose.sweet = sweet
 	setMode("air")
-	MoveController.SwingReleased:Fire(vel, sweet)
+	MoveController.SwingReleased:Fire(vel, sweet, grade)
+end
+
+-- The line pull (Boost mid-swing; Config.Move.mobility.swing.yank): speed along the swing, or height when aimed up
+function feel.pullLine(now: number, up: boolean?): boolean
+	local Y = M.mobility.swing.yank
+	if now - fs.yankAt < Y.cooldown or not root then
+		return false
+	end
+	if MoveController.stamina < Y.stamina then
+		return false
+	end
+	fs.yankAt = now
+	MoveController.stamina -= Y.stamina
+	local lookY = if up then 1 else Workspace.CurrentCamera.CFrame.LookVector.Y
+	local vx, vy, vz, add = SwingMath.yank(M, vel.X, vel.Y, vel.Z, lookY)
+	vel = Vector3.new(vx, vy, vz)
+	TravelSpeed.addSurge(fs.trained, add)
+	-- the pull takes some line in, so the arc tightens under the hero
+	swingLen = math.max(M.mobility.swing.minLen, swingLen * 0.94)
+	MoveController.SwingPulled:Fire(root.Position, vel, lookY >= Y.look)
+	return true
+end
+
+-- Sky Hook (Swing rank 5): looking up as the line fires, it hauls the hero straight up (MoveAct: the server grants
+-- the distance), every cooldown s
+function feel.skyHook(): boolean
+	local m = MOVES.skyHook
+	if not root or not canUse("skyHook") or MoveController.mode == "ground" then
+		return false
+	end
+	if Workspace.CurrentCamera.CFrame.LookVector.Y < m.look then
+		return false
+	end
+	local p = root.Position
+	local top = Workspace:Raycast(p, Vector3.new(0, m.up + 6, 0), rayParams)
+	local up = if top then top.Distance - 6 else m.up
+	if MoveMath.ceilingOn(M, p.Y) then
+		up = math.min(up, M.ceiling.soft - p.Y)
+	end
+	if up < m.least then
+		return false
+	end
+	local to = p + Vector3.new(0, up, 0)
+	MoveController.act("skyHook", to, p, m.cooldown)
+	local run = Vector3.new(vel.X, 0, vel.Z)
+	MoveController.arcTo(to, m.time * math.max(0.5, up / m.up), 0)
+	zipping = true
+	zipDir = if run.Magnitude > 1
+		then run
+		else Workspace.CurrentCamera.CFrame.LookVector * Vector3.new(1, 0, 1)
+	MoveController.Zipped:Fire(to)
+	return true
 end
 
 -- A zip to a point on an arc never faster than the swing's zip speed; it pops on at the end (the point launch)
@@ -1054,6 +1238,7 @@ local function zipTo(target: Vector3)
 		return
 	end
 	local p = root.Position
+	fs.sling = false
 	local t, h = SwingMath.zipPlan(M, p.X, p.Y, p.Z, target.X, target.Y, target.Z)
 	MoveController.arcTo(target, t, h)
 	zipping = true
@@ -1077,6 +1262,10 @@ local function zipLine()
 	if not edge and n.Magnitude > 0 then
 		local flat = Vector3.new(zipDir.X, 0, zipDir.Z)
 		zipDir = flat - n * flat:Dot(n) -- the pop slides along the wall, never into it
+	elseif edge then
+		-- the slingshot (the mobility rework, 2026-12-25): off a real roof edge at travel speed, the pop at the top
+		-- shoots on with extra speed on top (Config.Move.mobility.swing.travel.sling)
+		fs.sling = true
 	end
 end
 
@@ -1215,6 +1404,7 @@ function MoveController.labels(): { leap: string, fly: string?, boost: string?, 
 		out.fly = if mode == "swing" then "LET GO" elseif air then "SWING" else "ZIP"
 		if mode == "swing" then
 			out.leap = "ZIP" -- up the line and over the top
+			out.boost = "PULL" -- the line pull (the mobility rework, 2026-12-25)
 		end
 	end
 	-- the mobility moves a button sets off right now, named on it (the HUD and touch buttons; the MOBILITY tab's
@@ -1560,7 +1750,7 @@ local function ramStep(mode: string, v: Vector3, pos: Vector3, now: number, dt: 
 	-- whose leap meets the wall fast (ClimbMath.leapSmash, checked once the wall is found); a slower one climbs
 	local pick = mobility()
 	local airSmash = mode == "air"
-		and ((pick == "speed" and InputController.isDown("Boost")) or pick == "leap")
+		and ((pick == "speed" and InputController.isDown("Boost") and not feel.looksUp()) or pick == "leap")
 	-- Wrecking Kick (Swing rank 5): a fast swing into a wall kicks it out like a ram
 	local swingKick = mode == "swing"
 		and activeMoves.wreckingKick
@@ -1933,6 +2123,7 @@ local function startFlip(now: number): boolean
 	flipUntil = now + M.mobility.acrobat.flip.time
 	airSince = now
 	setMode("flip")
+	feel.trick()
 	Net.send("MoveFlip")
 	MoveController.Flipped:Fire(root.Position)
 	return true
@@ -2236,7 +2427,7 @@ function feel.tryVault(now: number, dir: Vector3, speed: number, footY: number):
 	local land = if kind == "over" and beyond
 		then Vector3.new(farX.X, feel.standY(beyond.Position.Y), farX.Z) + dir * 1.5
 		else Vector3.new(face.Position.X, feel.standY(topY), face.Position.Z) + dir * 1.8
-	local height, time, exit = FeelMath.vaultArc(M, footY, topY, speed)
+	local height, time, exit = FeelMath.vaultArc(M, footY, topY, speed, (land - pos).Magnitude)
 	local mode = MoveController.mode
 	if mode == "ground" or mode == "charge" then
 		enterAir(Vector3.zero)
@@ -2252,6 +2443,7 @@ function feel.tryVault(now: number, dir: Vector3, speed: number, footY: number):
 	}
 	fs.vaultAt = now
 	setMode("feelVault")
+	feel.trick()
 	MoveController.Feel:Fire("vault", Vector3.new(face.Position.X, topY, face.Position.Z), dir, kind)
 	MoveController.Vaulted:Fire(pos)
 	return true
@@ -2604,6 +2796,7 @@ function feel.feelStep(
 			fs.poleAt, airSince = now, now
 			fs.polePart = nil
 			setMode("air")
+			feel.trick()
 			MoveController.Feel:Fire("poleFling", pos, Vector3.new(vx, 0, vz), math.deg(fs.poleTurned))
 			if root then
 				MoveController.Leaped:Fire(pos)
@@ -2611,6 +2804,97 @@ function feel.feelStep(
 		end
 	end
 	return false
+end
+
+-- Bounding (Leaping; the mobility rework, 2026-12-25; Config.Move.mobility.leap.travel): a landing with Boost held out
+-- of a fight goes straight into the next leap, faster and higher each time. The landing still counts (the crack, the
+-- shake, the server's crater and the robots it knocks over: Landed, rolled so no time beat stops the flow).
+function feel.bound(now: number, pos: Vector3, fallSpeed: number, flat: Vector3, mode: string): boolean
+	if
+		mobility() ~= "leap"
+		or (mode ~= "air" and mode ~= "glide")
+		or not InputController.isDown("Boost")
+		or TravelSpeed.fight
+		or held()
+		or feel.waterUnder(pos)
+	then
+		return false
+	end
+	local fv = Vector3.new(vel.X, 0, vel.Z)
+	if flat.Magnitude < 0.3 and fv.Magnitude < M.momentum.from then
+		return false -- coming down on the spot: a normal landing
+	end
+	TravelSpeed.trick(M.mobility.leap.travel.grow)
+	feel.setTravel(Momentum.level(fs.trained, TravelSpeed.k))
+	MoveController.Landed:Fire(pos, fallSpeed, true)
+	vel = Vector3.new(MoveMath.leapBound(M, fv.X, fv.Z, flat.X, flat.Z))
+	airSince, lastLeap = now, now
+	bounces, moonUsed, spentWall = 0, false, nil
+	fs.feelKicks = 0
+	setMode("air")
+	MoveController.Leaped:Fire(pos)
+	return true
+end
+
+-- The Acrobat's spring (the mobility rework; mobility.acrobat.travel): off the ground low and fast with no crouch
+function feel.spring(now: number): boolean
+	if not root or TravelSpeed.fight then
+		return false
+	end
+	local flat = wishDirs()
+	local run = root.AssemblyLinearVelocity
+	if flat.Magnitude < 0.3 and Vector3.new(run.X, 0, run.Z).Magnitude < M.momentum.from then
+		return false
+	end
+	local vx, vy, vz = MoveMath.acroSpring(M, run.X, run.Z, flat.X, flat.Z, runSpeed())
+	lastLeap = now
+	enterAir(Vector3.new(vx, vy, vz))
+	setMode("air")
+	feel.trick()
+	MoveController.Leaped:Fire(root.Position)
+	return true
+end
+
+-- An Acrobat's trick (a spring, an air jump, a kick, a wall run, a vault, a pole swing, a flip): momentum at once, and
+-- the free run's full speed open for a while
+function feel.trick()
+	if mobility() == "acrobat" then
+		local T = M.mobility.acrobat.travel
+		TravelSpeed.trick(T.trick, T.chain)
+	end
+end
+
+-- One button to go fast on a phone (the mobility rework): MOVE held on the ground out of a fight starts a Leaping hero
+-- bounding, and springs an Acrobat along, once it has been held `auto` s. True when it took off.
+function feel.autoBound(now: number, going: boolean, flat: Vector3): boolean
+	local pick = mobility()
+	if
+		InputController.device ~= "touch"
+		or (pick ~= "leap" and pick ~= "acrobat")
+		or not going
+		or not InputController.isDown("Boost")
+		or TravelSpeed.fight
+		or scaleNow() < 1
+		or feel.swimming()
+	then
+		fs.boostDown = nil
+		return false
+	end
+	local since = fs.boostDown or now
+	fs.boostDown = since
+	if now - since < M.mobility[pick].travel.auto or not root then
+		return false
+	end
+	fs.boostDown = nil
+	if pick == "acrobat" then
+		return feel.spring(now)
+	end
+	local run = root.AssemblyLinearVelocity
+	enterAir(Vector3.new(MoveMath.leapBound(M, run.X, run.Z, flat.X, flat.Z)))
+	lastLeap = now
+	setMode("air")
+	MoveController.Leaped:Fire(root.Position)
+	return true
 end
 
 local step: (number) -> ()
@@ -2622,6 +2906,7 @@ local lastPos: Vector3? = nil
 local function serverMoved()
 	arc, meteorVel, slingAt = nil, nil, nil
 	MoveController.autoTarget = nil
+	TravelSpeed.reset()
 	local mode = MoveController.mode
 	if mode == "dash" or mode == "swing" or mode == "pound" then
 		dropLine()
@@ -2668,6 +2953,7 @@ step = function(dt: number)
 		feel.followStep(fs.follow, dt) -- surfing a roof or carried (RideClient)
 		return
 	end
+	feel.travelStep(dt) -- the travel momentum: M is this frame's numbers from here on
 	local mode = MoveController.mode
 	local pos = root.Position
 	local onGround, groundY = grounded()
@@ -2717,6 +3003,10 @@ step = function(dt: number)
 				hum.WalkSpeed = runSpeed()
 			end
 		end
+		if feel.autoBound(now, moving and onGround, flatWish) then
+			MoveController.velocity = vel
+			return
+		end
 		if now < ramHold then
 			hum.WalkSpeed = runSpeed() * RAM.holdKeep -- the ram's hit-stop on the ground
 		elseif ramHold > 0 then
@@ -2754,7 +3044,12 @@ step = function(dt: number)
 			end
 			local m = M.mobility.speed
 			local wall = if moving then wallAlong(flatWish, 3 + sprint * dt) else nil
-			if wall and ClimbMath.speedSmash(M, boostHeld, sprint) and groundRam(wall, sprint, now) then
+			if
+				wall
+				and not feel.looksUp()
+				and ClimbMath.speedSmash(M, boostHeld, sprint)
+				and groundRam(wall, sprint, now)
+			then
 				-- the smash rule: Boost held, a building ahead: straight through it (the flight ram)
 				MoveController.velocity = root.AssemblyLinearVelocity
 				return
@@ -2908,6 +3203,7 @@ step = function(dt: number)
 			if
 				InputController.isDown("Fly")
 				and vel.Y < 0
+				and SwingMath.refire(M, vel.Y, feel.swingHigh(now))
 				and now - releasedAt >= sw.rearm
 				and now - missedAt >= 0.3
 				and not held()
@@ -3058,10 +3354,15 @@ step = function(dt: number)
 				forward = if full.Magnitude > 1e-3
 					then full.Unit:Dot(Workspace.CurrentCamera.CFrame.LookVector)
 					else 0,
+				surge = TravelSpeed.surge,
 			},
 			dt
 		)
 		vel = Vector3.new(vx, vy, vz)
+		if mobility() == "flight" and wantBoost then
+			-- the flyer's trick: a dive gathers speed and keeps it pulling out (Momentum.diveGain)
+			TravelSpeed.addSurge(fs.trained, Momentum.diveGain(M, vx, vy, vz) * dt)
+		end
 		setBoost(boosting)
 		local free = State.buff("zeroG") > 0 -- Weightless capstone: boosting is free
 		if not canFly() then
@@ -3096,11 +3397,22 @@ step = function(dt: number)
 			airSince = now
 			wallLeft = now
 			setMode("air")
+			if mobility() == "speed" and TravelSpeed.k > 0 then
+				-- (the mobility rework, 2026-12-25) a runner at travel speed crests still running: the hop carries the run
+				-- on over the roof (hopping: it lands at speed) or off its far side
+				local T = M.mobility.speed.travel
+				local on = 18 + (sprint - 18) * TravelSpeed.k
+				vel = -wallNormal * on + Vector3.new(0, 28 + (T.crest - 28) * TravelSpeed.k, 0)
+				hopping = true
+				MoveController.Leaped:Fire(pos)
+			end
 		elseif not keepGoing or held() then
 			jumpOff(4, 10)
 		elseif lean and stillWall and root then
 			-- (2026-12-16) Super-speed sprints up it laid back off the face: held `off` studs out so the feet reach
 			local gap = (root.Position - stillWall.Position):Dot(wallNormal)
+			wallSpeed = math.max(wallSpeed, M.mobility.speed.wallRun) -- the travel momentum climbs with it
+			wallDrain = math.min(wallDrain, M.mobility.speed.wallDrain)
 			vel = Vector3.new(0, wallSpeed, 0) + wallNormal * math.clamp((lean.off - gap) * 10, -12, 12)
 		else
 			vel = Vector3.new(0, wallSpeed, 0) - wallNormal * 4
@@ -3223,15 +3535,23 @@ step = function(dt: number)
 			wallNormal = if n.Magnitude > 1e-3 then n.Unit else -ahead.Unit
 			local along = ahead - wallNormal * ahead:Dot(wallNormal)
 			jumpOff(M.mobility.swing.release.up, 15)
-			vel += along * 0.8
+			vel += along * (0.8 + 0.2 * TravelSpeed.k)
 			releasedAt = now
-		elseif not anchor or (part and not part.Parent) or not InputController.isDown("Fly") or held() then
-			-- let go (or the piece it hung from broke off): fling on with the swing's speed
+		elseif not anchor or not InputController.isDown("Fly") or held() then
+			-- let go: fling on with the swing's speed
 			releaseSwing(now)
 		else
+			if part and not part.Parent then
+				-- the piece it hung from broke off: the line grabs the air at its pivot and the swing goes on (nate
+				-- 2026-12-25: never drop out of a swing)
+				swingPart, swingSky, swingAnchor = nil, true, swingPivot
+				local pose = MoveController.swingPose
+				pose.anchor, pose.air = swingPivot, true
+				Net.send("MoveLine", swingPivot)
+			end
 			local sw = M.mobility.swing
 			local nx, ny, nz, vx, vy, vz, len = SwingMath.step(
-				swingCfg(),
+				M,
 				pos.X,
 				pos.Y,
 				pos.Z,
@@ -3245,16 +3565,19 @@ step = function(dt: number)
 				swingTarget,
 				flat.X,
 				flat.Z,
-				dt
+				dt,
+				true,
+				TravelSpeed.surge
 			)
 			swingLen = len
 			vel = Vector3.new(vx, vy, vz)
 			-- the body goes to the rope's point (the physics step drifts off it); the swing keeps its own velocity
 			local drive = (Vector3.new(nx, ny, nz) - pos) / math.max(dt, 1e-3)
 			swingDrive = if drive.Magnitude > sw.cap then drive.Unit * sw.cap else drive
-			MoveController.swingPose.phase =
-				SwingMath.phase(pos.X, pos.Y, pos.Z, anchor.X, anchor.Y, anchor.Z, vel.Y)
-			if SwingMath.atTop(M, pos.Y, anchor.Y, vel.Y) then
+			local phase = SwingMath.phase(pos.X, pos.Y, pos.Z, anchor.X, anchor.Y, anchor.Z, vel.Y)
+			MoveController.swingPose.phase = phase
+			MoveController.swingPose.grade = SwingMath.grade(M, phase)
+			if SwingMath.atTop(M, pos.Y, anchor.Y, vel.Y, phase) then
 				-- swung up level with the anchor: let go at the top, flinging on
 				swingDrive = nil
 				releaseSwing(now)
@@ -3321,6 +3644,16 @@ step = function(dt: number)
 				zipping = false
 				vel = Vector3.new(SwingMath.zipPop(M, zipDir.X, zipDir.Z))
 				airSince = now
+				if fs.sling then
+					fs.sling = false
+					if TravelSpeed.k > 0 then
+						-- the slingshot off a tall building (the mobility rework, 2026-12-25)
+						TravelSpeed.addSurge(fs.trained, M.mobility.swing.travel.sling * TravelSpeed.k)
+						TravelSpeed.trick(M.mobility.swing.travel.chain[2])
+						releasedAt = now
+						MoveController.SwingReleased:Fire(vel, true, 3)
+					end
+				end
 			end
 			setMode(dashReturn)
 			mode = dashReturn
@@ -3365,6 +3698,8 @@ step = function(dt: number)
 			end
 			Net.send("CityBounce")
 			MoveController.Bounced:Fire(pos, spring)
+		elseif landing and feel.bound(now, pos, fallSpeed, flat, mode) then
+			mode = MoveController.mode -- bounded straight on (Leaping, Boost held out of a fight)
 		elseif landing then
 			if
 				hopping
@@ -3410,7 +3745,16 @@ step = function(dt: number)
 				then
 					feel.startRoll(now, fallSpeed, fv)
 				else
-					toGround(fallSpeed, hopping and mode == "air")
+					-- (the mobility rework, 2026-12-25) an Acrobat free running lands running, all of the speed kept
+					toGround(
+						fallSpeed,
+						(hopping and mode == "air")
+							or (
+								pick == "acrobat"
+								and TravelSpeed.k > 0.05
+								and InputController.isDown("Boost")
+							)
+					)
 					local ok, perfect = FeelMath.bounceCan(M, fs.bounceTapAt - now, false, fallSpeed)
 					if ok and bounceLand and free then
 						feel.doBounce(now, perfect)
@@ -3448,6 +3792,7 @@ local function capTo(cap: number)
 	end
 end
 local function kicked(normal: Vector3)
+	feel.trick()
 	if root then
 		MoveController.Kicked:Fire(root.Position - normal * 1.5, normal, "acrobat", kickChain)
 	end
@@ -3804,6 +4149,13 @@ local function onPressed(action: string)
 			end
 		elseif mode == "ground" and pick == "leap" and groundClimb() then
 			return -- a jump at a wall right in front: grabbed it and bounding up
+		elseif
+			mode == "ground"
+			and pick == "acrobat"
+			and InputController.isDown("Boost")
+			and feel.spring(os.clock())
+		then
+			return -- free running: a spring that keeps the run (the mobility rework, 2026-12-25)
 		elseif mode == "ground" and MoveController.leapReady() >= 1 then
 			fs.leapQueued = -math.huge
 			chargeStart = os.clock()
@@ -3897,14 +4249,14 @@ local function onPressed(action: string)
 			end
 		elseif (mode == "air" or mode == "glide") and pick == "acrobat" then
 			-- Acrobat: jump again in the air
-			local a = M.mobility.acrobat
 			local most = MoveMath.airJumps(M, level())
 			if airJumps < most and root then
 				airJumps += 1
 				local flat = wishDirs()
-				local keep = Vector3.new(vel.X, 0, vel.Z) * (a.airKeep or 0.5)
-				vel = keep + flat * a.jumpForward + Vector3.new(0, a.jump, 0)
+				-- (2026-12-25) MoveMath.acroJump: a free run's chain keeps all of its speed, and never builds past the cap
+				vel = Vector3.new(MoveMath.acroJump(M, vel.X, vel.Z, flat.X, flat.Z))
 				setMode("air")
+				feel.trick()
 				MoveController.Leaped:Fire(root.Position)
 			end
 		end
@@ -3914,11 +4266,12 @@ local function onPressed(action: string)
 				return -- releasing the button lets go
 			end
 			-- Yank: a robot or thing along the aim comes to the hero (on the ground, or right on the aim in the air)
-			if yank(air) then
+			if not fs.holdSwing and yank(air) then
 				return
 			end
-			-- on the ground a zip to the spot aimed at; in the air (or with nothing to zip to) a swing line
-			if air or not zip() then
+			-- on the ground a zip to the spot aimed at; in the air (or with nothing to zip to) a swing line. A phone's
+			-- MOVE held (fs.holdSwing: MoveController.travelHold) always swings: its one button to go fast
+			if air or fs.holdSwing or not zip() then
 				startSwing(true)
 			end
 			return
@@ -3937,7 +4290,9 @@ local function onPressed(action: string)
 			setMode("fly")
 		end
 	elseif action == "Boost" then
-		if pick == "speed" and mode == "ground" then
+		if mode == "swing" then
+			feel.pullLine(os.clock()) -- the line pull (the mobility rework, 2026-12-25)
+		elseif pick == "speed" and mode == "ground" then
 			blink()
 		elseif mode == "fly" and activeMoves.barrelRoll and InputController.device ~= "mouse" then
 			-- Barrel Roll on a pad or a phone: the stick pushed sideways as Boost goes down
@@ -4004,7 +4359,41 @@ end
 
 feel.press = onPressed -- (polish pass 26) the frame step presses a buffered Leap again once the leap is ready
 
+-- A phone's one button to go fast (Hud's MOVE, held): the action it holds down now. Flight boosts, Super-speed and an
+-- Acrobat run, a Leaping hero runs and bounds, a swinger swings (hold to swing, let go to release): on the ground too
+-- when out of a fight. Falling with no speed built, it glides as before.
+function MoveController.travelHold(): string
+	local mode = MoveController.mode
+	local pick = mobility()
+	local labels = MoveController.labels()
+	fs.holdSwing = false
+	if mode == "ground" and feel.swimming() then
+		return if labels.boost ~= nil then "Boost" else "Leap"
+	end
+	if pick == "swing" and not canFly() and mode ~= "crawl" then
+		if (mode ~= "ground" and mode ~= "charge") or not TravelSpeed.fight then
+			fs.holdSwing = true
+			return "Fly"
+		end
+	end
+	if
+		labels.boost ~= nil
+		or (TravelSpeed.k > 0.15 and (pick == "leap" or pick == "acrobat" or pick == "speed"))
+	then
+		return "Boost"
+	end
+	return "Leap"
+end
+
+-- A quick flick of the held MOVE thumb pulls the swing's line (up: height); true when it pulled
+function MoveController.pullLine(up: boolean): boolean
+	return MoveController.mode == "swing" and feel.pullLine(os.clock(), up)
+end
+
 local function onReleased(action: string)
+	if action == "Fly" then
+		fs.holdSwing = false
+	end
 	if action == "Boost" then
 		fs.boostUp = os.clock() -- the slide's grace for a thumb sliding from BOOST to SLIDE (feel.sprintingNow)
 		fs.boostSpent, fs.scurrySpent = false, false -- a fresh press may boost or scurry from boostMin again
@@ -4050,6 +4439,8 @@ local function bind(character: Model)
 	vel = Vector3.zero
 	MoveController.stamina = M.stamina.max
 	MoveController.boosting = false
+	TravelSpeed.reset()
+	feel.setTravel(0)
 	sprint = M.run.speed
 	airJumps, bounces = 0, 0
 	ride = nil
@@ -4136,6 +4527,7 @@ function MoveController.init()
 				setMode(dashReturn)
 			end
 			sprint = M.run.speed
+			TravelSpeed.reset() -- pulled back: the travel speed builds again from the start
 			if MoveController.mode ~= "ground" and MoveController.mode ~= "fly" then
 				dropLine()
 				ride = nil

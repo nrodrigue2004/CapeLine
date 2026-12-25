@@ -186,6 +186,8 @@ local function step(player: Player, l: Live, now: number)
 		over(player, "cheat")
 		return
 	end
+	-- a trial is run at the control speeds its rings and medals were made for (the mobility rework, 2026-12-25)
+	MoveGuard.holdPace(hero, now + 0.5)
 	if not l.run then
 		-- the countdown: stay on the pad
 		if not TrialMath.onPad(T, l.course, pos.X, pos.Y, pos.Z) then

@@ -73,6 +73,7 @@ local ProfileSchema = require(Shared:WaitForChild("ProfileSchema"))
 local EnemyService = require(script.Parent.EnemyService)
 local IncidentService = require(script.Parent.IncidentService)
 local MissionService = require(script.Parent.MissionService)
+local MoveGuard = require(script.Parent.MoveGuard) -- a race's pace (2026-12-25)
 local SiteKit = require(script.Parent.SiteKit)
 local SignKit = require(Shared:WaitForChild("SignKit"))
 local SetPieceMeshes = require(script.Parent.SetPieceMeshes)
@@ -1603,6 +1604,12 @@ local function tickGoal(g: Group, goal: Goal, dt: number)
 			goal.target = t.model:GetPivot().Position
 		end
 	elseif k == "race" and goal.rings then
+		if goal.deadline then
+			-- a race is run at the control speeds its rings and time were made for (the mobility rework, 2026-12-25)
+			for _, h in heroesOf(g, goal.key) do
+				MoveGuard.holdPace(h, os.clock() + 0.6)
+			end
+		end
 		local n = math.floor(have) + 1
 		local ring = goal.rings[n]
 		if ring and anyNear(ring, 14) then

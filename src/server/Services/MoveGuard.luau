@@ -4,6 +4,10 @@
 --   back to the last good spot (MoveCorrect), after one sample's wait for a grant still on its way. Only teleport-sized jumps count as strikes; 3 in 10 minutes kick with a
 --   generic message. Nothing is banned automatically (Config.Safety).
 -- * Boost drains stamina on the server too, so a client that never runs out still gets the cruise cap.
+-- * The travel momentum (the mobility rework, nate 2026-12-25; Shared.Momentum): this service says who is in a fight
+--   (hit or cast in the last few seconds; a trial, a race or a story scene keeps the control speeds too) with the
+--   player's InFight attribute. Out of one the caps are the pick's travel ones; once one starts they stay open a
+--   moment and close behind the device's own easing (Momentum.guardStep), so nobody honest is pulled back.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -24,6 +28,7 @@ local ClimbMath = require(Shared:WaitForChild("ClimbMath"))
 local LabRules = require(Shared:WaitForChild("LabRules"))
 local DeepLayout = require(Shared:WaitForChild("DeepLayout"))
 local MorphRules = require(Shared:WaitForChild("MorphRules")) -- the Coilfin's swim (Morph, 2026-11-21)
+local Momentum = require(Shared:WaitForChild("Momentum")) -- the travel speed (2026-12-25)
 
 local HeroService = require(script.Parent.HeroService)
 local PerfMonitor = require(script.Parent.PerfMonitor)
@@ -42,6 +47,8 @@ type Track = {
 	allowCap: number?, -- a ride's speed (surfing a vehicle, carried by a squadmate: RideService.allow) until allowUntil
 	allowUntil: number?,
 	wantBoost: boolean?, -- (polish pass 26) the device's last MoveBoost: still boosting there
+	travel: Momentum.Guard, -- the travel caps, open out of a fight (2026-12-25)
+	castAt: number, -- the last cast that was a fight (never a travel power)
 }
 
 local tracks: { [number]: Track } = {}
@@ -55,7 +62,32 @@ local function newTrack(pos: Vector3, now: number): Track
 		graceUntil = now + 1,
 		corrections = 0,
 		drainAt = -math.huge,
+		travel = Momentum.newGuard(),
+		castAt = -math.huge,
 	}
+end
+
+-- Keep a hero at the control speeds until `untilT` (os.clock): a time trial, a race
+function MoveGuard.holdPace(hero: any, untilT: number)
+	hero.paceUntil = math.max(hero.paceUntil or 0, untilT)
+end
+
+-- Is the hero in a fight (or held to the control speeds)? Tells its device when that changes.
+local function fightNow(hero: any, t: Track, now: number): boolean
+	if hero.lastCast ~= hero.travelCast then
+		t.castAt = math.max(t.castAt, hero.lastCast)
+	end
+	local player = hero.player :: Player
+	local on = Momentum.fighting(
+		Config.Move,
+		now - math.max(t.castAt, hero.lastDamaged),
+		player:GetAttribute("Pvp") == true,
+		hero.scene ~= nil or now < (hero.paceUntil or 0)
+	)
+	if (player:GetAttribute("InFight") == true) ~= on then
+		player:SetAttribute("InFight", on or nil)
+	end
+	return on
 end
 
 local function trackFor(hero: any, pos: Vector3, now: number): Track
@@ -361,7 +393,14 @@ function MoveGuard.init()
 				if pos and hero.player and (hero.alive or hero.downed) then -- a Downed crawl is checked too
 					local t = trackFor(hero, pos, now)
 					-- side-content: the hero's own Config.Move (its trained mobility ranks), as on its device
+					-- (2026-12-25) moved toward its travel speeds while the travel caps are open
 					local moveCfg = HeroService.moveConfig(hero)
+					local open = Momentum.guardStep(moveCfg, t.travel, fightNow(hero, t, now), step)
+					moveCfg = Momentum.config(
+						moveCfg,
+						hero.mobility,
+						math.ceil(open * moveCfg.momentum.steps - 1e-6)
+					)
 					-- server stamina mirror
 					-- (polish pass 26) any Weightless (zeroG) boosts free, as the device's does (MoveController's fly
 					-- step): only the capstone's freeStamina counted here, so a Flight hero boosting through a plain

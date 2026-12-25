@@ -59,7 +59,7 @@ local LOOK: { [string]: { set: string, color: Color3 } } = {
 	skyHook = { set = "Light", color = Color3.fromRGB(255, 255, 255) },
 }
 -- the moves whose act is (target, start) on this device; MoveActFx sends (start, target - start)
-local FROM_START = { ceilingDrop = true, slingshot = true, doubleZip = true, yank = true }
+local FROM_START = { ceilingDrop = true, slingshot = true, doubleZip = true, yank = true, skyHook = true }
 
 local function rootOf(p: Player?): BasePart?
 	local char = p and p.Character
@@ -218,8 +218,11 @@ function MoveActClient.draw(id: string, at: Vector3, dir: Vector3, extra: any, o
 		end
 		Juice.fire("clash", at, { mine = mine })
 	elseif id == "skyHook" then
-		FxLib.emit("glow", c, at, 1)
+		-- (2026-12-25) `at` where it began, dir up to the hook: the line, its ring at the top, the lift-off
+		FxLib.emit("glow", c, at + dir, 1)
+		FxLib.shock(at + dir, 6, c)
 		FxLib.shock(at, 4, c)
+		FxLib.trail(at, at + dir, set, c)
 	end
 end
 

@@ -2889,6 +2889,9 @@ function CombatService.use(
 		CombatService.endSweep(hero, false) -- and a held beam or breath
 	end
 	hero.lastCast = now
+	if row.travel then
+		hero.travelCast = now -- a travel power is no fight: the travel momentum goes on (MoveGuard, 2026-12-25)
+	end
 	if row.slot == "skill" and not row.weapon then
 		-- Echo Shot (Mimic): allies near remember this skill as an echo (its kind of hit and this path's colours)
 		local fam = MimicRules.familyOfShape(row.shape)

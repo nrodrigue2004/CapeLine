@@ -7,8 +7,7 @@
 -- * findAnchor: where a line can hang from: a fan of rays ahead and above the hero along the camera's look
 --   (and its travel), scored for a good swing (ahead, above, not too near or far), then snapped up to the
 --   building's roof edge or corner when that is close above the hit. Only real geometry is ever hit (the
---   cast callback is a raycast), so a line never hangs from the empty sky: nil means no swing (the device
---   shows the miss cue).
+--   cast callback is a raycast); nil means the air takes the line (skyAnchor).
 -- * pivot: the point the hero swings under (in the plane of its travel; the line is drawn to the anchor).
 -- * rope: the line's length (taut at once, its low point clear of the street under it).
 -- * step: one pendulum step: the swing's own gravity pulls the hero through the arc (speed builds at the
@@ -18,6 +17,9 @@
 -- * phase: where on the arc the hero is: -1 high behind, 0 the bottom, +1 level ahead (the pose's arc phase).
 -- * release: letting go flings forward and up keeping the swing's speed; a release on the rising half
 --   (release.sweet) gets the bigger boost, all inside release.cap (under the server's Swing cap).
+-- * The rework (nate 2026-12-25): plan (the pivot made for the hero's speed and aim), takes / skyAnchor (a building
+--   when one stands high enough by the way, else the air at that same pivot, so both swing alike), grade (perfect,
+--   good or any other release), launchPitch (the look picks how steep a release throws), yank (the line pull).
 -- * zipPlan: a zip to a point (the anchor, a ledge): the arc's time and height, never faster than `zip`.
 -- * boxCast: a raycast over plain boxes (the game's buildings) for the tests and the preview.
 
@@ -217,69 +219,105 @@ function SwingMath.inCity(districts: any, x: number, z: number): boolean
 	return false
 end
 
--- The sky line (swing anywhere): with nothing real in reach, a shorter, weaker line hangs from the air sky.ahead
--- out along the aim (the travel when moving fast) and sky.up above, only when the way up to it is open (a ray to
--- it hits nothing nearer than its end less sky.minClear: no sky line through a roof or a tunnel's ceiling).
--- Returns the anchor (sky = true) or nil.
+-- How far past a swinger's cruising height the hero is (0 at pivot.settle.from studs over the ground or roof under it,
+-- 1 at settle.full): looking ahead or down, the swings settle back to skimming the rooftops instead of climbing for
+-- ever; looking up climbs on (0) as high as the player likes. alt: studs over what is under the hero.
+function SwingMath.highness(cfg: any, alt: number, lookY: number): number
+	local P = cfg.mobility.swing.pivot
+	local lift = math.clamp((lookY - P.lift.from) / (P.lift.full - P.lift.from), 0, 1)
+	return math.clamp((alt - P.settle.from) / (P.settle.full - P.settle.from), 0, 1) * (1 - lift)
+end
+
+-- Holding the button after a release fires the next line by itself as the hero starts to fall; high over everything it
+-- lets the hero fall a while first (a fresh press always fires at once)
+function SwingMath.refire(cfg: any, vy: number, high: number): boolean
+	return vy < -cfg.mobility.swing.pivot.settle.fall * high
+end
+
+-- The rework (nate 2026-12-25): the arc the hero swings on, made for its speed and aim, whatever holds the line.
+-- (wayX, wayZ): the flat way it swings along (any length, never zero); speed: its speed now; lookY: the camera's look
+-- up or down; high: SwingMath.highness; groundY: the highest ground or roof under the arc (nil: none in reach). Returns the pivot and the
+-- line's length: the arc's bottom clears groundY by `clearance` (at least pivot.low of dip is always allowed), so a
+-- line fired right off the street skims it and swings up.
+function SwingMath.plan(
+	cfg: any,
+	px: number,
+	py: number,
+	pz: number,
+	wayX: number,
+	wayZ: number,
+	speed: number,
+	lookY: number,
+	groundY: number?,
+	high: number?
+): (number, number, number, number)
+	local m = cfg.mobility.swing
+	local P = m.pivot
+	local l = len2(wayX, wayZ)
+	local ux, uz = 0, -1
+	if l > 1e-3 then
+		ux, uz = wayX / l, wayZ / l
+	end
+	local k = math.clamp((speed - P.slow) / (P.fast - P.slow), 0, 1)
+	local lift = math.clamp((lookY - P.lift.from) / (P.lift.full - P.lift.from), 0, 1)
+	local up = (P.up[1] + (P.up[2] - P.up[1]) * k) * (1 + P.lift.up * lift)
+	local ahead = (P.ahead[1] + (P.ahead[2] - P.ahead[1]) * k) * (1 - P.lift.ahead * lift)
+	-- high over everything and not looking up: a lower, farther pivot, so the swing dips back down toward the city
+	up *= 1 - P.settle.down * (high or 0)
+	ahead *= 1 + P.settle.out * (high or 0)
+	if groundY then
+		local dip = math.max(P.low, py - groundY - m.clearance)
+		-- the line is as long as the gap, so the bottom is (length - up) under the hero: keep that inside the dip
+		ahead = math.min(ahead, math.sqrt(dip * dip + 2 * dip * up))
+	end
+	local len = math.sqrt(ahead * ahead + up * up)
+	return px + ux * ahead, py + up, pz + uz * ahead, len
+end
+
+-- Does a building's anchor (SwingMath.findAnchor) take the line, or the air? A real one must stand `good` of the
+-- planned pivot's height over the hero: a low roof would only make a weak swing and break the chain.
+function SwingMath.takes(cfg: any, py: number, anchorY: number, pivotY: number): boolean
+	return anchorY - py >= (pivotY - py) * cfg.mobility.swing.good
+end
+
+-- The air line: the way from the hero up to the planned pivot (qx, qy, qz) must be open. Returns the anchor (the
+-- pivot itself, sky = true) and the line's length; under a roof, a bridge or a tunnel's ceiling nearer than that, the
+-- spot on it (a real hold, sky nil) with a shorter arc under it; nil when even that is under sky.least studs away.
 function SwingMath.skyAnchor(
 	cfg: any,
 	px: number,
 	py: number,
 	pz: number,
-	lx: number,
-	lz: number,
-	tx: number,
-	tz: number,
+	qx: number,
+	qy: number,
+	qz: number,
 	cast: Cast
-): Anchor?
-	local m = cfg.mobility.swing
-	local S = m.sky
-	if not S then
-		return nil
-	end
-	local dx, dz = lx, lz
-	local tl = len2(tx, tz)
-	if tl > m.aim.travelAt then
-		dx, dz = tx, tz
-	end
-	local dl = len2(dx, dz)
-	if dl < 1e-3 then
-		dx, dz, dl = 0, -1, 1
-	end
-	local ax, ay, az = px + dx / dl * S.ahead, py + S.up, pz + dz / dl * S.ahead
-	local rx, ry, rz = ax - px, ay - py, az - pz
-	local hx, hy, hz = cast(px, py, pz, rx, ry, rz)
+): (Anchor?, number)
+	local S = cfg.mobility.swing.sky
+	local rx, ry, rz = qx - px, qy - py, qz - pz
+	local len = len3(rx, ry, rz)
+	local hx, hy, hz, nx, ny, nz = cast(px, py, pz, rx, ry, rz)
 	if hx then
 		local gap = len3(hx - px, (hy :: number) - py, (hz :: number) - pz)
-		if gap < len3(rx, ry, rz) - S.minClear then
-			return nil
+		if gap < len - S.minClear then
+			if gap < S.least or (hy :: number) - py < cfg.mobility.swing.minAbove then
+				return nil, 0
+			end
+			return {
+				x = hx,
+				y = hy :: number,
+				z = hz :: number,
+				nx = nx,
+				ny = ny,
+				nz = nz,
+				edge = false,
+				score = -math.huge,
+			},
+				gap
 		end
 	end
-	return { x = ax, y = ay, z = az, nx = 0, ny = -1, nz = 0, edge = false, score = -math.huge, sky = true }
-end
-
--- The swing's numbers for a sky line: the same config with the swing's top speed, pump and release cap swapped
--- for the sky line's weaker ones (cached per config)
-local skyCache: { [any]: any } = setmetatable({}, { __mode = "k" }) :: any
-function SwingMath.skyConfig(cfg: any): any
-	local hit = skyCache[cfg]
-	if hit then
-		return hit
-	end
-	local S = cfg.mobility.swing.sky
-	if not S then
-		return cfg
-	end
-	local out = table.clone(cfg)
-	out.mobility = table.clone(cfg.mobility)
-	local sw = table.clone(cfg.mobility.swing)
-	sw.maxSpeed = math.min(sw.maxSpeed, S.maxSpeed)
-	sw.pump = math.min(sw.pump, S.pump)
-	sw.release = table.clone(sw.release)
-	sw.release.cap = math.min(sw.release.cap, S.release)
-	out.mobility.swing = sw
-	skyCache[cfg] = out
-	return out
+	return { x = qx, y = qy, z = qz, nx = 0, ny = -1, nz = 0, edge = false, score = -math.huge, sky = true },
+		len
 end
 
 -- The swing's pivot for a line to (ax, ay, az): the hero swings in the plane of its travel (dx, dz), under a
@@ -346,16 +384,19 @@ function SwingMath.step(
 	target: number,
 	sx: number,
 	sz: number,
-	dt: number
+	dt: number,
+	guide: boolean?,
+	surge: number?
 ): (number, number, number, number, number, number, number)
 	local m = cfg.mobility.swing
+	local most = m.maxSpeed + (surge or 0)
 	-- was the line slack coming in (then a catch this step keeps the fall's speed along the swing)
 	local d0 = len3(px - ax, py - ay, pz - az)
 	local wasSlack = d0 < len - m.catchSlack
 	if target < len then
 		len = math.max(target, len - m.reel * dt)
 	end
-	vy -= m.gravity * dt
+	vy -= m.gravity * (if guide and vy > 0 then m.rise else 1) * dt
 	-- the stick: its part along the flat travel pumps the swing, the rest steers sideways
 	local fl = len2(vx, vz)
 	if fl > 1 then
@@ -368,6 +409,33 @@ function SwingMath.step(
 	else
 		vx += sx * m.pump * dt
 		vz += sz * m.pump * dt
+	end
+	if guide then
+		-- the rework: the line pulls along the swing itself (drive), so a chain keeps its speed up the far side; and
+		-- coming in, it turns the hero onto the arc keeping its speed (no slack free fall, no jerk as it catches)
+		local sp = len3(vx, vy, vz)
+		if sp > 1 and sp < most then
+			local fwd = if fl > 1 then (sx * vx + sz * vz) / math.max(len2(vx, vz), 1e-3) else 0
+			local k = math.min(m.drive * math.clamp(0.4 + fwd * 0.6, 0, 1) * dt, most - sp) / sp
+			vx, vy, vz = vx * (1 + k), vy * (1 + k), vz * (1 + k)
+			sp *= 1 + k
+		end
+		if d0 > 1e-3 then
+			local ux, uy, uz = (px - ax) / d0, (py - ay) / d0, (pz - az) / d0
+			local out = vx * ux + vy * uy + vz * uz
+			if out < 0 then
+				local off = out * (1 - math.exp(-m.guide * dt))
+				vx, vy, vz = vx - ux * off, vy - uy * off, vz - uz * off
+				local now = len3(vx, vy, vz)
+				if now > 1e-3 then
+					local k = sp / now
+					vx, vy, vz = vx * k, vy * k, vz * k
+				end
+			end
+			if d0 < len then
+				len = math.max(d0, m.minLen) -- the slack is reeled in as it comes
+			end
+		end
 	end
 	local nx, ny, nz = px + vx * dt, py + vy * dt, pz + vz * dt
 	local dx, dy, dz = nx - ax, ny - ay, nz - az
@@ -390,8 +458,8 @@ function SwingMath.step(
 		end
 	end
 	local sp = len3(vx, vy, vz)
-	if sp > m.maxSpeed then
-		local k = m.maxSpeed / sp
+	if sp > most then
+		local k = most / sp
 		vx, vy, vz = vx * k, vy * k, vz * k
 	end
 	return nx, ny, nz, vx, vy, vz, len
@@ -418,37 +486,107 @@ function SwingMath.phase(
 	return if vy > 0 then p else -p
 end
 
--- Whether the swing ends on its own: swung up near the anchor's height
-function SwingMath.atTop(cfg: any, py: number, ay: number, vy: number): boolean
-	return vy > 0 and py > ay - cfg.mobility.swing.topGap
+-- Whether the swing ends on its own: swung up near the anchor's height (or, with its arc's phase, past the last good
+-- moment to let go: the line lets go by itself before the hero stalls straight up)
+function SwingMath.atTop(cfg: any, py: number, ay: number, vy: number, phase: number?): boolean
+	local m = cfg.mobility.swing
+	return vy > 0 and (py > ay - m.topGap or (phase ~= nil and phase > m.release.sweet[2]))
 end
 
--- Letting go: the swing's speed kept, a push along the flat travel and a lift; on the rising half (phase in
--- release.sweet) the bigger boost and lift. Never more than release.cap in all. Returns the velocity and
--- whether it was a sweet release (the bigger whoosh).
+-- How good letting go is at this phase: 3 perfect, 2 good, 1 any other (the index of release.boost, .up and
+-- travel.chain)
+function SwingMath.grade(cfg: any, phase: number): number
+	local r = cfg.mobility.swing.release
+	if phase >= r.perfect[1] and phase <= r.perfect[2] then
+		return 3
+	elseif phase >= r.sweet[1] and phase <= r.sweet[2] then
+		return 2
+	end
+	return 1
+end
+
+-- The pitch (degrees up) a release throws the hero at: the look picks it (down the street, or up the towers)
+-- natural: the pitch the swing itself was going (a late release goes up more than along, an early one stays low; a
+-- well timed one goes nearly where the player looks); high: SwingMath.highness (flatter, up over everything)
+function SwingMath.launchPitch(
+	cfg: any,
+	lookY: number,
+	grade: number,
+	natural: number?,
+	high: number?
+): number
+	local p = cfg.mobility.swing.release.pitch
+	local deg
+	if lookY <= 0 then
+		deg = p.level + (p.low - p.level) * math.clamp(lookY / p.lookLow, 0, 1)
+	else
+		deg = p.level + (p.high - p.level) * math.clamp(lookY / p.lookHigh, 0, 1)
+	end
+	deg += (p.settle - deg) * (high or 0)
+	if grade <= 1 then
+		deg = math.min(deg, p.poor)
+	end
+	return deg + ((natural or deg) - deg) * p.natural[grade] * (1 - (high or 0))
+end
+
+-- Letting go: the swing's speed (a little more for a well timed one) thrown on along the way at the look's pitch,
+-- plus the launch up. Never more than release.cap in all. Returns the velocity, whether it was a sweet release (the
+-- bigger whoosh) and its grade (1 any, 2 good, 3 perfect). (nate 2026-12-25: a timed one goes well above the
+-- rooftops, a badly timed one still gives some height.)
 function SwingMath.release(
 	cfg: any,
 	vx: number,
 	vy: number,
 	vz: number,
-	phase: number
-): (number, number, number, boolean)
+	phase: number,
+	lookY: number?,
+	high: number?
+): (number, number, number, boolean, number)
 	local r = cfg.mobility.swing.release
-	local sweet = phase >= r.sweet[1] and phase <= r.sweet[2]
-	local boost = if sweet then r.boost else r.early
-	local up = if sweet then r.up else r.earlyUp
-	vx, vy, vz = vx * boost, math.max(vy * boost, 0) + up + math.min(vy, 0) * 0.5, vz * boost
+	local grade = SwingMath.grade(cfg, phase)
+	local speed = len3(vx, vy, vz) * r.boost[grade]
 	local fl = len2(vx, vz)
-	if fl > 1e-3 then
-		vx += vx / fl * r.forward
-		vz += vz / fl * r.forward
+	local natural = math.deg(math.atan2(vy, fl))
+	local pitch = math.rad(SwingMath.launchPitch(cfg, lookY or 0, grade, natural, high))
+	local up = r.up[grade] * r.lift * (1 - r.pitch.quiet * (high or 0))
+	if fl < 1e-3 then
+		return 0, math.min(math.max(vy, 0) * r.boost[grade] + up, r.cap), 0, grade >= 2, grade
 	end
+	local flat = speed * math.cos(pitch) + r.forward
+	local y = speed * math.sin(pitch) + up
+	vx, vy, vz = vx / fl * flat, y, vz / fl * flat
 	local total = len3(vx, vy, vz)
 	if total > r.cap then
 		local k = r.cap / total
 		vx, vy, vz = vx * k, vy * k, vz * k
 	end
-	return vx, vy, vz, sweet
+	return vx, vy, vz, grade >= 2, grade
+end
+
+-- The line pull mid-swing (Boost): along the swing's own way, or up when the look is past yank.look. Returns the
+-- velocity (never over the swing's top speed plus what the pull adds) and the surge it leaves on top.
+function SwingMath.yank(
+	cfg: any,
+	vx: number,
+	vy: number,
+	vz: number,
+	lookY: number
+): (number, number, number, number)
+	local Y = cfg.mobility.swing.yank
+	local cap = cfg.mobility.swing.cap
+	local sp = len3(vx, vy, vz)
+	if lookY >= Y.look then
+		vy = math.max(vy, 0) + Y.up
+	elseif sp > 1e-3 then
+		local k = (sp + Y.speed) / sp
+		vx, vy, vz = vx * k, vy * k, vz * k
+	end
+	local total = len3(vx, vy, vz)
+	if total > cap then
+		local k = cap / total
+		vx, vy, vz = vx * k, vy * k, vz * k
+	end
+	return vx, vy, vz, Y.speed * Y.surge
 end
 
 -- A zip from (fx..fz) to (tx..tz): the arc's time and height (MoveController.arcTo), never faster than `zip`

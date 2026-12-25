@@ -11,7 +11,7 @@
 -- * Hits go through CombatService.moveHit (robots take the move's status; flagged heroes take it through PvP
 --   compression and the PvP knock caps); breaking goes through BuildingService, VehicleService, CraterService and
 --   ImpactService (inside the impact caps), never in a safe area, a story scene or a fast-travel flight.
--- * Moves faster than a pick's cap are granted distances (Blink, Slingshot, Ceiling Drop, Double Zip), like Dash
+-- * Moves faster than a pick's cap are granted distances (Blink, Slingshot, Ceiling Drop, Double Zip, Sky Hook), like Dash
 --   Strike. Every other speed sits inside the caps (tests/mobility_moves_test.luau runs them through MoveCheck).
 -- * MoveActFx tells every other device near enough to draw it (Controllers.MoveActClient).
 
@@ -373,6 +373,25 @@ ACTS.doubleZip = function(hero, num, at, dir)
 		return false
 	end
 	MoveGuard.grant(hero, d + 10)
+	show(hero, num, dir, at - dir)
+	return true
+end
+
+-- Swing R5: a line from the sky hauls the hero straight up (2026-12-25: every air line is full strength now)
+ACTS.skyHook = function(hero, num, at, dir)
+	local m = MOVES.skyHook
+	local up = at.Y - dir.Y
+	local side = Vector3.new(at.X - dir.X, 0, at.Z - dir.Z).Magnitude
+	if
+		not near(hero, dir, 12)
+		or side > 2
+		or up < 0
+		or up > m.up + 4
+		or not take(hero, "skyHook", m.cooldown)
+	then
+		return false
+	end
+	MoveGuard.grant(hero, up + 10)
 	show(hero, num, dir, at - dir)
 	return true
 end

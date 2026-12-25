@@ -194,7 +194,7 @@ function DuelMoves.kit(Config: any, pick: string, look: string?, flies: boolean?
 		k.popOut = W.zipPop.forward
 		k.sag = row.sag
 		k.skyUp = W.sky.up
-		k.skySpeed = W.sky.maxSpeed * pace
+		k.skySpeed = W.maxSpeed * pace -- (2026-12-25) a line in the air swings as strong as one off a roof
 	end
 	byCfg[key] = k
 	return k

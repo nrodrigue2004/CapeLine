@@ -94,6 +94,8 @@ export type Hero = {
 	weaponMastery: number, -- its Mastery points
 	channel: any?, -- Freeze Beam or Thousand Cuts running
 	lastCast: number,
+	travelCast: number?, -- lastCast, when that cast was a travel power (MoveGuard: no fight in it, 2026-12-25)
+	paceUntil: number?, -- a trial or a race keeps the control speeds until then (MoveGuard.holdPace, 2026-12-25)
 	loudAt: number?, -- (polish pass 35) a mobility move's or perk burst's hit (StealthService: loud, breaks the cloak)
 	health: number,
 	maxHealth: number,

@@ -138,6 +138,7 @@ export type FlightInput = {
 	boost: boolean,
 	omni: boolean?, -- omnidirectional flight (Config.Move.omni)
 	forward: number?, -- the stick's direction dotted with the camera's look (1 = straight ahead)
+	surge: number?, -- studs/s on top of the boost (a dive's: Shared.Momentum)
 }
 
 -- Returns the new velocity and whether boost is actually on (stamina allowing).
@@ -154,7 +155,8 @@ function MoveMath.flightStep(
 	local fl = cfg.flight
 	local wishLen = len3(input.wishX, input.wishY, input.wishZ)
 	local boosting = input.boost and stamina > 0 and wishLen > 0.1
-	local topSpeed = if boosting then fl.boost else fl.cruise
+	local most = fl.boost + (input.surge or 0)
+	local topSpeed = if boosting then most else fl.cruise
 	local accel = if boosting then fl.boostAccel else fl.accel
 
 	-- target velocity
@@ -224,8 +226,8 @@ function MoveMath.flightStep(
 
 	-- never above boost speed in total
 	local total = len3(vx, vy, vz)
-	if total > fl.boost then
-		local k = fl.boost / total
+	if total > most then
+		local k = most / total
 		vx, vy, vz = vx * k, vy * k, vz * k
 	end
 	return vx, vy, vz, boosting
@@ -563,6 +565,78 @@ function MoveMath.superLeapLaunch(
 		vx, vz = vx + rx * k, vz + rz * k
 	end
 	return vx, vy, vz
+end
+
+-- A Leaping bound (the mobility rework, 2026-12-25; Config.Move.mobility.leap.travel): straight from a landing into
+-- the next full leap, no crouch. The flat speed it landed with is kept when it is faster than the leap's own, turned
+-- to the stick (no stick: straight on); cfg is the travel copy (Shared.Momentum), so each one flies faster and higher
+function MoveMath.leapBound(
+	cfg: any,
+	vx: number,
+	vz: number,
+	wishX: number,
+	wishZ: number
+): (number, number, number)
+	local dx, dz = wishX, wishZ
+	if len2(dx, dz) < 0.3 then
+		dx, dz = vx, vz
+	end
+	local l = len2(dx, dz)
+	if l < 1e-3 then
+		return MoveMath.superLeapLaunch(cfg, 0, 0, 1)
+	end
+	dx, dz = dx / l, dz / l
+	local lx, ly, lz = MoveMath.superLeapLaunch(cfg, dx, dz, 1, dx * cfg.caps.run, dz * cfg.caps.run)
+	local own = len2(lx, lz)
+	-- (never faster than the travel's own top: a bound off a ram or a throw does not stack)
+	local flat = math.max(own, math.min(len2(vx, vz), cfg.mobility.leap.travel.top))
+	return dx * flat, ly, dz * flat
+end
+
+-- The Acrobat's spring (the mobility rework, 2026-12-25; Config.Move.mobility.acrobat.travel): a low fast bound off
+-- the ground keeping the run's speed, turned to the stick
+function MoveMath.acroSpring(
+	cfg: any,
+	vx: number,
+	vz: number,
+	wishX: number,
+	wishZ: number,
+	run: number
+): (number, number, number)
+	local T = cfg.mobility.acrobat.travel
+	local dx, dz = wishX, wishZ
+	if len2(dx, dz) < 0.3 then
+		dx, dz = vx, vz
+	end
+	local l = len2(dx, dz)
+	if l < 1e-3 then
+		return 0, T.spring, 0
+	end
+	local flat = math.min(math.max(len2(vx, vz), run), T.top)
+	return dx / l * flat, T.spring, dz / l * flat
+end
+
+-- An Acrobat's air jump: `airKeep` of the flat speed and jumpForward along the stick, never built past what its
+-- cap leaves beside the jump's own lift (a chain of them ran over the server's cap)
+function MoveMath.acroJump(
+	cfg: any,
+	vx: number,
+	vz: number,
+	wishX: number,
+	wishZ: number
+): (number, number, number)
+	local a = cfg.mobility.acrobat
+	local keep = a.airKeep or 0.5
+	local nx, nz = vx * keep + wishX * a.jumpForward, vz * keep + wishZ * a.jumpForward
+	local most = math.max(math.sqrt(math.max(0, (a.cap * 1.1) ^ 2 - a.jump * a.jump)), a.jumpForward)
+	if a.cap > a.travel.top then
+		most = math.min(most, a.travel.top)
+	end
+	local flat = len2(nx, nz)
+	if flat > most then
+		nx, nz = nx / flat * most, nz / flat * most
+	end
+	return nx, a.jump, nz
 end
 
 -- The fastest Leaping launch: a full leap with a top-run carry along it (the server cap for Leaping heroes)

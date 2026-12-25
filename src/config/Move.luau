@@ -100,6 +100,42 @@ return {
 	-- of getting around. Each is tuned so crossing the 1,600-stud hub takes about 25 to 30 s. `cap` is the
 	-- server's speed cap (MoveMath.speedCap); `swim` the underwater speed. Level upgrades in `up`. (tune)
 	mobilityOrder = { "flight", "speed", "leap", "acrobat", "swing" },
+	-- Travel momentum (the mobility rework, nate 2026-12-25: "The mobility might need a rework too with this change",
+	-- "I think they could all be polished"; Shared.Momentum holds the rules): out of a fight, the longer a hero keeps
+	-- travelling the way its pick does, the faster it goes, from today's speeds up to its `travel.top` (the same about
+	-- 205 studs/s for every pick, so all five cross the city in about the same time: tests/overhaul_mobility_test.luau).
+	-- A fight (the server's own word, HeroService: hit or cast in the last `fight` s) eases it all back to the control
+	-- speeds above within about a second, so combat balance is untouched. The device moves with Momentum.config's copy
+	-- of this table; the server's caps (MoveGuard) open to the full copy out of a fight and close `guard.grace` s after
+	-- one starts, over `guard.fade` s, always behind the device, so an honest hero is never pulled back. (tune)
+	momentum = {
+		steps = 24, -- the speeds between control and travel come in this many small steps (cached config copies)
+		from = 24, -- moving slower than this is not travelling
+		ramp = 5, -- seconds of travelling to full speed (a pick's travel.rate scales it)
+		hold = 0.9, -- a landing, a turn, a jump between lines or a bump this short keeps all of it
+		fade = 1.6, -- then full speed bleeds off over this long: never a hard cut
+		fightFade = 0.9, -- a fight takes it all back in this long
+		fight = 3, -- seconds after the last hit taken or cast that count as a fight
+		pvpFight = 6, -- the same for a hero flagged for PvP (no outrunning a fight you are in)
+		guard = { grace = 1.4, fade = 1.3 },
+		-- extra speed on top of the travel speed that a trick earns (a flyer's dive, a yanked line, a slingshot): at most
+		-- `max`, bleeding off at `decay` studs/s a second
+		surge = { max = 45, decay = 7 },
+		-- the touch steering help (Shared.SteerHelp): fast on a phone with nobody turning the camera, a building close
+		-- ahead at a slant turns the view gently toward the open side (`rate` degrees a second at most); square on to a
+		-- wall (`square` of head-on) it leaves the hero alone: that is a smash, a climb or a wall run
+		steer = {
+			from = 55,
+			look = 0.9, -- seconds of travel it looks ahead
+			near = 40,
+			far = 190,
+			yaws = { 14, -14, 30, -30, 48, -48 },
+			rate = 80,
+			square = 0.93,
+			every = 0.08,
+			ease = 7,
+		},
+	},
 	-- Mobility training (side-content, 2026-11-19; nate: "I dont see any mobility upgrades"): 5 ranks for each pick
 	-- (each pick's `ranks` rows), trained in order from the POWERS screen's MOBILITY tab. Rank n opens at hero level
 	-- levels[n] and costs costs[n] Credits (earned in play; never sold for Robux, and no rank is in the shop). Ranks
@@ -415,11 +451,16 @@ return {
 		},
 		skyHook = {
 			name = "Sky Hook",
-			text = "A full-strength line from the sky in open areas, every 10 s",
-			how = "Hold {Fly} in the air with no buildings near", -- the input in words ({Leap} etc.: Config.Move.moveKeys per device)
-			-- when no building is in reach, the line hangs from the sky at full swing strength (not the weak sky
-			-- line), every `cooldown` s
+			text = "A line from the sky hauls you straight up over the towers, every 10 s",
+			how = "Look up and press {Fly} in the air", -- the input in words ({Leap} etc.: Config.Move.moveKeys per device)
+			-- (2026-12-25: every air line is full strength now, so the old "full line in the open" did nothing) looking up
+			-- past `look` as the line fires, it hauls the hero `up` studs straight up in `time` s (less under a roof;
+			-- never less than `least`), a server-granted move, every `cooldown` s
 			cooldown = 10,
+			look = 0.72,
+			up = 170,
+			least = 40,
+			time = 0.9,
 		},
 	},
 	mobility = {
@@ -428,6 +469,19 @@ return {
 			text = "Fly anywhere: cruise, boost, hover and dive",
 			swim = 50,
 			up = { boostLevel = 10, boost = 120, at = 10, text = "Faster boost (120 studs/s)" }, -- level 10: faster boost (inside the 125 flight cap)
+			-- its travel (Config.Move.momentum): `top` the boost at full momentum, `up` and `down` the climb and the dive,
+			-- `accel` the turn toward the stick. The long-distance trick is the dive: nose down past `dive.from` (share of
+			-- the speed going down) it gains `dive.gain` studs/s a second on top (momentum.surge) and keeps it pulling out.
+			travel = {
+				top = 205,
+				cap = 275,
+				rate = 1,
+				cruiseRate = 0.5, -- without Boost the momentum builds at this share (its top is today's boost)
+				up = 120,
+				down = 215,
+				accel = 380,
+				dive = { from = 0.25, gain = 75 },
+			},
 			-- training ranks (side-content, 2026-11-19; `ranks` below says when and what they cost): each row sets
 			-- numbers in this hero's own copy of Config.Move (Shared.MoveRanks), so the device's feel and the server's
 			-- speed caps (MoveMath.speedCap, MoveGuard) always move together
@@ -444,6 +498,7 @@ return {
 						{ "flight.boost", 128 },
 						{ "mobility.flight.up.boost", 128 },
 						{ "caps.flight", 135 },
+						{ "mobility.flight.travel.top", 210 },
 					},
 				},
 				{
@@ -465,6 +520,7 @@ return {
 						{ "flight.boost", 136 },
 						{ "mobility.flight.up.boost", 136 },
 						{ "caps.flight", 145 },
+						{ "mobility.flight.travel.top", 215 },
 						{ "stamina.boostDrain", 11 },
 					},
 				},
@@ -476,6 +532,8 @@ return {
 						{ "flight.boost", 148 },
 						{ "mobility.flight.up.boost", 148 },
 						{ "caps.flight", 158 },
+						{ "mobility.flight.travel.top", 225 },
+						{ "mobility.flight.travel.cap", 295 },
 						{ "stamina.boostDrain", 9 },
 					},
 				},
@@ -507,6 +565,10 @@ return {
 			smash = 45,
 			cap = 100,
 			swim = 60,
+			-- its travel (Config.Move.momentum): the sprint at full momentum. The long-distance trick: looking up at it (look Y
+			-- `lookUp`; looking ahead with Boost held still smashes through, nate's smash rule) or with no Boost, straight up a wall
+			-- (`wall` studs/s, no stamina) and off its top still running (`crest` up), and across water.
+			travel = { top = 205, cap = 275, rate = 1, accel = 85, wall = 165, crest = 46, lookUp = 0.28 },
 			up = {
 				trailLevel = 12,
 				trailSpeed = 70,
@@ -524,7 +586,11 @@ return {
 				{
 					name = "Fast Lane",
 					text = "Top speed 100 -> 108 studs/s",
-					set = { { "mobility.speed.sprint", 108 }, { "mobility.speed.cap", 108 } },
+					set = {
+						{ "mobility.speed.sprint", 108 },
+						{ "mobility.speed.cap", 108 },
+						{ "mobility.speed.travel.top", 210 },
+					},
 				},
 				{
 					name = "Wall Runner",
@@ -538,6 +604,7 @@ return {
 					set = {
 						{ "mobility.speed.sprint", 116 },
 						{ "mobility.speed.cap", 116 },
+						{ "mobility.speed.travel.top", 215 },
 						{ "mobility.speed.hop.up", 52 },
 					},
 				},
@@ -548,6 +615,8 @@ return {
 					set = {
 						{ "mobility.speed.sprint", 125 },
 						{ "mobility.speed.cap", 125 },
+						{ "mobility.speed.travel.top", 225 },
+						{ "mobility.speed.travel.cap", 295 },
 						{ "mobility.speed.wallDrain", 6 },
 					},
 				},
@@ -605,6 +674,10 @@ return {
 			-- fast (nate's playtest 2026-11-21: walls broke when he meant to grab them): without Boost held only a full
 			-- charged running leap (~98 into the face) smashes; holding Boost keeps the old 68
 			smash = { into = 68, fast = 95 },
+			-- its travel (Config.Move.momentum): bounding. Out of a fight, a landing with Boost held
+			-- goes straight into the next leap with no crouch, each one faster and higher (`grow` of the momentum a bound,
+			-- `apex` x the height at the top); on a phone holding MOVE starts the first one by itself after `auto` s
+			travel = { top = 205, cap = 285, rate = 0.55, grow = 0.16, apex = 1.2, climb = 84, auto = 0.4 },
 			ranks = {
 				{
 					name = "Spring Heels",
@@ -618,6 +691,7 @@ return {
 						{ "mobility.leap.charge", 0.18 },
 						{ "mobility.leap.cooldown", 0.35 },
 						{ "mobility.leap.climb.grip", 0.28 },
+						{ "mobility.leap.travel.top", 210 },
 					},
 				},
 				{
@@ -636,6 +710,7 @@ return {
 					set = {
 						{ "mobility.leap.apex", 115 },
 						{ "mobility.leap.range", 260 },
+						{ "mobility.leap.travel.top", 215 },
 						{ "mobility.leap.climb.bound", 54 },
 					},
 				},
@@ -646,6 +721,8 @@ return {
 					set = {
 						{ "mobility.leap.apex", 130 },
 						{ "mobility.leap.range", 300 },
+						{ "mobility.leap.travel.top", 225 },
+						{ "mobility.leap.travel.cap", 310 },
 						{ "mobility.leap.pound.radius", 15 },
 						{ "mobility.leap.up.poundRadius", 22 },
 					},
@@ -705,6 +782,23 @@ return {
 				text = "5 jumps in a row (4 in the air)",
 			}, -- level 5: 4 air jumps (rank 5's rankBonus: +1)
 			airKeep = 0.7, -- share of the flat speed an air jump keeps (was 0.5: chained jumps keep their run)
+			-- its travel (Config.Move.momentum): free running. Boost held builds the run to `ground` of the momentum; the
+			-- tricks (a spring off the ground, an air jump, a wall kick or run, a vault, a pole swing, a flip) each add
+			-- `trick` and open the rest for `chain` s, and none of them loses speed. `spring`: Leap (or, on a phone, MOVE
+			-- held) with Boost held bounds low and fast with no crouch.
+			travel = {
+				top = 205,
+				cap = 275,
+				rate = 1,
+				ground = 0.55,
+				trick = 0.12,
+				chain = 2.2,
+				spring = 50,
+				glide = 170,
+				scurry = 120,
+				accel = 150,
+				auto = 0.4,
+			},
 			ranks = {
 				{
 					name = "Spider Grip",
@@ -714,7 +808,11 @@ return {
 				{
 					name = "Spring Step",
 					text = "Higher, longer air jumps",
-					set = { { "mobility.acrobat.jump", 62 }, { "mobility.acrobat.jumpForward", 40 } },
+					set = {
+						{ "mobility.acrobat.jump", 62 },
+						{ "mobility.acrobat.jumpForward", 40 },
+						{ "mobility.acrobat.travel.top", 210 },
+					},
 				},
 				{
 					name = "Evasion",
@@ -735,6 +833,7 @@ return {
 						{ "mobility.acrobat.glideForward", 82 },
 						{ "mobility.acrobat.crawlBurst", 74 },
 						{ "mobility.acrobat.cap", 88 },
+						{ "mobility.acrobat.travel.top", 215 },
 					},
 				},
 				{
@@ -744,6 +843,8 @@ return {
 					set = {
 						{ "mobility.acrobat.up.rankBonus", 1 },
 						{ "mobility.acrobat.jump", 66 },
+						{ "mobility.acrobat.travel.top", 225 },
+						{ "mobility.acrobat.travel.cap", 295 },
 						{ "mobility.acrobat.flip.cooldown", 0.6 },
 					},
 				},
@@ -751,17 +852,46 @@ return {
 		},
 		swing = {
 			name = "Swing",
-			text = "Swing on lines from the buildings and zip to rooftops",
+			text = "Swing anywhere, faster every swing, and fling over the roofs",
 			-- Spider-Man swinging (nate's playtest 2026-11-19: "Swinging should feel like Spider-Man"; Shared.SwingMath):
 			-- hold Fly in the air to shoot a line at a real building face or roof corner ahead and above (the camera's
 			-- look, then its travel; never the sky), swing through the arc on the swing's own `gravity`, let go to
 			-- fling forward and up (a release on the rising half is the sweet one), hold Fly again to catch the next
 			-- line; Leap while swinging zips up the line and pops over the top (the point launch); Fly on the ground
 			-- zips to the spot aimed at. Every speed stays inside `cap` (the server's Swing cap)
+			-- The rework (nate 2026-12-25: "Swinging doesn't make you go high enough or fast enough", "the line needs to
+			-- grab the air sometimes"): the hero always swings under a pivot made for its speed and its aim
+			-- (`pivot`, SwingMath.plan), so a swing over a park is as strong as one between towers; the line is drawn
+			-- to a building when one stands high enough by the way (`good` of the pivot's height), else it grabs the
+			-- air. Each release adds to the chain (travel.chain by how well it was timed), the chain makes the swing
+			-- faster (Config.Move.momentum), and a timed release (`release.perfect`) throws the hero high.
 			range = 170, -- a line reaches this far
 			maxSpeed = 105, -- the swing's top speed (was 95)
 			gravity = 150, -- studs/s^2 on the rope: a snappier arc than the leap's floaty airGravity
+			rise = 0.55, -- share of it on the way up: heavy through the bottom, then it carries you up
 			pump = 30, -- studs/s^2 of push along the swing (the stick forward)
+			drive = 45, -- studs/s^2 along the swing's own way toward maxSpeed (the stick not pulled back)
+			guide = 7, -- per second an inward line turns the hero onto the arc, its speed kept (no slack, no jerk)
+			good = 0.5, -- a building's anchor this share of the pivot's height over the hero takes the line, else the air
+			-- the pivot: `up` over the hero and `ahead` along the way, from a swing at `slow` studs/s to one at `fast`;
+			-- looking up (look Y from lift.from to lift.full) puts it `lift.up` more overhead and `lift.ahead` nearer, so
+			-- the swing climbs; `low`: the dip it may always take, so a line fired off the street still swings
+			pivot = {
+				up = { 50, 112 },
+				ahead = { 40, 92 },
+				slow = 40,
+				fast = 210,
+				low = 2.5,
+				lift = { from = 0.25, full = 0.65, up = 0.35, ahead = 0.4 },
+				-- not looking up, the swings settle at a height: from `from` to `full` studs over what is under the hero
+				-- the pivot comes `down` lower and `out` farther, the launches flatten (release.pitch.settle, quiet) and a
+				-- held button waits until the hero falls at `fall` studs/s before the next line
+				settle = { from = 60, full = 170, down = 0.5, out = 0.2, fall = 70 },
+			},
+			-- the line pull (Boost mid-swing: Shift, LT, or on a phone a quick flick of the MOVE thumb): a hard pull for
+			-- `speed` studs/s along the swing, or aimed up past `look` for `up` studs/s of height; it costs `stamina`
+			-- and may go again after `cooldown` s; `surge` of it stays on top of the swing's own top speed for a while
+			yank = { speed = 26, up = 40, look = 0.38, stamina = 12, cooldown = 1.2, surge = 0.35 },
 			steer = 40, -- studs/s^2 of sideways air control (the stick across the swing)
 			reel = 40, -- studs/s the rope shortens toward its target (off the street)
 			taut = 0.97, -- share of the gap the rope starts at (taut at once)
@@ -794,30 +924,61 @@ return {
 			edge = { probe = 30, steps = 4, out = 1.5, below = 0.5 },
 			-- swing anywhere (nate's playtest 2026-11-19 20:42Z: "if you aren't in the city its pretty useless"):
 			-- when the main fan finds nothing, a wider, lower fan (`wide`) catches trees, poles, rocks, cliffs and big
-			-- props nearer by; with nothing at all in reach a shorter, weaker `sky` line hangs from the air ahead and
-			-- above (only when the way up to it is open), so a line always fires. The city's buildings stay best:
-			-- the sky line's swing tops out at sky.maxSpeed and pumps at sky.pump.
+			-- props nearer by; with nothing good in reach the line grabs the air at the swing's own pivot (only when the
+			-- way up to it is open: never through a roof), at full strength (nate 2026-12-25; it was a weaker line with its
+			-- own top speed). sky.up and sky.ahead: the rivals' air lines (Shared.DuelMoves)
 			wide = {
 				lifts = { 0.15, 0.3, 0.6 },
 				yaws = { 0, 30, -30, 60, -60, 90, -90 },
 				near = 10,
 				minAbove = 3,
 			},
-			sky = { up = 34, ahead = 40, maxSpeed = 78, pump = 18, release = 92, minClear = 6 },
+			sky = { up = 34, ahead = 40, minClear = 6, least = 16 }, -- least: a way up shorter than this holds no line
 			minAbove = 4,
 			minLen = 12,
 			clearance = 6,
 			groundPop = 25,
-			-- letting go: speed x boost (early x early) plus up (earlyUp) and `forward` along the travel; sweet: the
-			-- phase (SwingMath.phase) window of the rising half; at most cap
+			-- letting go (SwingMath.release): three grades by the arc's phase (SwingMath.phase): a perfect one (the
+			-- `perfect` window: the line turns gold, ticks and buzzes), a good one (`sweet`) and any other. Each keeps
+			-- `boost` x the speed, thrown at a pitch the look picks (`pitch`: looking down `low` degrees, ahead `level`,
+			-- up `high`; a badly timed one at most `poor`), plus `up` studs/s of launch (times `lift`, which grows with
+			-- the travel momentum) and `forward` along the way; at most `cap` in all. { any, good, perfect }
 			release = {
-				up = 18,
-				boost = 1.12,
-				early = 1,
-				earlyUp = 6,
+				boost = { 0.94, 1.05, 1.12 },
+				up = { 30, 52, 80 },
+				lift = 0.6,
 				forward = 8,
-				sweet = { 0.25, 1 },
-				cap = 115,
+				sweet = { 0.22, 0.92 },
+				perfect = { 0.4, 0.72 },
+				pitch = {
+					low = 12,
+					level = 26,
+					high = 76,
+					poor = 24,
+					lookLow = -0.35,
+					lookHigh = 0.8,
+					settle = 6,
+					quiet = 0.85,
+					natural = { 0.45, 0.22, 0.1 },
+				},
+				cap = 125,
+			},
+			-- its travel (Config.Move.momentum): the swing's numbers at a full chain. `chain`: what a release adds to
+			-- the momentum { any, good, perfect }. The long-distance trick is the slingshot: Leap mid-swing on a line to
+			-- a building's roof edge zips up it and shoots off the top at speed (`pop`, `sling` studs/s of surge).
+			travel = {
+				top = 206,
+				cap = 285,
+				rate = 0.3,
+				chain = { 0.1, 0.24, 0.36 },
+				release = 270,
+				drive = 170,
+				steer = 95,
+				reel = 150,
+				zip = 215,
+				pop = { up = 95, forward = 185 },
+				sling = 24,
+				yank = { speed = 46, up = 80 },
 			},
 			-- the feel on this device (scaled by Camera motion; wind lines by quality): FOV widens by `fov` and the
 			-- camera pulls back `pull` studs at top speed; wind lines past `lines` of maxSpeed; the line shoots out
@@ -837,8 +998,19 @@ return {
 				texLength = 3,
 				others = { low = 3, medium = 6, high = 8 }, -- other heroes' lines drawn at once, by quality preset
 				othersRange = 350,
+				-- the rework's cues: the line's colour inside the perfect window, the camera (pulled back up to `travel`
+				-- studs at a full chain, `skim` nearer when the bottom of the arc passes under `skimAt` studs over
+				-- something, rolled up to `tilt` radians into a sideways swing), the ring where a line grabs the air
+				perfectColor = { 255, 205, 70 },
+				perfectWidth = 1.9,
+				travel = 13,
+				skim = 7,
+				skimAt = 16,
+				tilt = 0.16,
+				airRing = { 1, 7, 0.35 },
 			},
-			cap = 120,
+			-- (2026-12-25) 120 -> 130 with the release's 115 -> 125: the flight's own 125 cap, in a fight too
+			cap = 130,
 			swim = 45,
 			up = { rangeLevel = 10, range = 220, at = 10, text = "Longer lines (220 studs)" },
 			ranks = {
@@ -850,7 +1022,12 @@ return {
 				{
 					name = "Strong Arms",
 					text = "Pump harder, reel in faster",
-					set = { { "mobility.swing.pump", 40 }, { "mobility.swing.reel", 52 } },
+					set = {
+						{ "mobility.swing.pump", 40 },
+						{ "mobility.swing.reel", 52 },
+						{ "mobility.swing.drive", 58 },
+						{ "mobility.swing.travel.top", 211 },
+					},
 				},
 				{
 					name = "Momentum",
@@ -858,8 +1035,8 @@ return {
 					text = "Swing 105 -> 114 studs/s",
 					set = {
 						{ "mobility.swing.maxSpeed", 114 },
-						{ "mobility.swing.release.cap", 124 },
-						{ "mobility.swing.cap", 130 },
+						{ "mobility.swing.release.cap", 131 },
+						{ "mobility.swing.cap", 138 },
 					},
 				},
 				{
@@ -868,7 +1045,8 @@ return {
 					set = {
 						{ "mobility.swing.zip", 135 },
 						{ "mobility.swing.zipPop.up", 48 },
-						{ "mobility.swing.cap", 138 },
+						{ "mobility.swing.cap", 143 },
+						{ "mobility.swing.travel.top", 216 },
 					},
 				},
 				{
@@ -877,10 +1055,12 @@ return {
 					text = "Swing 124 studs/s, lines reach 270",
 					set = {
 						{ "mobility.swing.maxSpeed", 124 },
-						{ "mobility.swing.release.cap", 134 },
+						{ "mobility.swing.release.cap", 138 },
 						{ "mobility.swing.range", 215 },
 						{ "mobility.swing.up.range", 270 },
-						{ "mobility.swing.cap", 145 },
+						{ "mobility.swing.cap", 148 },
+						{ "mobility.swing.travel.top", 226 },
+						{ "mobility.swing.travel.cap", 300 },
 					},
 				},
 			},
@@ -996,6 +1176,7 @@ return {
 			drop = 9,
 			clear = 1.6,
 			time = 0.34,
+			least = 0.1, -- (2026-12-25) a vault at travel speed takes no less than this
 			exit = 18,
 			cooldown = 0.5,
 		},

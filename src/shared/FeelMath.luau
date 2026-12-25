@@ -174,9 +174,20 @@ function FeelMath.vaultKind(cfg: any, footY: number, topY: number, beyondY: numb
 end
 
 -- The vault's arc: its height above the start (clear over the top) and its time, and the speed it leaves at
-function FeelMath.vaultArc(cfg: any, footY: number, topY: number, speed: number): (number, number, number)
+-- dist: the studs across (2026-12-25: at travel speed the vault passes as fast as the run, so it never stops it)
+function FeelMath.vaultArc(
+	cfg: any,
+	footY: number,
+	topY: number,
+	speed: number,
+	dist: number?
+): (number, number, number)
 	local V = cfg.feel.vault
-	return topY - footY + V.clear, V.time, math.max(speed, V.exit)
+	local time = V.time
+	if dist then
+		time = math.clamp(dist / math.max(speed, 1) * 1.5, V.least, V.time)
+	end
+	return topY - footY + V.clear, time, math.max(speed, V.exit)
 end
 
 ---------------------------------------------------------------------------
