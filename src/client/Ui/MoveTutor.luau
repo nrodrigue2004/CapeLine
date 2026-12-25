@@ -7,6 +7,8 @@
 -- * Using a move: its name stamped big (JuiceFx.stamp) the first `named` times a session, so a move that fires
 --   by itself (a dive, a hard stop, a landing) is never a mystery.
 -- * Once a session, `remind` s after joining, a move this hero has but has not used yet gets the card again.
+-- * (the mobility rework, 2026-12-25) once a session, a player who has not found their pick's travel speed yet gets a
+--   card with how it goes fast on this device (travelHow: Config.Move.mobility.<pick>.travel.how, .phone).
 -- Reads MoveController.Acted (the device's own moves); changes nothing in how they work.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -23,6 +25,7 @@ local Popups = require(script.Parent.Popups)
 local State = require(script.Parent.Parent.State)
 local InputController = require(script.Parent.Parent.Controllers.InputController)
 local MoveController = require(script.Parent.Parent.Controllers.MoveController)
+local TravelSpeed = require(script.Parent.Parent.Controllers.TravelSpeed)
 local JuiceFx = require(script.Parent.Parent.Fx.JuiceFx)
 
 local MoveTutor = {}
@@ -179,7 +182,64 @@ function MoveTutor.sync()
 	end
 end
 
+-- (the mobility rework, 2026-12-25) how the hero's pick goes fast on this device
+function MoveTutor.travelHow(pick: string): string?
+	local m = Config.Move.mobility[pick]
+	local t = m and m.travel
+	if not t or not t.how then
+		return nil
+	end
+	local dev = InputController.device
+	local words = if dev == "touch" then t.phone or t.how else t.how
+	local keys = InputController.moveKeys(dev)
+		or Config.Move.moveKeys[if dev == "touch" or dev == "gamepad" then dev else "mouse"]
+	return (string.gsub(words, "{(%a+)}", function(k)
+		return keys[k] or k
+	end))
+end
+
+function MoveTutor.showTravel()
+	local pick = State.hero.mobility or "flight"
+	local how = MoveTutor.travelHow(pick)
+	if not how then
+		return
+	end
+	if not card then
+		buildCard()
+	end
+	Popups.show("moveNew", function()
+		if not (card and cardTag and cardTitle and cardBody and cardHow) then
+			return
+		end
+		cardTag.Text = T.tagTravel
+		cardTitle.Text = string.upper(Config.Move.mobility[pick].name)
+		cardBody.Text = "Keep moving and you get faster, until a fight."
+		cardHow.Text = how
+		cardHow.Visible = true
+		card.Visible = true
+	end, function()
+		return card ~= nil and card.Visible
+	end, function()
+		if card then
+			card.Visible = false
+		end
+	end, "travel")
+end
+
+local fastest, travelTold = 0, false
+local function travelTick()
+	fastest = math.max(fastest, TravelSpeed.k)
+	if travelTold or fastest >= T.travelK then
+		return
+	end
+	if os.clock() - startedAt >= T.travel and not TravelSpeed.fighting() and State.hero.mobility then
+		travelTold = true
+		MoveTutor.showTravel()
+	end
+end
+
 local function tick()
+	travelTick()
 	if reminded or os.clock() - startedAt < T.remind then
 		return
 	end

@@ -304,6 +304,11 @@ local Audio = {
 		swingShoot = s("swoosh.wav", 0.4, 2.1, { range = 90, vary = 0.1 }),
 		swingRelease = s("swoosh.wav", 0.6, 0.9, { range = 110, vary = 0.06 }),
 		swingMiss = s("clickfast.wav", 0.35, 0.7),
+		-- (the mobility rework, 2026-12-25) the tick as a perfect release opens, a perfect release's own crack on top of
+		-- the whoosh, the mid-swing line pull
+		swingReady = s("clickfast.wav", 0.4, 1.5),
+		swingPerfect = s("action_jump_land.mp3", 0.45, 1.7, { range = 110 }),
+		swingPull = s("swoosh.wav", 0.6, 1.6, { range = 110, vary = 0.06 }),
 		boardReward = s("electronicpingshort.wav", 0.8, 1.3), -- WP2: a weekly board title
 		dailyClaim = s("electronicpingshort.wav", 0.8, 1.6),
 		dailyQuest = s("electronicpingshort.wav", 0.7, 1.15),
@@ -1192,6 +1197,8 @@ local Audio = {
 	},
 
 	haptics = {
+		swingReady = 0.25, -- the perfect window (the mobility rework, 2026-12-25)
+		swingPerfect = 0.45,
 		takedown = 0.55,
 		rageFull = 0.45,
 		land = 0.35,

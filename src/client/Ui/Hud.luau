@@ -1129,6 +1129,7 @@ local mirror = 1 -- -1 while left-handed
 -- have not yet flown with a double-tap this session
 local moveTip: TextLabel
 local flewByTap = false
+local heldMove = false -- MOVE has been held once this session (the tip has done its job)
 -- (gaps152, nate: "remember the weapons has a set of powers too") with the weapon out the wheel holds its moves,
 -- and the button says so
 local picked: string? = nil
@@ -1302,15 +1303,37 @@ pressHooks.Leap = function(input: InputObject): boolean
 	end
 	task.delay(PM.holdAfter, function()
 		if moveTouch == input and moveAt == now and not moveHeld then
-			moveHeld = if MoveController.labels().boost ~= nil then "Boost" else "Leap"
-			InputController.set(moveHeld, true)
+			-- (the mobility rework, 2026-12-25) MOVE held is the one button to go fast: the pick's own way (a swinger
+			-- swings: let go to release), and its drag turns the camera like every other held travel button
+			local hold = MoveController.travelHold()
+			heldMove = true
+			moveHeld = hold
+			InputController.set(hold, true)
+			InputController.holdTouch(input, hold, true)
 		end
 	end)
 	return true
 end
 
 local UIS = game:GetService("UserInputService")
+-- a quick flick of the thumb holding a swing pulls the line (up: height; sideways: speed; down: zips up the line)
+local flickFrom, flickAt = Vector2.zero, 0
 UIS.TouchMoved:Connect(function(input: InputObject)
+	if input == moveTouch and moveHeld == "Fly" then
+		local p = Vector2.new(input.Position.X, input.Position.Y)
+		local now = os.clock()
+		if now - flickAt > PM.flick.time then
+			flickFrom, flickAt = p, now
+		elseif now >= flickAt and (p - flickFrom).Magnitude >= PM.flick.px then
+			local d = p - flickFrom
+			flickFrom, flickAt = p, now + PM.flick.gap
+			if d.Y > math.abs(d.X) then
+				tap("Leap") -- down: up the line itself (the zip, and the slingshot off a roof edge)
+			else
+				MoveController.pullLine(-d.Y > math.abs(d.X))
+			end
+		end
+	end
 	if input == powerTouch and wheelOpen then
 		markPicked(powerUnder(Vector2.new(input.Position.X, input.Position.Y)))
 	end
@@ -1929,7 +1952,16 @@ function Hud.init()
 			layout()
 		end
 		if moveTip then
-			moveTip.Visible = merged and not flewByTap and labels.fly == "FLY"
+			-- (2026-12-25) or, for a pick with a hold of its own, that hold until it has been used once
+			local pick = State.hero.mobility or "flight"
+			local tip = PM.tips[pick]
+			local flies = labels.fly == "FLY"
+			moveTip.Visible = merged
+				and ((flies and not flewByTap) or (not flies and tip ~= nil and not heldMove))
+			local words = if flies or not tip then PM.tip else tip
+			if moveTip.Text ~= words then
+				moveTip.Text = words
+			end
 			moveTip:SetAttribute("BareOff", if merged then nil else true) -- (tests: off unless the 4 buttons are on)
 		end
 		applyFocus()

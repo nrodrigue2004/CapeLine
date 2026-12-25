@@ -466,7 +466,7 @@ return {
 	mobility = {
 		flight = {
 			name = "Flight",
-			text = "Fly anywhere: cruise, boost, hover and dive",
+			text = "Fly anywhere, faster the longer you fly, and dive for more",
 			swim = 50,
 			up = { boostLevel = 10, boost = 120, at = 10, text = "Faster boost (120 studs/s)" }, -- level 10: faster boost (inside the 125 flight cap)
 			-- its travel (Config.Move.momentum): `top` the boost at full momentum, `up` and `down` the climb and the dive,
@@ -476,6 +476,8 @@ return {
 				top = 205,
 				cap = 275,
 				rate = 1,
+				how = "Hold {Boost} and keep flying. Dive for extra speed and keep it as you pull out.",
+				phone = "Hold MOVE and keep flying. Dive for extra speed and keep it as you pull out.",
 				cruiseRate = 0.5, -- without Boost the momentum builds at this share (its top is today's boost)
 				up = 120,
 				down = 215,
@@ -541,7 +543,7 @@ return {
 		},
 		speed = {
 			name = "Super-speed",
-			text = "Run at 100 studs/s, up walls and across water",
+			text = "Run faster and faster, up walls and across water",
 			sprint = 100, -- top speed (hold Boost)
 			accel = 70, -- studs/s^2 to top speed
 			turnRate = 220, -- degrees per second at speed
@@ -568,7 +570,17 @@ return {
 			-- its travel (Config.Move.momentum): the sprint at full momentum. The long-distance trick: looking up at it (look Y
 			-- `lookUp`; looking ahead with Boost held still smashes through, nate's smash rule) or with no Boost, straight up a wall
 			-- (`wall` studs/s, no stamina) and off its top still running (`crest` up), and across water.
-			travel = { top = 205, cap = 275, rate = 1, accel = 85, wall = 165, crest = 46, lookUp = 0.28 },
+			travel = {
+				top = 205,
+				cap = 275,
+				rate = 1,
+				accel = 85,
+				wall = 165,
+				crest = 46,
+				lookUp = 0.28,
+				how = "Hold {Boost} and keep running. Look up at a wall to run straight up it, over water too.",
+				phone = "Hold MOVE and keep running. Look up at a wall to run straight up it, over water too.",
+			},
 			up = {
 				trailLevel = 12,
 				trailSpeed = 70,
@@ -624,7 +636,7 @@ return {
 		},
 		leap = {
 			name = "Leaping",
-			text = "Huge charged leaps, wall bounces and a ground pound",
+			text = "Huge leaps that grow as you bound, and a ground pound",
 			-- nate's playtest 2026-11-19 ("Leap could be a bit better"): a shorter crouch, a bigger tap leap, the
 			-- run's speed carried into the leap, a firmer air steer, bigger bounces that keep their speed along the
 			-- wall, and a pound from lower down
@@ -677,7 +689,17 @@ return {
 			-- its travel (Config.Move.momentum): bounding. Out of a fight, a landing with Boost held
 			-- goes straight into the next leap with no crouch, each one faster and higher (`grow` of the momentum a bound,
 			-- `apex` x the height at the top); on a phone holding MOVE starts the first one by itself after `auto` s
-			travel = { top = 205, cap = 285, rate = 0.55, grow = 0.16, apex = 1.2, climb = 84, auto = 0.4 },
+			travel = {
+				top = 205,
+				cap = 285,
+				rate = 0.55,
+				grow = 0.16,
+				apex = 1.2,
+				climb = 84,
+				auto = 0.4,
+				how = "Hold {Boost} and press {Leap}: every landing bounds straight on, farther each time.",
+				phone = "Hold MOVE: every landing bounds straight on, farther each time.",
+			},
 			ranks = {
 				{
 					name = "Spring Heels",
@@ -735,7 +757,7 @@ return {
 			-- just seems so much worse than everything else"; "should we add wall crawling?"): crawl on any wall or
 			-- ceiling, flips that dodge attacks, the best air control and the fastest climb, on top of the double and
 			-- triple jump, the glide and the wall runs
-			text = "Crawl walls, triple jump, sprint, flip hits",
+			text = "Free run: springs, triple jumps, wall crawls and flips",
 			jump = 55, -- each air jump's upward speed
 			jumpForward = 35,
 			-- air jumps by hero level (nate 2026-11-23: "i thought i get 5 jumps at level 5 but im not"; MoveMath.airJumps):
@@ -790,6 +812,8 @@ return {
 				top = 205,
 				cap = 275,
 				rate = 1,
+				how = "Hold {Boost} and keep doing tricks: {Leap} springs, jumps again and kicks off walls.",
+				phone = "Hold MOVE to run and spring. Tap it in the air to jump again without losing speed.",
 				ground = 0.55,
 				trick = 0.12,
 				chain = 2.2,
@@ -970,6 +994,8 @@ return {
 				top = 206,
 				cap = 285,
 				rate = 0.3,
+				how = "In the air hold {Fly}, let go as the line turns gold. {Boost} pulls the line.",
+				phone = "Hold MOVE to swing, let go as the line turns gold. Flick it to pull the line.",
 				chain = { 0.1, 0.24, 0.36 },
 				release = 270,
 				drive = 170,

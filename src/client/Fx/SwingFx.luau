@@ -22,6 +22,9 @@ local MoveController = require(script.Parent.Parent.Controllers.MoveController)
 local QualityController = require(script.Parent.Parent.Controllers.QualityController)
 local AudioController = require(script.Parent.Parent.Controllers.AudioController)
 local PhaseClient = require(script.Parent.Parent.Controllers.PhaseClient) -- "Hide you fully" (nate, 2026-11-20)
+local CameraController = require(script.Parent.Parent.Controllers.CameraController)
+local Juice = require(script.Parent.Juice)
+local FxLib = require(script.Parent.FxLib)
 
 local SwingFx = {}
 
@@ -119,6 +122,12 @@ local function draw(l: Line, from: Vector3, to: Vector3, k: number, color: Color
 	l.beam.Enabled = true
 end
 
+local PERFECT = Color3.fromRGB(FEEL.perfectColor[1], FEEL.perfectColor[2], FEEL.perfectColor[3])
+local lineWidth = if (FEEL.texture or 0) > 0 then FEEL.texWidth else FEEL.width
+local cued = false -- this swing's perfect window has ticked
+local pulledUntil = 0
+local mineWide = 1
+
 local function step(_dt: number)
 	local now = os.clock()
 	local shoot = FEEL.shoot
@@ -129,7 +138,21 @@ local function step(_dt: number)
 	if mine and hand then
 		local l = lineOf(me)
 		local k = math.clamp((now - pose.shotAt) / shoot, 0, 1)
-		draw(l, hand, mine, k, MoveController.lineColor or WHITE)
+		-- (the mobility rework, 2026-12-25) the perfect moment to let go: the line turns gold and thicker, ticks and
+		-- buzzes once (no words, no meter); a pull thickens it for a beat
+		local ready = pose.grade == 3
+		if ready and not cued then
+			cued = true
+			Juice.fire("swingReady", nil, { mine = true })
+		end
+		local w = if ready then FEEL.perfectWidth elseif now < pulledUntil then 2.4 else 1
+		if w ~= mineWide then
+			mineWide = w
+			l.beam.Width0 = lineWidth * w
+			l.beam.Width1 = lineWidth * 0.7 * w
+			l.beam.LightEmission = if w > 1 then 0.9 else 0.25
+		end
+		draw(l, hand, mine, k, if ready then PERFECT else MoveController.lineColor or WHITE)
 	elseif lines[me] then
 		lines[me].beam.Enabled = false
 	end
@@ -203,14 +226,44 @@ function SwingFx.robotLine(from: () -> Vector3?, anchor: Vector3, life: number, 
 end
 
 function SwingFx.init()
-	MoveController.SwingShot:Connect(function(anchor: Vector3)
+	MoveController.SwingShot:Connect(function(anchor: Vector3, _edge: boolean, air: boolean)
 		AudioController.play("swingShoot", anchor)
+		cued = false
+		if air then
+			-- the line grabbed the air: a ring of bent air where it holds, facing the hero, so it reads as a hold
+			local hand = handOf(me)
+			local R = FEEL.airRing
+			local dir = if hand and (hand - anchor).Magnitude > 1 then (hand - anchor).Unit else Vector3.yAxis
+			FxLib.emit("shock", MoveController.lineColor or WHITE, anchor, 1, dir, R[2])
+			FxLib.emit("glow", MoveController.lineColor or WHITE, anchor, 1)
+		end
 		if miss then
 			miss.line.beam.Enabled = false
 			miss = nil
 		end
 	end)
-	MoveController.SwingReleased:Connect(function(v: Vector3, sweet: boolean)
+	MoveController.SwingPulled:Connect(function(pos: Vector3, v: Vector3, up: boolean)
+		pulledUntil = os.clock() + 0.18
+		AudioController.play("swingPull", pos)
+		CameraController.punch(0.035)
+		FxLib.emit(
+			"windstreak",
+			WHITE,
+			pos,
+			4,
+			if up then Vector3.yAxis elseif v.Magnitude > 1 then v else Vector3.zAxis
+		)
+	end)
+	MoveController.SwingReleased:Connect(function(v: Vector3, sweet: boolean, grade: number?)
+		if grade == 3 then
+			-- a perfect one cracks, kicks the view wide and leaves a ring behind
+			Juice.fire("swingPerfect", nil, { mine = true })
+			CameraController.punch(0.05)
+			local hand = handOf(me)
+			if hand and v.Magnitude > 1 then
+				FxLib.emit("shock", PERFECT, hand - v.Unit * 3, 1, v, 6)
+			end
+		end
 		if v.Magnitude >= FEEL.whoosh then
 			local row = Config.Audio.sounds.swingRelease
 			AudioController.play("swingRelease", nil, {

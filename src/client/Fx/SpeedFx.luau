@@ -31,6 +31,7 @@ local MoveController = require(script.Parent.Parent.Controllers.MoveController)
 local CameraController = require(script.Parent.Parent.Controllers.CameraController)
 local AudioController = require(script.Parent.Parent.Controllers.AudioController)
 local QualityController = require(script.Parent.Parent.Controllers.QualityController)
+local TravelSpeed = require(script.Parent.Parent.Controllers.TravelSpeed)
 local FinisherFx = require(script.Parent.FinisherFx)
 
 local SpeedFx = {}
@@ -184,11 +185,15 @@ local function ring(at: Vector3, axis: Vector3, from: number, to: number, time: 
 end
 
 -- The sonic boom's look (Fx.MoveAudio calls this when the boom plays)
-function SpeedFx.boom(at: Vector3?, vel: Vector3)
-	if not at then
+-- (wide: { from, to, time } for the travel speed's own bigger ring, Fx.TravelFx, 2026-12-25)
+function SpeedFx.boom(at: Vector3?, vel: Vector3, wide: { number }?)
+	if not at or vel.Magnitude < 1 then
 		return
 	end
 	local B = S.ring
+	if wide then
+		ring(at, vel, wide[1], wide[2], wide[3], Color3.fromRGB(235, 245, 255))
+	end
 	ring(at, vel, B.from, B.to, B.time, Color3.fromRGB(235, 245, 255))
 	task.delay(B.time * 0.3, function()
 		ring(at - vel.Unit * 3, vel, B.from * 0.7, B.to * 0.7, B.time, Color3.fromRGB(200, 225, 255))
@@ -372,7 +377,9 @@ local function stepMoves(now: number)
 	end
 	if prevVy > 0 and v.Y <= 0 and peakVy >= A.rise then
 		peakVy = 0
-		FinisherFx.beat("apex")
+		if TravelSpeed.k < 0.2 then -- (2026-12-25) never in the middle of a chain of swings or bounds: it would stutter
+			FinisherFx.beat("apex")
+		end
 	end
 	prevVy = v.Y
 	-- punching through the cloud layer (865): crossing City.ceilingCloudY fast, a white mist washes the view,
@@ -396,7 +403,12 @@ local function stepMoves(now: number)
 	end
 	-- afterimages
 	local G = S.ghosts
-	if speed >= G.speed and QualityController.name ~= "low" and now - lastGhost >= G.every and char then
+	if
+		speed >= G.speed
+		and QualityController.name ~= "low"
+		and now - lastGhost >= G.every * (1 + 2 * TravelSpeed.k)
+		and char
+	then
 		lastGhost = now
 		ghost(char)
 	end

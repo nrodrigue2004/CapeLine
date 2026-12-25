@@ -19,10 +19,12 @@ local CinemaPlan = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild
 local BossCinema = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("BossCinema"))
 local PadScheme = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("PadScheme"))
 local TouchLayout = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("TouchLayout"))
+local SteerHelp = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("SteerHelp"))
 
 local MoveController = require(script.Parent.MoveController)
 local InputController = require(script.Parent.InputController)
 local CamClear = require(script.Parent.CamClear)
+local TravelSpeed = require(script.Parent.TravelSpeed)
 
 local CameraController = {}
 -- console lane: how far (degrees) the nearest robot is off the crosshair, or nil (CombatClient sets it; the pad's
@@ -240,6 +242,66 @@ function CameraController.resetShots()
 	swingPull = 0
 	lastYaw = nil
 end
+-- The touch steering help (the mobility rework, 2026-12-25; Shared.SteerHelp): going fast on a phone with no thumb
+-- turning the camera, a building ahead at a slant turns the view gently round it. Answers radians this frame.
+local STEER = Config.Move.momentum.steer
+local steerAt, steerWant, steerNow = 0, 0, 0
+local STEER_MODES = {
+	fly = true,
+	air = true,
+	glide = true,
+	swing = true,
+	ground = true,
+	water = true,
+	powerSlide = true,
+}
+local steerParams = RaycastParams.new()
+steerParams.FilterType = Enum.RaycastFilterType.Exclude
+local steerOn: Instance? = nil
+local steerFrom, steerDir = Vector3.zero, Vector3.zAxis
+local function steerRay(yaw: number, reach: number): (number?, number)
+	local dir = CFrame.Angles(0, -math.rad(yaw), 0) * steerDir -- right is +
+	local hit = Workspace:Raycast(steerFrom, dir * reach, steerParams)
+	if not hit or math.abs(hit.Normal.Y) > 0.5 then
+		return nil, 0 -- open, or only a slope or a street
+	end
+	local inst = hit.Instance
+	if inst:IsA("BasePart") and (not inst.Anchored or inst.Size.Y < 10) then
+		return nil, 0 -- a car, a robot, a kerb: nothing to go round
+	end
+	return hit.Distance, math.abs(dir:Dot(hit.Normal))
+end
+function CameraController.steerHelp(dt: number): number
+	local char = Players.LocalPlayer.Character
+	local root = char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
+	local v = MoveController.velocity
+	local flat = Vector3.new(v.X, 0, v.Z)
+	local now = os.clock()
+	if
+		InputController.device ~= "touch"
+		or not root
+		or not STEER_MODES[MoveController.mode]
+		or MoveController.lockAt
+		or InputController.looking()
+		or flat.Magnitude < STEER.from
+	then
+		steerWant = 0
+	elseif now - steerAt >= STEER.every then
+		steerAt = now
+		if steerOn ~= char then
+			steerOn = char
+			steerParams.FilterDescendantsInstances = { char :: Instance }
+		end
+		steerFrom, steerDir = root.Position, flat.Unit
+		steerWant = SteerHelp.want(STEER, flat.Magnitude, steerRay)
+	end
+	steerNow += (steerWant - steerNow) * math.min(1, dt * STEER.ease)
+	if math.abs(steerNow) < 0.01 then
+		return 0
+	end
+	return -steerNow * math.rad(STEER.rate) * dt
+end
+
 -- a root that moved this far in one frame was moved by the server (no flight goes 150 studs in a frame)
 local TELEPORT = 150
 local lastRoot: Vector3? = nil
@@ -326,6 +388,7 @@ function CameraController.init()
 				yaw += py
 				pitch = pp
 			end
+			yaw += CameraController.steerHelp(dt)
 			-- a super's small orbit: an eased swing of orbitTotal over CC.orbit.time
 			if orbitLeft > 0 then
 				local T = CC.orbit.time
@@ -384,7 +447,10 @@ function CameraController.init()
 				leapGlow > 0,
 				CameraController.motion.push
 			)
-			local target = F.base * viewK
+			-- (the mobility rework, 2026-12-25) the travel speed widens and pulls back on top, for every pick
+			local travelK = TravelSpeed.k * CameraController.motion.push
+			viewPull += CC.travel.pull * travelK
+			local target = F.base * viewK * (1 + CC.travel.fov * travelK)
 			local sp = MoveController.swingPose
 			local swingK = if sp.state ~= "none"
 				then math.clamp(sp.speed, 0, 1) * CameraController.motion.push
@@ -428,7 +494,12 @@ function CameraController.init()
 			local look = cam.CFrame.LookVector
 			local yawNow = math.atan2(-look.X, -look.Z)
 			local wantBank = 0
-			if mode == "fly" and lastYaw and dt > 0 and cam.CameraType ~= Enum.CameraType.Scriptable then
+			if mode == "swing" and sp.anchor and rp then
+				-- (2026-12-25) swinging, the view leans in toward the side the line hangs from
+				local off = (sp.anchor :: Vector3) - rp
+				local side = if off.Magnitude > 1 then off.Unit:Dot(cam.CFrame.RightVector) else 0
+				wantBank = -side * SWING.tilt * swingK * CameraController.motion.lean
+			elseif mode == "fly" and lastYaw and dt > 0 and cam.CameraType ~= Enum.CameraType.Scriptable then
 				local d = (yawNow - lastYaw + math.pi) % (2 * math.pi) - math.pi
 				local speedK = math.clamp(MoveController.velocity.Magnitude / cruise, 0, 1.5)
 				wantBank = math.clamp(d / dt / 3, -1, 1) * CC.bank.max * speedK * CameraController.motion.lean
@@ -464,7 +535,19 @@ function CameraController.init()
 			-- the swing's pull-back: eased, and never through a wall behind the camera
 			-- (2026-11-23, cinematic movement) flying faster than cruise pulls the camera back too (CC.flyPull studs);
 			-- (polish pass 26) and any fast move off a flight (CinemaPlan.speedView's pull)
-			swingPull += (math.max(SWING.pull * swingK, viewPull) - swingPull) * math.min(1, dt * 3)
+			-- (2026-12-25) a chain of swings pulls it back up to feel.travel studs, and the bottom of an arc close over the
+			-- street (or a roof) brings it back in low behind the hero: the skim
+			local swingWant = (SWING.pull + (SWING.travel - SWING.pull) * TravelSpeed.k) * swingK
+			local ease = 3
+			if mode == "swing" and rp and swingWant > 0 and math.abs(sp.phase) < 0.35 then
+				pullFilter(player.Character :: Instance)
+				local under = Workspace:Raycast(rp, Vector3.new(0, -SWING.skimAt, 0), pullParams)
+				if under then
+					swingWant = math.max(0, swingWant - SWING.skim * (1 - under.Distance / SWING.skimAt))
+					ease = 6
+				end
+			end
+			swingPull += (math.max(swingWant, viewPull) - swingPull) * math.min(1, dt * ease)
 			if swingPull > 0.05 and cam.CameraType ~= Enum.CameraType.Scriptable then
 				local back = -cam.CFrame.LookVector * swingPull
 				pullFilter(player.Character :: Instance)

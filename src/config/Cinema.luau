@@ -1268,6 +1268,9 @@ return {
 		-- zoom grows with the scale (a Titan at 4: 24) up to `maxMin`, the farthest keeps `room` past it
 		formZoom = { min = 6, max = 60, maxMin = 30, room = 40 },
 		flyPull = 5,
+		-- (the mobility rework, 2026-12-25) at full travel speed (TravelSpeed.k) the view widens `fov` more and the camera
+		-- sits `pull` studs farther back, for every pick
+		travel = { fov = 0.07, pull = 5 },
 		beat = {
 			heavy = { slow = 0.55, seconds = 0.12 },
 			crit = { slow = 0.6, seconds = 0.1 },

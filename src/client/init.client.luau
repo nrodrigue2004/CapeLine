@@ -52,6 +52,7 @@ local JuiceFx = require(Fx.JuiceFx)
 local Juice = require(Fx.Juice)
 local CombatFx = require(Fx.CombatFx)
 local MoveFx = require(Fx.MoveFx)
+local TravelFx = require(Fx.TravelFx) -- the city answers a fast pass: dust, rattling windows, car alarms, the big boom (2026-12-25)
 local SpeedFx = require(Fx.SpeedFx) -- cinematic movement: wind streaks, the boom ring, close passes, super landings
 local FeelFx = require(Fx.FeelFx) -- the feel moves: slide sparks, roll dust, kicks, vaults, bounces, dolphin, pole
 local MoveAudio = require(Fx.MoveAudio) -- the sounds pass: pound, bounce, splash, dash, sonic boom, the Super Speed rush
@@ -247,6 +248,7 @@ CombatFx.init()
 MoveFx.init()
 MoveAudio.init()
 SpeedFx.init()
+TravelFx.init()
 FeelFx.init()
 SwingFx.init()
 IceFx.init()

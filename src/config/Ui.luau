@@ -165,15 +165,14 @@ return {
 		{
 			title = "MOVE",
 			lines = {
-				"Space: Leap. Hold Leap after the top of a jump to glide.",
-				"F: Fly. Left Shift: Boost while it has stamina. Left Ctrl: Down.",
-				"Gamepad: A Leap, Y Fly, LT Boost, B Down.",
+				"Space: Leap (hold it falling to glide). F: Fly or Swing. Left Shift: Boost. Left Ctrl: Down.",
+				"Keep moving out of a fight and you get faster and faster. A fight slows you back down.",
+				"Gamepad: A Leap, Y Fly or Swing, LT Boost, B Down.",
 				"Touch a beacon to find it, then fly across the city from the MAP.",
 			},
 			-- (Lane B polish 2026-11-23, mobile first) a phone's own words for the lines above, by line number
 			touch = {
-				[1] = "LEAP button: Leap. Hold it after the top of a jump to glide.",
-				[2] = "FLY button: Fly. BOOST while it has stamina. DOWN to drop.",
+				[1] = "MOVE: tap to leap, hold to go fast (fly, run, bound or swing). Swinging: let go as the line turns gold.",
 				[3] = "Move with the stick on the left; drag the right side of the screen to look.",
 			},
 		},
@@ -279,9 +278,16 @@ return {
 			arcFrom = 150,
 			arcTo = 345,
 			tip = "2x TAP: FLY", -- gaps152: over MOVE until you fly with a double-tap
+			tips = {
+				swing = "HOLD: SWING",
+				leap = "HOLD: BOUND",
+				acrobat = "HOLD: FREE RUN",
+				speed = "HOLD: SPRINT",
+			}, -- (2026-12-25)
 			tipW = 84,
 			tapHold = 0.06, -- seconds a wheel cast or a MOVE tap holds its action down
 			holdAfter = 0.22, -- seconds MOVE is held before it sprints
+			flick = { px = 46, time = 0.12, gap = 0.4 }, -- (2026-12-25) the MOVE thumb flicked this far this fast pulls a swing's line
 			doubleTap = 0.32, -- a second MOVE tap this soon after a leap turns flight on or off
 		},
 		statusCompactW = 210, -- the status card's width on a phone (250 elsewhere)
@@ -328,6 +334,11 @@ return {
 		remind = 240,
 		tagNew = "NEW MOVE",
 		tagTry = "TRY THIS MOVE",
+		-- (the mobility rework, 2026-12-25) `travel` s in, a player whose travel speed never got past `travelK` gets one
+		-- card a session saying how their pick goes fast (Config.Move.mobility.<pick>.travel.how / phone)
+		travel = 60,
+		travelK = 0.5,
+		tagTravel = "GO FASTER",
 		howPrefix = "HOW: ",
 	},
 	-- first-30 (2026-11-20): the next story mission on the HUD (StoryHud), so nobody has to find the Journal in the

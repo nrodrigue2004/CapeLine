@@ -23,6 +23,7 @@ local MoveController = require(script.Parent.Parent.Controllers.MoveController)
 local HeroAnimator = require(script.Parent.Parent.Controllers.HeroAnimator)
 local QualityController = require(script.Parent.Parent.Controllers.QualityController)
 local State = require(script.Parent.Parent.State)
+local TravelSpeed = require(script.Parent.Parent.Controllers.TravelSpeed)
 local Juice = require(script.Parent.Juice)
 local FxLib = require(script.Parent.FxLib)
 local CameraController = require(script.Parent.Parent.Controllers.CameraController)
@@ -397,13 +398,13 @@ function MoveFx.init()
 			and speed > Config.Move.mobility.swing.maxSpeed * Config.Move.mobility.swing.feel.lines
 		Juice.hold(
 			"flyCruise",
-			mode == "fly" or mode == "glide" or swinging,
+			mode == "fly" or mode == "glide" or swinging or TravelSpeed.k > 0.15, -- (2026-12-25) every pick's travel has wind
 			math.clamp(speed / 220, 0.05, 0.5)
 		)
 		-- (polish pass 26, phones) the trail's and the 14 speed lines' properties are written only when they change:
 		-- every one of them was set every frame, the lines all the time they were hidden too
 		if trail then
-			local on = MoveController.boosting or mode == "glide" or mode == "dash"
+			local on = MoveController.boosting or mode == "glide" or mode == "dash" or TravelSpeed.k > 0.4
 			local life = if mode == "glide" then 0.2 else F.trail.boostLife
 			if trail.Enabled ~= on then
 				trail.Enabled = on
@@ -419,6 +420,7 @@ function MoveFx.init()
 			or (anime and mode == "fly" and speed > 45)
 			or mode == "dash"
 			or swingFast
+			or TravelSpeed.k > 0.6
 		) and not CameraController.reduceMotion
 		phase += dt * 30
 		if show or not linesHidden then

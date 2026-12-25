@@ -408,6 +408,10 @@ return {
 	},
 	sounds = {
 		honk = s("electronicpingshort.wav", 0.35, 0.42, { clip = "honk", range = 120, vary = 0.08 }),
+		-- (the mobility rework, 2026-12-25) a car alarm's beep (short and soft: the car's own horn pitched up, never a
+		-- siren, which nate hates) and a wall of windows rattling as a hero passes (Fx.TravelFx)
+		alarm = s("electronicpingshort.wav", 0.2, 0.6, { clip = "honk", range = 90 }),
+		rattle = s("clickfast.wav", 0.4, 1.7, { clip = "cans", range = 90, vary = 0.2 }),
 		flutter = s("swoosh.wav", 0.4, 1.9, { clip = "flutter", range = 70, vary = 0.15 }),
 		spray = s("action_falling.mp3", 0.45, 1.5, { clip = "spray", range = 90 }),
 		cans = s("clickfast.wav", 0.5, 1.3, { clip = "cans", range = 70, vary = 0.2 }),

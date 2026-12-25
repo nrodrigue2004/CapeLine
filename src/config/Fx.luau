@@ -3038,4 +3038,31 @@ return {
 			},
 		},
 	},
+	-- The city answers a hero going past fast (the mobility rework, nate 2026-12-25: wind, a sonic boom, windows
+	-- rattling, car alarms, dust and litter; Shared.PassReact decides, Fx.TravelFx draws). Looks and sounds only, only
+	-- round the camera, inside each preset's counts.
+	-- * from / full: studs/s where it starts and where it is strongest
+	-- * low: skimming at most this high over the ground kicks up dust and litter, a puff every `every` s
+	-- * rattle: a wall within `side` studs shakes: glints of glass off its face (`glint` of them) and the rattle, at
+	--   most once every `gap` s; wind: the gust left behind on it
+	-- * alarm: a car within `radius` studs of a pass at `speed` or more may set its alarm off (its hazards blink and it
+	--   beeps `beeps` times over `time` s), at most `max` at once and one every `gap` s
+	-- * boom: reaching full travel speed: the big ring, `cars` radius of alarms and `walls` studs of rattling
+	-- * others: how many other heroes going fast near the camera kick up dust too, within `range`
+	travel = {
+		from = 90,
+		full = 200,
+		low = 14,
+		every = 0.09,
+		rattle = { speed = 120, side = 30, gap = 0.55, glint = 5 },
+		alarm = { speed = 130, radius = 26, chance = 0.45, max = 3, gap = 1.4, time = 3.2, beeps = 7 },
+		boom = { ring = { 6, 70, 0.7 }, shake = { 0.35, 0.8 }, punch = 0.09, cars = 70, walls = 60 },
+		others = { low = 1, medium = 3, high = 5 },
+		range = 260,
+		presets = {
+			low = { dust = 1, litter = 0, glint = 0.4, alarms = 1 },
+			medium = { dust = 2, litter = 1, glint = 0.8, alarms = 2 },
+			high = { dust = 3, litter = 2, glint = 1, alarms = 3 },
+		},
+	},
 }

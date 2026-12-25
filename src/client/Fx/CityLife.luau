@@ -161,6 +161,7 @@ type Car = {
 	turn: number?,
 	fleeing: number,
 	hazards: { BasePart }?,
+	alarm: number?, -- its alarm is going until then (CityLife.alarm: a hero went past fast, 2026-12-25)
 	-- car surfing (EL 879, 2026-11-23; Controllers.RideClient): its look and paint (indexes into Config.Life.traffic
 	-- looks and paints, so other devices draw it under the rider), its root pose this frame, its velocity and
 	-- acceleration (studs/s, studs/s^2: a hard brake or turn throws a standing rider), and whether this device's hero
@@ -589,7 +590,10 @@ local function stepCars(dt: number, now: number, list: { any })
 			table.insert(bulkCFrames, root * car.offs[k] * car.fixes[k])
 		end
 		-- hazards blink while it is scared, turning or fleeing (medium and high)
-		local alarmed = car.scared ~= nil or car.turn ~= nil or car.fleeing > now
+		local alarmed = car.scared ~= nil
+			or car.turn ~= nil
+			or car.fleeing > now
+			or (car.alarm ~= nil and now < car.alarm)
 		if alarmed and B.hazards then
 			local on = (now % (FEAR.blink * 2)) < FEAR.blink
 			for k, h in hazardsOf(car) do
@@ -1868,6 +1872,43 @@ end
 -- Where and when the last big hit was (CitizenRenderer's cheers)
 function CityLife.lastBang(): (Vector3, number)
 	return bang.at, bang.t
+end
+
+-- (the mobility rework, 2026-12-25; Fx.TravelFx) the nearest traffic car within `radius` studs whose alarm is not going,
+-- and how far it is
+function CityLife.nearCar(at: Vector3, radius: number): (any?, number)
+	local best, bestD = nil, radius
+	local now = os.clock()
+	for _, car in cars do
+		local d = if car.root then (car.root.Position - at).Magnitude else math.huge
+		if d < bestD and not (car.alarm and now < car.alarm) then
+			best, bestD = car, d
+		end
+	end
+	return best, bestD
+end
+
+-- how many car alarms are going now
+function CityLife.alarms(): number
+	local n, now = 0, os.clock()
+	for _, car in cars do
+		if car.alarm and now < car.alarm then
+			n += 1
+		end
+	end
+	return n
+end
+
+-- a car's alarm: its hazards blink for `time` s and it beeps `beeps` times (it drives on)
+function CityLife.alarm(car: any, time: number, beeps: number)
+	car.alarm = os.clock() + time
+	for i = 0, beeps - 1 do
+		task.delay(i * time / beeps, function()
+			if car.root and car.model.Parent then
+				AudioController.playSpec(L.sounds.alarm, car.root.Position)
+			end
+		end)
+	end
 end
 
 local slowAt = 0
