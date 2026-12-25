@@ -163,7 +163,7 @@ function TitanFx.grow(m: Model, g: number)
 	for _, p in m:GetDescendants() do
 		if p:IsA("BasePart") and p.Name ~= "Root" then
 			p.Size *= g
-			p.CFrame = CFrame.new(p.Position * g) * p.CFrame.Rotation
+			p.CFrame = CFrame.new(p.CFrame.Position * g) * p.CFrame.Rotation
 		end
 	end
 end
@@ -296,7 +296,7 @@ local function buildGun(): Gun
 		if row.part == TT.cannon.part then
 			local p = rowPart(row, base, m, HOT)
 			p.Size *= GUN_SCALE
-			local cf = CFrame.new(p.Position * GUN_SCALE) * p.CFrame.Rotation
+			local cf = CFrame.new(p.CFrame.Position * GUN_SCALE) * p.CFrame.Rotation
 			p.CFrame = cf
 			table.insert(g.parts, p)
 			table.insert(g.rel, cf)

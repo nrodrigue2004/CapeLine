@@ -258,23 +258,25 @@ return function(T: any)
 				local def = B.bosses[id]
 				local sh = WorldFx._build(id, { x = 0, y = 0, z = 0, yaw = 0, state = "fight", id = id })
 				local fit = Config.BossArt[id]
+				local g = def.grow or 1 -- (2026-12-25: the giant robot is drawn 1.4 times its look's size)
 				for _, p in sh.model:GetChildren() do
 					local row = fit.pieces[p.Name]
 					if row and p:IsA("MeshPart") then
-						compare(t, id, p, CFrame.new(v3(row.offset)), v3(row.size))
+						compare(t, id, p, CFrame.new(v3(row.offset) * g), v3(row.size) * g)
 					end
 				end
 				-- the objectives on the body (shoulder cannons, vent hatches, torpedo bays) at their Config.Boss point
 				for _, orow in def.objectives.list do
 					if orow.at then
-						local at = CFrame.new(v3(orow.at))
+						-- (2026-12-25: `foot` studs under a crater's hit point its model stands)
+						local at = CFrame.new((v3(orow.at) - Vector3.new(0, orow.foot or 0, 0)) * g)
 						for _, p in sh.model:GetChildren() do
 							local prow = fit.objective[p.Name]
 							if p:IsA("MeshPart") and prow then
 								-- (several objectives share a name: take the nearest one's frame)
-								local want = at * CFrame.new(v3(prow.offset))
+								local want = at * CFrame.new(v3(prow.offset) * g)
 								if (p.Position - want.Position).Magnitude < 0.5 then
-									compare(t, id .. " objective", p, want, v3(prow.size))
+									compare(t, id .. " objective", p, want, v3(prow.size) * g)
 								end
 							end
 						end

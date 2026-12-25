@@ -122,7 +122,7 @@ local function climb(player: Player, on: number)
 	if not hero or not f or f.sim.state ~= "fight" or not onBody(f.sim, hero) then
 		return
 	end
-	climbers[hero.id] = { grip = false, since = os.clock(), pullAt = 0 }
+	climbers[hero.id] = { grip = false, since = os.clock(), pullAt = os.clock() }
 	player:SetAttribute("OnTitan", true) -- (other devices pose them hanging)
 	MoveGuard.allow(hero, C.cap, os.clock() + C.keep)
 end

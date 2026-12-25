@@ -140,6 +140,8 @@ return {
 				{ "shoulderL", "neck" },
 				{ "shoulderR", "neck" },
 				{ "neck", "crown" },
+				{ "crown", "shoulderL" },
+				{ "crown", "shoulderR" },
 				{ "shoulderR", "armR" },
 				{ "armR", "elbowR" },
 				{ "elbowR", "cannon" },

@@ -333,4 +333,955 @@ return function(T: any)
 			end
 		end)
 	end
+
+	---------------------------------------------------------------------------
+	-- The real client: every boss drawn through a whole fight, and the giant robot climbed, torn apart and blown up
+	---------------------------------------------------------------------------
+	local placePath: string? = T.placePath
+	local fs = require("@lune/fs")
+	local roblox = require("@lune/roblox")
+	local V3, CF = roblox.Vector3, roblox.CFrame
+	local placeCopy: any = nil
+
+	-- the client modules on a stand-in screen; the hero's body goes where MoveController.follow says
+	local function client(touch: boolean?): any
+		local UiSim = require("./uisim")
+		if not placeCopy then
+			placeCopy = roblox.deserializePlace(fs.readFile(placePath :: string))
+		end
+		local s = UiSim.new(UiSim.load(placeCopy), {
+			name = "PC",
+			w = 1280,
+			h = 720,
+			top = 36,
+			left = 0,
+			right = 0,
+			bottom = 0,
+			touch = touch == true,
+		})
+		s.fakeClock = true
+		s.now = 100
+		-- (parented first: a module's cache key is its full name)
+		s.service("ReplicatedStorage")
+		s.service("StarterPlayer")
+		s.workspace._props.BulkMoveTo = function(_, parts, cfs)
+			for i, p in parts do
+				p.CFrame = cfs[i]
+			end
+		end
+		local char = UiSim.newInstance("Model")
+		local root = UiSim.newInstance("Part")
+		root.Name = "HumanoidRootPart"
+		root.CFrame = CF.new(300, 3, 0)
+		root.Parent = char
+		char.Parent = s.workspace
+		s.player.Character = char
+		s.camera.CFrame = CF.lookAt(V3.new(0, 60, -200), V3.new(0, 60, 0))
+		local C: any = { sim = s, root = root, sent = {}, heard = {} }
+		local Net = s:require("Shared.Net")
+		Net.send = function(name, ...)
+			table.insert(C.sent, { name, ... })
+		end
+		Net.listen = function(name, f)
+			C.heard[name] = f
+		end
+		local MC = s:require("Client.Controllers.MoveController")
+		MC.held = function()
+			return false
+		end
+		MC.follow = function(at, mode)
+			C.at, C.mode = at, mode
+			return true
+		end
+		MC.following = function()
+			return if C.at then C.mode else nil
+		end
+		MC.unfollow = function(v)
+			if C.at then
+				C.at = nil
+				C.left = v
+				MC.Unfollowed:Fire()
+			end
+		end
+		C.stick = V3.zero
+		local IC = s:require("Client.Controllers.InputController")
+		IC.moveVector = function()
+			return C.stick
+		end
+		C.MC, C.IC = MC, IC
+		C.world = s:require("Client.Controllers.WorldClient")
+		C.fx = s:require("Client.Fx.WorldFx")
+		C.titan = s:require("Client.Controllers.TitanClient")
+		s:run("WorldFx.init", C.fx.init)
+		s:run("TitanClient.init", C.titan.init)
+		local RS = s.service("RunService")
+		function C.frames(seconds: number)
+			local dt = 1 / 30
+			for _ = 1, math.max(1, math.floor(seconds / dt)) do
+				s:renderFrame(dt)
+				for _, h in table.clone(RS.Heartbeat.handlers) do
+					s:run("Heartbeat", function()
+						h(dt)
+					end)
+				end
+				if C.at then
+					s:run("follow", function()
+						local cf, v = C.at(dt)
+						if cf then
+							root.CFrame = cf
+							root.Position = cf.Position
+						else
+							MC.unfollow(v)
+						end
+					end)
+				end
+			end
+		end
+		function C.state(st: { [string]: any })
+			st.received = s.now
+			C.world.boss = st
+			s:run("state", function()
+				C.world.Changed:Fire("boss")
+			end)
+		end
+		function C.event(ev: { [string]: any })
+			s:run("event " .. tostring(ev.k) .. " " .. tostring(ev.a), function()
+				C.world.BossAttack:Fire(ev)
+			end)
+		end
+		function C.took(name: string): number
+			local n = 0
+			for _, x in C.sent do
+				n += if x[1] == name then 1 else 0
+			end
+			return n
+		end
+		function C.put(p: any)
+			root.CFrame = CF.new(p)
+			root.Position = p
+		end
+		return C
+	end
+
+	-- a Boss.State and a Boss.Attack as BossService sends them
+	local function packet(id: string, sim: any): { [string]: any }
+		local obs = {}
+		for _, ob in sim.objectives do
+			table.insert(obs, if ob.alive then math.ceil(ob.hp / ob.maxHp * 100) else 0)
+		end
+		return {
+			state = if sim.state == "landing" then 2 else 3,
+			num = sim.cfg.num,
+			id = id,
+			x = sim.x,
+			y = sim.y,
+			z = sim.z,
+			yaw = sim.yaw,
+			hp = math.ceil(sim.hp),
+			max = sim.maxHp,
+			phase = sim.phase,
+			objectives = obs,
+			alt = if sim.alt ~= 0 then sim.alt else nil,
+			crawl = if sim.crawling then true else nil,
+			core = if sim.state == "core" then true else nil,
+			march = if sim.route then 500 else nil,
+			block = if sim.route then "Glass Mile" else nil,
+			level = 20,
+			at = 200,
+		}
+	end
+	local function wire(sim: any, ev: any): any
+		local out = table.clone(ev)
+		out.hits = nil
+		out.num = sim.cfg.num
+		return out
+	end
+
+	test(
+		"Boss overhaul: every boss's whole fight draws on a device with no error (phases, parts, waves, zones)",
+		function()
+			if not placePath then
+				return
+			end
+			local ids = table.clone(B.order)
+			table.insert(ids, "NullWarFrame")
+			for _, id in ids do
+				local C = client()
+				local def = B.bosses[id]
+				local maxHp = 60000
+				local sim = BossSim.new(Config, id, 0, 0, 0, maxHp, 20, 0, Rng.new(3))
+				sim.finishOn = def.finish ~= nil
+				C.put(V3.new(40, 3, -60))
+				local heroes = {
+					{ id = 1, x = 40, y = 3, z = -60, alive = true, fights = true },
+					{ id = 2, x = -30, y = 40, z = 50, alive = true, fights = true },
+				}
+				C.event({ k = "land", num = def.num, x = 0, y = 0, z = 0 })
+				C.state(packet(id, sim))
+				local seen, t = {}, 0
+				while t < 70 and sim.state ~= "dead" do
+					t += 0.25
+					BossSim.step(sim, t, heroes)
+					for _, ev in BossSim.drain(sim) do
+						seen[ev.k .. (if ev.k == "warn" then ev.a else "")] = true
+						if ev.k ~= "tick" and ev.k ~= "pull" and ev.k ~= "smash" then
+							C.event(wire(sim, ev))
+						end
+					end
+					if math.floor(t * 4) % 2 == 0 then
+						C.state(packet(id, sim))
+					end
+					-- down through its phases, a part broken every few seconds
+					if t > 8 and sim.state == "fight" then
+						BossSim.damage(sim, "body", maxHp / 58 / 4)
+						BossSim.damage(sim, "head", maxHp / 58 / 4)
+						local n = math.floor(t / 14)
+						if n >= 1 and sim.objectives[n] and not def.guard then
+							BossSim.damage(sim, "obj" .. n, 1e9)
+						end
+					end
+					if sim.state == "core" and sim.diver == nil then
+						BossSim.dive(sim, 1, t)
+					elseif sim.state == "core" then
+						BossSim.blow(sim, 1)
+					end
+					C.frames(0.1)
+				end
+				local n = 0
+				for k in seen do
+					n += if string.sub(k, 1, 4) == "warn" then 1 else 0
+				end
+				C.frames(1)
+				C.state({ state = 0 })
+				C.frames(8)
+				check(n >= 4, id .. ": " .. n .. " attacks seen")
+				check(
+					#C.sim.errors == 0,
+					id .. ": " .. (C.sim.errors[1] or "no errors") .. " (" .. #C.sim.errors .. ")"
+				)
+			end
+		end
+	)
+
+	test("Boss overhaul: the giant robot stands dark, hunched and 1.4 times its size, then crawls", function()
+		if not placePath then
+			return
+		end
+		local C = client()
+		local def = B.bosses.RustjawPrime
+		local sim = BossSim.new(Config, "RustjawPrime", 0, 0, 0, 60000, 20, 0, Rng.new(3))
+		BossSim.step(sim, 6, {})
+		C.state(packet("RustjawPrime", sim))
+		C.frames(4)
+		local m = C.fx.bossModel()
+		local dress, top, glow = 0, 0, nil
+		for _, p in m:GetChildren() do
+			if p.Name == "Dress" then
+				dress += 1
+				if p:GetAttribute("Role") == "glow" then
+					glow = p.Color
+				end
+			end
+			if p.Name == "Head_Hull" then
+				top = p.CFrame.Position.Y
+			end
+		end
+		check(dress >= 55, "its dressing is on: " .. dress)
+		check(top > 125 and top < 155, "its head towers over the street: " .. math.floor(top))
+		check(glow ~= nil and glow.R > 0.9 and glow.B < 0.3, "it glows molten")
+		-- its hit spots are where its look is: each target's middle near a piece of its body
+		local function spots(what: string)
+			for _, t in BossSim.targets(sim) do
+				local best = math.huge
+				for _, p in m:GetChildren() do
+					if p:IsA("BasePart") and p.Name ~= "Root" then
+						local l = p.CFrame:PointToObjectSpace(V3.new(t.x, t.y, t.z))
+						local s = p.Size / 2
+						best = math.min(
+							best,
+							V3.new(
+								math.max(math.abs(l.X) - s.X, 0),
+								math.max(math.abs(l.Y) - s.Y, 0),
+								math.max(math.abs(l.Z) - s.Z, 0)
+							).Magnitude
+						)
+					end
+				end
+				check(best <= 7, what .. ": " .. t.key .. " is on its body (" .. math.floor(best) .. " off)")
+			end
+		end
+		spots("standing")
+		BossSim.damage(sim, "head", sim.maxHp * 0.7)
+		C.state(packet("RustjawPrime", sim))
+		for _, ev in BossSim.drain(sim) do
+			C.event(wire(sim, ev))
+		end
+		C.frames(4)
+		check(sim.crawling, "phase 3: it crawls")
+		for _, p in m:GetChildren() do
+			if p.Name == "Head_Hull" then
+				top = p.CFrame.Position.Y
+			end
+			check(p:GetAttribute("TitanPart") ~= "armCannon", "its cannon came off with its legs")
+		end
+		check(top < 90, "its head is down at " .. math.floor(top))
+		spots("crawling")
+		check(#C.sim.errors == 0, "no errors: " .. (C.sim.errors[1] or ""))
+		check(def.height > 100, "big")
+	end)
+
+	test(
+		"Boss overhaul: a hero climbs the giant robot, holds on, tears a launcher off and fires its cannon back",
+		function()
+			if not placePath then
+				return
+			end
+			local C = client()
+			local s = C.sim
+			local sim = BossSim.new(Config, "RustjawPrime", 0, 0, 0, 60000, 20, 0, Rng.new(3))
+			BossSim.step(sim, 6, {})
+			C.state(packet("RustjawPrime", sim))
+			C.frames(3)
+			-- on the street at its foot: the prompt, then the grab button
+			C.put(V3.new(-20, 4, -28))
+			C.frames(0.1)
+			local gui = s.player.PlayerGui:FindFirstChild("TitanPrompt")
+			check(gui ~= nil and gui.Enabled, "CLIMB shows at its foot")
+			C.IC.set("Catch", true)
+			C.IC.set("Catch", false)
+			check(C.took("TitanClimb") == 1 and C.at ~= nil, "the hero takes hold")
+			C.frames(0.5)
+			-- the camera behind it looks at its back... the stick up climbs to its shoulders
+			C.stick = V3.new(0, 0, -1)
+			s.camera.CFrame = CF.lookAt(V3.new(0, 60, -200), V3.new(0, 60, 0))
+			C.frames(9)
+			local high = C.root.CFrame.Position.Y
+			check(high > 105, "up to its shoulders: " .. math.floor(high))
+			-- a loose launcher beside it: hold the grab button and it tears
+			C.stick = V3.zero
+			local web = require("../src/shared/TitanParts").web(Config, "RustjawPrime") :: any
+			local st = packet("RustjawPrime", sim)
+			st.objectives = { 30, 30, 30, 30 }
+			C.state(st)
+			local tries = 0
+			C.stick = V3.new(-1, 0, -0.4)
+			repeat
+				tries += 1
+				C.frames(0.2)
+			until tries > 40
+				or string.find(gui:FindFirstChildWhichIsA("TextButton").Text, "TEAR", 1, true) ~= nil
+			C.stick = V3.zero
+			check(
+				string.find(gui:FindFirstChildWhichIsA("TextButton").Text, "TEAR", 1, true) ~= nil,
+				"a loose part says so: " .. gui:FindFirstChildWhichIsA("TextButton").Text
+			)
+			C.IC.set("Catch", true)
+			C.frames(1.4)
+			C.IC.set("Catch", false)
+			check(C.took("TitanRip") >= 1, "the haul asks the server to tear it")
+			-- its shake: Down holds on, the server's word flings
+			C.event({
+				k = "warn",
+				a = "Shake",
+				shape = "shake",
+				num = 1,
+				x = 0,
+				y = 0,
+				z = 0,
+				t = 1.5,
+				dur = 1.7,
+			})
+			C.IC.set("Down", true)
+			C.frames(0.3)
+			check(C.took("TitanGrip") == 1, "HOLD ON is told")
+			C.IC.set("Down", false)
+			C.frames(0.2)
+			s:run("off", function()
+				C.heard.TitanOff({ why = "shake", x = 0, y = 40, z = -70, time = 0.8 })
+			end)
+			check(C.at == nil and C.left.Y > 30 and C.left.Z < 0, "shaken off it flies away from it")
+			check(C.took("TitanClimb") == 2, "and the server hears it let go")
+			-- the cannon on the street, then on its shoulder
+			local g = packet("RustjawPrime", sim)
+			g.objectives[3] = 0
+			g.gun = { 40, 0, -20, 6, 0 }
+			C.put(V3.new(44, 3, -22))
+			C.state(g)
+			C.frames(0.3)
+			check(s.workspace.WorldFx:FindFirstChild("TitanCannon") ~= nil, "the cannon lies in the street")
+			C.IC.set("Catch", true)
+			C.IC.set("Catch", false)
+			check(C.took("TitanGun") == 1, "the grab button picks it up")
+			s.player:SetAttribute("TitanGun", 6)
+			g.gun[5] = 1
+			C.state(g)
+			C.frames(0.2)
+			C.IC.set("Basic", true)
+			C.IC.set("Basic", false)
+			C.frames(0.6)
+			check(C.took("TitanFire") == 1, "the attack button fires it")
+			s:run("shot", function()
+				C.heard.TitanShot({ from = V3.new(0, 5, 0), to = V3.new(0, 60, 0), hit = true, u = 1 })
+			end)
+			s.player:SetAttribute("TitanGun", nil)
+			-- thrown across the city: the body flies, then it is the hero's again
+			s:run("toss", function()
+				C.heard.TitanToss({ x = 240, z = 0, up = 95, time = 2.6, free = 0.6 })
+			end)
+			local x0 = C.root.CFrame.Position.X
+			C.frames(1.2)
+			check(C.at ~= nil and C.root.CFrame.Position.X > x0 + 90, "it flies")
+			C.frames(0.6)
+			check(C.at == nil and C.left.X > 60, "and gets its body back in the air with its speed")
+			-- the core: dive in, smash the rods, out of its back
+			sim.finishOn = true
+			BossSim.damage(sim, "head", 1e9)
+			check(sim.state == "core", "at 0 health its core opens")
+			C.state(packet("RustjawPrime", sim))
+			C.frames(3)
+			local at = C.fx.titan().anim
+			check(at ~= nil and C.fx.titan().core, "the device knows")
+			C.put(V3.new(0, 30, -80))
+			C.frames(0.2)
+			check(
+				gui.Enabled
+					and string.find(gui:FindFirstChildWhichIsA("TextButton").Text, "DIVE", 1, true) ~= nil,
+				"DIVE IN shows"
+			)
+			C.IC.set("Catch", true)
+			C.IC.set("Catch", false)
+			check(C.took("TitanDive") >= 1, "in")
+			s:run("inside", function()
+				C.heard.TitanInside({ on = true, rods = 3, left = 6, t = 7, x = 0, y = 20, z = -40 })
+			end)
+			check(s.workspace.WorldFx:FindFirstChild("TitanCore") ~= nil, "the chamber stands")
+			for _ = 1, 6 do
+				C.IC.set("Basic", true)
+				C.IC.set("Basic", false)
+				C.frames(0.3)
+			end
+			check(C.took("TitanBlow") == 6, "six blows: " .. C.took("TitanBlow"))
+			s:run("out", function()
+				C.heard.TitanInside({ on = false, x = 0, y = 80, z = 120, time = 1.5 })
+			end)
+			check(s.workspace.WorldFx:FindFirstChild("TitanCore") == nil and C.at ~= nil, "out of its back")
+			C.frames(2)
+			check(C.at == nil, "and free again")
+			check(web ~= nil and #s.errors == 0, "no errors: " .. (s.errors[1] or ""))
+		end
+	)
+
+	---------------------------------------------------------------------------
+	-- The server's side: the real TitanService over the real BossSim, the services round it stood in
+	---------------------------------------------------------------------------
+	local TitanParts = require("../src/shared/TitanParts")
+
+	local function server(): any
+		local luau = require("@lune/luau")
+		local W: any =
+			{ now = 1000, sent = {}, on = {}, heroes = {}, credits = {}, granted = {}, wrecked = 0 }
+		local function signal(): any
+			local list = {}
+			return {
+				Connect = function(_, f)
+					table.insert(list, f)
+				end,
+				Fire = function(_, ...)
+					for _, f in list do
+						f(...)
+					end
+				end,
+			}
+		end
+		local sim = BossSim.new(Config, "RustjawPrime", 0, 0, 0, 60000, 20, W.now, Rng.new(3))
+		sim.finishOn = true
+		sim.route, sim.routeAt, sim.marchSpeed = { { 0, 0 }, { 0, 600 } }, 2, 5
+		W.fight = { id = "RustjawPrime", sim = sim, ledger = {} }
+		W.sim = sim
+		W.Hero = {
+			Spawned = signal(),
+			Removed = signal(),
+			all = function()
+				return W.heroes
+			end,
+			get = function(p)
+				return p.hero
+			end,
+			byId = function(id)
+				return W.heroes[id]
+			end,
+			position = function(h)
+				return h.pos
+			end,
+			damage = function(h, n)
+				h.health -= n
+				return n
+			end,
+		}
+		W.Boss = {
+			Event = signal(),
+			live = function()
+				return if sim.state == "fight" or sim.state == "core" then W.fight else nil
+			end,
+			credit = function(_, id, dmg, obj)
+				W.credits[id] = (W.credits[id] or 0) + dmg + obj
+			end,
+			wentDown = function(h)
+				W.down = h.id
+			end,
+		}
+		W.Death = { Downed = signal() }
+		local mods: { [string]: any } = {
+			Config = Config,
+			Net = {
+				on = function(name, f)
+					W.on[name] = f
+				end,
+				fire = function(name, p, d)
+					table.insert(W.sent, { name = name, to = p.UserId, d = d })
+				end,
+				fireAll = function(name, d)
+					table.insert(W.sent, { name = name, d = d })
+				end,
+			},
+			FrameProf = {
+				wrap = function(_, f)
+					return f
+				end,
+			},
+			BossSim = BossSim,
+			TitanParts = TitanParts,
+			BossService = W.Boss,
+			BuildingService = {
+				ray = function()
+					return W.wall or math.huge
+				end,
+				hit = function()
+					W.wrecked += 1
+				end,
+			},
+			DeathService = W.Death,
+			HeroService = W.Hero,
+			MoveGuard = {
+				grant = function(h, n)
+					W.granted[h.id] = (W.granted[h.id] or 0) + n
+				end,
+				allow = function(h, n)
+					W.granted[h.id] = math.max(W.granted[h.id] or 0, n)
+				end,
+			},
+		}
+		local node: any = setmetatable({}, {
+			__index = function(_, k)
+				if k == "WaitForChild" then
+					return function(self, name)
+						return if name == "Shared" then self else { name = name }
+					end
+				end
+				return { name = k }
+			end,
+		})
+		local beat = signal()
+		local env = {
+			game = {
+				GetService = function(_, name)
+					if name == "RunService" then
+						return { Heartbeat = beat }
+					elseif name == "Players" then
+						return { PlayerRemoving = signal() }
+					end
+					return node
+				end,
+			},
+			script = { Parent = node },
+			require = function(x)
+				return mods[x.name]
+			end,
+			os = {
+				clock = function()
+					return W.now
+				end,
+			},
+			Vector3 = V3,
+			CFrame = CF,
+		}
+		local fn = luau.load(
+			fs.readFile("src/server/Services/TitanService.luau"),
+			{ debugName = "TitanService", environment = env }
+		)
+		W.titan = fn()
+		W.titan.init()
+		function W.hero(id: number, x: number, y: number, z: number): any
+			local attrs = {}
+			local p: any = {
+				UserId = id,
+				attrs = attrs,
+				SetAttribute = function(_, k, v)
+					attrs[k] = v
+				end,
+			}
+			local h = {
+				id = id,
+				player = p,
+				pos = V3.new(x, y, z),
+				alive = true,
+				downed = false,
+				health = 2000,
+				maxHealth = 2000,
+			}
+			p.hero = h
+			W.heroes[id] = h
+			return h
+		end
+		function W.step(seconds: number)
+			for _ = 1, math.max(1, math.floor(seconds / 0.1 + 0.5)) do
+				W.now += 0.1
+				local list = {}
+				for _, h in W.heroes do
+					local climb, grip = W.Boss.climbInfo(h.id)
+					table.insert(list, {
+						id = h.id,
+						x = h.pos.X,
+						y = h.pos.Y,
+						z = h.pos.Z,
+						alive = h.alive and not h.downed,
+						climb = climb,
+						grip = grip,
+						fights = true,
+					})
+				end
+				BossSim.step(sim, W.now, list)
+				for _, ev in BossSim.drain(sim) do
+					W.Boss.Event:Fire(W.fight, ev)
+				end
+				beat:Fire(0.21)
+			end
+		end
+		function W.got(name: string): any
+			for i = #W.sent, 1, -1 do
+				if W.sent[i].name == name then
+					return W.sent[i].d
+				end
+			end
+			return nil
+		end
+		W.step(6)
+		return W
+	end
+
+	test("Boss overhaul: the server decides who climbs, tears and is flung off", function()
+		local W = server()
+		local sim = W.sim
+		sim.nextAttack = math.huge -- (its own attacks wait: the climb is tested alone)
+		local a, far = W.hero(1, 0, 70, 22), W.hero(2, 300, 5, 0)
+		W.on.TitanClimb(far.player, 1)
+		check(not W.Boss.climbInfo(2), "nobody climbs from across the street")
+		W.on.TitanClimb(a.player, 1)
+		check(W.Boss.climbInfo(1) == true and a.player.attrs.OnTitan == true, "beside its body: climbing")
+		check((W.granted[1] or 0) >= TT.climb.cap, "and the move guard knows")
+		-- only a loose part, only beside it, only as fast as a haul takes
+		local x, y, z = BossSim.objectivePos(sim, sim.objectives[1])
+		a.pos = V3.new(x, y + 4, z + 6)
+		W.on.TitanRip(a.player, 1)
+		check(sim.objectives[1].alive, "a sound launcher does not come off by hand")
+		sim.objectives[1].hp = sim.objectives[1].maxHp * 0.3
+		W.on.TitanRip(far.player, 1)
+		check(sim.objectives[1].alive, "nor for a hero across the street")
+		W.on.TitanRip(a.player, 1)
+		check(sim.objectives[1].alive, "nor twice within one haul")
+		W.step(1.2)
+		x, y, z = BossSim.objectivePos(sim, sim.objectives[1])
+		a.pos = V3.new(x, y + 4, z + 6)
+		W.on.TitanRip(a.player, 1)
+		check(not sim.objectives[1].alive, "loose, beside it, the haul done: it comes off")
+		check((W.credits[1] or 0) > 0, "and counts for whoever tore it")
+		-- the shake: holding on stays, letting go is flung, never into a Downed
+		local b = W.hero(3, sim.x, sim.y + 70, sim.z + 22)
+		W.on.TitanClimb(b.player, 1)
+		W.on.TitanGrip(b.player, 1)
+		a.health = 260
+		sim.shakeUntil, sim.shakeNext = W.now + 1, W.now
+		W.step(0.5)
+		check(W.Boss.climbInfo(3) == true, "whoever holds on stays on")
+		check(not W.Boss.climbInfo(1) and W.got("TitanOff") ~= nil, "whoever does not is flung off")
+		check(a.health >= a.maxHealth * 0.12 - 1, "never to a Downed by the fling: " .. a.health)
+		-- walking off it, or going down, ends the climb
+		b.pos = V3.new(500, 0, 0)
+		W.step(0.3)
+		check(not W.Boss.climbInfo(3), "a hero far from its body is not climbing")
+	end)
+
+	test("Boss overhaul: the torn-off cannon has one holder, six shots, and never strands", function()
+		local W = server()
+		local sim = W.sim
+		sim.nextAttack = math.huge
+		BossSim.damage(sim, "obj3", 1e9)
+		W.step(0.2)
+		local out: any = {}
+		W.Boss.extra(W.fight, out)
+		check(out.gun ~= nil and out.gun[4] == TT.cannon.shots, "it lies in the street")
+		local a = W.hero(1, out.gun[1] + 3, 3, out.gun[3])
+		local b = W.hero(2, out.gun[1] - 3, 3, out.gun[3])
+		W.on.TitanGun(a.player, 1)
+		W.on.TitanGun(b.player, 1)
+		check(
+			a.player.attrs.TitanGun == TT.cannon.shots and b.player.attrs.TitanGun == nil,
+			"the first one has it"
+		)
+		W.step(0.6)
+		local hp = sim.hp
+		W.on.TitanFire(a.player, V3.new(sim.x, sim.y + 90, sim.z))
+		check(sim.hp <= hp - sim.maxHp * TT.cannon.share * 0.99, "a shot at it takes its share")
+		W.on.TitanFire(a.player, V3.new(sim.x, sim.y + 90, sim.z))
+		check(a.player.attrs.TitanGun == TT.cannon.shots - 1, "not twice in one beat")
+		W.wall = 10
+		W.step(1.2)
+		hp = sim.hp
+		W.on.TitanFire(a.player, V3.new(sim.x, sim.y + 90, sim.z + 1))
+		check(sim.hp == hp and W.wrecked >= 1, "a building in the way takes it")
+		W.wall = nil
+		-- its holder goes down: the next one takes it
+		a.downed = true
+		W.Death.Downed:Fire(a)
+		W.step(0.3)
+		b.pos = V3.new(a.pos.X, 3, a.pos.Z)
+		W.on.TitanGun(b.player, 1)
+		check(b.player.attrs.TitanGun == TT.cannon.shots - 2, "the next hero picks up what is left")
+		for _ = 1, 8 do
+			W.step(1.2)
+			W.on.TitanFire(b.player, V3.new(sim.x, sim.y + 90, sim.z))
+		end
+		W.Boss.extra(W.fight, out)
+		out = {}
+		W.Boss.extra(W.fight, out)
+		check(out.gun == nil and b.player.attrs.TitanGun == nil, "empty: it is gone from the shoulder")
+	end)
+
+	test("Boss overhaul: the finish from inside: one diver, six blows, and nobody is ever stuck", function()
+		local function open(): any
+			local W = server()
+			W.sim.nextAttack = math.huge
+			BossSim.damage(W.sim, "head", 1e9)
+			W.step(0.2)
+			check(W.sim.state == "core", "its health gone, the core opens")
+			return W
+		end
+		local W = open()
+		local cx, cy, cz = W.titan.corePos(W.sim)
+		local a, b = W.hero(1, cx, cy, cz - 8), W.hero(2, cx + 5, cy, cz - 8)
+		W.on.TitanDive(a.player)
+		W.on.TitanDive(b.player)
+		check(W.sim.diver == 1 and a.player.attrs.InTitan and not b.player.attrs.InTitan, "one goes in")
+		for _ = 1, TT.finish.rods * TT.finish.perRod do
+			W.on.TitanBlow(b.player) -- (not theirs)
+			W.on.TitanBlow(a.player)
+			W.on.TitanBlow(a.player) -- (too soon)
+			W.step(0.3)
+		end
+		check(W.sim.state == "dead", "the rods broken, it blows up")
+		local out = W.got("TitanInside")
+		check(
+			out ~= nil and out.on == false and out.y >= 60 and a.player.attrs.InTitan == nil,
+			"out of its back"
+		)
+		-- the diver leaves: the way in is open again
+		W = open()
+		cx, cy, cz = W.titan.corePos(W.sim)
+		a = W.hero(1, cx, cy, cz - 8)
+		W.on.TitanDive(a.player)
+		W.heroes[1] = nil
+		W.Hero.Removed:Fire(a)
+		W.step(0.4)
+		check(W.sim.state == "dead" or W.sim.diver == nil, "a diver who left holds nobody up")
+		W.hero(4, cx, cy, cz - 8)
+		W.step(W.sim.cfg.finish.window + 1)
+		check(W.sim.state == "dead", "and it melts down by itself in the end")
+		-- the diver does nothing: out of time, it blows with them blown out of it
+		W = open()
+		cx, cy, cz = W.titan.corePos(W.sim)
+		a = W.hero(1, cx, cy, cz - 8)
+		W.on.TitanDive(a.player)
+		W.step(W.sim.cfg.finish.inside + W.sim.cfg.finish.window + 1)
+		check(W.sim.state == "dead" and a.player.attrs.InTitan == nil, "an idle diver is not stuck in there")
+	end)
+
+	test("Boss overhaul: every giant's hold lines are whole, on its body, and climb by any stick", function()
+		local BossPose = require("../src/shared/BossPose")
+		for id, g in TT.giants do
+			local web = TitanParts.web(Config, id) :: any
+			check(web ~= nil and TitanParts.whole(web), id .. ": one web, no island")
+			check(TitanParts.whole(web, true), id .. ": and still one once it crawls")
+			local def = B.bosses[id]
+			check((def.grow or 1) == g.grow, id .. ": as big as it is drawn")
+			local segs: { [string]: boolean } = {}
+			for _, r in Config.BossArt[id].rig do
+				segs[r.name] = true
+			end
+			local parts: { [string]: boolean } = {}
+			for _, h in web.holds do
+				check(segs[h.seg] == true, id .. " " .. h.id .. " rides on a segment it has: " .. h.seg)
+				if h.part then
+					parts[h.part] = true
+				end
+			end
+			for _, row in def.objectives.list do
+				if row.takes then
+					check(parts[row.id] == true, id .. ": a hold beside its " .. row.id)
+					local best = math.huge
+					for _, h in web.holds do
+						if h.part == row.id then
+							best = math.min(best, TitanParts.partDist(row.at, 1, h.at[1], h.at[2], h.at[3]))
+						end
+					end
+					check(best <= TT.rip.reach, id .. " " .. row.id .. " can be reached from it: " .. best)
+				end
+			end
+			-- a hero anywhere on it, the camera behind them: with eight ways to push the stick every hold can be got to
+			local place = TitanParts.rest(web)
+			local seen, list = {}, { web.order[1] }
+			seen[web.order[1]] = true
+			while #list > 0 do
+				local at = table.remove(list) :: string
+				local h = web.holds[at]
+				local out = V3.new(h.at[1], 0, h.at[3])
+				out = if out.Magnitude > 0.1 then out.Unit else V3.new(0, 0, -1)
+				local cam = CF.lookAt(out * 60 + V3.new(0, h.at[2] + 8, 0), V3.new(0, h.at[2], 0))
+				for k = 0, 7 do
+					local a = k / 8 * math.pi * 2
+					local c = { a = at, b = h.links[1], t = 0 }
+					TitanParts.step(web, c, math.cos(a), math.sin(a), 400, place, function(x, y, z)
+						local d = cam:VectorToObjectSpace(V3.new(x, y, z))
+						return d.X, d.Y
+					end, TT.climb.turn)
+					for _, n in { c.a, c.b } do
+						if not seen[n] and (n == c.a or c.t > 0) then
+							seen[n] = true
+							table.insert(list, n)
+						end
+					end
+					-- one link at a time too (a long push can run past a hold)
+					local c2 = { a = at, b = h.links[1], t = 0 }
+					TitanParts.step(web, c2, math.cos(a), math.sin(a), 6, place, function(x, y, z)
+						local d = cam:VectorToObjectSpace(V3.new(x, y, z))
+						return d.X, d.Y
+					end, TT.climb.turn)
+					if c2.t > 0 and not seen[c2.b] then
+						seen[c2.b] = true
+						table.insert(list, c2.b)
+					end
+				end
+			end
+			for _, n in web.order do
+				check(seen[n] == true, id .. ": the stick gets a climber to " .. n)
+			end
+		end
+		-- as it stands hunched and swings, a climber's real place stays within what the server allows
+		local set = BossPose.SETS.RustjawPrime
+		check(
+			set.clips.hunch ~= nil and set.clips.crawl ~= nil and set.clips.crawlWalk ~= nil,
+			"it stands hunched, and crawls"
+		)
+	end)
+
+	test(
+		"Boss overhaul: each part takes its attack away for good, and the chest plate covers the core",
+		function()
+			for _, id in B.order do
+				local def = B.bosses[id]
+				local owned: { [string]: { number } } = {}
+				for i, row in def.objectives.list do
+					if row.takes then
+						owned[row.takes] = owned[row.takes] or {}
+						table.insert(owned[row.takes], i)
+					end
+				end
+				for atk, idx in owned do
+					local sim = BossSim.new(Config, id, 0, 0, 0, 1e6, 20, 0, Rng.new(7))
+					BossSim.step(sim, 6, {})
+					check(BossSim.attackOn(sim, atk), id .. " has its " .. atk)
+					for n, i in idx do
+						BossSim.damage(sim, "obj" .. i, 1e9)
+						check(
+							BossSim.attackOn(sim, atk) == (n < #idx),
+							id .. " " .. atk .. ": gone with the last part that makes it"
+						)
+					end
+					local hero = { id = 1, x = 30, y = 3, z = 0, alive = true, fights = true }
+					BossSim.damage(sim, "body", sim.maxHp * 0.4)
+					for k = 1, 900 do
+						BossSim.step(sim, 7 + k * 0.1, { hero })
+						for _, ev in BossSim.drain(sim) do
+							check(
+								not (ev.k == "warn" and ev.a == atk),
+								id .. " never uses " .. atk .. " again"
+							)
+						end
+					end
+				end
+			end
+			local sim = BossSim.new(Config, "RustjawPrime", 0, 0, 0, 1e6, 20, 0, Rng.new(7))
+			BossSim.step(sim, 6, {})
+			local function core(): boolean
+				for _, t in BossSim.targets(sim) do
+					if t.key == "core" then
+						return true
+					end
+				end
+				return false
+			end
+			check(not core(), "the plate covers the core")
+			BossSim.damage(sim, "obj4", 1e9)
+			check(core(), "the plate off, the core can be hit")
+		end
+	)
+
+	test("Boss overhaul: the march is a real loss at its end, never a stuck one", function()
+		local sim = BossSim.new(Config, "RustjawPrime", 0, 0, 0, 1e6, 20, 0, Rng.new(7))
+		sim.route, sim.routeAt, sim.marchSpeed, sim.marchLeft =
+			{ { 0, 0 }, { 0, 200 }, { 80, 420 } }, 2, 8, 440
+		local t, breach, back = 0, nil, false
+		while t < 300 and not back do
+			t += 0.1
+			BossSim.step(
+				sim,
+				t,
+				{ { id = 1, x = sim.x + 40, y = 3, z = sim.z, alive = true, fights = true } }
+			)
+			for _, ev in BossSim.drain(sim) do
+				breach = breach or (ev.k == "breach" and ev) or nil
+				back = back or ev.k == "retreat"
+			end
+		end
+		check(
+			breach ~= nil and math.abs(breach.x - 80) < 30 and math.abs(breach.z - 420) < 30,
+			"it reaches its block"
+		)
+		check(back and sim.state == "retreat", "and the fight ends there")
+		-- on the city's own streets nobody stopping it takes it there inside the time it has
+		local M = B.bosses.RustjawPrime.march
+		check(M.time + B.schedule.landing < B.schedule.lifespan, "well before its time runs out")
+	end)
+
+	test("Boss overhaul: an idle or a button mashing hero loses, a decent one wins", function()
+		local ids = table.clone(B.order)
+		for _, id in ids do
+			for _, level in { 5, 15, 25 } do
+				local _, wins = line(id, { "masher" }, level)
+				check(
+					wins <= 1,
+					string.format("%s level %d: a masher alone loses (%d of 5 won)", id, level, wins)
+				)
+				local r = fight(id, { "idle" }, level, 2)
+				check(not r.won, id .. ": an idle hero does not win")
+			end
+			local _, wins, time = line(id, { "decent" }, 15)
+			check(wins >= 4, string.format("%s: a decent hero alone wins (%d of 5)", id, wins))
+			check(time >= 60 and time <= 150, string.format("%s: in a boss fight's time (%d s)", id, time))
+			local _, w5, t5 = line(id, { "decent", "circler", "decent", "circler", "masher" }, 25)
+			check(
+				w5 >= 4 and t5 >= 45 and t5 <= 130,
+				string.format("%s: a mixed five wins (%d of 5, %d s)", id, w5, t5)
+			)
+		end
+	end)
 end

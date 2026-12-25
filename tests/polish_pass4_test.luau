@@ -138,7 +138,7 @@ return function(T: any)
 			check(
 				has(
 					"src/shared/BossSim.luau",
-					'track = if p.shape == "homing" and p.track > 0 then p.track else nil'
+					'track = if (p.shape == "homing" or p.shape == "grab") and p.track > 0' -- (2026-12-25: a grab too)
 				),
 				"the warn carries the track"
 			)

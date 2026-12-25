@@ -413,7 +413,8 @@ end
 -- The part (its objective's index) that still covers target `key`, or nil
 local function coverOf(sim: Sim, key: string): number?
 	for _, ob in sim.objectives do
-		if ob.alive and sim.cfg.objectives.list[ob.idx].cover == key then
+		local row = sim.cfg.objectives.list[ob.idx]
+		if ob.alive and row and row.cover == key then
 			return ob.idx
 		end
 	end
@@ -424,7 +425,8 @@ end
 function BossSim.attackOn(sim: Sim, id: string): boolean
 	local owned = false
 	for _, ob in sim.objectives do
-		if sim.cfg.objectives.list[ob.idx].takes == id then
+		local row = sim.cfg.objectives.list[ob.idx]
+		if row and row.takes == id then
 			if ob.alive then
 				return true
 			end

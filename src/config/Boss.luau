@@ -1147,7 +1147,7 @@ return {
 					count = 1,
 					low = true,
 					up = 24,
-					sweep = { n = 4, step = 15, gap = 0.34, lead = 1 },
+					sweep = { n = 4, step = 15, gap = 0.34, lead = 1.1 },
 					warn = 1.8,
 					coeff = 1.6,
 					phases = { 2 },
