@@ -314,7 +314,8 @@ return function(T: any)
 		check(has(mc, "SwingMath.plan(M,"), "and swings in the plane of travel")
 		check(has(mc, "SwingMath.step("), "the pendulum is SwingMath's")
 		check(
-			has(mc, "SwingMath.release(M, vel.X, vel.Y, vel.Z, phase, lookY, feel.swingHigh(now))"),
+			-- (2026-12-25: and how long it was held, so mashing launches nothing)
+			has(mc, "SwingMath.release(M, vel.X, vel.Y, vel.Z, phase, lookY, feel.swingHigh(now), out)"),
 			"letting go flings"
 		)
 		check(
