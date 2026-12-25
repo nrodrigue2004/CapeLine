@@ -400,6 +400,11 @@ return function(T: any)
 			-- (gaps126) retaken after the hero duels' squad brain (Shared.SquadSim: sidesteps, cover, led aim), which
 			-- changes what robots do on purpose; the budget check below still holds the tick's cost
 			local want = { [7] = { 406818233, 864 }, [11] = { 1025364533, 779 } }
+			-- (2026-12-25, nate's Duet Overhaul Doc 3H) the rank and file have less health now (Config.Brawl.fodder): with
+			-- that share taken off, a whole, standing robot must still do exactly what it did
+			local fodder = Config.Brawl.fodder
+			local share = fodder.hp
+			fodder.hp = {}
 			local worst = 0
 			for seed, w in want do
 				local sum, events, ms = scene(seed, 10)
@@ -409,6 +414,7 @@ return function(T: any)
 				)
 				worst = math.max(worst, ms)
 			end
+			fodder.hp = share
 			report("90 robots and 30 heroes: %.3f ms a 60 Hz step", worst)
 			check(worst < 1.5, string.format("%.3f ms a step (pass 6's budget 1.5 ms)", worst))
 			check(

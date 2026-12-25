@@ -170,9 +170,12 @@ test("formulas: power, health, damage, caps", function()
 	near(Formulas.cooldownReduction(Config, 1e9), 0.40, 1e-6, "cooldown reduction caps at 40%")
 	near(Formulas.critChance(Config, 600), 0.5, 1e-6, "crit chance 600 Precision = 50% (cap)")
 	near(Formulas.ccMultiplier(Config, 1e9), 0.5, 1e-6, "CC floor 0.5")
-	check(Formulas.enemyHealth(Config, "SparkDrone", 1) == 100, "Spark Drone 100 HP at level 1")
+	-- (2026-12-25, nate's Duet Overhaul Doc 3H: "weak robots break in one or two hits in crowds") the rank and file have a
+	-- share of their old health (Config.Brawl.fodder.hp), 70 of the drone's 100; the curve over it is unchanged
+	local droneShare = Config.Brawl.fodder.hp.SparkDrone
+	check(Formulas.enemyHealth(Config, "SparkDrone", 1) == 100 * droneShare, "Spark Drone 70 HP at level 1")
 	check(
-		Formulas.enemyHealth(Config, "SparkDrone", 11) == 160,
+		Formulas.enemyHealth(Config, "SparkDrone", 11) == math.floor(160 * droneShare + 0.5),
 		"Spark Drone x1.6 at zone level 11 (6% a level since the 2026-11-23 superhero pass)"
 	)
 	near(
@@ -555,7 +558,8 @@ test("M1: a hero moving fast across a drone's line dodges most shots", function(
 	check(shots > 0 and hits < shots * 0.6, string.format("dodged: %d of %d shots hit", hits, shots))
 end)
 
-test("M1: damage kills a drone with a die event; Zap Bolt needs 5 hits at level 1 as a Blaster", function()
+-- (2026-12-25, nate's Duet Overhaul Doc 3H) 5 hits before: the rank and file break faster and come in bigger squads
+test("M1: damage kills a drone with a die event; Zap Bolt needs 3 hits at level 1 as a Blaster", function()
 	local heroes = { { id = 1, x = 0, y = 0, z = 0, alive = true } }
 	local sim = droneWorld(heroes)
 	local e = EnemySim.spawn(sim, "SparkDrone", 1500, 50, 1500, 1) :: any
@@ -567,7 +571,7 @@ test("M1: damage kills a drone with a die event; Zap Bolt needs 5 hits at level 
 		hits += 1
 		killed = EnemySim.damage(sim, e.id, dmg, 1)
 	end
-	check(killed and hits == 5, string.format("%d Zap Bolts", hits))
+	check(killed and hits == 3, string.format("%d Zap Bolts", hits))
 	check(sim.byId[e.id] == nil and EnemySim.count(sim) == 0, "removed")
 	local ev = EnemySim.drainEvents(sim)
 	check(ev[#ev].k == "die" and ev[#ev].by == 1, "die event names the attacker")
@@ -648,7 +652,7 @@ test("M1: Enemy.Delta round trip in 10 bytes per enemy, only nearby enemies", fu
 	local sim = droneWorld(heroes)
 	EnemySim.spawn(sim, "SparkDrone", 100.25, 3000.5, -2399.9, 1)
 	EnemySim.spawn(sim, "SparkDrone", 10, 20, 30, 1)
-	sim.enemies[2].health = 50
+	sim.enemies[2].health = sim.enemies[2].maxHealth / 2 -- (2026-12-25: a drone has 70 now, Config.Brawl.fodder)
 	local b = EnemyBuffer.encodeFor(7, 12.5, sim.enemies, 0, 0, 0, 4000, 60)
 	check(buffer.len(b) == EnemyBuffer.HEADER + 2 * EnemyBuffer.PER, "10 bytes each")
 	local seq, time, rows = EnemyBuffer.decode(b)
@@ -1746,6 +1750,7 @@ test("New robot types: Shield Bearer blocks the front, covers robots behind it, 
 	check(f1 == EnemySim.BLOCKED and front == 0, "front hits do nothing")
 	-- a Burglar Bot right behind the shield (on +Z), hit from the front (-Z)
 	local behind = EnemySim.spawn(sim, "BurglarBot", -60, 0, 6, 1) :: any
+	behind.health, behind.maxHealth = 400, 400 -- (2026-12-25: it takes three hits here; the rank and file have less now)
 	local _, _, cut, f2 = EnemySim.damage(sim, behind.id, 100, 1, -60, -30)
 	check(f2 == EnemySim.BLOCKED, "covered by the shield")
 	near(cut, 100 * (1 - Config.Enemies.ShieldBearer.cover.cut), 1e-6, "takes 60% less")
@@ -2261,7 +2266,10 @@ test("M2: populate mixes the robot kinds and keeps ground robots on streets", fu
 end)
 
 test("M2: balance: classes keep their roles; a level 10 Burglar Bot falls in 1.2 to 3 s", function()
-	local hp = Formulas.enemyHealth(Config, "BurglarBot", 10)
+	-- (2026-12-25, nate's Duet Overhaul Doc 3H) the roles are measured on the Burglar Bot's full health, as before; the
+	-- fodder share it fights with now (Config.Brawl.fodder.hp) comes after: still never gone before you see it hit
+	local hp = Config.Enemies.BurglarBot.hp * Formulas.robotScale(Config, 10)
+	local fodderHp = Formulas.enemyHealth(Config, "BurglarBot", 10)
 	local power = Formulas.power(Config, 10)
 	for _, set in AB.sets do
 		local basic = AbilityRules.basicOf(Config, set) :: string
@@ -2284,6 +2292,11 @@ test("M2: balance: classes keep their roles; a level 10 Burglar Bot falls in 1.2
 			-- Push Wave is a cone that hits a crowd, so it is the slowest on one target
 			local most = if a.shape == "cone" then 3.8 else 3.2
 			check(t >= 1.0 and t <= most, string.format("%s %s kills a L10 Burglar in %.1f s", set, cls, t))
+			local real = fodderHp / dps(cls)
+			check(
+				real >= 0.6 and real <= 2.2,
+				string.format("%s %s: the Burglar in a crowd falls in %.1f s", set, cls, real)
+			)
 		end
 	end
 	check(
