@@ -2047,6 +2047,17 @@ local function bigMoment(ev: { [string]: any })
 		if s and s.anim then
 			BossAnim.play(s.anim, "enrage")
 		end
+		-- it stands there wrecking the block, then it is off (the server ended the fight with this)
+		task.delay(3.5, function()
+			if shown and shown == s then
+				shown.state = 5
+			end
+		end)
+		task.delay(9, function()
+			if shown and shown == s then
+				remove()
+			end
+		end)
 	elseif ev.k == "stand" and hears then
 		-- a hero went down: how many more the city can take before it wins (Config.Boss.stand)
 		local left = ev.left or 0

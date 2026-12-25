@@ -998,7 +998,7 @@ return {
 					tick = 0.8,
 					drift = 13,
 					warn = 1.7,
-					coeff = 0.35,
+					coeff = 0.28,
 					phases = { 1, 3 },
 				},
 				{

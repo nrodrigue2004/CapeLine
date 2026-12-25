@@ -1249,8 +1249,8 @@ return function(T: any)
 			)
 			for _, ev in BossSim.drain(sim) do
 				breach = breach or (ev.k == "breach" and ev) or nil
-				back = back or ev.k == "retreat"
 			end
+			back = sim.state == "retreat"
 		end
 		check(
 			breach ~= nil and math.abs(breach.x - 80) < 30 and math.abs(breach.z - 420) < 30,
