@@ -30,6 +30,17 @@ function CitizenService.danger(x: number, z: number, radius: number, seconds: nu
 	end
 end
 
+-- (2026-12-25, nate's overhaul doc 3D) the people near a fight film it, cheer or run (Shared.CrowdMood; BrawlService),
+-- and are blown off their feet by a hero's landing (they always get straight back up)
+function CitizenService.watch(x: number, z: number, act: number): number
+	local sim = CitizenService.sim
+	return if sim then CitizenSim.watch(sim, x, z, act, Config.Brawl.crowd) else 0
+end
+function CitizenService.tumble(x: number, z: number, radius: number, push: number): number
+	local sim = CitizenService.sim
+	return if sim then CitizenSim.tumble(sim, x, z, radius, push) else 0
+end
+
 function CitizenService.init()
 	local world = CityBuilder.world
 	local shelters = {}

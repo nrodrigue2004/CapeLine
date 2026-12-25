@@ -204,6 +204,8 @@ function VehicleKit.look(v: any): string
 		return "Tram"
 	elseif v.kind == "truck" then
 		return "DockTruck"
+	elseif v.kind == "bus" then
+		return "FieldTripBus"
 	elseif v.district == "OldTown" then
 		return "CarBubble"
 	end

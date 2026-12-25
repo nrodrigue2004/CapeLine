@@ -3,7 +3,7 @@
 -- and trams: 40 vehicles in the hub; flips are scripted arcs; reset 30 s later"; Clash moments > Vehicle
 -- flip "Any heavy hit on a car or tram: scripted flip arc of 1 s"). Pure, so the server and every client
 -- agree on where each one stands and how it flips.
--- Cars line Downtown's north-south streets, trams sit on two east-west lines, Old Town has small cars, the
+-- Cars and a few buses line Downtown's north-south streets, trams sit on two east-west lines, Old Town has small cars, the
 -- Docks two trucks. Nothing parks in an intersection.
 
 local Rng = if script then require(script.Parent.Rng) else (require :: any)("./Rng")
@@ -12,7 +12,7 @@ local Vehicles = {}
 
 export type Vehicle = {
 	id: number,
-	kind: string, -- car, tram, truck
+	kind: string, -- car, bus, tram, truck
 	district: string,
 	x: number,
 	y: number, -- the bottom of the body
@@ -30,6 +30,7 @@ local SIZE = {
 	car = { 6, 4.5, 11 },
 	tram = { 9, 10, 34 },
 	truck = { 8, 9, 20 },
+	bus = { 7, 8, 21 }, -- (2026-12-25, nate's overhaul doc: "throw a bus")
 }
 Vehicles.SIZE = SIZE
 
@@ -93,11 +94,11 @@ function Vehicles.place(Config: any): { Vehicle }
 		end
 	end
 	local cars = V.count - V.trams - 12
-	for _ = 1, cars do
+	for n = 1, cars do
 		local k = rng:int(1, #slots)
 		local s = table.remove(slots, k) :: { number }
 		-- s[3]: the middle of its street (Downtown's streets are t.street wide)
-		add("car", "Downtown", s[1], s[2], 0, nil, {
+		add(if n % V.busEvery == 0 then "bus" else "car", "Downtown", s[1], s[2], 0, nil, {
 			x0 = s[3] - t.street / 2,
 			x1 = s[3] + t.street / 2,
 			z0 = -far,

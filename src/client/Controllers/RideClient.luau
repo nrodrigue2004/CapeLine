@@ -298,6 +298,14 @@ end
 local function holdPose(carrier: BasePart): CFrame
 	local _, yaw = carrier.CFrame:ToOrientation()
 	local h = C.hold
+	local who = Players:GetPlayerFromCharacter(carrier.Parent :: Model)
+	if who and who:GetAttribute("CarryUp") == true then
+		-- (2026-12-25, the team throw) held up overhead, lying along the way they will fly
+		return CFrame.new(carrier.Position)
+			* CFrame.Angles(0, yaw, 0)
+			* CFrame.new(0, 4.6, 0)
+			* CFrame.Angles(math.rad(-80), 0, 0)
+	end
 	return CFrame.new(carrier.Position) * CFrame.Angles(0, yaw, 0) * CFrame.new(h[1], h[2], h[3])
 end
 
@@ -439,7 +447,7 @@ local function showCard(data: { [string]: any })
 	end)
 	Popups.show("carryAsk", function()
 		cardUntil = at + life
-		CarryCard.show(if data.name ~= nil then tostring(data.name) else nil)
+		CarryCard.show(if data.name ~= nil then tostring(data.name) else nil, data.throw == true)
 	end, function()
 		return card.Visible
 	end, function()
@@ -515,7 +523,14 @@ local function step()
 	local tr = target and rootOf(target)
 	if tr then
 		anchor.CFrame = CFrame.new(tr.Position)
-		button.Text = if holding then C.words.catch else C.words.ask
+		button.Text = if holding and player:GetAttribute("CarryUp") == true
+			then (if InputController.device == "touch"
+				then "ATTACK: THROW"
+				else "THROW: " .. (if InputController.device == "gamepad"
+					then InputController.padHints.Basic
+					else "click"))
+			elseif holding then C.words.catch
+			else C.words.ask
 		-- a thumb-sized tap target on touch (Config.Ui.phone.prompt; the missions lane's phone pass)
 		local pw, ph = TouchLayout.prompt(Config, InputController.device == "touch")
 		if gui.Size.X.Offset ~= pw or gui.Size.Y.Offset ~= ph then

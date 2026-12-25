@@ -28,17 +28,22 @@ local MoveMath = require(Shared:WaitForChild("MoveMath"))
 local RideMath = require(Shared:WaitForChild("RideMath"))
 local HeroAnim = require(Shared:WaitForChild("HeroAnim"))
 local FrameProf = require(Shared:WaitForChild("FrameProf"))
+local WeaponThrow = require(Shared:WaitForChild("WeaponThrow"))
 
 local HeroService = require(script.Parent.HeroService)
 local MoveGuard = require(script.Parent.MoveGuard)
 local CityBuilder = require(script.Parent.CityBuilder)
 local FlagService = require(script.Parent.FlagService)
 local SquadService = require(script.Parent.SquadService)
+local BrawlKit = require(script.Parent.BrawlKit)
+local CombatService = require(script.Parent.CombatService)
+local EnemyService = require(script.Parent.EnemyService)
 
 local RideService = {}
 
 local S = Config.Move.feel.surf
 local C = Config.Move.feel.carry
+local TM = Config.Brawl.team
 local GROUND_MODE = HeroAnim.modeIndex.ground
 
 type Surf = { kind: number, id: number, since: number }
@@ -48,12 +53,14 @@ type Carry = {
 	since: number,
 	landed: number,
 	moved: boolean,
+	throw: boolean?, -- picked up on foot to be thrown (2026-12-25, Config.Brawl.team): a few seconds, held overhead
 }
 
 local surfers: { [number]: Surf } = {} -- hero id -> ride
 local carries: { [number]: Carry } = {} -- carrier hero id -> carry
 local carriedBy: { [number]: number } = {} -- carried hero id -> carrier hero id
-local asks: { [number]: { from: number, at: number } } = {} -- asked user id -> the ask
+local asks: { [number]: { from: number, at: number, throw: boolean? } } = {}
+local threwAt: { [number]: number } = {} -- hero id -> when it last threw a friend -- asked user id -> the ask
 local lastAsk: { [number]: number } = {} -- carrier user id -> when it last asked or carried
 local surfModels: { [number]: Model } = {}
 local lastPivot: { [Model]: { at: Vector3, t: number, speed: number } } = {}
@@ -175,6 +182,7 @@ local function endCarry(rec: Carry, why: string)
 	carriedBy[b.id] = nil
 	if a.player then
 		a.player:SetAttribute("Carrying", nil)
+		a.player:SetAttribute("CarryUp", nil)
 		lastAsk[a.player.UserId] = os.clock()
 		note(a.player, why)
 	end
@@ -251,6 +259,7 @@ local function carryAnswer(player: Player, yes: number)
 		return
 	end
 	local ctx = askCtx(a, b)
+	ctx.flying = ctx.flying or ask.throw == true
 	ctx.since = math.huge -- the ask itself set the cooldown
 	-- they may have drifted while the card was up: a wider reach on the answer (the rise closes it)
 	local ok, why = RideMath.canCarry(C, ctx, 2)
@@ -260,15 +269,137 @@ local function carryAnswer(player: Player, yes: number)
 		return
 	end
 	local now = os.clock()
-	local rec: Carry = { carrier = a, carried = b, since = now, landed = 0, moved = false }
+	local rec: Carry = { carrier = a, carried = b, since = now, landed = 0, moved = false, throw = ask.throw }
+	if ask.throw then
+		carrierPlayer:SetAttribute("CarryUp", true) -- (before Carrying: the devices read it as the carry begins)
+	end
 	carries[a.id] = rec
 	carriedBy[b.id] = a.id
 	carrierPlayer:SetAttribute("Carrying", player.UserId)
 	player:SetAttribute("CarriedBy", carrierPlayer.UserId)
 	MoveGuard.grant(b, ctx.dist + C.reach) -- the rise into the hold
 	MoveGuard.allow(b, RideMath.carryCap(C, carrierCap(a)), now + C.check * 3 + C.grantKeep)
-	note(carrierPlayer, "on", nameOf(player))
-	note(player, "held", nameOf(carrierPlayer))
+	note(carrierPlayer, if ask.throw then "throwOn" else "on", nameOf(player))
+	note(player, if ask.throw then "throwHeld" else "held", nameOf(carrierPlayer))
+end
+
+---------------------------------------------------------------------------
+-- The team throw (2026-12-25, nate's overhaul doc 3D: "a friend throws you at a boss like a missile"; Config.Brawl.team).
+-- On foot or flying, ask a squadmate beside you; one tap on their own card says yes (the same CarryAsked card). They
+-- are held up a few seconds, ATTACK throws them along your aim: they cannot be hurt on the way, and where they land hits
+-- like a super. Never at players.
+---------------------------------------------------------------------------
+
+function RideService.askThrow(hero: any, userId: number): string?
+	local player = hero.player
+	local target = Players:GetPlayerByUserId(userId)
+	local b = target and HeroService.get(target)
+	if not player or not b or not target or target == player then
+		return "gone"
+	end
+	local now = os.clock()
+	if now - (threwAt[hero.id] or -math.huge) < TM.cooldown then
+		return "cooldown"
+	end
+	if not BrawlKit.free(hero) or not BrawlKit.free(b) then
+		return "busy"
+	end
+	local ctx = askCtx(hero, b)
+	ctx.flying = true
+	local ok, why = RideMath.canCarry(C, ctx, 1.25)
+	if not ok then
+		note(player, why or "busy")
+		return why or "busy"
+	end
+	lastAsk[player.UserId] = now
+	asks[target.UserId] = { from = player.UserId, at = now, throw = true }
+	Net.fire(
+		"CarryAsked",
+		target,
+		{ from = player.UserId, name = nameOf(player), life = TM.offer, throw = true }
+	)
+	note(player, "throwAsked", nameOf(target))
+	return nil
+end
+
+function RideService.throwMate(hero: any, aim: Vector3?): string?
+	local rec = carries[hero.id]
+	if not rec or not aim then
+		return "hands"
+	end
+	local b = rec.carried
+	local from = HeroService.position(b)
+	local now = os.clock()
+	if not from or now - rec.since < C.snap or HeroService.disabled(hero) then
+		return "busy"
+	end
+	local dir = aim - from
+	dir = if dir.Magnitude > 1 then dir.Unit else Vector3.new(0, 0, -1)
+	-- the first machine on the way, a wall, or the end of the throw
+	local range = math.max(8, CombatService.clearTo(from, dir, TM.range) - 2)
+	local to = from + dir * range
+	local first = WeaponThrow.sweep(
+		{ x = from.X, y = from.Y, z = from.Z },
+		{ x = to.X, y = to.Y, z = to.Z },
+		5,
+		CombatService.brawlCands(hero, true)
+	)[1]
+	if first then
+		to = from + dir * math.max(4, first.along - 2)
+	end
+	local floor = CombatService.groundY(to.X, to.Y, to.Z)
+	if to.Y < floor + 3 then
+		to = Vector3.new(to.X, floor + 3, to.Z)
+	end
+	endCarry(rec, "let")
+	threwAt[hero.id] = now
+	hero.lastCast = now
+	local time = math.max(0.15, (to - from).Magnitude / TM.speed)
+	BrawlKit.begin(b, "thrown", time + 0.15, (to - from).Magnitude + 40)
+	BrawlKit.tell(b, { k = "fly", x = to.X, y = to.Y, z = to.Z, t = time })
+	BrawlKit.near(from, EnemyService.soloKey(hero), {
+		k = "mate",
+		u = BrawlKit.uid(hero),
+		v = BrawlKit.uid(b),
+		x = from.X,
+		y = from.Y,
+		z = from.Z,
+		tx = to.X,
+		ty = to.Y,
+		tz = to.Z,
+		t = time,
+	})
+	CombatService.after(time, function()
+		local alive = b.alive and HeroService.byId(b.id) == b
+		if b.brawl == "thrown" then
+			BrawlKit.finish(b, 0.8)
+		end
+		if not alive or HeroService.byId(hero.id) ~= hero then
+			return
+		end
+		CombatService.strikeArea(
+			hero,
+			to,
+			TM.radius,
+			TM.coeff * TM.boost,
+			TM.knock,
+			TM.struct,
+			nil,
+			not TM.pvp
+		)
+		-- both of them earned it
+		HeroService.gainMeter(b, "kill", 1)
+		BrawlKit.near(to, EnemyService.soloKey(hero), {
+			k = "mateLand",
+			u = BrawlKit.uid(hero),
+			v = BrawlKit.uid(b),
+			x = to.X,
+			y = to.Y,
+			z = to.Z,
+			r = TM.radius,
+		})
+	end)
+	return nil
 end
 
 local function carryDrop(player: Player)
@@ -292,7 +423,11 @@ local function carryStep(rec: Carry, now: number)
 	end
 	local pb = HeroService.position(b)
 	local grounded = a.player ~= nil and a.player:GetAttribute("Move") == GROUND_MODE
-	rec.landed = if grounded then rec.landed + C.check else 0
+	rec.landed = if grounded and not rec.throw then rec.landed + C.check else 0
+	if rec.throw and now - rec.since > TM.hold then
+		endCarry(rec, "time") -- (nobody holds a friend over their head for long)
+		return
+	end
 	local why = RideMath.dropWhy(C, {
 		age = now - rec.since,
 		mates = a.player ~= nil and b.player ~= nil and SquadService.allies(a.player, b.player),

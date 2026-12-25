@@ -385,6 +385,8 @@ export type Sim = {
 	-- (robot, x, feetY, z, speed) a launched robot came down on open ground (not stopped by a wall), speed the faster
 	-- of its throw and its fall (2026-11-21: the server marks the ground, CraterService; tests fake it)
 	landHit: ((Enemy, number, number, number, number) -> ())?,
+	-- (robot, x, feetY, z, src) a robot spiked out of the air hit the ground (2026-12-25, Config.Brawl.air.spike)
+	spikeHit: ((Enemy, number, number, number, number?) -> ())?,
 	launched: { Enemy },
 	-- plain strikes showing their wind-up before they land (Config.Enemies.melee.tell, EL 839)
 	tells: { Tell },
@@ -451,6 +453,7 @@ function EnemySim.new(config: any, opts: { [string]: any }?): Sim
 		rngNext = o.random or lcg,
 		ticksLastStep = 0,
 		wallHit = o.wallHit,
+		spikeHit = o.spikeHit,
 		landHit = o.landHit,
 		launched = {},
 		tells = {},
@@ -1154,14 +1157,26 @@ end
 -- A juggle (EL 839, Config.Combat.feel.juggle): a hit on a robot already thrown pops it up again from where it is,
 -- along (dx, dz). Past the pops cap it does not pop (the hit spikes it: its arc ends and it falls). Returns true
 -- when it popped.
-function EnemySim.juggle(sim: Sim, id: number, dx: number, dz: number, src: number?): boolean
+-- air (2026-12-25, Config.Brawl.air): the hero hitting it is up there too: a longer hang with less lift each time, for
+-- more hits (Shared.AirCombo.pop), then the spike
+function EnemySim.juggle(sim: Sim, id: number, dx: number, dz: number, src: number?, air: boolean?): boolean
 	local e = sim.byId[id]
 	local L = e and e.launch
 	local F = sim.config.Combat and sim.config.Combat.feel
-	if not e or not L or not F or e.held then
+	if not e or not L or not F or e.held or L.rise or L.spike then
 		return false
 	end
 	local dist, lift, speed = HitFeel.juggle(F, L.pops or 0)
+	if air then
+		local A = sim.config.Brawl.air
+		lift = A.lift[(L.pops or 0) + 1]
+		dist = if lift then A.drift else nil
+		speed = A.drift / A.pop
+		if not lift then
+			EnemySim.spike(sim, id, A.spike.speed, src)
+			return false
+		end
+	end
 	if not dist then
 		if not L.fall and L.ghost <= 0 then
 			L.total = L.moved -- spiked: the arc ends here and it drops
@@ -1176,6 +1191,28 @@ function EnemySim.juggle(sim: Sim, id: number, dx: number, dz: number, src: numb
 	end
 	local N = e.launch :: Launch
 	N.pops = pops
+	if air then
+		N.base = math.max(N.base, e.y - 1.5) -- it hangs where it is instead of easing down to its floor
+		N.stage = 1 -- (no bounce once it does come down: the combo is over)
+	end
+	return true
+end
+
+-- Drive a robot in the air straight down at `speed` (the end of an air combo): its landing is sim.spikeHit's (the crater,
+-- the shock on the robots round it), it does not bounce. False when it is not in the air
+function EnemySim.spike(sim: Sim, id: number, speed: number, src: number?): boolean
+	local e = sim.byId[id]
+	if not e or not e.alive or e.held or e.untouchable then
+		return false
+	end
+	local L = e.launch
+	if not L or L.rise or L.ghost > 0 then
+		return false
+	end
+	L.total, L.moved, L.lift = 0, 0, 0
+	L.fall = speed
+	L.spike = true
+	L.src = src or L.src
 	return true
 end
 
@@ -1312,7 +1349,12 @@ local function endLaunch(sim: Sim, e: Enemy, landed: boolean?)
 			ground = e.y - halfHeight(e.cfg)
 		end
 		local speed = if L then math.max(L.speed, L.fall or 0) else 0
-		if landed and L and sim.landHit and (L.stage or 0) == 0 then
+		if landed and L and L.spike then
+			L.stage = 2 -- (straight into the ground: no bounce, no skid, it lies there)
+			if sim.spikeHit then
+				sim.spikeHit(e, e.x, ground, e.z, L.src)
+			end
+		elseif landed and L and sim.landHit and (L.stage or 0) == 0 then
 			sim.landHit(e, e.x, ground, e.z, speed)
 		end
 		-- hit feel (EL 839, Config.Combat.feel.land): a hard landing bounces once, skids on along the ground, then
@@ -3527,7 +3569,11 @@ local function updateFlags(sim: Sim, e: Enemy)
 	if e.cfg.guard and not guardUp(sim, e) then
 		f += B.guardBroken
 	end
-	if ((e.launch and not e.launch.rise) or e.held) and bit32.band(f, B.lifted) == 0 then
+	if
+		((e.launch and not e.launch.rise) or e.held)
+		and not (e :: any).posed -- (a finisher or a clash holds it on its feet: FinisherService, ClashService)
+		and bit32.band(f, B.lifted) == 0
+	then
 		f += B.lifted -- launched or swung: the drawn robot tumbles (EnemyRenderer)
 	end
 	e.flags = f
@@ -4899,7 +4945,14 @@ function EnemySim.drainEvents(sim: Sim): { any }
 end
 
 -- Limbs (2026-12-25, Shared.LimbSim): roll for one on a hit, or tear `bits` off now (a rip, a finisher)
-function EnemySim.limbHit(sim: Sim, id: number, kind: string, dealt: number, last: boolean?, src: number?): number
+function EnemySim.limbHit(
+	sim: Sim,
+	id: number,
+	kind: string,
+	dealt: number,
+	last: boolean?,
+	src: number?
+): number
 	local e = sim.byId[id]
 	return if e then LimbSim.hit(sim, e, kind, dealt, last, src) else 0
 end

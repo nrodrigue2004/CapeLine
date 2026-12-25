@@ -1131,6 +1131,9 @@ return {
 				time = "Arms tired: let go",
 				landed = "Set down",
 				let = "Let go",
+				throwOn = "You have %s: ATTACK throws them!", -- (2026-12-25, the team throw: Config.Brawl.team)
+				throwHeld = "%s is winding up to throw you!",
+				throwAsked = "Asked %s if you can throw them",
 			},
 		},
 	},

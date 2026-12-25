@@ -28,6 +28,7 @@ local Net = require(Shared:WaitForChild("Net"))
 local ImpactRules = require(Shared:WaitForChild("ImpactRules"))
 local PhaseRules = require(Shared:WaitForChild("PhaseRules"))
 local CityPlay = require(Shared:WaitForChild("CityPlay"))
+local GrowthRules = require(Shared:WaitForChild("GrowthRules")) -- 2026-12-25: what a hero's level looks like
 
 local HeroService = require(script.Parent.HeroService)
 local MoveGuard = require(script.Parent.MoveGuard)
@@ -196,6 +197,7 @@ local function launchWall(
 	if dmg <= 0 then
 		return false
 	end
+	dmg *= GrowthRules.mult(Config.Brawl.growth, "wall", hero.level) -- (2026-12-25) a veteran's throw goes clean through
 	local flat = Vector3.new(dir.X, 0, dir.Z)
 	if flat.Magnitude < 0.1 then
 		return false
@@ -262,7 +264,8 @@ function ImpactService.throwWall(hero: any, weight: string, at: Vector3, dir: Ve
 		BuildingService.dent(at, 3)
 		return false
 	end
-	local broke = BuildingService.smash(id, at, W.wall, W.wallRadius or 6, flat) > 0
+	local wall = W.wall * GrowthRules.mult(Config.Brawl.growth, "wall", hero.level)
+	local broke = BuildingService.smash(id, at, wall, W.wallRadius or 6, flat) > 0
 	if broke then
 		ImpactService.breaks += 1
 	else
@@ -275,6 +278,9 @@ end
 -- landing claim (ImpactDrop: where it landed, its fall speed). The server backs it with its own recent speed and
 -- the hero's spot, breaks the roof under it (and the storeys BuildingState says fall), inside the caps, and
 -- tells CombatService to hit the robots round it (CombatService.dropHit).
+-- a hero's entrance (2026-12-25, BrawlService, Config.Brawl.entrance): (hero, where, fall speed), true when it moved the
+-- cars round it itself (they jump and drop back)
+ImpactService.entranceHook = nil :: ((any, Vector3, number) -> boolean)?
 ImpactService.dropHit = nil :: ((any, Vector3, number) -> ())?
 -- the mobility moves (MoveActService sets them): a ram's damage multiplier, a climb bite's multiplier
 ImpactService.ramHook = nil :: ((any, Vector3, Vector3) -> number)?
@@ -306,7 +312,9 @@ local function onDrop(player: Player, at: Vector3, fall: number)
 	if ImpactService.dropHit then
 		ImpactService.dropHit(hero, at, speed)
 	end
-	VehicleService.hit(at, radius) -- destroy-all: the cars round a heavy landing flip away (its own district caps)
+	if not (ImpactService.entranceHook and ImpactService.entranceHook(hero, at, fall)) then
+		VehicleService.hit(at, radius) -- destroy-all: the cars round a heavy landing flip away (its own district caps)
+	end
 	local id = BuildingService.buildingAt(at + Vector3.new(0, -2, 0), 3)
 	if not id then
 		-- a landing on the ground craters it (fix-destroy, 2026-11-19: CraterService, inside its own caps)

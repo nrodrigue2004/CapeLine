@@ -71,6 +71,7 @@ local EconomyService = require(script.Parent.EconomyService)
 local Analytics = require(script.Parent.Analytics)
 local BlockService = require(script.Parent.BlockService) -- H1: block, breaker, interrupt
 local ImpactService = require(script.Parent.ImpactService) -- 2026-11-19: throws and rams break walls
+local GrowthRules = require(Shared:WaitForChild("GrowthRules")) -- 2026-12-25: what a hero's level looks like
 local GuardMath = require(Shared:WaitForChild("GuardMath"))
 
 local CombatService = {}
@@ -98,6 +99,16 @@ CombatService.cloakHook = nil :: ((any, number) -> ())?
 -- shadow), and a darkness field (Pitch Veil, Nightfall) cast at a spot for its time
 CombatService.shadeHook = nil :: ((any, Vector3) -> boolean)?
 CombatService.darkHook = nil :: ((any, Vector3, number, number) -> ())?
+
+-- The interactive fighting pass (2026-12-25, nate's overhaul doc 3D; BrawlService and its neighbours set these):
+-- * brawlHit: a hero's direct hit landed on a robot that still stands (its limbs, a clash, the crowd)
+-- * brawlPvp: a big hit landed on a flagged player (a clash)
+-- * carHook: a heavy hit beside a car, by the hero's level: true when it saw to the car itself (a throw through a wall)
+CombatService.brawlHit = nil :: ((any, any, { [string]: any }) -> ())?
+CombatService.brawlPvp = nil :: ((any, any, { [string]: any }) -> ())?
+CombatService.carHook = nil :: ((any, Vector3, Vector3) -> boolean)?
+-- * structHook: a hero's blast strong enough to break walls went off (center, radius, wall damage): billboards
+CombatService.structHook = nil :: ((any, Vector3, number, number) -> ())?
 
 CombatService.Killed = Signal.new() -- (hero, enemy) a hero's hit finished a machine
 CombatService.WeaponHits = Signal.new() -- (hero, weaponId, hits) a weapon move landed hits (Mastery)
@@ -572,6 +583,9 @@ local function structural(eff: any, center: Vector3, radius: number, kind: numbe
 		if dmg >= DS.structure.chunkCost then
 			VehicleService.hit(center, radius)
 		end
+		if hero and CombatService.structHook then
+			CombatService.structHook(hero, center, radius, dmg) -- (2026-12-25) SignService: a billboard's posts
+		end
 	end
 end
 
@@ -729,6 +743,13 @@ local function pvpHit(
 	end
 	if noStatus then
 		return false
+	end
+	if CombatService.brawlPvp and primary and r.k ~= K.TICK then
+		CombatService.brawlPvp(
+			hero,
+			target,
+			{ kind = KnockRules.kind(C.knock, eff), coeff = coeff, from = from }
+		)
 	end
 	-- knockback by move in PvP (Config.Combat.knock.pvpKinds): only the big kinds throw a player, compressed by
 	-- Config.Pvp.knock.scale and capped at its maxDistance; a row's own knockback status keeps its own rule
@@ -920,7 +941,11 @@ local function applyHit(
 	end
 	if heavy then
 		-- Vehicle flip (spec: Clash moments): any heavy hit flips cars and trams next to the target
-		VehicleService.hit(Vector3.new(e.x, e.y, e.z), DS.vehicles.hitRadius)
+		-- (2026-12-25: a new hero's blow only rocks and dents it, a veteran's sends it through a building; GrowthRules.car)
+		local at = Vector3.new(e.x, e.y, e.z)
+		if not (CombatService.carHook and CombatService.carHook(hero, at, from)) then
+			VehicleService.hit(at, DS.vehicles.hitRadius, GrowthRules.car(Config.Brawl.growth, hero.level))
+		end
 	end
 	if killed then
 		fightMeter(hero, "kill", 1)
@@ -961,19 +986,48 @@ local function applyHit(
 			knock = own,
 			weight = EnemySim.knockWeight(Config, e.cfg), -- (polish pass 27) heavy robots fly short
 		})
+		-- (2026-12-25, nate's overhaul doc 3H: visible growth) a hero's throws carry further as it levels
+		local grow = GrowthRules.mult(Config.Brawl.growth, "knock", hero.level)
+		plan.dist *= grow
 		local airborne = EnemyService.launching(cand.id)
-		if airborne and not C.feel.launchKinds[plan.kind] then
+		if airborne and hero.airCombo and not C.feel.slams[plan.kind] then
+			-- an air combo (Shared.AirCombo): the hero is up there with it, each hit keeps it up with less lift, then spikes it
+			EnemyService.juggle(cand.id, knockDir or flatDir(at - from), hero.id, true)
+			launched = true
+		elseif airborne and not C.feel.launchKinds[plan.kind] then
 			-- a juggle (EL 839, Shared.HitFeel): a jab or a strike on a robot already thrown pops it up again from
 			-- where it is (past the cap it spikes it down instead)
 			EnemyService.juggle(cand.id, knockDir or flatDir(at - from), hero.id)
 			launched = true
 		elseif plan.dist > 0 then
 			local dir = knockDir or flatDir(at - from)
-			launched = EnemyService.launch(cand.id, dir, plan.dist, plan.lift, plan.speed, hero.id)
+			launched = EnemyService.launch(
+				cand.id,
+				dir,
+				plan.dist,
+				plan.lift,
+				plan.speed,
+				hero.id,
+				GrowthRules.buildings(Config.Brawl.growth, hero.level, plan.kind == "super")
+			)
 			if launched and plan.speed > 0 then
 				EnemyService.applyStatus(cand.id, "stun", 0.25) -- a moment of stagger so it does not shoot mid-flight
 			end
 		end
+	end
+	if CombatService.brawlHit and primary and r.k ~= K.TICK and coeff > 0 then
+		CombatService.brawlHit(hero, e, {
+			id = cand.id,
+			kind = KnockRules.kind(C.knock, eff),
+			dealt = dealt or 0,
+			last = eff.hits ~= nil and r.m == #eff.hits,
+			heavy = heavy,
+			coeff = coeff,
+			from = from,
+			launched = launched,
+			blocked = gblocked,
+			object = eff.thrownObject == true,
+		})
 	end
 	if heavy and primary and not launched then
 		-- Knockback arc (spec: Clash moments): a heavy hit near a wall throws the robot through it
@@ -3966,6 +4020,110 @@ function CombatService.swung(
 	end
 	gainFor(hero, eff, n)
 	return n
+end
+
+-- The fighting pass's own hits (2026-12-25; BrawlService, FinisherService, WeaponThrowService, ThrowService): robots
+-- (and flagged players, unless robotsOnly) by combat id, or all in a radius, hit once at `coeff` and thrown as `kind`
+-- (Config.Combat.knock.kinds). struct: structure damage at the middle. Returns how many it hit.
+local function brawlEff(hero: any, coeff: number, kind: string?): (any, any)
+	local basic = A.list[hero.loadout.basic or "ZapBolt"]
+	return { set = basic.set, slot = "skill", coeff = coeff, knockKind = kind, thrownObject = true }, basic
+end
+function CombatService.brawlCands(hero: any, robotsOnly: boolean?): { any }
+	local list = cands(hero)
+	if robotsOnly then
+		for i = #list, 1, -1 do
+			if list[i].hero or list[i].copy then
+				table.remove(list, i)
+			end
+		end
+	end
+	return list
+end
+function CombatService.strikeIds(
+	hero: any,
+	ids: { number },
+	coeff: number,
+	from: Vector3,
+	kind: string?,
+	pvpCoeff: number?
+): number
+	local want: { [number]: boolean } = {}
+	for _, id in ids do
+		want[id] = true
+	end
+	local eff, basic = brawlEff(hero, coeff, kind)
+	local n = 0
+	local r = nil
+	for _, c in cands(hero) do
+		if want[c.id] then
+			want[c.id] = nil
+			local at = Vector3.new(c.x, c.y, c.z)
+			if not r then
+				r = record(hero, basic.num, 0, K.END, at, flatDir(at - from))
+				r.c, r.r = at, 3
+			end
+			applyHit(
+				hero,
+				eff,
+				r,
+				c,
+				if c.hero then coeff * (pvpCoeff or 1) else coeff,
+				true,
+				from,
+				flatDir(at - from)
+			)
+			n += 1
+		end
+	end
+	gainFor(hero, eff, n)
+	return n
+end
+function CombatService.strikeArea(
+	hero: any,
+	center: Vector3,
+	radius: number,
+	coeff: number,
+	kind: string?,
+	struct: number?,
+	except: number?,
+	robotsOnly: boolean?
+): number
+	local eff, basic = brawlEff(hero, coeff, kind)
+	local r = record(hero, basic.num, 0, K.LAND, center, Vector3.new(0, -1, 0))
+	r.c, r.r = center, radius
+	local n = 0
+	for _, c in CastPlan.area(center.X, center.Y, center.Z, radius, cands(hero), los) do
+		if c.id ~= except and not (robotsOnly and (c.hero or c.copy)) then
+			applyHit(hero, eff, r, c, coeff, true, center, flatDir(Vector3.new(c.x, c.y, c.z) - center))
+			n += 1
+		end
+	end
+	gainFor(hero, eff, n)
+	if struct and struct > 0 then
+		eff.structDmg = struct
+		structural(eff, center, radius, 1, hero)
+	end
+	return n
+end
+-- What a line from `from` meets first: studs along dir to a wall, at most `max`
+function CombatService.clearTo(from: Vector3, dir: Vector3, max: number): number
+	return world.rayDist(from.X, from.Y, from.Z, dir.X, dir.Y, dir.Z, max)
+end
+-- A robot brought down by a scene of its own (a finisher): the kill's meter, Mastery, badges and pay as any other
+function CombatService.finishRobot(hero: any, id: number, extraMeter: number?): boolean
+	local e = EnemyService.get(id)
+	if not e or not e.alive then
+		return false
+	end
+	e.hitLife = nil
+	e.shieldUntil = 0
+	local killed, dead = EnemyService.damage(id, math.huge, hero.id, nil)
+	if killed and dead then
+		fightMeter(hero, "kill", 1 + (extraMeter or 0))
+		CombatService.Killed:Fire(hero, dead)
+	end
+	return killed
 end
 
 -- ThrowService sets this: Lift and Throw with no robot in its grip lifts the nearest world thing (any weight,

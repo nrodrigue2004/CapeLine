@@ -109,8 +109,10 @@ local function flippedIn(district: string): number
 	return n
 end
 
--- A heavy hit at center: vehicles within radius flip away from it
-function VehicleService.hit(center: Vector3, radius: number): number
+-- A heavy hit at center: vehicles within radius flip away from it. how "dent" (2026-12-25, a new hero's blow:
+-- Shared.GrowthRules.car): the nearest one only rocks on its wheels and dents (devices draw it)
+local rockedAt: { [number]: number } = {}
+function VehicleService.hit(center: Vector3, radius: number, how: string?): number
 	local now = os.clock()
 	local n = 0
 	for _, v in list do
@@ -119,6 +121,14 @@ function VehicleService.hit(center: Vector3, radius: number): number
 			if d.Magnitude <= radius + v.sz / 2 and math.abs(center.Y - v.y) < radius + 10 then
 				if flippedIn(v.district) < V.perDistrict then
 					local dir = if d.Magnitude > 0.1 then d.Unit else Vector3.new(1, 0, 0)
+					if how == "dent" then
+						if now - (rockedAt[v.id] or -math.huge) > 0.6 then
+							rockedAt[v.id] = now
+							Net.fireAll("VehicleRock", v.id, dir.X, dir.Z, 0)
+							n += 1
+						end
+						continue
+					end
 					flipped[v.id] = now + V.resetAfter
 					models[v.id]:SetAttribute("Wrecked", true) -- gap-vehicles: its wheels stay still (Fx.VehicleRig)
 					VehicleService.pose(models[v.id], VehicleService.flipRoot(v, 1, dir.X, dir.Z))
@@ -129,6 +139,19 @@ function VehicleService.hit(center: Vector3, radius: number): number
 		end
 	end
 	return n
+end
+
+-- The cars round a hero's landing jump off the street and drop back (Config.Brawl.entrance): `lift` studs at the middle
+function VehicleService.bounce(center: Vector3, radius: number, lift: number)
+	for _, v in list do
+		if not flipped[v.id] then
+			local d = Vector3.new(v.x - center.X, 0, v.z - center.Z)
+			if d.Magnitude <= radius and math.abs(center.Y - v.y) < 12 then
+				local dir = if d.Magnitude > 0.1 then d.Unit else Vector3.new(1, 0, 0)
+				Net.fireAll("VehicleRock", v.id, dir.X, dir.Z, lift * (1 - 0.6 * d.Magnitude / radius))
+			end
+		end
+	end
 end
 
 -- H3 pick up and throw (ThrowService): a hero lifts a car or truck. free() says it stands at home and

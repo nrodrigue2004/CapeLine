@@ -39,6 +39,7 @@ local Analytics = require(script.Parent.Analytics)
 local EnemyService = {}
 EnemyService.Killed = Signal.new() -- (enemyKind, attackerHeroId, position, enemyId)
 EnemyService.Hit = Signal.new() -- (id, heroId, dealt, isTarget) any hit on a robot or a registered target
+EnemyService.Limbed = Signal.new() -- (id, limb bits, heroId?, position) a robot lost a limb (2026-12-25, Shared.LimbSim)
 EnemyService.Unmasked = Signal.new() -- (enemyKind, heroId?) a famous fake's face cracked (lore step 7: the news)
 -- The M1 stand-in spawner is off since M6: incidents, contracts, events and the boss bring the robots.
 -- DevService can turn it back on for load tests.
@@ -579,9 +580,26 @@ function EnemyService.launch(
 	distance: number,
 	lift: number,
 	speed: number,
-	src: number?
+	src: number?,
+	maxThrough: number? -- buildings it may go through (Shared.GrowthRules.buildings)
 )
-	return EnemySim.launch(sim, id, dir.X, dir.Z, distance, lift, speed, src)
+	return EnemySim.launch(sim, id, dir.X, dir.Z, distance, lift, speed, src, maxThrough)
+end
+
+-- Limbs (2026-12-25, Shared.LimbSim, Config.Brawl.limbs): a hit's roll, a limb torn off now; both return the bits lost
+function EnemyService.limbHit(id: number, kind: string, dealt: number, last: boolean?, src: number?): number
+	return EnemySim.limbHit(sim, id, kind, dealt, last, src)
+end
+function EnemyService.tear(id: number, bits: number, src: number?): number
+	return EnemySim.tear(sim, id, bits, src)
+end
+-- Put a robot that was set down somewhere bad (a wall, the water, a pit) back on a floor it can stand on (Shared.GetUp)
+function EnemyService.settle(id: number): string
+	return EnemySim.settle(sim, id)
+end
+-- Drive a robot in the air straight down (Shared.AirCombo's spike)
+function EnemyService.spike(id: number, speed: number, src: number?): boolean
+	return EnemySim.spike(sim, id, speed, src)
 end
 
 -- Is robot `id` flying from a throw now? (a hit on it is a juggle)
@@ -590,8 +608,9 @@ function EnemyService.launching(id: number): boolean
 end
 
 -- A juggle (EL 839): pop a thrown robot up again from where it is (Shared.HitFeel.juggle); false past the cap
-function EnemyService.juggle(id: number, dir: Vector3, src: number?): boolean
-	return EnemySim.juggle(sim, id, dir.X, dir.Z, src)
+-- air: the hero is up there with it (Shared.AirCombo, 2026-12-25)
+function EnemyService.juggle(id: number, dir: Vector3, src: number?, air: boolean?): boolean
+	return EnemySim.juggle(sim, id, dir.X, dir.Z, src, air)
 end
 
 -- (robot, contact, direction, the throw's distance, leaving a building it broke into, the hero's id) -> broke:
@@ -599,6 +618,7 @@ end
 EnemyService.launchWall = nil :: ((any, Vector3, Vector3, number, boolean, number?) -> boolean)?
 -- a launched robot came down hard on open ground (robot, where its feet land, its speed; ImpactService marks the
 -- ground there, 2026-11-21)
+EnemyService.spikeLand = nil :: ((any, Vector3, number?) -> ())? -- a robot spiked out of the air hit the ground
 EnemyService.launchLand = nil :: ((any, Vector3, number) -> ())?
 
 -- A hero's hold on a robot (Config.Throw.swing): heroId nil lets go
@@ -910,6 +930,9 @@ local function handleEvents()
 		elseif ev.k == "aware" then
 			table.insert(out, { EnemyService.AWARE, ev.e, ev.x, ev.y, ev.z, ev.lvl, ev.hero or 0 })
 			EnemyService.Aware:Fire(ev.e, ev.lvl, ev.hero)
+		elseif ev.k == "limb" then
+			-- (2026-12-25) a limb came off: devices see it in the robot's own bytes; the server's listeners here
+			EnemyService.Limbed:Fire(ev.e, ev.bits, ev.by, Vector3.new(ev.x, ev.y, ev.z))
 		elseif ev.k == "react" then
 			local code = REACT_CODE[ev.what]
 			if code then
@@ -1170,6 +1193,12 @@ function EnemyService.init(heightAt: (number, number) -> number)
 			end
 			local src = e.launch and e.launch.src
 			return hook(e, Vector3.new(x, y, z), Vector3.new(dx, 0, dz), distance, exit, src)
+		end,
+		spikeHit = function(e, x, y, z, src)
+			local hook = EnemyService.spikeLand
+			if hook then
+				hook(e, Vector3.new(x, y, z), src)
+			end
 		end,
 		landHit = function(e, x, y, z, speed)
 			local hook = EnemyService.launchLand

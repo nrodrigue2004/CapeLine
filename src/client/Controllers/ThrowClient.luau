@@ -24,6 +24,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local FrameProf = require(Shared:WaitForChild("FrameProf"))
 local Net = require(Shared:WaitForChild("Net"))
 local Signal = require(Shared:WaitForChild("Util"):WaitForChild("Signal"))
+local LimbRules = require(Shared:WaitForChild("LimbRules"))
 local ThrowMath = require(Shared:WaitForChild("ThrowMath"))
 local TouchLayout = require(Shared:WaitForChild("TouchLayout"))
 
@@ -48,7 +49,12 @@ local T = Config.Throw
 local player = Players.LocalPlayer
 ThrowClient.Changed = Signal.new() -- (kind?) you picked something up (its kind) or let go (nil)
 
-local held: { id: number, kind: string?, since: number, swings: number }? = nil
+local held: { id: number, kind: string?, since: number, swings: number, shots: number? }? = nil
+-- (2026-12-25, Config.Brawl) BrawlClient's say while something is in your hands: true when it takes B itself (a car
+-- beside you to slam the robot into)
+ThrowClient.heldTaken = nil :: (() -> boolean)?
+local ripFrom = 0 -- when B went down on a staggered robot (a tap grabs it, a hold tears its arm off)
+local ripButton: TextButton
 local target: number? = nil -- the item the prompt is on
 local robotTarget: number? = nil -- a stunned robot the prompt is on (no item near)
 local anchor: Part -- the prompt's spot over a robot (robots are drawn without parts the prompt could hang on)
@@ -133,7 +139,49 @@ local function nearestRobot(p: Vector3): number?
 end
 
 local function swingable(): boolean
-	return held ~= nil and ThrowMath.swingable(T, held.kind) and held.swings > 0
+	return held ~= nil
+		and ThrowMath.swingable(T, held.kind)
+		and (held.swings > 0 or (held.shots ~= nil and held.shots > 0))
+end
+
+-- (2026-12-25, dismemberment: Config.Brawl.rip) has this staggered robot an arm to tear off?
+local function rippable(id: number?): boolean
+	local cfg = id and EnemyRenderer.cfgOf(id)
+	if not id or not cfg then
+		return false
+	end
+	local can = LimbRules.allowed(cfg)
+	return bit32.band(can, LimbRules.ARMS) ~= 0
+		and bit32.band(EnemyRenderer.limbsOf(id), LimbRules.ARMS) ~= LimbRules.ARMS
+end
+local function rip()
+	ripFrom = 0
+	if robotTarget and rippable(robotTarget) then
+		Net.send("BrawlAct", "rip", robotTarget)
+	end
+end
+
+-- Is there something here to pick up (its own GRAB prompt is on)?
+function ThrowClient.offering(): boolean
+	return held == nil and (target ~= nil or robotTarget ~= nil)
+end
+
+-- The nearest free liftable of these kinds to a point: its id, the flat distance and its spot (BrawlClient's prompts)
+function ThrowClient.nearestKind(
+	kinds: { [string]: boolean },
+	at: Vector3,
+	reach: number
+): (number?, number, Vector3?)
+	local best, bestD, where = nil, reach, nil
+	for id, it in found do
+		if kinds[it.kind] and not it.busy and it.m.Parent and math.abs(it.y - at.Y) < reach then
+			local d = math.sqrt((it.x - at.X) ^ 2 + (it.z - at.Z) ^ 2)
+			if d < bestD then
+				best, bestD, where = id, d, Vector3.new(it.x, it.y, it.z)
+			end
+		end
+	end
+	return best, bestD, where
 end
 
 local function swingAim()
@@ -142,7 +190,12 @@ local function swingAim()
 	if not held or not root then
 		return
 	end
-	Net.send("WorldSwing", CombatClient.aimAt(T.swing.radius, root.Position))
+	-- (a torn arm cannon fires at its own range; everything else swings at arm's length)
+	local gun = held.shots ~= nil and held.shots > 0
+	local reach = if gun
+		then Config.Brawl.rip.gun.range
+		else ThrowMath.swingRow(T, Config.Brawl, held.kind).radius
+	Net.send("WorldSwing", CombatClient.aimAt(reach, root.Position))
 end
 
 local function throw()
@@ -158,6 +211,13 @@ end
 
 local function step()
 	local now = os.clock()
+	if ripFrom > 0 and now - ripFrom >= Config.Brawl.rip.hold then
+		rip()
+	end
+	if basicAt > 0 and held and now - basicAt >= Config.Combat.lock.padHold then
+		basicAt = 0
+		throw() -- held long enough: it goes now, not when the button comes up
+	end
 	local char = player.Character
 	local root = char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
 	if now - lastScan > 0.5 then
@@ -196,17 +256,28 @@ local function step()
 	local grabKey = if pad then InputController.padHints.Down else InputController.hints.Catch
 	-- (polish pass 12) hands full, a pad sets down with X anywhere (B is Down in the air: it only worked on the ground)
 	local dropKey = if pad then InputController.padHints.Catch or "X" else grabKey
-	if held then
+	local gun = held ~= nil and held.shots ~= nil and held.shots > 0
+	local verb = if gun then "FIRE" else "SWING"
+	-- (2026-12-25) a staggered robot offers its arm too: hold B, or this button
+	ripButton.Visible = not held and robotTarget ~= nil and rippable(robotTarget)
+	if ripButton.Visible then
+		local key = if pad then InputController.padHints.Down else InputController.hints.Catch
+		ripButton.Text = if touch then "RIP ITS ARM OFF" else "HOLD " .. key .. ": RIP ITS ARM OFF"
+	end
+	if held and ThrowClient.heldTaken and ThrowClient.heldTaken() and touch then
+		gui.Enabled = false -- (BrawlClient's own prompt shows there)
+	elseif held then
 		gui.Adornee = root
 		label.Text = if swingable()
 			then (if touch
-				then "ATTACK: SWING / HOLD: THROW\nTAP HERE: SET DOWN"
-				elseif pad then "SWING: "
+				then "ATTACK: " .. verb .. " / HOLD: THROW\nTAP HERE: SET DOWN"
+				elseif pad then verb
+					.. ": "
 					.. InputController.padHints.Basic
 					.. "  /  hold: THROW  /  "
 					.. dropKey
 					.. ": drop"
-				else "SWING: click  /  hold: THROW  /  B: drop")
+				else verb .. ": click  /  hold: THROW  /  B: drop")
 			elseif touch then "ATTACK: THROW\nTAP HERE: SET DOWN"
 			elseif pad then "THROW: " .. InputController.padHints.Basic .. "  /  " .. dropKey .. ": set down"
 			else "THROW: attack  /  B: set down"
@@ -250,6 +321,7 @@ type Carrier = {
 	hold: CarryPose.Hold?, -- a held robot's hold, worked out here from the carrier's own joints
 	holdH: number?,
 	whirl: { start: number, yaw: number }?, -- a swing's whirl round a telekinesis carrier (world yaw)
+	sweep: { start: number, yaw: number, row: any }?, -- (2026-12-25) a lamp post or an arm swung as a club
 	glow: Highlight?,
 }
 local carriers: { [Player]: Carrier } = {}
@@ -348,6 +420,26 @@ local function boxNow(
 			end
 		end
 		return CFrame.new(0, math.sin(now * M.bobRate + p.UserId % 7) * M.bob, 0) * base
+	end
+	local sw = c.sweep
+	if sw then
+		-- a pole sweeps flat round the hero in one wide arc, drawn from the swing itself so what you see is what is hit
+		-- (nate, 2026-12-19: following the arm's clip was the broken part)
+		local u = (now - sw.start) / sw.row.time
+		local root = char:FindFirstChild("HumanoidRootPart") :: BasePart?
+		local box = c.weld and c.weld.Part1
+		if u < 1 and root and box then
+			local x, y, z, a, lay = ThrowMath.sweepAt(sw.row, sw.yaw, u, box.Size.Y / 2)
+			local out = Vector3.new(-math.sin(a), 0, -math.cos(a))
+			local along = (Vector3.yAxis * (1 - lay) + out * lay).Unit
+			local across = Vector3.new(math.cos(a), 0, -math.sin(a))
+			local world =
+				CFrame.fromMatrix(root.Position + Vector3.new(x, y, z), across, along, across:Cross(along))
+			-- into the arc and back out of it smoothly
+			local w = math.clamp(math.min(u / 0.12, (1 - u) / 0.2), 0, 1)
+			return base:Lerp(part0.CFrame:Inverse() * world, w)
+		end
+		c.sweep = nil
 	end
 	local clip, t, dur = HeroAnimator.actionOf(p)
 	if clip and CarryPose.FOLLOW[clip] then
@@ -473,6 +565,14 @@ function ThrowClient.init()
 	anchor.Size = Vector3.one * 0.2
 	anchor.Parent = Workspace.CurrentCamera
 	label.Activated:Connect(grab) -- a tap on a phone (or a click)
+	ripButton = label:Clone()
+	ripButton.Name = "Rip"
+	ripButton.Position = UDim2.new(0, 0, 1, 6)
+	ripButton.TextColor3 = Color3.fromRGB(255, 150, 90)
+	ripButton.Visible = false
+	ripButton.Parent = gui
+	gui.ClipsDescendants = false
+	ripButton.Activated:Connect(rip)
 
 	-- no casting with your hands full; the attack button throws instead
 	local before = CombatClient.blocked
@@ -491,13 +591,27 @@ function ThrowClient.init()
 			if not held and ThrowClient.catchTaken and ThrowClient.catchTaken() then
 				return -- stealth: a takedown prompt is up, B takes the robot down (StealthClient)
 			end
+			if held and ThrowClient.heldTaken and ThrowClient.heldTaken() then
+				return -- (2026-12-25) a car beside you: BrawlClient slams the robot into it
+			end
+			if not held and not target and robotTarget and rippable(robotTarget) then
+				ripFrom = os.clock() -- a tap grabs the whole robot (on the release), a hold tears an arm off
+				return
+			end
 			grab() -- B: the interact key
 		elseif
 			action == "Down"
 			and InputController.device == "gamepad"
 			and MoveController.mode == "ground"
 		then
-			if held or target then
+			if not held and not target and robotTarget then
+				-- (2026-12-25) a pad could not take hold of a staggered robot at all
+				if rippable(robotTarget) then
+					ripFrom = os.clock()
+				else
+					grab()
+				end
+			elseif held or target then
 				grab()
 			end
 		elseif action == "Basic" and held then
@@ -509,10 +623,16 @@ function ThrowClient.init()
 		end
 	end)
 	InputController.Released:Connect(function(action: string)
+		if (action == "Catch" or action == "Down") and ripFrom > 0 then
+			ripFrom = 0
+			if not held and robotTarget then
+				grab()
+			end
+		end
 		if action == "Basic" and held and basicAt > 0 then
 			local long = os.clock() - basicAt >= Config.Combat.lock.padHold
 			basicAt = 0
-			if long or not swingable() then
+			if long or not swingable() then -- (a long hold has thrown it already: step)
 				throw()
 			else
 				swingAim()
@@ -527,6 +647,15 @@ function ThrowClient.init()
 		local origin = Vector3.new(d.x, d.y + 1.5, d.z)
 		local dir = Vector3.new(d.dx or 0, 0, d.dz or -1)
 		local style = State.hero.fxStyle or "Comic"
+		local who0 = if type(d.u) == "number" then Players:GetPlayerByUserId(d.u) else nil
+		local swinger = who0 and carriers[who0]
+		if swinger and (d.style == "pole" or d.style == "club") then
+			swinger.sweep = {
+				start = os.clock(),
+				yaw = math.atan2(-dir.X, -dir.Z),
+				row = { time = d.t or 0.4, arc = d.arc or T.swing.arc },
+			}
+		end
 		CombatFx.arc(
 			origin,
 			dir,
@@ -555,6 +684,7 @@ function ThrowClient.init()
 				kind = data.kind,
 				since = if held and held.id == data.id then held.since else os.clock(),
 				swings = data.swings or 0,
+				shots = data.shots,
 			}
 		else
 			held = nil

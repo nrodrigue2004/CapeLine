@@ -35,6 +35,7 @@ return {
 		enemiesDrawn = 20,
 		highlights = 8, -- (Lane C mobile8) Highlight outlines drawn at once, your own hero's first, then nearest (Fx.HighlightBudget; Roblox draws at most 31, each one a pass)
 		emitters = 3,
+		ragdolls = 4, -- (2026-12-25) bodies whose limbs flop at once, nearest first (Fx.FlopFx); the rest tumble as one piece
 		shadows = false,
 		playersFull = 12,
 		citizensDrawn = 30, -- the nearest citizens drawn (the sim sends up to 60)
@@ -75,6 +76,7 @@ return {
 		enemiesDrawn = 40,
 		highlights = 16, -- (Lane C mobile8) Highlight outlines drawn at once, your own hero's first, then nearest (Fx.HighlightBudget; Roblox draws at most 31, each one a pass)
 		emitters = 3,
+		ragdolls = 10, -- (2026-12-25) bodies whose limbs flop at once, nearest first (Fx.FlopFx); the rest tumble as one piece
 		shadows = true,
 		playersFull = 20,
 		citizensDrawn = 60,
@@ -115,6 +117,7 @@ return {
 		enemiesDrawn = 60,
 		highlights = 28, -- (Lane C mobile8) Highlight outlines drawn at once, your own hero's first, then nearest (Fx.HighlightBudget; Roblox draws at most 31, each one a pass)
 		emitters = 5,
+		ragdolls = 16, -- (2026-12-25) bodies whose limbs flop at once, nearest first (Fx.FlopFx); the rest tumble as one piece
 		shadows = true,
 		playersFull = 30,
 		citizensDrawn = 60,

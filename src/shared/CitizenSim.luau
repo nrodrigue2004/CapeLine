@@ -41,6 +41,10 @@ export type Citizen = {
 	bagUntil: number?, -- carries a shopping bag until then
 	bag: boolean?, -- carries one now (sent in the packet)
 	sitAfter: number?, -- no new sit on a bench before this (citizens.sit.cooldown)
+	act: number?, -- watching a hero (Shared.CrowdMood: 1 films, 2 cheers), 3 knocked off their feet (sent in the packet)
+	watchAfter: number?, -- no new watching before this
+	downUntil: number?, -- knocked over: up again then, always (CitizenSim.tumble)
+	slide: { number }?, -- dx, dz, studs a second while it is knocked back
 	seat: number?, -- the bench seat it walks to or sits on (sim.seats)
 	sit: boolean?, -- sits on it now (sent in the packet)
 }
@@ -55,6 +59,7 @@ export type Sim = {
 	rng: Rng.Rng,
 	now: number,
 	dangers: { { x: number, z: number, r: number, untilT: number } },
+	blocked: ((number, number, number) -> boolean)?,
 	seats: { Seat },
 	seatCells: { [number]: { number } },
 }
@@ -366,6 +371,7 @@ function CitizenSim.new(
 		rng = Rng.new(seed),
 		now = 0,
 		dangers = {},
+		blocked = blocked,
 		seats = seats,
 		seatCells = cells,
 	}
@@ -486,7 +492,7 @@ end
 function CitizenSim.danger(sim: Sim, x: number, z: number, r: number, duration: number)
 	table.insert(sim.dangers, { x = x, z = z, r = r, untilT = sim.now + duration })
 	for _, c in sim.citizens do
-		if c.state ~= CitizenSim.HIDDEN and (c.x - x) ^ 2 + (c.z - z) ^ 2 < r * r then
+		if c.state ~= CitizenSim.HIDDEN and not c.downUntil and (c.x - x) ^ 2 + (c.z - z) ^ 2 < r * r then
 			-- the nearest shelter outside the danger that the sidewalks reach
 			local options = {}
 			for _, s in sim.shelters do
@@ -506,6 +512,7 @@ function CitizenSim.danger(sim: Sim, x: number, z: number, r: number, duration: 
 				end
 			end
 			c.buy = nil
+			c.act = nil
 			leaveSeat(sim, c)
 			if best and path then
 				c.state = CitizenSim.FLEE
@@ -535,6 +542,91 @@ local function moveToward(c: Citizen, tx: number, tz: number, speed: number, dt:
 	return stepLen >= d - 0.01
 end
 
+-- (2026-12-25, nate's overhaul doc 3D: "People react") the calm people round a fight stop, turn to it and film (act 1) or
+-- cheer (act 2); at most `max` of them, nobody nearer than watch[1] or farther than watch[2] (Config.Brawl.crowd).
+-- Returns how many are watching now
+function CitizenSim.watch(sim: Sim, x: number, z: number, act: number, C: any): number
+	local n = 0
+	for _, c in sim.citizens do
+		local dx, dz = x - c.x, z - c.z
+		local d = math.sqrt(dx * dx + dz * dz)
+		if d > C.watch[2] or d < C.watch[1] then
+			continue
+		end
+		if c.act == 1 or c.act == 2 then
+			n += 1
+			c.fx, c.fz = dx / d, dz / d -- they follow it round
+			c.act = act
+			c.untilT = math.max(c.untilT, sim.now + C.time * 0.5)
+		elseif
+			n < C.maxWatchers
+			and (c.state == CitizenSim.WALK or c.state == CitizenSim.PAUSE)
+			and not c.sit
+			and not c.seat
+			and not c.buy
+			and not c.downUntil
+			and sim.now >= (c.watchAfter or 0)
+		then
+			n += 1
+			c.state = CitizenSim.PAUSE
+			c.act = act
+			c.untilT = sim.now + C.time * (0.7 + sim.rng:next() * 0.6)
+			c.watchAfter = c.untilT + C.cooldown
+			c.fx, c.fz = dx / d, dz / d
+		end
+	end
+	return n
+end
+
+-- A hero came down hard beside them: everyone within r is blown off their feet and slides back, then gets up and runs.
+-- Nobody is hurt: the slide stops at the first wall, they are up again after `down` s whatever happens
+CitizenSim.DOWN = 1.5
+function CitizenSim.tumble(sim: Sim, x: number, z: number, r: number, push: number): number
+	local n = 0
+	for _, c in sim.citizens do
+		local dx, dz = c.x - x, c.z - z
+		local d = math.sqrt(dx * dx + dz * dz)
+		if c.state ~= CitizenSim.HIDDEN and d < r and not c.downUntil then
+			if d < 0.1 then
+				dx, dz, d = 1, 0, 1
+			end
+			leaveSeat(sim, c)
+			c.buy = nil
+			c.act = 3
+			c.downUntil = sim.now + CitizenSim.DOWN
+			c.slide = { dx / d, dz / d, push * (1 - 0.6 * d / r) / 0.5 }
+			c.fx, c.fz = -dx / d, -dz / d
+			n += 1
+		end
+	end
+	return n
+end
+
+local function stepDown(sim: Sim, c: Citizen, dt: number, now: number)
+	local s = c.slide
+	if s and now < (c.downUntil :: number) - CitizenSim.DOWN + 0.5 then
+		local left = s[3] * dt
+		while left > 0 do
+			local step = math.min(0.5, left)
+			left -= step
+			local nx, nz = c.x + s[1] * step, c.z + s[2] * step
+			-- (its body's width clear ahead, or it stops there)
+			if sim.blocked and (sim.blocked(nx + s[1], c.y, nz + s[2]) or sim.blocked(nx, c.y, nz)) then
+				c.slide = nil
+				break
+			end
+			c.x, c.z = nx, nz
+		end
+	end
+	if now >= (c.downUntil :: number) then
+		-- up, and away from there
+		c.downUntil, c.slide, c.act = nil, nil, nil
+		c.state = CitizenSim.WALK
+		c.path = { c.node }
+		CitizenSim.danger(sim, c.x, c.z, 1.5, 0.1)
+	end
+end
+
 function CitizenSim.step(sim: Sim, dt: number, now: number)
 	sim.now = now
 	for i = #sim.dangers, 1, -1 do
@@ -546,6 +638,10 @@ function CitizenSim.step(sim: Sim, dt: number, now: number)
 	local rng = sim.rng
 	for _, c in sim.citizens do
 		c.bag = c.bagUntil ~= nil and now < c.bagUntil
+		if c.downUntil then
+			stepDown(sim, c, dt, now)
+			continue
+		end
 		if c.state == CitizenSim.HIDDEN then
 			if now >= c.untilT then
 				if c.inside then
@@ -560,6 +656,7 @@ function CitizenSim.step(sim: Sim, dt: number, now: number)
 			end
 		elseif c.state == CitizenSim.PAUSE then
 			if now >= c.untilT then
+				c.act = nil
 				if c.sit then
 					-- up off the bench and back to the corner it came from
 					leaveSeat(sim, c)

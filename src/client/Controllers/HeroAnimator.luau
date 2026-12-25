@@ -680,7 +680,23 @@ local lastUpdate = 0
 local LEG = HeroAnim.LEGS
 local AIR = { air = true, glide = true }
 
+-- (2026-12-25, RagdollClient) a beaten hero's loose limbs: true when it wrote this hero's joints (then no clip does)
+HeroAnimator.limpPose = nil :: ((Player, BasePart, number, (string, CFrame) -> ()) -> boolean)?
+
 local function step(r: Rig, p: Player, now: number, dt: number)
+	local limp = HeroAnimator.limpPose
+	if
+		limp
+		and limp(p, r.root, dt, function(joint: string, cf: CFrame)
+			local m = r.motors[joint]
+			if m then
+				m.Transform = cf
+				r.written[m] = cf
+			end
+		end)
+	then
+		return
+	end
 	local vel = r.root.AssemblyLinearVelocity
 	local speed = vel.Magnitude
 	local flat = Vector3.new(vel.X, 0, vel.Z).Magnitude

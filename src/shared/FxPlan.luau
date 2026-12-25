@@ -301,7 +301,7 @@ end
 -- unknown weight lands light
 function FxPlan.throwPlan(L: any, moment: string, share: number, weight: string?): { Emit }
 	if moment == "land" then
-		local key = "land_" .. (weight or "light")
+		local key = "land_" .. (if weight == "huge" then "heavy" else weight or "light") -- (a bus, 2026-12-25)
 		moment = if L.throw and L.throw[key] then key else "land_light"
 	end
 	return FxPlan.momentPlan(L, "throw", moment, share)

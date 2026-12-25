@@ -217,6 +217,7 @@ function SiteKit.squad(
 	local rows = EnemyVariety.squad(Config, list, level, function()
 		return varietyRng:NextNumber()
 	end)
+	rows = EnemyVariety.crowd(Config, rows, EnemyService.count()) -- (2026-12-25) crowds of the weak ones
 	local ids = {}
 	local total = 0
 	for _, row in rows do

@@ -26,7 +26,16 @@ end
 
 -- May robot e lose limbs now? (never one a script or a duel owns)
 function LimbSim.can(e: any): number
-	if not e or not e.alive or e.duel or e.boss or e.scripted or e.untouchable or e.disguised or e.hitLife then
+	if
+		not e
+		or not e.alive
+		or e.duel
+		or e.boss
+		or e.scripted
+		or e.untouchable
+		or e.disguised
+		or e.hitLife
+	then
 		return 0
 	end
 	return LimbRules.allowed(e.cfg)
@@ -133,15 +142,7 @@ local function crawl(sim: any, e: any, target: any, canMove: boolean, dt: number
 		e.state = 3
 		e.limbNext = sim.now + C.every
 		-- the ankle grab: a light hit and a moment held
-		H.tellMelee(
-			sim,
-			e,
-			target,
-			e.cfg.coeff * C.coeff,
-			C.reach,
-			nil,
-			{ cc = "root", time = C.root }
-		)
+		H.tellMelee(sim, e, target, e.cfg.coeff * C.coeff, C.reach, nil, { cc = "root", time = C.root })
 	end
 end
 

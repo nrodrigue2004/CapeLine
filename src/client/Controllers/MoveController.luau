@@ -2632,7 +2632,60 @@ local function serverMoved()
 end
 
 -- every frame: the move, then a note of any stamina drain (boost, wall runs, the scurry) for the regen delay
+-- (2026-12-25, nate's overhaul doc 3E; RagdollClient) a beaten hero's body goes limp at `v`, spinning: nothing here drives
+-- it and the physics tumbles it, until limp(nil) stands it up on what is under it
+function MoveController.limp(v: Vector3?, spin: Vector3?)
+	if not root or not hum or not lv or not ao then
+		return
+	end
+	if v then
+		MoveController.unfollow()
+		if MoveController.mode == "swing" then
+			feel.dropLine()
+		end
+		setBoost(false)
+		arc, ride = nil, nil
+		MoveController.autoTarget = nil
+		enterAir(v)
+		setMode("air")
+		lv.Enabled, ao.Enabled = false, false
+		fs.limp = root
+		root.AssemblyLinearVelocity = v
+		root.AssemblyAngularVelocity = spin or Vector3.zero
+	elseif fs.limp then
+		local same = fs.limp == root
+		fs.limp = nil
+		if same and hum.Health > 0 then
+			local look = root.CFrame.LookVector
+			local flat = Vector3.new(look.X, 0, look.Z)
+			flat = if flat.Magnitude > 0.05 then flat.Unit else Vector3.new(0, 0, -1)
+			-- (lying down its middle is nearer the floor than standing: up to standing height over what is under it)
+			local at = root.Position
+			local up = hum.HipHeight + root.Size.Y / 2
+			rayParams.FilterDescendantsInstances = { player.Character :: Instance }
+			local hit =
+				Workspace:Raycast(at + Vector3.new(0, 1.5, 0), Vector3.new(0, -(up + 1.5), 0), rayParams)
+			if hit then
+				at = Vector3.new(at.X, hit.Position.Y + up + 0.1, at.Z)
+			end
+			root.AssemblyAngularVelocity = Vector3.zero
+			root.AssemblyLinearVelocity = Vector3.zero
+			root.CFrame = CFrame.lookAt(at, at + flat)
+			enterAir(Vector3.new(0, -4, 0))
+			setMode("air")
+		end
+	end
+end
+
 local function stepAll(dt: number)
+	if fs.limp then
+		if fs.limp ~= root or not hum or hum.Health <= 0 then
+			fs.limp = nil
+		else
+			lastPos = root and root.Position
+			return
+		end
+	end
 	local p0 = root and root.Position
 	-- (a long frame at speed is no teleport: the way the body could have gone this frame is added)
 	local far = TELEPORT + (root and root.AssemblyLinearVelocity.Magnitude or 0) * dt * 2

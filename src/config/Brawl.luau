@@ -116,7 +116,15 @@ return {
 		backCoeff = 0.6, -- of the throw's hit, on what it passes on the way home
 		styles = {
 			-- pierce: robots it goes through before it stops; bounces: how many more robots it jumps to
-			fists = { kind = "bounce", coeff = 1.5, range = 70, radius = 4, pierce = 0, bounces = 1, spin = 1 }, -- a gauntlet flies off the fist
+			fists = {
+				kind = "bounce",
+				coeff = 1.5,
+				range = 70,
+				radius = 4,
+				pierce = 0,
+				bounces = 1,
+				spin = 1,
+			}, -- a gauntlet flies off the fist
 			one = { kind = "stick", coeff = 1.9, range = 90, radius = 3.5, pierce = 0, bounces = 0, spin = 2 },
 			two = {
 				kind = "stick",
@@ -128,10 +136,44 @@ return {
 				spin = 1.2,
 				struct = 900,
 			},
-			dual = { kind = "stick", coeff = 1.1, range = 85, radius = 3, pierce = 0, bounces = 1, spin = 3, count = 2 },
-			shield = { kind = "bounce", coeff = 1.6, range = 95, radius = 4, pierce = 0, bounces = 3, spin = 3 },
-			ranged = { kind = "bounce", coeff = 1.4, range = 80, radius = 4, pierce = 0, bounces = 1, spin = 2, burst = 7 }, -- it overloads where it lands
-			exotic = { kind = "curve", coeff = 1.5, range = 90, radius = 4, pierce = 4, bounces = 0, spin = 4 },
+			dual = {
+				kind = "stick",
+				coeff = 1.1,
+				range = 85,
+				radius = 3,
+				pierce = 0,
+				bounces = 1,
+				spin = 3,
+				count = 2,
+			},
+			shield = {
+				kind = "bounce",
+				coeff = 1.6,
+				range = 95,
+				radius = 4,
+				pierce = 0,
+				bounces = 3,
+				spin = 3,
+			},
+			ranged = {
+				kind = "bounce",
+				coeff = 1.4,
+				range = 80,
+				radius = 4,
+				pierce = 0,
+				bounces = 1,
+				spin = 2,
+				burst = 7,
+			}, -- it overloads where it lands
+			exotic = {
+				kind = "curve",
+				coeff = 1.5,
+				range = 90,
+				radius = 4,
+				pierce = 4,
+				bounces = 0,
+				spin = 4,
+			},
 		},
 		order = { "fists", "one", "two", "dual", "shield", "ranged", "exotic" },
 		bounceReach = 26,
@@ -152,7 +194,14 @@ return {
 		meter = 1, -- counts as this many kills for the Awakening meter on top
 		order = { "air", "lamp", "car", "wall", "ledge", "open" },
 		kinds = {
-			air = { time = 1.15, hitAt = 0.62, name = "METEOR FINISH", radius = 14, coeff = 1.4, struct = 1300 },
+			air = {
+				time = 1.15,
+				hitAt = 0.62,
+				name = "METEOR FINISH",
+				radius = 14,
+				coeff = 1.4,
+				struct = 1300,
+			},
 			lamp = {
 				time = 1.1,
 				hitAt = 0.55,
@@ -180,7 +229,15 @@ return {
 				struct = 2200,
 				near = 11,
 			},
-			ledge = { time = 1.0, hitAt = 0.55, name = "LONG WAY DOWN", radius = 9, coeff = 1.0, near = 9, drop = 14 },
+			ledge = {
+				time = 1.0,
+				hitAt = 0.55,
+				name = "LONG WAY DOWN",
+				radius = 9,
+				coeff = 1.0,
+				near = 9,
+				drop = 14,
+			},
 			open = { time = 1.05, hitAt = 0.55, name = "TORN APART", radius = 9, coeff = 1.0, struct = 700 },
 		},
 		camera = { fov = 52, dist = 13, height = 3.2, side = 7, slow = 0.35, slowTime = 0.35 },
@@ -218,7 +275,17 @@ return {
 		maxHang = 3.4, -- in one air time
 		lift = { 9, 7.5, 6, 4.5, 3, 2 }, -- each hit's pop
 		every = 0.12,
-		spike = { coeff = 1.6, speed = 170, radius = 12, struct = 1500, share = 0.12, stun = 1.2, knock = "heavy" },
+		pop = 0.5, -- seconds each pop keeps it up, drifting `drift` studs
+		drift = 2.5,
+		spike = {
+			coeff = 1.6,
+			speed = 170,
+			radius = 12,
+			struct = 1500,
+			share = 0.12,
+			stun = 1.2,
+			knock = "heavy",
+		},
 	},
 
 	-- 10. Team throw: hold a friend (they said yes on their own prompt) and throw them like a missile
@@ -292,20 +359,33 @@ return {
 		robot = { stiff = 42, damp = 6.5, max = 1.5 }, -- the code ragdoll's joints (radians)
 		-- the get-up: up within `time` s of coming to rest, whatever it landed in; it looks `rings` out for a floor it can
 		-- stand on, else goes back to the last good one it stood on, else home
-		getUp = { time = 1.6, rings = { 2, 4, 7, 11, 16, 24, 36 }, spokes = 12, stepUp = 2.5, deep = 9, fallMax = 6 },
+		getUp = {
+			time = 1.6,
+			rings = { 2, 4, 7, 11, 16, 24, 36 },
+			spokes = 12,
+			stepUp = 2.5,
+			deep = 9,
+			fallMax = 6,
+		},
 	},
 
-	-- 13. Power fantasy: weak robots come apart in one or two real hits and there are more of them
+	-- 13. Power fantasy: the rank and file come apart in one or two real hits (a combo hit or a skill) and there are more
+	-- of them. hp: a kind's health share (Shared.Formulas.enemyHealth); a squad row of `from` or more of them brings `more`
+	-- of its number on top while the server has fewer than `room` robots out (EnemyVariety.crowd). How many attack one
+	-- hero at once stays Config.Enemies.caps.attackingOneHero, so a crowd is more to break, not more to take. Elites,
+	-- Brutes, shields, bosses and enemy heroes keep every point.
 	fodder = {
-		kinds = {
-			SparkDrone = 0.62,
-			BurglarBot = 0.6,
+		hp = {
+			SparkDrone = 0.7,
 			SneakBot = 0.62,
-			Sniper = 0.62,
+			BurglarBot = 0.55,
+			Sniper = 0.55,
 			MedicUnit = 0.6,
-			Interceptor = 0.62,
-			Mimic = 0.55,
-			Diver = 0.62,
+			Interceptor = 0.65,
+			Diver = 0.7,
 		},
+		from = 2,
+		more = 0.5,
+		room = 64,
 	},
 }
