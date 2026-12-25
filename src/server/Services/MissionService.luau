@@ -1667,6 +1667,16 @@ local function tickWarframe(run: Run, track: Track, now: number)
 					BossService.strikeHero(hero, ev, sim) -- the counters: a tether yanks, a swat knocks down
 				end
 			end
+		elseif ev.k == "tick" then
+			-- (2026-12-25) his stomp rolls the floor out in a wave: jump it, or be hurt and swept on by it
+			for _, hit in ev.hits do
+				local hero = HeroService.byId(hit[1])
+				if hero then
+					HeroService.damage(hero, hit[2], { boss = true })
+					BossService.strikeHero(hero, ev, sim)
+				end
+			end
+			continue
 		elseif ev.k == "summon" then
 			squad(run, track, ev.kind, ev.n, Vector3.new(sim.x, sim.y + 4, sim.z), 40, true)
 		elseif ev.k == "dead" then

@@ -473,7 +473,8 @@ function TitanService.init()
 		local c = climbers[heroId]
 		return c ~= nil, c ~= nil and c.grip
 	end
-	BossService.extra = function(_f: any, out: { [string]: any })
+	BossService.extra = function(f: any, out: { [string]: any })
+		out.inside = f.sim.diver -- who is in its core
 		local g = gun
 		if g then
 			out.gun = { math.floor(g.x), math.floor(g.y), math.floor(g.z), g.shots, g.by or 0 }

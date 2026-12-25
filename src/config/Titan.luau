@@ -44,6 +44,16 @@ return {
 		life = 90, -- seconds it lies there before it burns out
 		struct = 900, -- what a miss does to the building it meets
 	},
+	-- what the city is told once the last part of an attack is off
+	lost = {
+		ScrapRain = "NO MORE SCRAP RAIN!",
+		CutterBeam = "NO MORE CUTTER BEAM!",
+		FurnaceBlast = "THE CORE IS BARE!",
+		TorpedoVolley = "NO MORE TORPEDOES!",
+		RockThrow = "NO MORE ROCKS!",
+		Lightning = "NO MORE LIGHTNING!",
+	},
+	standWarn = 3, -- knockouts left from which every one is called out
 	-- the core stands open at 0 health: go in, break its three rods, get blown out of its back
 	finish = {
 		reach = 40, -- studs from the core to dive in

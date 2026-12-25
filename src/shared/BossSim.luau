@@ -394,8 +394,9 @@ end
 function BossSim.objectivePos(sim: Sim, ob: Objective): (number, number, number)
 	local row = sim.cfg.objectives.list[ob.idx]
 	if row.at then
-		local C = sim.cfg.crawl
-		local at = if sim.crawling and C and C.parts and C.parts[row.id] then C.parts[row.id] else row.at
+		-- (how it stands moves its spots from its look's rest pose: hunched on the march, down on one arm at the end)
+		local C = if sim.crawling then sim.cfg.crawl else sim.cfg.stance
+		local at = if C and C.parts and C.parts[row.id] then C.parts[row.id] else row.at
 		local g = sim.cfg.grow or 1
 		local dx, dy, dz = BossMath.worldOffset(sim.yaw, at[1] * g, at[2] * g, at[3] * g)
 		return sim.x + dx, sim.y + sim.alt + dy, sim.z + dz
@@ -466,8 +467,9 @@ function BossSim.targets(sim: Sim): { Target }
 	end
 	local g = sim.cfg.grow or 1
 	local C = sim.cfg.crawl
+	local S = sim.cfg.stance
 	for _, t in sim.cfg.targets do
-		local at = t.at
+		local at = if S and S.targets[t.id] then S.targets[t.id] else t.at
 		if sim.crawling and C then
 			at = C.targets[t.id] -- on one arm: its own spots, the legs drag out of reach
 		end
@@ -865,8 +867,8 @@ local function addPending(sim: Sim, p: Pending, warn: number)
 		alt = if p.alt ~= 0 then p.alt else nil,
 		shots = if #p.shots > 0 then p.shots else nil,
 		-- (polish pass 4) how far a homing shot follows its target, so the reticle shows where it lands
-		track = if p.shape == "homing" and p.track > 0 then p.track else nil,
-		maxTrack = if p.shape == "homing" and p.track > 0 then p.maxTrack else nil,
+		track = if (p.shape == "homing" or p.shape == "grab") and p.track > 0 then p.track else nil,
+		maxTrack = if (p.shape == "homing" or p.shape == "grab") and p.track > 0 then p.maxTrack else nil,
 		leap = if p.leap then true else nil,
 		speed = if p.shape == "wave" then p.speed else nil,
 		from = if p.shape == "wave" then p.from else nil,

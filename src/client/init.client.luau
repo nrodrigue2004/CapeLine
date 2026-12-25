@@ -157,6 +157,7 @@ local SquadClient = require(Controllers.SquadClient)
 local SettingsMenu = require(Ui.SettingsMenu)
 local SquadHud = require(Ui.SquadHud)
 local RideClient = require(Controllers.RideClient) -- EL 879: car and tram surfing, carrying a squadmate
+local TitanClient = require(Controllers.TitanClient) -- 2026-12-25: climbing the giants, tearing them apart, the finish
 local TrialClient = require(Controllers.TrialClient) -- EL 879: the mobility time trials (inits Ui.TrialHud)
 local LinkClient = require(Controllers.LinkClient) -- Everything Left 356, 357: other servers and joins
 local JoinHud = require(Ui.JoinHud) -- Everything Left 357: the confirm card, boss alert and teleport cover
@@ -376,6 +377,7 @@ SettingsMenu.init()
 LinkClient.init()
 SquadHud.init()
 RideClient.init() -- after ThrowClient, StealthClient and SquadClient: it wraps ThrowClient.catchTaken
+TitanClient.init() -- after RideClient (it wraps MoveController.rideInput) and WorldFx
 TrialClient.init()
 JoinHud.init()
 Radar.init()

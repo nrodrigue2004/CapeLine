@@ -243,6 +243,22 @@ return {
 				cell = 24, -- the path's grid, studs
 				wreck = { hits = 9, r = 26, dmg = 2600, spread = 70, gap = 0.35 }, -- the block it wrecks if it gets there
 			},
+			-- where its spots are as it stands hunched (Shared.BossPose's hunch bends its look's rest pose)
+			stance = {
+				targets = {
+					body = { 0, 67, -6 },
+					head = { 0, 95, -17 },
+					core = { 0, 64, -26 },
+					kneeL = { -14, 27, -11 },
+					kneeR = { 14, 27, -10 },
+				},
+				parts = {
+					launcherL = { -26, 88, -11 },
+					launcherR = { 26, 88, -11 },
+					armCannon = { 39, 40, -14 },
+					chestPlate = { 0, 63, -27 },
+				},
+			},
 			crawl = {
 				phase = 3,
 				height = 74,

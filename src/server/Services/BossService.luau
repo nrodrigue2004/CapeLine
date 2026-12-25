@@ -266,6 +266,14 @@ function BossService.linkTargets(
 					then
 						return 0, false
 					end
+					if
+						heroId
+						and BossService.climbInfo
+						and string.sub(key, 1, 3) == "obj"
+						and BossService.climbInfo(heroId)
+					then
+						amount *= Config.Titan.climb.hits -- hanging on beside it: they hit it harder
+					end
 					local bossDealt, objDealt, broke = BossSim.damage(sim, key, amount)
 					onHit(heroId, bossDealt, objDealt, broke)
 					return bossDealt + objDealt, broke ~= nil
