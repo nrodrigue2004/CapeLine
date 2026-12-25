@@ -8,6 +8,9 @@ return function(env: any)
 	local StoryPlan = require("../src/shared/StoryPlan")
 	local ProfileSchema = require("../src/shared/ProfileSchema")
 
+	-- (2026-12-25) the bench took The Big Parade and The Carousel out of the early set; the district chains bring it
+	-- back over 3 and 5
+	local NEAR = { at3 = 2, at5 = 3 }
 	local EARLY = { "CurfewBell", "LastTrain", "BigParade" }
 	local LATER = { Carousel = 4, PerfectStreet = 5 } -- the park (hub floor) and the suburbs (floor 5)
 	local ORIGIN = { "AshgroveTest", "StarbloodCalling", "LastOwner", "SuitRecall", "TakenMaster" }
@@ -36,10 +39,10 @@ return function(env: any)
 					end
 				end
 				check(
-					open3 >= 3,
+					open3 >= NEAR.at3,
 					string.format("origin %d %s: %d open at level 3 (the prologue's end)", o, side, open3)
 				)
-				check(open5 >= 5, string.format("origin %d %s: %d open at level 5", o, side, open5))
+				check(open5 >= NEAR.at5, string.format("origin %d %s: %d open at level 5", o, side, open5))
 			end
 		end
 		for _, id in EARLY do

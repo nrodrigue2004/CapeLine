@@ -11,6 +11,12 @@ return function(T: any)
 	local CreatorRules = require("../src/shared/CreatorRules")
 	local Bits = ProfileSchema.Bits
 	local R = Config.Rogues
+	-- (2026-12-24) a benched chain's villains have no page (their portraits keep their slots)
+	local BENCHED = 0
+	for _, row in R.villains do
+		BENCHED += if Config.SideQuests.bench[row.chain] then 1 else 0
+	end
+	local PAGES = #R.robots + #R.fakes + #R.villains - BENCHED + #R.bosses
 
 	test(
 		"Rogues File: the kind-to-bit map: unique bits, every kind covered, inside the save's words",
@@ -59,10 +65,10 @@ return function(T: any)
 				n[e.group] = (n[e.group] or 0) + 1
 			end
 			check(
-				n.robots == 20 and n.fakes == 4 and n.villains == 75 and n.bosses == 7,
-				"20 + 4 + 75 + 7 pages (Lionel Gambit, The Chess Tables, 2026-11-27)"
+				n.robots == 20 and n.fakes == 4 and n.villains == #R.villains - BENCHED and n.bosses == 7,
+				"20 robots, 4 fakes, every offered chain's villains and 7 bosses"
 			)
-			check(#RoguesFile.list(Config) == 106, "106 pages")
+			check(#RoguesFile.list(Config) == PAGES, PAGES .. " pages")
 			-- the bosses keep the bits BossService has set since M6
 			for _, id in Config.Boss.order do
 				local e = RoguesFile.forBoss(Config, id)
@@ -71,7 +77,7 @@ return function(T: any)
 			end
 			-- every live chain's finale villains, the encore too
 			for _, chain in Config.SideQuests.chains do
-				if not chain.dev then
+				if not chain.dev and not Config.SideQuests.bench[chain.id] then
 					local pages = RoguesFile.forChain(Config, chain.id)
 					check(#pages >= 1, chain.id .. " has its villain page")
 				end
@@ -124,7 +130,7 @@ return function(T: any)
 			end
 			-- bosses-3 (2026-11-20): 3 more world bosses, each a page and a gold page
 			-- Doctor Drizzle (2026-11-22): one more page and gold page
-			check(slots == 113, "113 portrait slots: 106 pages and 7 gold pages (" .. slots .. ")")
+			check(slots == PAGES + 7, "a portrait slot for every page and 7 gold pages (" .. slots .. ")")
 			-- no slot without a page (a renamed page would leave an orphan upload)
 			local n = 0
 			for _, ids in R.portraits do
@@ -132,7 +138,7 @@ return function(T: any)
 					n += 1
 				end
 			end
-			check(n == slots, "every portraits slot is a page")
+			check(n == slots + BENCHED, "every portraits slot is a page (or a benched chain's)")
 			-- the page's image: its card, the gold card on a gold page, 0 (the Kit shapes) until uploaded
 			local e = RoguesFile.forBoss(Config, "RustjawPrime") :: any
 			local fake = table.clone(e)
@@ -219,7 +225,7 @@ return function(T: any)
 		check(log["17"][2] == R.countMax, "the count stops at countMax")
 		check(RoguesFile.countText(1000) == "999+" and RoguesFile.countText(12) == "12", "the count shown")
 		local n, total = RoguesFile.count(Config, words)
-		check(n == 3 and total == 106, "3 of 106 (a gold page is extra)")
+		check(n == 3 and total == PAGES, "3 of all pages (a gold page is extra)")
 		check(RoguesFile.dateText(20775) == "18 Nov 2026", "a day as a date")
 		check(RoguesFile.dateText(11016) == "29 Feb 2000", "a leap day")
 		check(RoguesFile.dateText(20088) == "31 Dec 2024", "a year's end")
@@ -696,9 +702,9 @@ return function(T: any)
 					end
 				end
 			end
-			check(pages == 106, d.name .. ": 106 pages drawn (" .. pages .. ")")
+			check(pages == PAGES, d.name .. ": every page drawn (" .. pages .. ")")
 			-- 8 pages beaten (bit 9 is Rustjaw Prime's gold mark, not a page of its own)
-			check(unknown == 106 - 8, d.name .. ": 98 silhouettes (" .. unknown .. ")")
+			check(unknown == PAGES - 8, d.name .. ": all but 8 silhouettes (" .. unknown .. ")")
 			check(gold, d.name .. ": Rustjaw Prime's gold page")
 			-- SHOWDOWN starts the fight and closes the Journal (one main panel)
 			sim:run("open showdown", function()

@@ -19,9 +19,18 @@ PAUSE="${LUNE_PAUSE:-bpyenv/bin/python}"
 resume() { [ -n "$PAUSE" ] && pkill -CONT -f "$PAUSE" 2>/dev/null; true; }
 trap 'resume; rm -f "$OUT"' EXIT
 
+# (2026-12-25) Lune 0.8.9's freeze is a lost wakeup in its async requires and file reads; Lune 0.10.4 has none. With
+# a `lune10` binary on the PATH the suite runs on it through tests/lune10.luau, and several runs may share the machine.
+if command -v lune10 >/dev/null && [ -z "${LUNE_OLD:-}" ]; then
+	RUN="lune10 run tests/lune10.luau tests/run.luau"
+	STILL="${LUNE_STILL:-120}"
+else
+	RUN="lune run tests/run.luau"
+fi
+
 one_try() {
 	[ -n "$PAUSE" ] && pkill -STOP -f "$PAUSE" 2>/dev/null
-	nice -n -10 lune run tests/run.luau "$@" >"$OUT" 2>&1 &
+	nice -n -10 $RUN "$@" >"$OUT" 2>&1 &
 	local pid=$! last="" same=0 waited=0 rss
 	while kill -0 "$pid" 2>/dev/null; do
 		sleep 1

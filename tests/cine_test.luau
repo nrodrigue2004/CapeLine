@@ -320,14 +320,14 @@ return function(T: any)
 			end
 		end
 		check(taps >= 2 and taps <= 4, "a few taps, the rest is film (" .. taps .. ")")
-		for _, a in { "Leap", "Block", "Basic", "Catch" } do
+		for _, a in { "Leap", "Block", "Basic" } do -- (gaps155: no Catch, no chase hop hangs on a ledge)
 			check(actions[a], "a prompt on " .. a)
 		end
 		for _, k in { "press", "mash", "hold" } do
 			check(kinds[k], "a " .. k .. " prompt")
 		end
 		local W = Q.words
-		for _, w in { W.Leap, W.Block, W.Catch, W.shield, W.smash, W.mash, W.suit, W.drop } do
+		for _, w in { W.Leap, W.Block, W.shield, W.smash, W.mash, W.suit, W.drop } do
 			check(words[w], "the prompt " .. w)
 		end
 		local fxSrc = src("src/client/Fx/PrologueFx.luau")

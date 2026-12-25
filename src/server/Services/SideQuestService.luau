@@ -1327,8 +1327,15 @@ end
 local function newGroup(chain: any, idx: number, hero: any, test: number?): Group
 	local giver = givers[chain.giver]
 	local step = chain.steps[idx]
+	-- (2026-12-25: a benched chain's giver does not stand, so a hero finishing one is sent to the chain's site)
 	local home = (step.at and siteHome(step.at))
-		or (if giver then giver.pos else (HeroService.position(hero) or Vector3.zero))
+		or (
+			if giver
+				then giver.pos
+				else (chain.giver and chain.site and siteHome(chain.site))
+					or HeroService.position(hero)
+					or Vector3.zero
+		)
 	local g: Group = {
 		plan = SideQuestPlan.newGroup(chain.id, idx),
 		chain = chain,

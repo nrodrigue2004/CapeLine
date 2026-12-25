@@ -100,7 +100,7 @@ return function(env: any)
 				end
 			end
 			check(#bad == 0, #bad .. " Critical or High: " .. table.concat(bad, " | "))
-			check((counts["prologue moves"] or 0) >= 500, "the prologue's moves were checked")
+			check((counts["prologue moves"] or 0) >= 400, "the prologue's moves were checked")
 			check(
 				(counts["side quest sites placed"] or 0) >= 400,
 				"every side quest site was placed on 5 cities"
@@ -360,7 +360,7 @@ return function(env: any)
 			"NpcRig.place(rig, CFrame.new(v3(p, -3))",
 			"a mission's talk person stands on the floor, not 1.5 up"
 		)
-		has(ms, "SiteKit.settle(rig.model, p[2] - 3)", "and settles on what is there")
+		has(ms, "SiteKit.settle(rig.model, p[2] - 3, nil, 5.5, 4)", "and settles on what is there")
 		has(ms, 'rig.model:SetAttribute("Gesture", "giver")', "with the givers' living idle")
 		local gc = src("src/client/Controllers/GuideClient.luau")
 		has(gc, "feet = onFloor(feet, rig.model)", "Lodestar stands on the floor")

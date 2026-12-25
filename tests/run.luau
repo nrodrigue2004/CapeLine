@@ -89,7 +89,11 @@ local function test(name: string, fn: () -> ())
 	if process.env.TRACE then
 		print("> " .. name)
 	end
+	local began = os.clock()
 	local ok, err = pcall(fn)
+	if process.env.TIMES then
+		print(string.format("TIME %.2f %s", os.clock() - began, name))
+	end
 	if not ok then
 		failed += 1
 		print(string.format("  ERROR [%s] %s", name, tostring(err)))

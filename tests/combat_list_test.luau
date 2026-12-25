@@ -2829,10 +2829,10 @@ return function(T: any)
 			end
 		end
 		check(n == 20, "the 20 side styles")
-		local src = fs.readFile("src/server/Services/LookService.luau")
+		local src = fs.readFile("src/shared/GearLookKit.luau")
 		check(
 			string.find(src, "sideCrest(char, folder, slot, row, trim)", 1, true) ~= nil,
-			"LookService adds it"
+			"GearLookKit adds it"
 		)
 		-- (LookService is a server module, which the UI sim does not load: the crest's wearing is Studio list 49)
 		for _, p in SG.looks["back:longcape"].syndicate do

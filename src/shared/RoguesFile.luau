@@ -448,6 +448,14 @@ function RoguesFile.validate(Config: any): { string }
 				end
 			end
 		end
+		-- (2026-12-25) a benched chain's card keeps its slot: the picture is uploaded and the chain may come back
+		local bench = Config.SideQuests.bench or {}
+		for _, row in R.villains do
+			if bench[row.chain] then
+				pagesBy.villains = pagesBy.villains or {}
+				pagesBy.villains[row.id] = true
+			end
+		end
 		for group, slots in P do
 			for id in slots do
 				if not (pagesBy[group] and pagesBy[group][id]) then

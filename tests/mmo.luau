@@ -1751,6 +1751,8 @@ return function(T: any)
 			"the same Monday reset as the world seed"
 		)
 		check(PassRules.weekEnds(monday + 100) == monday + 7 * 86400, "the reset time")
+		-- (gaps147: season 1 starts Monday 2026-12-21)
+		monday = 20808 * 86400
 		check(PS.startWeek == PassRules.week(monday), "season 1 starts that Monday")
 		local s, w = PassRules.season(PS, monday + 9 * 7 * 86400)
 		check(s == 2 and w == 2, "week 10 is season 2 week 2")

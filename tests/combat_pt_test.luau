@@ -512,8 +512,8 @@ return function(T: any)
 			"wrecks and robots swing"
 		)
 		check(
-			ThrowMath.swingable(TT, "bench"),
-			"a bench swings too (nate 2026-11-21: props swing before the throw)"
+			not ThrowMath.swingable(TT, "bench"),
+			"a bench is thrown only (nate 2026-12-19, gaps134: Config.Throw.swing.props off)"
 		)
 		check(ThrowMath.swingReady(TT, 0, -10, 0), "the first swing")
 		check(not ThrowMath.swingReady(TT, 1, 0, TT.swing.gap * 0.5), "a gap between swings")

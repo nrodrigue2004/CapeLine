@@ -184,10 +184,7 @@ return function(ctx: { [string]: any })
 		local fs = require("@lune/fs")
 		local src = fs.readFile("src/client/Ui/ShopHud.luau")
 		check(string.find(src, '"%d PIECES: %s"', 1, true) ~= nil, "the count leads")
-		check(
-			string.find(src, "if Kit.compact() then 3 else 6", 1, true) ~= nil,
-			"3 names on a phone, 6 elsewhere"
-		)
+		check(string.find(src, "local shown = 3", 1, true) ~= nil, "3 names on every screen (gaps156)")
 	end)
 	test(
 		"Polish B: the radar's clock, boss and boost lines stop short of the HUD boxes beside them",

@@ -164,7 +164,7 @@ return function(T: any)
 	end)
 
 	test("Gear art: LookService wears the meshes only once a whole look is there", function()
-		local src = fs.readFile("src/server/Services/LookService.luau")
+		local src = fs.readFile("src/shared/GearLookKit.luau") -- (moved out of LookService with the shared kit)
 		check(
 			string.find(src, "buildMeshes(char, folder, slot, row)", 1, true) ~= nil,
 			"build tries the meshes"
