@@ -27,22 +27,22 @@ function SignDrop.find(boxes: { any }, max: number): { Sign }
 			break
 		end
 		local art = b.art
-		if b.ad or (art and art.name == "RoofBillboard") then
+		if b.ad or (type(art) == "table" and art.name == "RoofBillboard") then
 			local nz = -1
-			if art and art.ry then
+			if type(art) == "table" and art.ry then
 				-- the kit's board faces its art's front (-z turned by ry)
 				nz = if math.cos(math.rad(art.ry)) >= 0 then -1 else 1
 			end
 			table.insert(out, {
 				id = #out + 1,
-				x = b.x,
-				y = b.y,
-				z = b.z,
+				x = b.cx,
+				y = b.cy,
+				z = b.cz,
 				w = math.max(b.sx, b.sz),
 				h = b.sy,
 				nx = 0,
 				nz = nz,
-				base = if art and art.y then art.y else b.y - b.sy / 2 - 5.5,
+				base = if type(art) == "table" and art.y then art.y else b.cy - b.sy / 2 - 5.5,
 			})
 		end
 	end

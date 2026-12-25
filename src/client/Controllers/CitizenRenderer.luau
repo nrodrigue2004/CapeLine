@@ -862,7 +862,10 @@ local function render()
 			end
 		end
 		local animated = false
-		if anim[id] and not body.sit and body.act ~= 3 and not body.upAt then
+		if body.act == 3 or body.upAt then
+			anim[id] = nil -- (2026-12-25) knocked over: no clip stands it up
+		end
+		if anim[id] and not body.sit then
 			if not body.loco and not body.locoTried then
 				body.locoTried = true
 				local pick, rate, offset = LocoMath.idlePick(Rng.hash(id, 3301), LOCO.idles, LOCO.idleRate)

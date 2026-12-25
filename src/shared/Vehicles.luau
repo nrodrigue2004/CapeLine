@@ -30,7 +30,7 @@ local SIZE = {
 	car = { 6, 4.5, 11 },
 	tram = { 9, 10, 34 },
 	truck = { 8, 9, 20 },
-	bus = { 7, 8, 21 }, -- (2026-12-25, nate's overhaul doc: "throw a bus")
+	bus = { 7, 8, 15.5 }, -- (2026-12-25, nate's overhaul doc: "throw a bus")
 }
 Vehicles.SIZE = SIZE
 

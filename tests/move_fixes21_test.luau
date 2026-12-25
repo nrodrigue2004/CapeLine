@@ -72,8 +72,14 @@ return function(T: any)
 		local TT = Config.Throw
 		check(TT.swing.props == false, "props do not swing (Config.Throw.swing.props)")
 		local n = 0
+		-- (2026-12-25, nate's Duet Overhaul Doc 3D: "swing lamp posts"; a torn robot arm is a club) poles and arms swing on
+		-- their own sweep (Config.Throw.swing.kinds), drawn from the swing itself; everything else still throws only
+		local SWINGS = { lampPost = "pole", sign = "pole", arm = "club" }
+		for kind, style in TT.swing.kinds do
+			check(SWINGS[kind] == style, kind .. " is the only new thing that swings")
+		end
 		for kind, k in TT.kinds do
-			if k.wreck or k.robot then
+			if k.wreck or k.robot or SWINGS[kind] then
 				check(ThrowMath.swingable(TT, kind), kind .. " swings while carried")
 			else
 				check(not ThrowMath.swingable(TT, kind), kind .. " throws only")

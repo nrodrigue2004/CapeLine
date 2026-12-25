@@ -298,8 +298,10 @@ return function(T: any)
 		end
 		check(c.from == 15 and c.follow == 0.9, "from 15, follow 0.9")
 		check(
+			-- (2026-12-25, nate's Duet Overhaul Doc 3H: "weak robots break in one or two hits in crowds") the rank and file's
+			-- own share of their health comes first (Config.Brawl.fodder.hp); the curve over it is the same
 			Formulas.enemyHealth(Config, "BurglarBot", 40)
-				== math.floor(150 * Formulas.robotScale(Config, 40) + 0.5),
+				== math.floor(150 * Config.Brawl.fodder.hp.BurglarBot * Formulas.robotScale(Config, 40) + 0.5),
 			"enemyHealth reads it"
 		)
 		check(Formulas.robotScale(OLD, 40) == 1 + per * 39, "no curve row: the straight line")

@@ -276,7 +276,7 @@ return {
 		lift = { 9, 7.5, 6, 4.5, 3, 2 }, -- each hit's pop
 		every = 0.12,
 		pop = 0.5, -- seconds each pop keeps it up, drifting `drift` studs
-		drift = 2.5,
+		drift = 4, -- (never under 4: EnemySim.launch takes anything shorter for a shove)
 		spike = {
 			coeff = 1.6,
 			speed = 170,

@@ -303,7 +303,7 @@ return {
 	vehicles = {
 		count = 40, -- in the hub
 		trams = 8,
-		busEvery = 5, -- one in this many of Downtown's cars is a bus
+		busEvery = 6, -- one in this many of Downtown's cars is a bus
 		flipTime = 1, -- the scripted flip arc
 		resetAfter = 30,
 		perDistrict = 6, -- flipped at once in one district
