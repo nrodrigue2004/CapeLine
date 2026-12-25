@@ -84,7 +84,7 @@ nate: "way too small and kinda copy and paste. The large set piece areas just do
 - **Not breaking quests (approved approach):** quests find places by name, not fixed positions; build one district at a time internally; after each district, an automated check that every main and side quest spot is reachable, spawns and can finish; main missions get full Studio playthroughs (on nate's Studio test list).
 - **New side quests** in the districts, replacing the 28 benched ones (e.g. a smuggling ship at the harbor, a hillside mansion break-in: PITCHED examples). Adjust main quests to fit. PITCHED: the story moves through the districts one by one, big moments on the new set pieces.
 - Bigger but not empty: crimes, fights and secrets in every district (PITCHED). Phones only load what's near (PITCHED, needed for speed). Faster travel between visited districts (PITCHED).
-- **Start with a plain grey version of the 3x map plus the new swinging** so nate can check the size before detail goes in (agreed order, 12-25). Show it with pictures or a fly-through; ask nate whether he wants a test place for it, since his rule is one build at the end.
+- **Start with a plain grey version of the 3x map plus the new swinging**, and tune street widths, building gaps and size against how swinging and flying feel before detail goes in. **No test place and no waiting for nate to check the size** (nate 12-25: "No I don't want test map"); keep going, and he sees it in the one build at the end. Before and after pictures along the way are still wanted.
 
 ### G. Mobility rework (nate 12-25)
 "The mobility might need a rework too with this change." Swinging feels worst: do it first. "I think they could all be polished."
@@ -120,7 +120,7 @@ Every side quest and mission start to finish, cutscenes, animations, 3D models, 
 
 ## 6. Build order
 1. Section 3A: suite green with the bench.
-2. Grey-box 3x map + new swinging; show nate (pictures or fly-through); adjust size.
+2. Grey-box 3x map + new swinging; tune the size yourself (no test place, no waiting on nate).
 3. Mobility polish for all types against the new street widths and gaps.
 4. Districts one at a time, each with the quest location check; set pieces and landmarks; new side quests; main quest adjustments.
 5. Not-kiddish pass (cutscenes, sound, effects, NPCs, city look, kept chains' lines).
