@@ -931,6 +931,281 @@ return function(T: any)
 		print(string.format("  the tallest tower (%d studs) comes down to %d supers", b.top - b.base, hits))
 	end)
 
+	-- the device side run headless (tests/uisim): robots drawn torn, thrown and getting up, every look, every state and
+	-- every prompt, with no error and nothing left behind
+	test("Overhaul fight device: robots come apart, every look plays, the prompts offer and send", function()
+		if not T.placePath then
+			return
+		end
+		local roblox = require("@lune/roblox")
+		local UiSim = require("./uisim")
+		local V3, CF = roblox.Vector3, roblox.CFrame
+		local sim = UiSim.new(UiSim.load(roblox.deserializePlace(fs.readFile(T.placePath))), {
+			name = "Phone",
+			w = 812,
+			h = 375,
+			top = 0,
+			left = 44,
+			right = 44,
+			bottom = 21,
+			touch = true,
+		})
+		sim.fakeClock = true
+		sim.workspace.CurrentCamera.CFrame = CF.new(0, 8, 20)
+		local char = UiSim.newInstance("Model")
+		local root = UiSim.newInstance("Part")
+		root.Name = "HumanoidRootPart"
+		root.CFrame = CF.new(0, 3, 0)
+		root.Parent = char
+		local hum = UiSim.newInstance("Humanoid")
+		hum.Health = 100
+		hum.Parent = char
+		char.Parent = sim.workspace
+		sim.player.Character = char
+		local function boot(name: string)
+			local m = sim:require("Client." .. name)
+			sim:run(name, m.init)
+			return m
+		end
+		local C2 = sim:_requireInstance(sim.service("ReplicatedStorage"):WaitForChild("Config"))
+		C2.Enemies.look.loco.on = false -- (the headless Animator has no tracks)
+		boot("Ui.CinemaHud")
+		boot("Fx.CombatFx")
+		local ER = boot("Controllers.EnemyRenderer")
+		boot("Controllers.HeroAnimator")
+		local Combat = boot("Controllers.CombatClient")
+		local Throw = boot("Controllers.ThrowClient")
+		boot("Controllers.StealthClient")
+		local Brawl = boot("Controllers.BrawlClient")
+		local Fx = boot("Fx.BrawlFx")
+		boot("Controllers.RagdollClient")
+		local boots = #sim.errors
+		for _, e in sim.errors do
+			print("  boot: " .. string.sub(e, 1, 200))
+		end
+		local RS = sim.service("RunService")
+		local function frame(n: number?)
+			for _ = 1, n or 1 do
+				sim:renderFrame(1 / 30)
+				for _, sig in { "PreSimulation", "Heartbeat", "PostSimulation" } do
+					for _, h in table.clone(RS[sig].handlers) do
+						sim:run(sig, function()
+							h(1 / 30)
+						end)
+					end
+				end
+			end
+		end
+		local remotes = sim.service("ReplicatedStorage"):WaitForChild("Remotes")
+		local function fire(name: string, ...)
+			local args = table.pack(...)
+			sim:run(name, function()
+				remotes:WaitForChild(name).OnClientEvent:Fire(table.unpack(args, 1, args.n))
+			end)
+		end
+		local world = flat()
+		local robots = {}
+		for i, kind in { "BruteBot", "BurglarBot", "SneakBot", "NullSentinel" } do
+			robots[i] = EnemySim.spawn(world, kind, i * 4 - 8, 0, -8, 5) :: any
+		end
+		local seq = 0
+		local function packet()
+			seq += 1
+			fire(
+				"EnemyDelta",
+				EnemyBuffer.encodeFor(
+					seq,
+					sim.service("Workspace"):GetServerTimeNow(),
+					world.enemies,
+					0,
+					0,
+					0,
+					400,
+					60
+				)
+			)
+			frame(3)
+		end
+		for _ = 1, 6 do
+			packet()
+		end
+		local seen = 0
+		for _ in ER.each() do
+			seen += 1
+		end
+		check(seen == 4, seen .. " robots drawn")
+		-- torn: the limb's parts go, a stump shows, and a pooled body is whole again
+		local brute = robots[1]
+		local model = ER.modelOf(brute.id)
+		local function faded(name: string): boolean
+			local p = model and model:FindFirstChild(name)
+			return p ~= nil and p.LocalTransparencyModifier == 1
+		end
+		check(not faded("Head"), "whole at first")
+		brute.limbs = LimbRules.HEAD + LimbRules.ARM_L
+		robots[2].limbs = LimbRules.LEGS
+		robots[3].limbs = LimbRules.LEG_L
+		for _ = 1, 4 do
+			packet()
+		end
+		check(ER.limbsOf(brute.id) == brute.limbs, "the device knows")
+		check(faded("Head") and faded("LeftHand") and not faded("RightHand"), "its head and arm are off")
+		check(model:FindFirstChild("Stump") ~= nil, "with stumps")
+		-- every look, near enough to draw, twice over
+		local at = { x = 0, y = 3, z = -6, tx = 6, ty = 1, tz = -12, dx = 0, dz = -1, u = sim.player.UserId }
+		local extra: { [string]: { [string]: any } } = {
+			clash = { v = 0, e = brute.id, gap = 9, t = 3 },
+			clashEnd = { v = 0, e = brute.id, out = "a" },
+			wthrow = {
+				w = 1,
+				f = "one",
+				legs = { { 0, 3, -20, 0.2 }, { 4, 1, -26, 0.1 } },
+				stuck = brute.id,
+				kind = "stick",
+			},
+			wback = { t = 0.2 },
+			follow = { e = brute.id },
+			spike = { e = brute.id },
+			spikeLand = { r = 12 },
+			entrance = { r = 20, s = 0.8 },
+			rip = { e = robots[4].id, px = 0, pz = 0 },
+			armShot = { left = 3 },
+			carSlam = { e = brute.id },
+			drag = { e = brute.id, nx = 1, nz = 0, vx = 0, vy = 0, vz = -40 },
+			mate = { v = 0, t = 0.4 },
+			mateLand = { v = 0, r = 13 },
+			sign = { w = 22, h = 9, nx = 0, nz = -1, t = 0.9 },
+		}
+		local kinds = 0
+		for k in Fx.KINDS do
+			kinds += 1
+			if k == "finish" then
+				for f in B.finish.kinds do
+					local d = table.clone(at)
+					d.k, d.f, d.e, d.t = k, f, brute.id, 1
+					fire("BrawlFx", d)
+					frame(45)
+				end
+			else
+				local d = table.clone(at)
+				d.k = k
+				for key, v in extra[k] or {} do
+					d[key] = v
+				end
+				fire("BrawlFx", d)
+				frame(8)
+			end
+		end
+		check(kinds == 17, kinds .. " looks")
+		fire("BrawlState", { k = "clash", bar = 0.7, left = 1 })
+		fire("BrawlState", { k = "clashEnd", won = true })
+		fire("BrawlState", { k = "weapon", out = true, stay = 4 })
+		fire("BrawlState", { k = "weapon", out = false, cd = 6, held = "weapon" })
+		fire("BrawlState", { k = "follow", e = brute.id, x = 0, y = 20, z = -8, t = 0.3 })
+		fire("BrawlState", { k = "hang", t = 0.5 })
+		fire("BrawlState", { k = "refused", what = "rip", why = "awake" })
+		fire("BrawlState", { k = "fly", x = 0, y = 4, z = -60, t = 0.4 })
+		frame(60)
+		-- beaten: the body is let go, the limbs flop, and it is up again when the server says so
+		sim.player:SetAttribute("Ragdoll", true)
+		fire("RagdollFx", { u = sim.player.UserId, vx = 40, vy = 20, vz = 0, at = 0 })
+		frame(20)
+		sim.player:SetAttribute("Ragdoll", nil)
+		frame(10)
+		-- a car rocks, a car jumps
+		fire("VehicleRock", 1, 1, 0, 0)
+		fire("VehicleRock", 1, 1, 0, 5)
+		frame(30)
+		-- a nearly beaten strong robot beside you: its finisher is offered, and one tap sends it
+		brute.limbs = 0
+		brute.health = brute.maxHealth * 0.1
+		brute.x, brute.z = 0, -6
+		for _ = 1, 8 do
+			packet()
+		end
+		local p = Brawl.prompt()
+		check(p ~= nil and p.what == "finish" and p.id == brute.id, "a finisher is offered")
+		check(p ~= nil and #p.text > 3, "with its word")
+		check(Throw.catchTaken(), "B is the prompt's now")
+		check(not Combat.blocked(), "and the attack button is still yours")
+		-- what the buttons send: BLOCK + ATTACK with the weapon out throws it; ATTACK in a clash pushes, and held it holds
+		local Net2 = sim:_requireInstance(sim.service("ReplicatedStorage").Shared:WaitForChild("Net"))
+		local Input = sim:require("Client.Controllers.InputController")
+		local State = sim:require("Client.State")
+		local sent = {}
+		local real = Net2.send
+		Net2.send = function(name: string, ...)
+			table.insert(sent, { name, ... })
+			return real(name, ...)
+		end
+		local function press(action: string, on: boolean)
+			sim:run(action, function()
+				Input.set(action, on)
+			end)
+		end
+		local function last(name: string): any
+			for i = #sent, 1, -1 do
+				if sent[i][1] == name then
+					return sent[i]
+				end
+			end
+			return nil
+		end
+		press("Catch", true)
+		press("Catch", false)
+		local f = last("BrawlAct")
+		check(f ~= nil and f[2] == "finish" and f[3] == brute.id, "one press finishes it")
+		sim:advance(10) -- (past the last throw's cooldown)
+		State.hero.held = "weapon"
+		frame(2)
+		press("Block", true)
+		press("Basic", true)
+		press("Basic", false)
+		press("Block", false)
+		local w = last("BrawlAct")
+		check(w ~= nil and w[2] == "wthrow" and w[4] ~= nil, "BLOCK and ATTACK throw the weapon")
+		sim.player:SetAttribute("Brawl", "clash")
+		fire(
+			"BrawlFx",
+			{
+				k = "clash",
+				u = sim.player.UserId,
+				v = 0,
+				e = 1,
+				x = 0,
+				y = 3,
+				z = -4,
+				dx = 0,
+				dz = -1,
+				gap = 9,
+				t = 3,
+			}
+		)
+		press("Basic", true)
+		check(last("ClashPush") ~= nil and last("ClashPush")[2] == 0, "a press pushes")
+		frame(12)
+		check(last("ClashPush")[2] == 1, "held, it counts by itself")
+		press("Basic", false)
+		check(last("ClashPush")[2] == 2, "and let go it stops")
+		sim.player:SetAttribute("Brawl", nil)
+		fire("BrawlState", { k = "clashEnd", won = false })
+		frame(30)
+		check(not Combat.blocked(), "the hands are free again")
+		local late = {}
+		for i = boots + 1, #sim.errors do
+			table.insert(late, sim.errors[i])
+		end
+		local once = {}
+		for _, e in late do
+			local short = string.sub(e, 1, 700)
+			if not once[short] then
+				once[short] = true
+				check(false, "error: " .. short)
+			end
+		end
+		check(boots == 0, boots .. " errors starting up")
+	end)
+
 	test("Overhaul fight wires: every act and look the server sends has its other end", function()
 		local acts = {}
 		for _, a in Remotes.BrawlAct.schema[1].oneOf do
