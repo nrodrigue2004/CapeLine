@@ -8,7 +8,7 @@ return {
 	-- Photo Mode's backdrop overlays (art/ui/photo_backdrops.py, list-combat 2026-11-20, Everything Left 354): a
 	-- see-through picture over the whole screen per LOOK (0: the drawn frame or lines alone)
 	-- the juice table's screen pictures (art/ui/juice_ui.py, Fx.JuiceFx; list-combat 2026-11-20): the stamp's worn
-	-- double frame (white, tinted), the level badge's gold medallion, and four confetti shapes in 64 x 64 cells
+	-- double frame (white, tinted). The gold rosette and the confetti sheet are out (tone pass, nate 2026-12-24)
 	-- the aim preview's drawn ground pictures (art/ui/aim_ui.py, Fx.AimPreview; 0 = the neon parts): the ring's
 	-- Decal and the strips' chevron Texture, a chevron every `tile` studs scrolling `scroll` studs a second, cone
 	-- rays `rayWidth` wide, the pictures `clearer` more solid than the neon parts were, `turn` flips the strips
@@ -24,7 +24,7 @@ return {
 	-- the gear STYLES tab's picture per style (art/ui/style_tiles.py, Ui.GearScreen; Everything Left 362): one sheet of
 	-- 128 px cells, Config.StyleTiles names each look key's cell (0 = text-only buttons)
 	styleTiles = 88920125636846,
-	juiceArt = { stamp = 130467031750054, badge = 138482713675163, confetti = 79631498004206 },
+	juiceArt = { stamp = 130467031750054 },
 	photoBackdrops = {
 		COMIC = 135372080682696,
 		SPEED = 100206540963520,
@@ -63,7 +63,7 @@ return {
 		h = 78,
 		phone = 0.72, -- the card's size on a phone (a compact screen)
 		lift = 0.5,
-		tilt = -2,
+		tilt = 0,
 		order = 6,
 		defaultIcon = "here",
 		icons = {
@@ -82,26 +82,28 @@ return {
 	picCaption = 32, -- (Lane C) a creator picture tile's name line under the picture: up to three lines (was 22)
 	answerWait = 6,
 	noAnswer = "No answer from the server yet. Close this and open it again.",
-	corner = 4, -- the comic look (2026-11-18): small square-ish corners; round buttons stay round
+	displaySize = 1.14, -- (tone pass) the display face's text limits times this (Kit.label, Kit.button)
+	corner = 2, -- (tone pass) near-square plates; round buttons stay round (the comic look, 2026-11-18, had 4)
 	-- the comic ink (nate picked the bold comic mockup, 2026-11-18): Kit gives every drawn panel and button a
 	-- thick ink outline and a hard ink drop shadow down-right; paper panels get faint halftone dots
 	ink = {
-		stroke = 3, -- outline (UIStroke, outside the box)
-		thin = 2, -- the outline on a part under minShadow tall (a bar, a chip)
-		shadow = 4, -- drop shadow offset, down and right
+		stroke = 2, -- outline (UIStroke, outside the box; 3 until the tone pass)
+		thin = 1, -- the outline on a part under minShadow tall (a bar, a chip)
+		shadow = 3, -- drop shadow offset, down and right
 		minShadow = 22, -- parts shorter than this get no shadow (bars, chips)
 		maxRound = 12, -- a corner rounder than this (a circle, a pill) gets its shadow from its owner instead
 		showBelow = 0.6, -- the ink shows on a fill at most this transparent, and fades with it
 		-- a Folder's GuiObjects lay out inside the owner's UIPadding, so the shadow undoes it (Studio check:
 		-- if a padded button's shadow sits inside it, set false)
 		padsFolder = true,
-		tilt = 1.5, -- degrees: the top row's tabs and the toasts lean alternately
+		tilt = 0, -- degrees the top row's tabs and the toasts lean (1.5 until the tone pass: they sit level)
+		burst = false, -- the red starburst behind SUPER (off since the tone pass)
 		-- halftone dots over paper panels (art/ui/halftone.py, uploaded 2026-11-18; "" draws none)
 		halftone = {
 			image = "rbxassetid://89303571654854",
 			tile = 14,
-			transparency = 0.88,
-			darkTransparency = 0.93,
+			transparency = 0.95,
+			darkTransparency = 0.97,
 		},
 	},
 	textScale = { min = 1.0, max = 1.6 },
@@ -232,7 +234,9 @@ return {
 	},
 	-- the drawn CAPELINE logo (art/ui/logo.py; DRAFT until nate OKs it), the main menu's title; LoadingCard.LOGO
 	-- holds the same id (ReplicatedFirst cannot wait for Config). 0 keeps the typed title.
-	logo = 138065040749947,
+	-- (tone pass, nate 2026-12-24) 0: the title is set in the display face, bone and brass; the drawn draft logo (bright
+	-- gold comic letters with a red cape, 138065040749947, never OKed) is out
+	logo = 0,
 	phone = {
 		compactBelow = 500, -- a screen whose short side is under this many pixels is a phone (compact HUD)
 		row = 46, -- the top row of screen buttons (POWERS, GEAR, MAP...), its height
@@ -513,19 +517,21 @@ return {
 	},
 	colors = {
 		-- the comic palette (2026-11-18): flat print colours with one ink
-		ink = { 17, 17, 17 },
-		paper = { 255, 247, 224 }, -- cream comic paper
-		white = { 255, 255, 255 },
-		night = { 31, 42, 68 }, -- the deep comic navy of the big panels
-		gold = { 255, 210, 60 },
-		red = { 255, 77, 77 },
-		volt = { 120, 210, 255 },
-		health = { 75, 227, 122 },
-		healthLow = { 240, 80, 70 },
-		stamina = { 255, 210, 90 },
+		-- (tone pass, nate 2026-12-24: less toy-like) gunmetal, bone, brass and rust: was candy yellow, red, sky blue and
+		-- cream on bright navy. Every pair the kit draws keeps at least 4.5 to 1 (tests/overhaul_tone_test.luau)
+		ink = { 11, 12, 15 },
+		paper = { 222, 217, 206 }, -- worn bone
+		white = { 244, 244, 240 },
+		night = { 24, 28, 36 }, -- the gunmetal of the big panels
+		gold = { 219, 176, 88 }, -- brass
+		red = { 214, 72, 60 },
+		volt = { 134, 184, 210 },
+		health = { 112, 190, 124 },
+		healthLow = { 206, 66, 54 },
+		stamina = { 214, 178, 96 },
 		cooldown = { 0, 0, 0 },
-		vigil = { 59, 130, 246 }, -- the Vigil (heroes)
-		syndicate = { 255, 77, 77 },
-		muted = { 140, 146, 160 },
+		vigil = { 74, 124, 190 }, -- the Vigil (heroes)
+		syndicate = { 200, 64, 56 },
+		muted = { 140, 146, 156 },
 	},
 }

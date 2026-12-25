@@ -215,7 +215,7 @@ function FinisherFx.init()
 			local at = if b and b.x
 				then Vector3.new(b.x, (b.y or 0) + 30, b.z)
 				else Vector3.new(ev.x or 0, (ev.y or 0) + 30, ev.z or 0)
-			CombatFx.say(at, "OPENING! HIT IT!", Color3.fromRGB(255, 220, 60), true)
+			CombatFx.say(at, "OPENING! HIT IT!", Color3.fromRGB(224, 201, 92), true)
 			AudioController.playSpec(Config.Audio.impact.heavy, at, { pitch = 1.1 })
 			return
 		end
@@ -224,7 +224,7 @@ function FinisherFx.init()
 			CombatFx.say(
 				at,
 				Config.Story.openWords[ev.a] or "STUCK! HIT IT!", -- each move's own word (Act 2's bosses too)
-				Color3.fromRGB(255, 220, 60),
+				Color3.fromRGB(224, 201, 92),
 				true
 			)
 			AudioController.playSpec(Config.Audio.impact.heavy, at, { pitch = 1.2 })
@@ -235,11 +235,11 @@ function FinisherFx.init()
 		-- up and away home); the overload (a white-hot shock, a long shake: the arena breaking up round him)
 		if ev.k == "form" and type(ev.name) == "string" then
 			local at = Vector3.new(ev.x or 0, (ev.y or 0) + 14, ev.z or 0)
-			CombatFx.say(at, ev.name, Color3.fromRGB(150, 240, 255), true)
+			CombatFx.say(at, ev.name, Color3.fromRGB(154, 215, 225), true)
 			FxLib.shock(
 				Vector3.new(ev.x or 0, (ev.y or 0) + 0.5, ev.z or 0),
 				14,
-				Color3.fromRGB(150, 240, 255)
+				Color3.fromRGB(154, 215, 225)
 			)
 			AudioController.playSpec(Config.Audio.impact.heavy, at, { pitch = 0.8 })
 			return
@@ -253,8 +253,8 @@ function FinisherFx.init()
 		elseif ev.k == "overload" then
 			local at = Vector3.new(ev.x or 0, (ev.y or 0) + 0.5, ev.z or 0)
 			FxLib.shock(at, 30, Color3.fromRGB(255, 250, 230))
-			FxLib.burst(at + Vector3.new(0, 6, 0), 10, nil, Color3.fromRGB(255, 240, 200), true)
-			CombatFx.say(at + Vector3.new(0, 16, 0), "OVERLOAD!", Color3.fromRGB(255, 120, 80), true)
+			FxLib.burst(at + Vector3.new(0, 6, 0), 10, nil, Color3.fromRGB(231, 221, 194), true)
+			CombatFx.say(at + Vector3.new(0, 16, 0), "OVERLOAD!", Color3.fromRGB(211, 119, 92), true)
 			CameraController.shake(2.5, 0.6)
 			return
 		end

@@ -842,7 +842,7 @@ function Journal.init()
 					local panelW = math.min(640, area.X * 0.94)
 					w = (panelW - (U.touchTarget + 8) - 18) / #rowTabs - 5
 				end
-				-- the name's size beside a 30 px icon (Bangers is about 0.46 of its size a letter)
+				-- the name's size beside a 30 px icon (Oswald is about 0.46 of its size a letter)
 				local text = (w - (tabH - 18) - 20) / (0.46 * #def[2])
 				if text >= U.phone.tabLeadText then
 					if not b:FindFirstChild("Lead") then

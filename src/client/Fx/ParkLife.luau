@@ -520,7 +520,7 @@ local function emitter(
 ): ParticleEmitter
 	local e = Instance.new("ParticleEmitter")
 	e.Texture = "rbxasset://textures/particles/smoke_main.dds"
-	e.Color = ColorSequence.new(Color3.fromRGB(200, 232, 255), Color3.fromRGB(245, 252, 255))
+	e.Color = ColorSequence.new(Color3.fromRGB(190, 212, 227), Color3.fromRGB(245, 252, 255))
 	e.Transparency =
 		NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.25), NumberSequenceKeypoint.new(1, 1) })
 	e.Size =

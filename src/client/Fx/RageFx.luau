@@ -25,8 +25,8 @@ local PhaseClient = require(script.Parent.Parent.Controllers.PhaseClient)
 
 local RageFx = {}
 
-local RED = Color3.fromRGB(255, 70, 40)
-local ORANGE = Color3.fromRGB(255, 150, 40)
+local RED = Color3.fromRGB(203, 77, 56)
+local ORANGE = Color3.fromRGB(214, 143, 68)
 local SCALE = { low = 0.35, medium = 0.7, high = 1 }
 local RANGE = 160 -- studs from the camera: heroes further away draw no heat
 

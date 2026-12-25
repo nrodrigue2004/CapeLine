@@ -291,7 +291,7 @@ local function build(prompt: ProximityPrompt, inputType: Enum.ProximityPromptInp
 			-- a quick squash so the press reads
 			scale.Scale = 0.92 * k
 			TweenService
-				:Create(scale, TweenInfo.new(0.16, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+				:Create(scale, TweenInfo.new(0.16, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {
 					Scale = k,
 				})
 				:Play()
@@ -316,7 +316,7 @@ local function build(prompt: ProximityPrompt, inputType: Enum.ProximityPromptInp
 	setKey(c, inputType)
 	b.Parent = gui
 	-- pop in: a little overshoot, fading up
-	TweenService:Create(scale, TweenInfo.new(0.2, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+	TweenService:Create(scale, TweenInfo.new(0.2, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {
 		Scale = k,
 	}):Play()
 	TweenService:Create(group, TweenInfo.new(0.12), { GroupTransparency = 0 }):Play()

@@ -207,7 +207,7 @@ function StoryProps.punch(welds: { [Weld]: CFrame }, at: Vector3)
 		n += 1
 		local kick = Vector3.new(math.random() - 0.5, math.random() * 0.4, math.random() - 0.5) * PUNCH
 		w.C0 = rest * CFrame.new(kick) * CFrame.Angles(kick.Z * 0.12, 0, -kick.X * 0.12)
-		TweenService:Create(w, TweenInfo.new(0.22, Enum.EasingStyle.Elastic, Enum.EasingDirection.Out), {
+		TweenService:Create(w, TweenInfo.new(0.22, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {
 			C0 = rest,
 		}):Play()
 	end

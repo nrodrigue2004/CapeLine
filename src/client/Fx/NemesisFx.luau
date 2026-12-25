@@ -27,7 +27,7 @@ local PowerMeshes = require(script.Parent.PowerMeshes)
 local NemesisFx = {}
 
 local N = Config.Nemesis
-local WARN = Color3.fromRGB(255, 60, 50)
+local WARN = Color3.fromRGB(202, 69, 62)
 local folder: Folder
 type Rig = {
 	parts: { { p: BasePart, off: CFrame, spin: boolean? } },
@@ -139,7 +139,7 @@ local function build(d: { [string]: any })
 		)
 	else
 		add(
-			part(Vector3.new(2.6, 0.5, 0.4), Color3.fromRGB(120, 230, 255), nil, Enum.Material.Neon),
+			part(Vector3.new(2.6, 0.5, 0.4), Color3.fromRGB(130, 204, 221), nil, Enum.Material.Neon),
 			CFrame.new(0, 5.2, -1.4)
 		)
 	end
@@ -192,7 +192,7 @@ local function build(d: { [string]: any })
 				add(
 					part(
 						Vector3.new(1.4, 1.4, 1.4),
-						Color3.fromRGB(120, 255, 140),
+						Color3.fromRGB(130, 222, 144),
 						Enum.PartType.Ball,
 						Enum.Material.Neon
 					),
@@ -237,7 +237,7 @@ local function build(d: { [string]: any })
 		add(
 			part(
 				Vector3.new(size.X * 1.05, 0.12, 0.24),
-				Color3.fromRGB(255, 150, 50),
+				Color3.fromRGB(214, 143, 75),
 				nil,
 				Enum.Material.Neon
 			),
@@ -248,7 +248,7 @@ local function build(d: { [string]: any })
 	if d.weak then
 		core = part(
 			Vector3.new(1.8, 1.8, 1.8),
-			Color3.fromRGB(255, 220, 60),
+			Color3.fromRGB(224, 201, 92),
 			Enum.PartType.Ball,
 			Enum.Material.Neon
 		)
@@ -262,7 +262,7 @@ local function build(d: { [string]: any })
 	local l = Instance.new("TextLabel")
 	l.BackgroundTransparency = 1
 	l.Size = UDim2.fromScale(1, 1)
-	l.Font = Enum.Font.Bangers
+	l.Font = Enum.Font.Oswald
 	l.TextScaled = true
 	l.TextColor3 = main
 	l.TextStrokeTransparency = 0.2

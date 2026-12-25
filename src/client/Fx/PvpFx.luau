@@ -34,9 +34,9 @@ local downRings: { [Player]: BasePart } = {}
 local overloads: { [Player]: number } = {}
 
 local PING = {
-	{ text = "HELP!", color = Color3.fromRGB(255, 220, 90), mark = "help", shape = "circle" },
-	{ text = "HERE", color = Color3.fromRGB(120, 220, 255), mark = "here", shape = "circle" },
-	{ text = "▲ DANGER", color = Color3.fromRGB(255, 90, 80), mark = "danger", shape = "triangle" }, -- the triangle: colorblind-safe danger
+	{ text = "HELP!", color = Color3.fromRGB(225, 201, 113), mark = "help", shape = "circle" },
+	{ text = "HERE", color = Color3.fromRGB(128, 196, 220), mark = "here", shape = "circle" },
+	{ text = "▲ DANGER", color = Color3.fromRGB(207, 94, 88), mark = "danger", shape = "triangle" }, -- the triangle: colorblind-safe danger
 }
 
 -- A ring's mesh lying flat (size studs across), or nil while Art.Rings is not imported
@@ -132,7 +132,7 @@ local function step(now: number)
 				rings[p] = r
 				-- the ring grows in (the "PvP flag on" beat)
 				TweenService
-					:Create(part, TweenInfo.new(0.35, Enum.EasingStyle.Back), { Size = across(part, 7) })
+					:Create(part, TweenInfo.new(0.35, Enum.EasingStyle.Quint), { Size = across(part, 7) })
 					:Play()
 			end
 			local ring0 = (r :: any).part :: BasePart
@@ -186,7 +186,7 @@ local function watchOverload(p: Player)
 						root.Position
 							+ Vector3.new(math.random(-2, 2), math.random(-1, 2), math.random(-2, 2)),
 						style,
-						Color3.fromRGB(170, 230, 255)
+						Color3.fromRGB(167, 208, 225)
 					)
 				end)
 			end
@@ -214,7 +214,7 @@ local function showPing(ping: any)
 	local label = Instance.new("TextLabel")
 	label.BackgroundTransparency = 1
 	label.Size = UDim2.fromScale(1, 0.6)
-	label.Font = Enum.Font.Bangers
+	label.Font = Enum.Font.Oswald
 	label.TextScaled = true
 	label.TextColor3 = row.color
 	label.TextStrokeTransparency = 0.2

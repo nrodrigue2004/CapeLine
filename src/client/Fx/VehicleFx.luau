@@ -37,12 +37,12 @@ end
 -- uploaded textures, the preset's particle budget), no longer plain balls and neon sticks
 local function landed(pos: Vector3)
 	FxLib.dust(pos, 5, Color3.fromRGB(190, 180, 168))
-	FxLib.emit("spark", Color3.fromRGB(255, 200, 90), pos + Vector3.new(0, 1, 0), 10, Vector3.yAxis)
+	FxLib.emit("spark", Color3.fromRGB(222, 185, 110), pos + Vector3.new(0, 1, 0), 10, Vector3.yAxis)
 	FxLib.emit("chip", Color3.fromRGB(70, 70, 78), pos + Vector3.new(0, 0.5, 0), 6, Vector3.yAxis)
 end
 
 local function popGlass(pos: Vector3)
-	FxLib.emit("shard", Color3.fromRGB(200, 240, 255), pos, 8, Vector3.yAxis)
+	FxLib.emit("shard", Color3.fromRGB(191, 218, 229), pos, 8, Vector3.yAxis)
 	FxLib.dust(pos - Vector3.new(0, 1.5, 0), 3)
 end
 

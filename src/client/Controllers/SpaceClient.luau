@@ -74,7 +74,7 @@ local function makeGui()
 		local s = Instance.new("Frame")
 		s.Name = "Streak" .. i
 		s.BorderSizePixel = 0
-		s.BackgroundColor3 = Color3.fromRGB(255, 230, 190)
+		s.BackgroundColor3 = Color3.fromRGB(230, 212, 184)
 		s.Visible = false
 		s.Parent = gui
 		streaks[i] = s
@@ -90,7 +90,7 @@ local function makeGui()
 	title.AnchorPoint = Vector2.new(0.5, 0.5)
 	title.Position = UDim2.fromScale(0.5, 0.3)
 	title.Size = UDim2.fromScale(0.8, 0.12)
-	title.Font = Enum.Font.LuckiestGuy
+	title.Font = Enum.Font.Oswald
 	title.TextScaled = true
 	title.TextColor3 = Color3.fromRGB(255, 255, 255)
 	title.TextStrokeTransparency = 0

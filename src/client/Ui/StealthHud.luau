@@ -39,9 +39,9 @@ local PATROL = 1
 local SUS = 128
 local player = Players.LocalPlayer
 
-local GOLD = Color3.fromRGB(255, 205, 70)
-local RED = Color3.fromRGB(255, 77, 77)
-local HAZE = Color3.fromRGB(150, 205, 255)
+local GOLD = Color3.fromRGB(215, 184, 102)
+local RED = Color3.fromRGB(194, 85, 85)
+local HAZE = Color3.fromRGB(148, 181, 212)
 
 local gui: ScreenGui
 local meter: Frame
@@ -125,7 +125,7 @@ local function build()
 	pupil.Parent = eye
 	lid = Kit.frame({
 		Size = UDim2.fromScale(1, 1),
-		BackgroundColor3 = Color3.fromRGB(70, 82, 120),
+		BackgroundColor3 = Color3.fromRGB(67, 74, 97),
 		round = false,
 	})
 	lid.Parent = eye
@@ -208,7 +208,7 @@ local function build()
 	sneakButton = Kit.button({
 		Name = "SneakButton",
 		Text = "SNEAK",
-		BackgroundColor3 = Color3.fromRGB(110, 130, 200),
+		BackgroundColor3 = Color3.fromRGB(105, 118, 160),
 		Size = UDim2.fromOffset(U.touchTarget, U.touchTarget),
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Visible = false,

@@ -470,7 +470,7 @@ function Toasts.show(data: { [string]: any })
 		)
 		push(
 			string.format("This week's BOUNTY boss: %s (double reward once)", bname),
-			Color3.fromRGB(255, 170, 60),
+			Color3.fromRGB(209, 157, 89),
 			false,
 			6
 		)
@@ -494,7 +494,7 @@ function Toasts.show(data: { [string]: any })
 					bname,
 					data.minutes or 10
 				),
-				Color3.fromRGB(255, 120, 80),
+				Color3.fromRGB(201, 118, 94),
 				true,
 				5
 			)
@@ -540,10 +540,10 @@ function Toasts.show(data: { [string]: any })
 					tostring(data.room or ""),
 					if data.side == "hero" then "heroes" else "villains"
 				),
-				Color3.fromRGB(255, 170, 60)
+				Color3.fromRGB(209, 157, 89)
 			)
 		elseif k == "combat" then
-			push("Not in the middle of a fight! Lose the heat first", Color3.fromRGB(255, 170, 60))
+			push("Not in the middle of a fight! Lose the heat first", Color3.fromRGB(209, 157, 89))
 		elseif k == "track" then
 			push(
 				string.format("NOW PLAYING: %s (%s)", tostring(data.track or ""), tostring(data.by or "")),
@@ -641,7 +641,7 @@ function Toasts.show(data: { [string]: any })
 			)
 		end
 	elseif id == "secondWind" then
-		push("SECOND WIND!", Color3.fromRGB(255, 200, 60), true)
+		push("SECOND WIND!", Color3.fromRGB(214, 180, 94), true)
 	elseif id == "beacon" then
 		push(string.format("BEACON FOUND: %s", string.upper(data.name or "")), Kit.color.gold, true, 4)
 		push(
@@ -655,11 +655,11 @@ function Toasts.show(data: { [string]: any })
 			4.5
 		)
 	elseif id == "safehouse" then
-		push(string.format("Safehouse found: %s", data.name or ""), Color3.fromRGB(120, 230, 150))
+		push(string.format("Safehouse found: %s", data.name or ""), Color3.fromRGB(128, 195, 146))
 	elseif id == "respawnSet" then
 		push(
 			string.format("You will respawn at %s", data.name or "this safehouse"),
-			Color3.fromRGB(120, 230, 150)
+			Color3.fromRGB(128, 195, 146)
 		)
 	elseif id == "banked" then
 		if (data.credits or 0) > 0 then
@@ -689,7 +689,7 @@ function Toasts.show(data: { [string]: any })
 				Kit.comma(data.renown or 0),
 				if data.double then "  (x2)" else ""
 			),
-			Color3.fromRGB(255, 150, 70),
+			Color3.fromRGB(206, 141, 92),
 			true,
 			4.5
 		)
@@ -724,7 +724,7 @@ function Toasts.show(data: { [string]: any })
 	elseif id == "fuse" then
 		push(
 			string.format("A charge is armed: %d s on the fuse", data.left or 0),
-			Color3.fromRGB(255, 120, 90)
+			Color3.fromRGB(201, 119, 100)
 		)
 	elseif id == "defused" then
 		push("CHARGE DEFUSED!", Kit.color.gold, true, 3)
@@ -824,7 +824,7 @@ function Toasts.show(data: { [string]: any })
 		if text then
 			push(
 				string.format(text, string.upper(tostring(data.name or ""))),
-				Color3.fromRGB(255, 90, 90),
+				Color3.fromRGB(196, 95, 95),
 				true,
 				5
 			)
@@ -832,7 +832,7 @@ function Toasts.show(data: { [string]: any })
 	elseif id == "newsFlash" then
 		-- lore step 7: a server-wide news flash (NewsHud builds the line from NewsPlan's fixed templates)
 		if type(data.text) == "string" then
-			push(data.text, Color3.fromRGB(255, 90, 90), true, 5)
+			push(data.text, Color3.fromRGB(196, 95, 95), true, 5)
 			if data.boss then
 				push(BOSS_ROUTE, Kit.color.paper, false, 6)
 			end
@@ -921,7 +921,7 @@ function Toasts.show(data: { [string]: any })
 	elseif id == "raceReset" then
 		push("Out of time! Back to the first ring", Kit.color.paper)
 	elseif id == "pvpOn" then
-		push("PVP ON: other flagged players can fight you", Color3.fromRGB(255, 120, 110), true)
+		push("PVP ON: other flagged players can fight you", Color3.fromRGB(202, 119, 113), true)
 	elseif id == "pvpOff" then
 		push("PvP off", Kit.color.paper)
 	elseif id == "bounty" then
@@ -950,7 +950,7 @@ function Toasts.show(data: { [string]: any })
 	elseif id == "rematchOn" then
 		push(
 			"REMATCH ON WITH " .. string.upper(tostring(data.name or "")) .. "!",
-			Color3.fromRGB(255, 120, 110),
+			Color3.fromRGB(202, 119, 113),
 			true
 		)
 	elseif id == "rematchRefused" then
@@ -959,7 +959,7 @@ function Toasts.show(data: { [string]: any })
 			push(text, Kit.color.paper)
 		end
 	elseif id == "craterIn" then
-		push("THE CRATER: PVP ZONE, +50% RENOWN", Color3.fromRGB(255, 120, 110), true)
+		push("THE CRATER: PVP ZONE, +50% RENOWN", Color3.fromRGB(202, 119, 113), true)
 	elseif id == "revived" then
 		-- (Lane B, after polish pass 38) past the revive Renown cap (Pvp.downed.renownCap) no "+0 Renown"
 		push(
@@ -1213,7 +1213,7 @@ function Toasts.show(data: { [string]: any })
 	elseif id == "saveDown" then
 		push(
 			"Saving is down right now: this session's progress will not be kept",
-			Color3.fromRGB(255, 150, 120),
+			Color3.fromRGB(207, 143, 125),
 			false,
 			10
 		)

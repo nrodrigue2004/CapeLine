@@ -123,7 +123,7 @@ local function setLook(look: string?)
 			l.Visible = false
 		end
 	end
-	star.Visible = State.hero.fxStyle ~= "Anime" and look == "white"
+	star.Visible = false -- (tone pass) the ink star is out; the cut and its lines carry the blow
 	local s = vp.Y * 0.32
 	star.Size = UDim2.fromOffset(s, s)
 	star.Position = UDim2.fromOffset(curPoint.X, curPoint.Y)

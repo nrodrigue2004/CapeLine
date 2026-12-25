@@ -40,11 +40,11 @@ local SW = Config.Combat.sweep
 local L = Config.Fx.lib
 local player = Players.LocalPlayer
 local WHITE = Color3.new(1, 1, 1)
-local HOT = Color3.fromRGB(255, 120, 40)
-local CORE = Color3.fromRGB(255, 240, 200)
+local HOT = Color3.fromRGB(210, 118, 63)
+local CORE = Color3.fromRGB(231, 221, 194)
 local SCORCH = Color3.fromRGB(40, 30, 26)
-local ICE = Color3.fromRGB(190, 235, 255)
-local DEEP = Color3.fromRGB(120, 190, 240)
+local ICE = Color3.fromRGB(183, 214, 227)
+local DEEP = Color3.fromRGB(124, 171, 205)
 local UP = Vector3.new(0, 1, 0)
 local MELTS = 8 -- molten marks a beam keeps (reused oldest first)
 

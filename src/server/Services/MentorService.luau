@@ -247,7 +247,7 @@ local function spawnAlly(run: any, mentor: number)
 	local label = Instance.new("TextLabel")
 	label.Size = UDim2.fromScale(1, 1)
 	label.BackgroundTransparency = 1
-	label.Font = Enum.Font.Bangers
+	label.Font = Enum.Font.Oswald
 	label.TextScaled = true
 	label.TextColor3 = color(m.colors[2])
 	label.TextStrokeTransparency = 0.3

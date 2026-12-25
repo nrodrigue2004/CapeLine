@@ -538,7 +538,7 @@ local function cardNow(title: string, sub: string, color: Color3, onView: (() ->
 		v.Parent = f
 	end
 	TweenService
-		:Create(f, TweenInfo.new(0.3, Enum.EasingStyle.Back), { Position = UDim2.new(0.5, 0, 1, -150) })
+		:Create(f, TweenInfo.new(0.3, Enum.EasingStyle.Quint), { Position = UDim2.new(0.5, 0, 1, -150) })
 		:Play()
 	task.delay(5, function()
 		if f.Parent then
@@ -801,7 +801,7 @@ function PassHud.init()
 					Kit.comma(d.xp - d.tier * P.xpPerTier),
 					Kit.comma(P.xpPerTier)
 				),
-				Color3.fromRGB(150, 210, 255),
+				Color3.fromRGB(149, 185, 213),
 				function()
 					PassHud.open("pass")
 				end

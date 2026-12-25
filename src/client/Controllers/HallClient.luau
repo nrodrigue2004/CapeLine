@@ -46,7 +46,7 @@ local fame: { { name: string, value: number } } = {}
 local meter: TextLabel? = nil
 local meterUntil = 0
 
-local GOLD = Color3.fromRGB(226, 182, 70)
+local GOLD = Color3.fromRGB(198, 168, 89)
 local NAVY = Color3.fromRGB(34, 48, 96)
 
 local function root(): BasePart?
@@ -152,7 +152,7 @@ local function dress(part: BasePart)
 		local g = surface(part, fx, fz)
 		g.PixelsPerStud = if big then 16 else 30
 		local l = words(g, if big then H.bigName else H.name, GOLD)
-		l.Font = Enum.Font.Bangers
+		l.Font = Enum.Font.Oswald
 	elseif SCREENS[tag] then
 		local s = SCREENS[tag]
 		local faceZ = -((part:GetAttribute("Ref") or 1) :: number)
@@ -218,7 +218,7 @@ local function dress(part: BasePart)
 			light.Range = 22
 			light.Angle = 120
 			light.Brightness = 1.6
-			light.Color = Color3.fromRGB(255, 240, 214)
+			light.Color = Color3.fromRGB(232, 221, 203)
 			light.Parent = part
 		end
 	elseif tag == "hallLift" or tag == "hallBurst" or tag == "hallPad" or tag == "hallMeet" then
@@ -268,7 +268,7 @@ local function statue(
 		colors[name] = if rank == 1
 			then GOLD
 			elseif rank == 2 then Color3.fromRGB(196, 200, 212)
-			else Color3.fromRGB(196, 132, 84)
+			else Color3.fromRGB(169, 124, 91)
 	end
 	local rig = NpcRig.build(layout, "Statue", colors, Enum.Material.Metal)
 	rig.model.Parent = f

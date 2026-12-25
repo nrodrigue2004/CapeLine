@@ -137,7 +137,7 @@ local function makeBuddy(p: Player, mesh: boolean, at: CFrame): Buddy
 		folder,
 		Vector3.new(1.4, 1.4, 1.4),
 		at,
-		Color3.fromRGB(150, 60, 200),
+		Color3.fromRGB(127, 65, 161),
 		Enum.Material.Metal,
 		Enum.PartType.Ball
 	)
@@ -146,7 +146,7 @@ local function makeBuddy(p: Player, mesh: boolean, at: CFrame): Buddy
 		d,
 		Vector3.new(0.5, 0.5, 0.3),
 		at * CFrame.new(0, 0, -0.62),
-		Color3.fromRGB(120, 230, 255),
+		Color3.fromRGB(130, 204, 221),
 		Enum.Material.Neon
 	)
 	eye.Anchored = false
@@ -243,7 +243,7 @@ end
 -- The trapped people at a "people" hold ring, and a reach step's goal beacon (gap-story)
 ---------------------------------------------------------------------------
 
-local GIRDER = Color3.fromRGB(204, 84, 52)
+local GIRDER = Color3.fromRGB(167, 85, 63)
 local RUBBLE = Color3.fromRGB(170, 166, 158)
 local personLayout = RigMath.layout(Config.HeroRig, nil, 1)
 local SHIRTS = Config.Destruction.citizens.colors
@@ -503,7 +503,7 @@ local function beaconStep(now: number)
 					model,
 					Vector3.new(38, 2.2, 2.2),
 					foot * CFrame.new(0, 19.5, 0) * CFrame.Angles(0, 0, math.rad(90)),
-					Color3.fromRGB(255, 222, 110),
+					Color3.fromRGB(226, 204, 127),
 					Enum.Material.Neon,
 					Enum.PartType.Cylinder
 				)
@@ -553,7 +553,7 @@ local function arenaStep(now: number)
 		CombatFx.burst(
 			p.Position + Vector3.new(0, math.random(-15, 15), 0),
 			State.hero.fxStyle,
-			Color3.fromRGB(190, 120, 255)
+			Color3.fromRGB(167, 119, 211)
 		)
 	end
 end
@@ -705,7 +705,7 @@ end
 -- import, the rigs stand on nothing and the Spark is a ball.
 local holoLayout = RigMath.layout(Config.HeroRig, nil, 1)
 local juneLayout = RigMath.layout(Config.HeroRig, nil, 0.82)
-local HOLO = Color3.fromRGB(120, 200, 255)
+local HOLO = Color3.fromRGB(125, 180, 217)
 local holo: {
 	key: any,
 	star: any,
@@ -845,7 +845,7 @@ local sac: {
 	starLook: Model?,
 }? =
 	nil
-local GOLD = Color3.fromRGB(255, 214, 90)
+local GOLD = Color3.fromRGB(224, 196, 112)
 local DOME = 30 -- the dome's width (studs; the mesh look's frame is a little wider for its glowing nodes)
 
 local function sacrificeStep(st: any?, at: { number }?, from: { number }?, t: number)
@@ -874,7 +874,7 @@ local function sacrificeStep(st: any?, at: { number }?, from: { number }?, t: nu
 				folder,
 				Vector3.one * DOME,
 				CFrame.new(),
-				Color3.fromRGB(170, 230, 255),
+				Color3.fromRGB(167, 208, 225),
 				Enum.Material.ForceField,
 				Enum.PartType.Ball
 			),

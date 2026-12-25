@@ -48,23 +48,23 @@ local A = Config.Abilities
 local player = Players.LocalPlayer
 local folder: Folder
 
-local LEAF = Color3.fromRGB(70, 170, 70)
-local LEAF_LIGHT = Color3.fromRGB(140, 215, 95)
+local LEAF = Color3.fromRGB(78, 147, 78)
+local LEAF_LIGHT = Color3.fromRGB(138, 189, 107)
 local BARK = Color3.fromRGB(105, 78, 52)
 local BARK_DARK = Color3.fromRGB(72, 52, 36)
-local DIRT = Color3.fromRGB(120, 95, 70)
-local BLOOM = Color3.fromRGB(255, 150, 200)
-local EYE = Color3.fromRGB(255, 240, 140)
-local EYE_ELDER = Color3.fromRGB(255, 180, 70)
+local DIRT = Color3.fromRGB(106, 89, 71)
+local BLOOM = Color3.fromRGB(218, 147, 181)
+local EYE = Color3.fromRGB(229, 219, 151)
+local EYE_ELDER = Color3.fromRGB(219, 168, 93)
 -- Dark (2026-11-21)
 local INK = Color3.fromRGB(14, 8, 22)
 local CAPE = Color3.fromRGB(48, 20, 72)
-local BONE = Color3.fromRGB(178, 164, 208)
-local VOID = Color3.fromRGB(190, 110, 255) -- the path's accent (Config.Fx.paths.Dark): eyes, blade, rib glow
+local BONE = Color3.fromRGB(163, 153, 183)
+local VOID = Color3.fromRGB(165, 111, 210) -- the path's accent (Config.Fx.paths.Dark): eyes, blade, rib glow
 -- Mimic (2026-11-21)
 local CHROME = Color3.fromRGB(205, 214, 230)
 local CHROME_DARK = Color3.fromRGB(120, 132, 150)
-local SCAN = Color3.fromRGB(60, 240, 255) -- the path's accent (Config.Fx.paths.Mimic): the copy's visor
+local SCAN = Color3.fromRGB(86, 208, 219) -- the path's accent (Config.Fx.paths.Mimic): the copy's visor
 
 -- a body piece: its name, size, rest offset from the feet (CFrame), colour, shape, material
 type Piece = {

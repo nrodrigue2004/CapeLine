@@ -117,7 +117,7 @@ local function buildPrologue()
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromScale(0.5, 0.5),
 		Size = UDim2.fromScale(0.8, 0.14),
-		TextColor3 = Color3.fromRGB(255, 60, 60),
+		TextColor3 = Color3.fromRGB(190, 71, 71),
 		TextStrokeTransparency = 0,
 		maxText = 64,
 		Visible = false,
@@ -825,7 +825,7 @@ local function buildBroadcast()
 		Name = "Band",
 		Position = UDim2.fromScale(0, 0.05),
 		Size = UDim2.fromScale(1, 0.09),
-		BackgroundColor3 = Color3.fromRGB(200, 30, 40),
+		BackgroundColor3 = Color3.fromRGB(146, 42, 48),
 		round = false,
 		ZIndex = 49,
 	})
@@ -886,7 +886,7 @@ local function buildBroadcast()
 		AnchorPoint = Vector2.new(0.5, 0),
 		Position = UDim2.fromScale(0.5, 0.54),
 		Size = UDim2.fromScale(0.8, 0.1),
-		TextColor3 = Color3.fromRGB(255, 70, 70),
+		TextColor3 = Color3.fromRGB(192, 79, 79),
 		TextStrokeTransparency = 0,
 		maxText = 54,
 	}).Parent =
@@ -912,7 +912,7 @@ local function buildBroadcast()
 		AnchorPoint = Vector2.new(0, 1),
 		Position = UDim2.new(0, 0, 1, -U.safe),
 		Size = UDim2.new(1, 0, 0.08, 0),
-		BackgroundColor3 = Color3.fromRGB(240, 200, 60),
+		BackgroundColor3 = Color3.fromRGB(203, 179, 93),
 		round = false,
 		ZIndex = 49,
 	})
@@ -1260,7 +1260,7 @@ local function frame()
 			titleScale.Scale = 1.6
 			TweenService:Create(
 				titleScale,
-				TweenInfo.new(0.45, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
+				TweenInfo.new(0.45, Enum.EasingStyle.Quint, Enum.EasingDirection.Out),
 				{ Scale = 1 }
 			):Play()
 		end

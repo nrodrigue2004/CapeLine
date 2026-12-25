@@ -105,7 +105,7 @@ local function card(
 	local on = Kit.showMark(
 		mark,
 		"hex",
-		if heroic then HEROIC_COLOR else Color3.fromRGB(255, 150, 70),
+		if heroic then HEROIC_COLOR else Color3.fromRGB(206, 141, 92),
 		if typeId then "contract" else nil,
 		typeId
 	)

@@ -40,12 +40,12 @@ local folder: Folder? = nil
 local marker: BasePart? = nil
 
 local COLORS = {
-	ComicCovers = Color3.fromRGB(255, 90, 90),
-	LostToys = Color3.fromRGB(255, 190, 80),
-	ShipBells = Color3.fromRGB(230, 200, 90),
-	DeepRelics = Color3.fromRGB(90, 230, 210),
+	ComicCovers = Color3.fromRGB(209, 94, 94),
+	LostToys = Color3.fromRGB(222, 176, 99),
+	ShipBells = Color3.fromRGB(204, 183, 106),
+	DeepRelics = Color3.fromRGB(104, 202, 188),
 	RoofPigeons = Color3.fromRGB(200, 200, 230),
-	CometShards = Color3.fromRGB(150, 140, 255),
+	CometShards = Color3.fromRGB(139, 132, 213),
 }
 
 local function root(): BasePart?
@@ -66,7 +66,7 @@ end
 
 local function gem(s: { bit: number, x: number, y: number, z: number }): BasePart
 	local set = CollectPlan.setOfBit(C, s.bit)
-	local color = set and COLORS[set.id] or Color3.fromRGB(255, 230, 120)
+	local color = set and COLORS[set.id] or Color3.fromRGB(228, 210, 134)
 	local p = Instance.new("Part")
 	p.Name = "Find" .. s.bit
 	p.Shape = Enum.PartType.Ball
@@ -181,9 +181,9 @@ local function makeMarker(): BasePart
 	local l = Instance.new("TextLabel")
 	l.Size = UDim2.fromScale(1, 1)
 	l.BackgroundTransparency = 1
-	l.Font = Enum.Font.Bangers
+	l.Font = Enum.Font.Oswald
 	l.TextScaled = true
-	l.TextColor3 = Color3.fromRGB(255, 230, 120)
+	l.TextColor3 = Color3.fromRGB(228, 210, 134)
 	l.TextStrokeTransparency = 0.3
 	l.Text = "▼ FIND"
 	l.Parent = bb

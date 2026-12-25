@@ -29,7 +29,7 @@ local MoveTutor = {}
 
 local T = Config.Ui.moveTutor
 local MOVES = Config.Move.moves
-local GOLD = Color3.fromRGB(255, 205, 70)
+local GOLD = Color3.fromRGB(215, 184, 102)
 
 local card: Frame? = nil
 local cardTag: TextLabel? = nil

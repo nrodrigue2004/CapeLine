@@ -73,7 +73,7 @@ local function label(p: BasePart, text: string, face: Enum.NormalId, color: Colo
 	local t = Instance.new("TextLabel")
 	t.Size = UDim2.fromScale(1, 1)
 	t.BackgroundTransparency = 1
-	t.Font = Enum.Font.LuckiestGuy
+	t.Font = Enum.Font.Oswald
 	t.TextScaled = true
 	t.TextColor3 = color or Color3.new(1, 1, 1)
 	t.TextStrokeTransparency = 0.2

@@ -197,20 +197,20 @@ local function picture(parent: Frame, p: any)
 		for i = 0, 6 do
 			local h = 0.25 + ((i * 37) % 5) * 0.06
 			local b = box(parent, i * 0.145, 0.72 - h, 0.12, h, ground:Lerp(ink, 0.3), 62)
-			box(b, 0.2, 0.15, 0.6, 0.08, Color3.fromRGB(255, 230, 140), 63)
+			box(b, 0.2, 0.15, 0.6, 0.08, Color3.fromRGB(221, 206, 151), 63)
 		end
 	end
 	if kind == "stand" then
 		-- three old heroes facing the machines
-		figure(parent, 0.12, Color3.fromRGB(70, 150, 255), false)
-		figure(parent, 0.22, Color3.fromRGB(255, 200, 60), false)
-		figure(parent, 0.32, Color3.fromRGB(235, 90, 90), false)
+		figure(parent, 0.12, Color3.fromRGB(83, 132, 196), false)
+		figure(parent, 0.22, Color3.fromRGB(214, 180, 94), false)
+		figure(parent, 0.32, Color3.fromRGB(182, 93, 93), false)
 		figure(parent, 0.62, Color3.fromRGB(150, 150, 160), true)
 		figure(parent, 0.78, Color3.fromRGB(130, 130, 140), true)
 	elseif kind == "blast" then
 		-- the lab going up: a round burst with rays
 		for i = 0, 7 do
-			local ray = box(parent, 0.5, 0.45, 0.9, 0.06, Color3.fromRGB(255, 220, 120), 62)
+			local ray = box(parent, 0.5, 0.45, 0.9, 0.06, Color3.fromRGB(219, 198, 137), 62)
 			ray.AnchorPoint = Vector2.new(0.5, 0.5)
 			ray.Rotation = i * 22.5
 		end
@@ -223,25 +223,25 @@ local function picture(parent: Frame, p: any)
 		local front = box(parent, 0.12, 0.34, 0.76, 0.38, Color3.fromRGB(235, 235, 240), 62)
 		Kit.stroke(front, ink, 2)
 		for i = 0, 4 do
-			box(front, 0.06 + i * 0.19, 0.18, 0.11, 0.22, Color3.fromRGB(120, 190, 255), 63)
+			box(front, 0.06 + i * 0.19, 0.18, 0.11, 0.22, Color3.fromRGB(124, 167, 207), 63)
 		end
-		box(front, 0.42, 0.6, 0.16, 0.4, Color3.fromRGB(70, 110, 170), 63)
-		local halo = box(parent, 0.5, 0.24, 0.3, 0.08, Color3.fromRGB(255, 220, 90), 63)
+		box(front, 0.42, 0.6, 0.16, 0.4, Color3.fromRGB(73, 98, 134), 63)
+		local halo = box(parent, 0.5, 0.24, 0.3, 0.08, Color3.fromRGB(218, 197, 117), 63)
 		halo.AnchorPoint = Vector2.new(0.5, 0.5)
 		Kit.round(halo, 200)
 		Kit.stroke(halo, ink, 2)
 	elseif kind == "scan" then
 		-- the copier workshop: a kid in a scanner pod, a green beam, the copy robot standing up
-		local pod = box(parent, 0.16, 0.3, 0.22, 0.42, Color3.fromRGB(160, 230, 255), 62)
+		local pod = box(parent, 0.16, 0.3, 0.22, 0.42, Color3.fromRGB(159, 202, 217), 62)
 		pod.BackgroundTransparency = 0.4
 		Kit.stroke(pod, ink, 3)
-		figure(parent, 0.22, Color3.fromRGB(255, 170, 120), false)
-		local beam = box(parent, 0.38, 0.5, 0.3, 0.04, Color3.fromRGB(120, 255, 160), 63)
+		figure(parent, 0.22, Color3.fromRGB(211, 159, 128), false)
+		local beam = box(parent, 0.38, 0.5, 0.3, 0.04, Color3.fromRGB(132, 215, 157), 63)
 		beam.AnchorPoint = Vector2.new(0, 0.5)
 		figure(parent, 0.72, Color3.fromRGB(150, 150, 160), true)
 	elseif kind == "toyshop" then
 		-- Tick-Tock Toys (Wind-Up Lane): a shop front with a striped awning, a window of toys and a round clock sign
-		local front = box(parent, 0.14, 0.36, 0.72, 0.36, Color3.fromRGB(245, 225, 190), 62)
+		local front = box(parent, 0.14, 0.36, 0.72, 0.36, Color3.fromRGB(215, 203, 182), 62)
 		Kit.stroke(front, ink, 2)
 		for i = 0, 5 do
 			box(
@@ -250,11 +250,11 @@ local function picture(parent: Frame, p: any)
 				0.3,
 				0.127,
 				0.08,
-				if i % 2 == 0 then Color3.fromRGB(230, 70, 80) else Color3.fromRGB(250, 250, 250),
+				if i % 2 == 0 then Color3.fromRGB(175, 77, 83) else Color3.fromRGB(250, 250, 250),
 				63
 			)
 		end
-		local window = box(front, 0.08, 0.3, 0.5, 0.45, Color3.fromRGB(150, 210, 255), 63)
+		local window = box(front, 0.08, 0.3, 0.5, 0.45, Color3.fromRGB(149, 185, 213), 63)
 		Kit.stroke(window, ink, 2)
 		for i = 0, 2 do
 			local toy = box(
@@ -263,45 +263,45 @@ local function picture(parent: Frame, p: any)
 				0.5,
 				0.18,
 				0.4,
-				Color3.fromRGB(220, 60, 60):Lerp(Color3.fromRGB(90, 140, 230), i / 2),
+				Color3.fromRGB(166, 68, 68):Lerp(Color3.fromRGB(94, 125, 180), i / 2),
 				64
 			)
 			Kit.round(toy, 6)
 		end
-		box(front, 0.7, 0.4, 0.2, 0.6, Color3.fromRGB(120, 80, 50), 63)
-		local clock = box(parent, 0.5, 0.2, 0.16, 0.16, Color3.fromRGB(255, 220, 90), 63)
+		box(front, 0.7, 0.4, 0.2, 0.6, Color3.fromRGB(99, 74, 56), 63)
+		local clock = box(parent, 0.5, 0.2, 0.16, 0.16, Color3.fromRGB(218, 197, 117), 63)
 		clock.AnchorPoint = Vector2.new(0.5, 0.5)
 		Kit.round(clock, 200)
 		Kit.stroke(clock, ink, 2)
 	elseif kind == "gnome" then
 		-- a lawn gnome waking: a red cone hat, a white beard, a wind-up key turning in its back; a small kid
-		local hat = box(parent, 0.58, 0.32, 0.12, 0.18, Color3.fromRGB(220, 50, 50), 63)
+		local hat = box(parent, 0.58, 0.32, 0.12, 0.18, Color3.fromRGB(164, 60, 60), 63)
 		hat.Rotation = 8
 		Kit.stroke(hat, ink, 2)
 		box(parent, 0.57, 0.48, 0.14, 0.1, Color3.fromRGB(250, 250, 250), 63)
-		local smock = box(parent, 0.56, 0.56, 0.16, 0.16, Color3.fromRGB(60, 110, 220), 63)
+		local smock = box(parent, 0.56, 0.56, 0.16, 0.16, Color3.fromRGB(68, 98, 166), 63)
 		Kit.stroke(smock, ink, 2)
-		local key = box(parent, 0.74, 0.5, 0.1, 0.03, Color3.fromRGB(215, 170, 70), 64)
+		local key = box(parent, 0.74, 0.5, 0.1, 0.03, Color3.fromRGB(181, 154, 92), 64)
 		key.Rotation = 35
-		figure(parent, 0.22, Color3.fromRGB(120, 200, 255), false)
+		figure(parent, 0.22, Color3.fromRGB(126, 175, 209), false)
 	elseif kind == "tantrum" then
 		-- the Toymaker looming over a crying kid and a snapped toy (tears in blue drops)
-		figure(parent, 0.3, Color3.fromRGB(120, 200, 255), false)
+		figure(parent, 0.3, Color3.fromRGB(126, 175, 209), false)
 		for i = 0, 2 do
 			local tear =
-				box(parent, 0.27 + i * 0.03, 0.5 + i * 0.05, 0.02, 0.04, Color3.fromRGB(110, 180, 255), 64)
+				box(parent, 0.27 + i * 0.03, 0.5 + i * 0.05, 0.02, 0.04, Color3.fromRGB(116, 158, 204), 64)
 			Kit.round(tear, 20)
 		end
-		figure(parent, 0.66, Color3.fromRGB(150, 110, 80), false)
-		local half = box(parent, 0.44, 0.66, 0.08, 0.05, Color3.fromRGB(220, 60, 60), 63)
+		figure(parent, 0.66, Color3.fromRGB(126, 101, 83), false)
+		local half = box(parent, 0.44, 0.66, 0.08, 0.05, Color3.fromRGB(166, 68, 68), 63)
 		half.Rotation = -20
-		local other = box(parent, 0.52, 0.67, 0.07, 0.05, Color3.fromRGB(220, 60, 60), 63)
+		local other = box(parent, 0.52, 0.67, 0.07, 0.05, Color3.fromRGB(166, 68, 68), 63)
 		other.Rotation = 25
 	elseif kind == "tap" then
 		-- the Tantrum Tap: a brass tank with a funnel, pipes off to the sides and a gauge
-		local tank = box(parent, 0.36, 0.3, 0.28, 0.42, Color3.fromRGB(205, 160, 70), 62)
+		local tank = box(parent, 0.36, 0.3, 0.28, 0.42, Color3.fromRGB(172, 145, 90), 62)
 		Kit.stroke(tank, ink, 3)
-		box(parent, 0.42, 0.2, 0.16, 0.1, Color3.fromRGB(180, 140, 60), 62)
+		box(parent, 0.42, 0.2, 0.16, 0.1, Color3.fromRGB(151, 127, 78), 62)
 		for k = -1, 1, 2 do
 			box(parent, 0.5 + k * 0.3 - 0.08, 0.5, 0.16, 0.04, Color3.fromRGB(160, 160, 170), 63)
 		end
@@ -309,14 +309,14 @@ local function picture(parent: Frame, p: any)
 		gauge.AnchorPoint = Vector2.new(0.5, 0.5)
 		Kit.round(gauge, 200)
 		Kit.stroke(gauge, ink, 2)
-		local needle = box(gauge, 0.5, 0.5, 0.4, 0.06, Color3.fromRGB(220, 40, 40), 64)
+		local needle = box(gauge, 0.5, 0.5, 0.4, 0.06, Color3.fromRGB(162, 52, 52), 64)
 		needle.AnchorPoint = Vector2.new(0, 0.5)
 		needle.Rotation = -40
 	elseif kind == "farm" then
 		-- a red barn and a silo by the fields (The Harvest King)
-		local barn = box(parent, 0.14, 0.4, 0.36, 0.32, Color3.fromRGB(190, 50, 40), 62)
+		local barn = box(parent, 0.14, 0.4, 0.36, 0.32, Color3.fromRGB(142, 57, 51), 62)
 		Kit.stroke(barn, ink, 2)
-		local roof = box(parent, 0.32, 0.4, 0.3, 0.3, Color3.fromRGB(120, 40, 35), 62)
+		local roof = box(parent, 0.32, 0.4, 0.3, 0.3, Color3.fromRGB(92, 43, 40), 62)
 		roof.AnchorPoint = Vector2.new(0.5, 0.5)
 		roof.Rotation = 45
 		box(barn, 0.36, 0.45, 0.28, 0.55, Color3.fromRGB(245, 235, 220), 63)
@@ -325,15 +325,15 @@ local function picture(parent: Frame, p: any)
 		local dome = box(parent, 0.58, 0.14, 0.12, 0.12, Color3.fromRGB(240, 240, 245), 63)
 		Kit.round(dome, 200)
 		for i = 0, 3 do
-			box(parent, 0.74 + i * 0.065, 0.62, 0.035, 0.1, Color3.fromRGB(230, 200, 90), 63)
+			box(parent, 0.74 + i * 0.065, 0.62, 0.035, 0.1, Color3.fromRGB(197, 179, 112), 63)
 		end
 	elseif kind == "sprout" then
 		-- the farmer's hands glow and a sprout shoots up out of the dry ground
-		figure(parent, 0.22, Color3.fromRGB(200, 160, 60), false)
-		local glow = box(parent, 0.3, 0.6, 0.12, 0.12, Color3.fromRGB(180, 255, 120), 63)
+		figure(parent, 0.22, Color3.fromRGB(169, 144, 83), false)
+		local glow = box(parent, 0.3, 0.6, 0.12, 0.12, Color3.fromRGB(173, 219, 136), 63)
 		glow.AnchorPoint = Vector2.new(0.5, 0.5)
 		Kit.round(glow, 200)
-		box(parent, 0.6, 0.3, 0.05, 0.42, Color3.fromRGB(70, 160, 60), 62)
+		box(parent, 0.6, 0.3, 0.05, 0.42, Color3.fromRGB(78, 133, 72), 62)
 		for i = 0, 2 do
 			local leaf = box(
 				parent,
@@ -341,7 +341,7 @@ local function picture(parent: Frame, p: any)
 				0.32 + i * 0.12,
 				0.12,
 				0.06,
-				Color3.fromRGB(110, 200, 80),
+				Color3.fromRGB(113, 168, 95),
 				63
 			)
 			leaf.Rotation = if i % 2 == 0 then -25 else 25
@@ -349,22 +349,22 @@ local function picture(parent: Frame, p: any)
 		end
 	elseif kind == "beast" then
 		-- the Bramblebeast towers over the barn: a vine giant with a glowing pumpkin face
-		local body = box(parent, 0.5, 0.42, 0.5, 0.6, Color3.fromRGB(50, 130, 60), 62)
+		local body = box(parent, 0.5, 0.42, 0.5, 0.6, Color3.fromRGB(59, 108, 65), 62)
 		body.AnchorPoint = Vector2.new(0.5, 0.5)
 		Kit.round(body, 40)
 		Kit.stroke(body, ink, 3)
-		local head = box(parent, 0.5, 0.2, 0.26, 0.2, Color3.fromRGB(255, 150, 40), 63)
+		local head = box(parent, 0.5, 0.2, 0.26, 0.2, Color3.fromRGB(205, 140, 73), 63)
 		head.AnchorPoint = Vector2.new(0.5, 0.5)
 		Kit.round(head, 200)
 		Kit.stroke(head, ink, 2)
 		for i = -1, 1, 2 do
-			box(parent, 0.5 + i * 0.06 - 0.02, 0.17, 0.04, 0.05, Color3.fromRGB(255, 250, 200), 64)
+			box(parent, 0.5 + i * 0.06 - 0.02, 0.17, 0.04, 0.05, Color3.fromRGB(227, 224, 193), 64)
 		end
-		box(parent, 0.08, 0.56, 0.16, 0.16, Color3.fromRGB(190, 50, 40), 63)
+		box(parent, 0.08, 0.56, 0.16, 0.16, Color3.fromRGB(142, 57, 51), 63)
 	elseif kind == "pier" then
 		-- Gull Point Pier (The Salt Dogs): a plank pier on posts over the sea, the harbour hut at its end, a diver
 		-- in a brass helmet climbing up the ladder
-		local wood = Color3.fromRGB(150, 105, 65)
+		local wood = Color3.fromRGB(125, 97, 73)
 		local deck = box(parent, 0.08, 0.56, 0.84, 0.05, wood, 62)
 		Kit.stroke(deck, ink, 2)
 		for i = 0, 4 do
@@ -372,18 +372,18 @@ local function picture(parent: Frame, p: any)
 		end
 		local hut = box(parent, 0.66, 0.36, 0.2, 0.2, Color3.fromRGB(245, 245, 250), 62)
 		Kit.stroke(hut, ink, 2)
-		box(parent, 0.64, 0.32, 0.24, 0.05, Color3.fromRGB(210, 60, 50), 63)
-		local helm = box(parent, 0.3, 0.46, 0.1, 0.1, Color3.fromRGB(205, 160, 70), 64)
+		box(parent, 0.64, 0.32, 0.24, 0.05, Color3.fromRGB(158, 67, 60), 63)
+		local helm = box(parent, 0.3, 0.46, 0.1, 0.1, Color3.fromRGB(172, 145, 90), 64)
 		Kit.round(helm, 200)
 		Kit.stroke(helm, ink, 2)
-		local port = box(helm, 0.5, 0.5, 0.5, 0.5, Color3.fromRGB(150, 210, 255), 65)
+		local port = box(helm, 0.5, 0.5, 0.5, 0.5, Color3.fromRGB(149, 185, 213), 65)
 		port.AnchorPoint = Vector2.new(0.5, 0.5)
 		Kit.round(port, 200)
 	elseif kind == "salvage" then
 		-- the sea floor: three rusty diving robots standing up out of the sand, eyes lighting one by one
-		box(parent, 0, 0.82, 1, 0.18, Color3.fromRGB(170, 160, 130), 62)
+		box(parent, 0, 0.82, 1, 0.18, Color3.fromRGB(150, 144, 126), 62)
 		for i = 0, 2 do
-			figure(parent, 0.22 + i * 0.28, Color3.fromRGB(140, 95, 65), true)
+			figure(parent, 0.22 + i * 0.28, Color3.fromRGB(116, 88, 70), true)
 		end
 		for i = 0, 5 do
 			local bubble = box(
@@ -392,7 +392,7 @@ local function picture(parent: Frame, p: any)
 				0.2 + (i % 3) * 0.08,
 				0.025,
 				0.04,
-				Color3.fromRGB(200, 235, 255),
+				Color3.fromRGB(188, 209, 221),
 				65
 			)
 			Kit.round(bubble, 20)
@@ -400,7 +400,7 @@ local function picture(parent: Frame, p: any)
 	elseif kind == "ghostship" then
 		-- the ghost ship in the fog: a glowing green-blue hull and sails, and on its mast the little projector
 		-- that makes it (the trick the Vigil expose)
-		local glow = Color3.fromRGB(120, 255, 220)
+		local glow = Color3.fromRGB(134, 217, 195)
 		local hull = box(parent, 0.2, 0.52, 0.6, 0.14, glow, 62)
 		hull.BackgroundTransparency = 0.35
 		Kit.stroke(hull, glow, 2)
@@ -409,7 +409,7 @@ local function picture(parent: Frame, p: any)
 			local sail = box(parent, 0.3 + i * 0.22, 0.18 + i * 0.04, 0.16, 0.26, glow, 61)
 			sail.BackgroundTransparency = 0.5
 		end
-		local lens = box(parent, 0.475, 0.1, 0.05, 0.05, Color3.fromRGB(255, 250, 200), 64)
+		local lens = box(parent, 0.475, 0.1, 0.05, 0.05, Color3.fromRGB(227, 224, 193), 64)
 		Kit.round(lens, 200)
 		for i = 0, 3 do
 			local fog = box(parent, i * 0.26, 0.64, 0.3, 0.08, Color3.fromRGB(220, 230, 240), 63)
@@ -423,11 +423,11 @@ local function picture(parent: Frame, p: any)
 		box(parent, 0.78, 0.1, 0.22, 0.9, rock, 62)
 		box(parent, 0, 0, 1, 0.16, rock, 62)
 		box(parent, 0.2, 0.78, 0.6, 0.22, Color3.fromRGB(30, 70, 100), 62)
-		local chest = box(parent, 0.4, 0.56, 0.2, 0.14, Color3.fromRGB(150, 100, 55), 63)
+		local chest = box(parent, 0.4, 0.56, 0.2, 0.14, Color3.fromRGB(123, 93, 65), 63)
 		Kit.stroke(chest, ink, 2)
-		box(parent, 0.38, 0.5, 0.24, 0.07, Color3.fromRGB(130, 85, 45), 63)
+		box(parent, 0.38, 0.5, 0.24, 0.07, Color3.fromRGB(107, 79, 55), 63)
 		for i = 0, 4 do
-			local coin = box(parent, 0.32 + i * 0.08, 0.7, 0.05, 0.04, Color3.fromRGB(255, 215, 80), 64)
+			local coin = box(parent, 0.32 + i * 0.08, 0.7, 0.05, 0.04, Color3.fromRGB(217, 193, 110), 64)
 			Kit.round(coin, 20)
 		end
 	elseif kind == "quarry" then
@@ -440,12 +440,12 @@ local function picture(parent: Frame, p: any)
 		local frame = box(parent, 0.44, 0.34, 0.12, 0.44, Color3.fromRGB(110, 115, 125), 63)
 		Kit.stroke(frame, ink, 2)
 		box(parent, 0.47, 0.4, 0.06, 0.3, ink, 64)
-		local sign = box(parent, 0.62, 0.56, 0.16, 0.08, Color3.fromRGB(200, 50, 45), 64)
+		local sign = box(parent, 0.62, 0.56, 0.16, 0.08, Color3.fromRGB(150, 58, 55), 64)
 		sign.Rotation = -8
 		Kit.stroke(sign, ink, 2)
 	elseif kind == "stone" then
 		-- a fist turning to grey stone, cracks running up the arm
-		figure(parent, 0.26, Color3.fromRGB(150, 60, 50), false)
+		figure(parent, 0.26, Color3.fromRGB(117, 61, 55), false)
 		local fist = box(parent, 0.58, 0.36, 0.24, 0.24, Color3.fromRGB(150, 140, 130), 63)
 		Kit.round(fist, 20)
 		Kit.stroke(fist, ink, 3)
@@ -456,16 +456,16 @@ local function picture(parent: Frame, p: any)
 		end
 	elseif kind == "ring" then
 		-- the fighting ring under a floodlight: canvas, red ropes, two fighters and the crowd's heads
-		local canvas = box(parent, 0.14, 0.66, 0.72, 0.12, Color3.fromRGB(70, 90, 160), 62)
+		local canvas = box(parent, 0.14, 0.66, 0.72, 0.12, Color3.fromRGB(69, 82, 124), 62)
 		Kit.stroke(canvas, ink, 2)
 		for i = 0, 2 do
-			box(parent, 0.14, 0.42 + i * 0.08, 0.72, 0.02, Color3.fromRGB(210, 50, 50), 64)
+			box(parent, 0.14, 0.42 + i * 0.08, 0.72, 0.02, Color3.fromRGB(157, 59, 59), 64)
 		end
 		box(parent, 0.14, 0.38, 0.03, 0.3, Color3.fromRGB(200, 200, 210), 64)
 		box(parent, 0.83, 0.38, 0.03, 0.3, Color3.fromRGB(200, 200, 210), 64)
 		figure(parent, 0.36, Color3.fromRGB(150, 140, 130), false)
-		figure(parent, 0.6, Color3.fromRGB(255, 150, 60), false)
-		local lamp = box(parent, 0.44, 0.04, 0.12, 0.06, Color3.fromRGB(255, 240, 170), 63)
+		figure(parent, 0.6, Color3.fromRGB(205, 141, 86), false)
+		local lamp = box(parent, 0.44, 0.04, 0.12, 0.06, Color3.fromRGB(224, 215, 172), 63)
 		Kit.round(lamp, 40)
 		for i = 0, 6 do
 			local h = box(parent, 0.04 + i * 0.14, 0.84, 0.07, 0.07, ink, 63)
@@ -473,8 +473,8 @@ local function picture(parent: Frame, p: any)
 		end
 	elseif kind == "velmara" then
 		-- Velmara in the sun (The Sunken City): bronze towers with domed tops by a calm bay
-		local bronze = Color3.fromRGB(205, 150, 80)
-		box(parent, 0, 0.78, 1, 0.22, Color3.fromRGB(70, 150, 200), 62)
+		local bronze = Color3.fromRGB(171, 137, 95)
+		box(parent, 0, 0.78, 1, 0.22, Color3.fromRGB(81, 130, 160), 62)
 		for i = 0, 4 do
 			local h = 0.22 + (i % 3) * 0.1
 			local tower = box(parent, 0.08 + i * 0.18, 0.72 - h, 0.12, h, bronze, 63)
@@ -491,16 +491,16 @@ local function picture(parent: Frame, p: any)
 			Kit.round(dome, 200)
 			Kit.stroke(dome, ink, 2)
 		end
-		local sun = box(parent, 0.82, 0.08, 0.12, 0.16, Color3.fromRGB(255, 230, 120), 62)
+		local sun = box(parent, 0.82, 0.08, 0.12, 0.16, Color3.fromRGB(221, 206, 138), 62)
 		Kit.round(sun, 200)
 	elseif kind == "flood" then
 		-- the great storm: a wave curling over the towers, rain streaks across the panel
-		local bronze = Color3.fromRGB(150, 110, 60)
+		local bronze = Color3.fromRGB(125, 101, 70)
 		for i = 0, 3 do
 			local tower = box(parent, 0.12 + i * 0.22, 0.42, 0.1, 0.3, bronze, 62)
 			Kit.stroke(tower, ink, 2)
 		end
-		local wave = box(parent, -0.1, 0.18, 0.9, 0.5, Color3.fromRGB(60, 140, 200), 63)
+		local wave = box(parent, -0.1, 0.18, 0.9, 0.5, Color3.fromRGB(72, 121, 158), 63)
 		Kit.round(wave, 200)
 		Kit.stroke(wave, ink, 3)
 		local foam = box(parent, 0.5, 0.18, 0.3, 0.12, Color3.fromRGB(230, 245, 255), 64)
@@ -512,15 +512,15 @@ local function picture(parent: Frame, p: any)
 				0.04 + (i % 2) * 0.06,
 				0.012,
 				0.12,
-				Color3.fromRGB(200, 220, 240),
+				Color3.fromRGB(185, 197, 209),
 				65
 			)
 			rain.Rotation = 20
 		end
 	elseif kind == "guardian" then
 		-- the Tidewright on guard in the dark water: a tall bronze figure with glowing eyes and a trident
-		local bronze = Color3.fromRGB(180, 130, 70)
-		local glow = Color3.fromRGB(120, 255, 230)
+		local bronze = Color3.fromRGB(150, 119, 83)
+		local glow = Color3.fromRGB(134, 217, 202)
 		local body = box(parent, 0.42, 0.34, 0.16, 0.4, bronze, 63)
 		Kit.stroke(body, ink, 2)
 		local head = box(parent, 0.44, 0.18, 0.12, 0.14, bronze, 64)
@@ -540,23 +540,23 @@ local function picture(parent: Frame, p: any)
 				0.12 + (i % 3) * 0.12,
 				0.025,
 				0.04,
-				Color3.fromRGB(200, 235, 255),
+				Color3.fromRGB(188, 209, 221),
 				65
 			)
 			Kit.round(bubble, 20)
 		end
 	elseif kind == "dredger" then
 		-- a salvage dredger's drill punching into the reef, light spilling out of the crack it makes
-		box(parent, 0, 0.78, 1, 0.22, Color3.fromRGB(170, 160, 130), 62)
-		local hull = box(parent, 0.1, 0.04, 0.5, 0.12, Color3.fromRGB(230, 170, 40), 63)
+		box(parent, 0, 0.78, 1, 0.22, Color3.fromRGB(150, 144, 126), 62)
+		local hull = box(parent, 0.1, 0.04, 0.5, 0.12, Color3.fromRGB(191, 154, 74), 63)
 		Kit.stroke(hull, ink, 2)
 		box(parent, 0.33, 0.16, 0.03, 0.52, Color3.fromRGB(120, 120, 130), 63)
 		local bit = box(parent, 0.315, 0.66, 0.06, 0.08, Color3.fromRGB(90, 90, 100), 64)
 		bit.Rotation = 45
-		local crack = box(parent, 0.3, 0.76, 0.4, 0.04, Color3.fromRGB(120, 255, 230), 64)
+		local crack = box(parent, 0.3, 0.76, 0.4, 0.04, Color3.fromRGB(134, 217, 202), 64)
 		Kit.round(crack, 40)
 		for i = 0, 2 do
-			local ray = box(parent, 0.36 + i * 0.1, 0.5, 0.02, 0.26, Color3.fromRGB(170, 255, 240), 63)
+			local ray = box(parent, 0.36 + i * 0.1, 0.5, 0.02, 0.26, Color3.fromRGB(170, 222, 213), 63)
 			ray.BackgroundTransparency = 0.4
 			ray.Rotation = -20 + i * 20
 		end
@@ -566,10 +566,10 @@ local function picture(parent: Frame, p: any)
 			local h = 0.18 + ((i * 29) % 4) * 0.05
 			box(parent, i * 0.17, 0.72 - h, 0.14, h, ground:Lerp(ink, 0.4), 62)
 		end
-		figure(parent, 0.3, Color3.fromRGB(70, 110, 220), false)
-		figure(parent, 0.56, Color3.fromRGB(200, 120, 230), false)
+		figure(parent, 0.3, Color3.fromRGB(75, 99, 166), false)
+		figure(parent, 0.56, Color3.fromRGB(167, 119, 186), false)
 		for _, x in { 0.32, 0.58 } do
-			local star = box(parent, x, 0.3, 0.05, 0.05, Color3.fromRGB(255, 235, 140), 64)
+			local star = box(parent, x, 0.3, 0.05, 0.05, Color3.fromRGB(222, 210, 152), 64)
 			star.Rotation = 45
 			Kit.stroke(star, ink, 2)
 		end
@@ -577,15 +577,15 @@ local function picture(parent: Frame, p: any)
 		-- the Night Owl diner at night: a long front, a lit window, a booth and two coffee cups, a neon owl sign
 		local front = box(parent, 0.08, 0.34, 0.84, 0.38, Color3.fromRGB(70, 60, 80), 62)
 		Kit.stroke(front, ink, 2)
-		local window = box(front, 0.06, 0.2, 0.62, 0.5, Color3.fromRGB(255, 220, 150), 63)
+		local window = box(front, 0.06, 0.2, 0.62, 0.5, Color3.fromRGB(220, 199, 156), 63)
 		Kit.stroke(window, ink, 2)
-		box(window, 0.1, 0.62, 0.8, 0.12, Color3.fromRGB(190, 50, 60), 64)
+		box(window, 0.1, 0.62, 0.8, 0.12, Color3.fromRGB(143, 57, 64), 64)
 		for i = 0, 1 do
 			local cup = box(window, 0.36 + i * 0.18, 0.46, 0.08, 0.16, Color3.fromRGB(250, 250, 250), 65)
 			Kit.stroke(cup, ink, 1)
 		end
-		box(front, 0.74, 0.3, 0.18, 0.7, Color3.fromRGB(120, 80, 60), 63)
-		local sign = box(parent, 0.3, 0.2, 0.3, 0.1, Color3.fromRGB(120, 230, 255), 63)
+		box(front, 0.74, 0.3, 0.18, 0.7, Color3.fromRGB(99, 75, 63), 63)
+		local sign = box(parent, 0.3, 0.2, 0.3, 0.1, Color3.fromRGB(131, 198, 214), 63)
 		Kit.round(sign, 20)
 		Kit.stroke(sign, ink, 2)
 	elseif kind == "sisters" then
@@ -603,10 +603,10 @@ local function picture(parent: Frame, p: any)
 				62
 			)
 		end
-		figure(parent, 0.34, Color3.fromRGB(240, 180, 60), false)
-		local kid = box(parent, 0.5, 0.6, 0.05, 0.12, Color3.fromRGB(90, 200, 230), 64)
+		figure(parent, 0.34, Color3.fromRGB(200, 163, 90), false)
+		local kid = box(parent, 0.5, 0.6, 0.05, 0.12, Color3.fromRGB(104, 172, 190), 64)
 		Kit.stroke(kid, ink, 2)
-		local head = box(parent, 0.505, 0.54, 0.04, 0.06, Color3.fromRGB(241, 194, 160), 64)
+		local head = box(parent, 0.505, 0.54, 0.04, 0.06, Color3.fromRGB(206, 178, 157), 64)
 		Kit.round(head, 40)
 		Kit.stroke(head, ink, 2)
 	elseif kind == "van" then
@@ -615,8 +615,8 @@ local function picture(parent: Frame, p: any)
 		Kit.stroke(body, ink, 2)
 		local cab = box(parent, 0.78, 0.5, 0.12, 0.18, Color3.fromRGB(235, 235, 240), 63)
 		Kit.stroke(cab, ink, 2)
-		box(cab, 0.15, 0.1, 0.7, 0.4, Color3.fromRGB(150, 210, 255), 64)
-		box(body, 0, 0.45, 1, 0.12, Color3.fromRGB(220, 60, 50), 64)
+		box(cab, 0.15, 0.1, 0.7, 0.4, Color3.fromRGB(149, 185, 213), 64)
+		box(body, 0, 0.45, 1, 0.12, Color3.fromRGB(165, 67, 61), 64)
 		for _, x in { 0.24, 0.66 } do
 			local wheel = box(parent, x, 0.64, 0.1, 0.12, ink, 64)
 			Kit.round(wheel, 200)
@@ -628,8 +628,8 @@ local function picture(parent: Frame, p: any)
 		-- a row of cages in a warehouse, a collar glowing on the figure in each (Finding Lark's pound)
 		for i = 0, 2 do
 			local x = 0.08 + i * 0.3
-			figure(parent, x + 0.08, Color3.fromRGB(200, 170, 150), false)
-			box(parent, x + 0.07, 0.535, 0.08, 0.02, Color3.fromRGB(120, 230, 255), 65)
+			figure(parent, x + 0.08, Color3.fromRGB(173, 155, 143), false)
+			box(parent, x + 0.07, 0.535, 0.08, 0.02, Color3.fromRGB(131, 198, 214), 65)
 			for b = 0, 4 do
 				box(parent, x + b * 0.06, 0.32, 0.012, 0.4, Color3.fromRGB(120, 125, 135), 66)
 			end
@@ -638,19 +638,19 @@ local function picture(parent: Frame, p: any)
 	elseif kind == "radio" or kind == "glow" then
 		-- June's flashback (Act 2, 2026-11-22): the Crane family garage, a workbench with an old radio, young Silas
 		-- at it and little June beside him with a spanner (radio); her Spark flaring and lighting it all (glow)
-		local bench = box(parent, 0.08, 0.56, 0.5, 0.06, Color3.fromRGB(140, 96, 60), 63)
+		local bench = box(parent, 0.08, 0.56, 0.5, 0.06, Color3.fromRGB(116, 89, 67), 63)
 		Kit.stroke(bench, ink, 2)
-		local set = box(parent, 0.2, 0.44, 0.16, 0.12, Color3.fromRGB(120, 80, 50), 64)
+		local set = box(parent, 0.2, 0.44, 0.16, 0.12, Color3.fromRGB(99, 74, 56), 64)
 		Kit.stroke(set, ink, 2)
 		box(set, 0.6, 0.25, 0.25, 0.5, Color3.fromRGB(230, 220, 200), 65)
-		figure(parent, 0.42, Color3.fromRGB(90, 110, 160), false) -- Silas
-		figure(parent, 0.66, Color3.fromRGB(255, 200, 90), false) -- June
+		figure(parent, 0.42, Color3.fromRGB(87, 99, 130), false) -- Silas
+		figure(parent, 0.66, Color3.fromRGB(215, 181, 114), false) -- June
 		if kind == "radio" then
 			local tool = box(parent, 0.72, 0.6, 0.07, 0.025, Color3.fromRGB(170, 175, 185), 65)
 			tool.Rotation = 30
 		else
 			for i = 0, 7 do
-				local ray = box(parent, 0.69, 0.55, 0.7, 0.04, Color3.fromRGB(255, 240, 170), 62)
+				local ray = box(parent, 0.69, 0.55, 0.7, 0.04, Color3.fromRGB(224, 215, 172), 62)
 				ray.AnchorPoint = Vector2.new(0.5, 0.5)
 				ray.Rotation = i * 22.5
 				ray.BackgroundTransparency = 0.3
@@ -661,25 +661,25 @@ local function picture(parent: Frame, p: any)
 		end
 	elseif kind == "vigil" then
 		-- a younger Lodestar (dark hair, no scar) at the door, June grinning by him, Silas holding her back
-		local door = box(parent, 0.06, 0.3, 0.2, 0.42, Color3.fromRGB(110, 80, 60), 62)
+		local door = box(parent, 0.06, 0.3, 0.2, 0.42, Color3.fromRGB(92, 74, 62), 62)
 		Kit.stroke(door, ink, 2)
-		figure(parent, 0.3, Color3.fromRGB(30, 50, 120), false) -- Lodestar's navy
-		local star = box(parent, 0.315, 0.6, 0.03, 0.04, Color3.fromRGB(255, 210, 70), 65)
+		figure(parent, 0.3, Color3.fromRGB(33, 46, 88), false) -- Lodestar's navy
+		local star = box(parent, 0.315, 0.6, 0.03, 0.04, Color3.fromRGB(216, 188, 103), 65)
 		star.Rotation = 45
-		figure(parent, 0.52, Color3.fromRGB(255, 200, 90), false)
-		figure(parent, 0.74, Color3.fromRGB(90, 110, 160), false)
+		figure(parent, 0.52, Color3.fromRGB(215, 181, 114), false)
+		figure(parent, 0.74, Color3.fromRGB(87, 99, 130), false)
 	elseif kind == "letters" then
 		-- a letter on lined paper, a star doodle and a smiley in the margins
 		local sheet = box(parent, 0.2, 0.12, 0.6, 0.62, Color3.fromRGB(252, 248, 236), 62)
 		sheet.Rotation = -4
 		Kit.stroke(sheet, ink, 2)
 		for i = 0, 5 do
-			box(sheet, 0.08, 0.3 + i * 0.1, 0.84, 0.012, Color3.fromRGB(140, 180, 230), 63)
+			box(sheet, 0.08, 0.3 + i * 0.1, 0.84, 0.012, Color3.fromRGB(136, 160, 191), 63)
 		end
-		local doodle = box(sheet, 0.72, 0.08, 0.12, 0.14, Color3.fromRGB(255, 200, 60), 64)
+		local doodle = box(sheet, 0.72, 0.08, 0.12, 0.14, Color3.fromRGB(214, 180, 94), 64)
 		doodle.Rotation = 45
 		Kit.stroke(doodle, ink, 2)
-		local smile = box(sheet, 0.1, 0.07, 0.12, 0.15, Color3.fromRGB(255, 225, 120), 64)
+		local smile = box(sheet, 0.1, 0.07, 0.12, 0.15, Color3.fromRGB(220, 202, 137), 64)
 		Kit.round(smile, 200)
 		Kit.stroke(smile, ink, 2)
 	elseif kind == "funeral" then
@@ -690,9 +690,9 @@ local function picture(parent: Frame, p: any)
 			local umb = box(parent, x - 0.03, 0.4, 0.12, 0.05, Color3.fromRGB(25, 25, 32), 65)
 			Kit.round(umb, 30)
 		end
-		local chair = box(parent, 0.7, 0.5, 0.1, 0.18, Color3.fromRGB(150, 110, 70), 63)
+		local chair = box(parent, 0.7, 0.5, 0.1, 0.18, Color3.fromRGB(126, 101, 77), 63)
 		Kit.stroke(chair, ink, 2)
-		box(parent, 0.7, 0.4, 0.02, 0.12, Color3.fromRGB(150, 110, 70), 63)
+		box(parent, 0.7, 0.4, 0.02, 0.12, Color3.fromRGB(126, 101, 77), 63)
 		for i = 0, 13 do
 			local drop = box(
 				parent,
@@ -700,7 +700,7 @@ local function picture(parent: Frame, p: any)
 				((i * 0.37) % 0.6),
 				0.006,
 				0.08,
-				Color3.fromRGB(190, 210, 235),
+				Color3.fromRGB(176, 188, 203),
 				66
 			)
 			drop.Rotation = 12
@@ -710,9 +710,9 @@ local function picture(parent: Frame, p: any)
 		local tower = box(parent, 0.3, 0.06, 0.4, 0.66, Color3.fromRGB(70, 80, 100), 62)
 		Kit.stroke(tower, ink, 2)
 		for i = 0, 4 do
-			box(tower, 0.12, 0.1 + i * 0.16, 0.76, 0.06, Color3.fromRGB(140, 200, 255), 63)
+			box(tower, 0.12, 0.1 + i * 0.16, 0.76, 0.06, Color3.fromRGB(140, 177, 210), 63)
 		end
-		box(parent, 0.04, 0.6, 0.92, 0.025, Color3.fromRGB(220, 40, 50), 65)
+		box(parent, 0.04, 0.6, 0.92, 0.025, Color3.fromRGB(162, 52, 58), 65)
 		figure(parent, 0.47, Color3.fromRGB(40, 40, 55), false)
 		for i = 0, 3 do
 			figure(
@@ -727,21 +727,21 @@ local function picture(parent: Frame, p: any)
 		local door = box(parent, 0.3, 0.12, 0.4, 0.6, Color3.fromRGB(30, 30, 40), 62)
 		Kit.stroke(door, ink, 3)
 		for i = 0, 7 do
-			local ray = box(parent, 0.5, 0.48, 0.8, 0.035, Color3.fromRGB(150, 230, 255), 62)
+			local ray = box(parent, 0.5, 0.48, 0.8, 0.035, Color3.fromRGB(152, 201, 216), 62)
 			ray.AnchorPoint = Vector2.new(0.5, 0.5)
 			ray.Rotation = i * 22.5
 			ray.BackgroundTransparency = 0.35
 		end
 		figure(parent, 0.47, Color3.fromRGB(40, 40, 55), false)
-		local core = box(parent, 0.5, 0.6, 0.05, 0.07, Color3.fromRGB(200, 250, 255), 66)
+		local core = box(parent, 0.5, 0.6, 0.05, 0.07, Color3.fromRGB(190, 221, 224), 66)
 		core.AnchorPoint = Vector2.new(0.5, 0.5)
 		Kit.round(core, 200)
 	elseif kind == "unmask" or kind == "duchess" then
 		-- Act 3 (2026-11-22): the Chairman on an Old Town roof lifting the plate (unmask), then Duchess Vanta in
 		-- purple with her pearls (duchess); the Opal Room's sign glows behind
-		local sign = box(parent, 0.62, 0.14, 0.3, 0.12, Color3.fromRGB(190, 110, 240), 62)
+		local sign = box(parent, 0.62, 0.14, 0.3, 0.12, Color3.fromRGB(159, 110, 190), 62)
 		Kit.stroke(sign, ink, 2)
-		local coat = if kind == "unmask" then Color3.fromRGB(24, 24, 28) else Color3.fromRGB(70, 20, 110)
+		local coat = if kind == "unmask" then Color3.fromRGB(24, 24, 28) else Color3.fromRGB(56, 25, 80)
 		figure(parent, 0.4, coat, false)
 		if kind == "unmask" then
 			local plate = box(parent, 0.47, 0.24, 0.09, 0.1, Color3.fromRGB(200, 200, 210), 66)
@@ -756,37 +756,37 @@ local function picture(parent: Frame, p: any)
 		end
 	elseif kind == "sacrifice" then
 		-- Lodestar, arms wide, pouring gold light into a pale dome over the core
-		local dome = box(parent, 0.55, 0.22, 0.38, 0.5, Color3.fromRGB(170, 230, 255), 62)
+		local dome = box(parent, 0.55, 0.22, 0.38, 0.5, Color3.fromRGB(166, 203, 218), 62)
 		dome.BackgroundTransparency = 0.45
 		Kit.round(dome, 200)
 		Kit.stroke(dome, ink, 2)
-		local beam = box(parent, 0.28, 0.44, 0.34, 0.05, Color3.fromRGB(255, 214, 90), 63)
+		local beam = box(parent, 0.28, 0.44, 0.34, 0.05, Color3.fromRGB(217, 192, 116), 63)
 		beam.BackgroundTransparency = 0.2
-		figure(parent, 0.2, Color3.fromRGB(30, 50, 120), false)
-		local star = box(parent, 0.215, 0.6, 0.03, 0.04, Color3.fromRGB(255, 210, 70), 65)
+		figure(parent, 0.2, Color3.fromRGB(33, 46, 88), false)
+		local star = box(parent, 0.215, 0.6, 0.03, 0.04, Color3.fromRGB(216, 188, 103), 65)
 		star.Rotation = 45
 	elseif kind == "emblem" then
 		-- the floor where he stood, his gold star alone on it, rays round it
 		for i = 0, 7 do
-			local ray = box(parent, 0.5, 0.7, 0.5, 0.025, Color3.fromRGB(255, 230, 150), 62)
+			local ray = box(parent, 0.5, 0.7, 0.5, 0.025, Color3.fromRGB(222, 207, 158), 62)
 			ray.AnchorPoint = Vector2.new(0.5, 0.5)
 			ray.Rotation = i * 22.5
 			ray.BackgroundTransparency = 0.4
 		end
-		local star = box(parent, 0.5, 0.7, 0.1, 0.18, Color3.fromRGB(255, 210, 70), 66)
+		local star = box(parent, 0.5, 0.7, 0.1, 0.18, Color3.fromRGB(216, 188, 103), 66)
 		star.AnchorPoint = Vector2.new(0.5, 0.5)
 		star.Rotation = 45
 		Kit.stroke(star, ink, 3)
 	elseif kind == "arrest" then
 		-- tired Silas in plain clothes between two Vigil heroes
-		figure(parent, 0.3, Color3.fromRGB(70, 150, 255), false)
+		figure(parent, 0.3, Color3.fromRGB(83, 132, 196), false)
 		figure(parent, 0.5, Color3.fromRGB(150, 150, 160), false)
-		figure(parent, 0.7, Color3.fromRGB(255, 200, 60), false)
+		figure(parent, 0.7, Color3.fromRGB(214, 180, 94), false)
 		local cuffs = box(parent, 0.5, 0.62, 0.05, 0.02, Color3.fromRGB(190, 195, 205), 66)
 		Kit.stroke(cuffs, ink, 2)
 	elseif kind == "vaultdoor" then
 		-- the round vault door closing, cell light glowing through the last gap
-		local glow = box(parent, 0.47, 0.1, 0.06, 0.62, Color3.fromRGB(200, 250, 255), 62)
+		local glow = box(parent, 0.47, 0.1, 0.06, 0.62, Color3.fromRGB(190, 221, 224), 62)
 		glow.BackgroundTransparency = 0.1
 		local door = box(parent, 0.12, 0.08, 0.36, 0.66, Color3.fromRGB(110, 115, 125), 63)
 		Kit.round(door, 60)
@@ -799,47 +799,47 @@ local function picture(parent: Frame, p: any)
 		local tower = box(parent, 0.36, 0.04, 0.28, 0.68, Color3.fromRGB(40, 44, 60), 62)
 		Kit.stroke(tower, ink, 2)
 		for i = 0, 5 do
-			box(tower, 0.15, 0.2 + i * 0.12, 0.7, 0.05, Color3.fromRGB(255, 220, 120), 63)
+			box(tower, 0.15, 0.2 + i * 0.12, 0.7, 0.05, Color3.fromRGB(219, 198, 137), 63)
 		end
-		local sign = box(parent, 0.32, 0.02, 0.36, 0.08, Color3.fromRGB(220, 70, 80), 64)
+		local sign = box(parent, 0.32, 0.02, 0.36, 0.08, Color3.fromRGB(168, 76, 82), 64)
 		Kit.stroke(sign, ink, 2)
 	elseif kind == "lastspark" then
 		-- a dark lab, one glowing Spark in a cracked cell on a bench
 		local bench = box(parent, 0.3, 0.6, 0.4, 0.06, Color3.fromRGB(60, 60, 70), 63)
 		Kit.stroke(bench, ink, 2)
 		for i = 0, 7 do
-			local ray = box(parent, 0.5, 0.5, 0.36, 0.02, Color3.fromRGB(150, 230, 255), 62)
+			local ray = box(parent, 0.5, 0.5, 0.36, 0.02, Color3.fromRGB(152, 201, 216), 62)
 			ray.AnchorPoint = Vector2.new(0.5, 0.5)
 			ray.Rotation = i * 22.5
 			ray.BackgroundTransparency = 0.5
 		end
-		local core = box(parent, 0.5, 0.5, 0.06, 0.1, Color3.fromRGB(200, 250, 255), 66)
+		local core = box(parent, 0.5, 0.5, 0.06, 0.1, Color3.fromRGB(190, 221, 224), 66)
 		core.AnchorPoint = Vector2.new(0.5, 0.5)
 		Kit.round(core, 200)
 	elseif kind == "garage" then
 		-- an Old Town garage with its door half up, a tow truck and a flame painted on the sign (Hostile Takeover)
-		local front = box(parent, 0.1, 0.3, 0.8, 0.42, Color3.fromRGB(150, 110, 90), 62)
+		local front = box(parent, 0.1, 0.3, 0.8, 0.42, Color3.fromRGB(126, 102, 90), 62)
 		Kit.stroke(front, ink, 2)
 		local door = box(front, 0.1, 0.4, 0.5, 0.6, Color3.fromRGB(110, 115, 125), 63)
 		Kit.stroke(door, ink, 2)
 		box(front, 0.1, 0.4, 0.5, 0.3, ink, 64)
 		local sign = box(parent, 0.3, 0.18, 0.4, 0.1, Color3.fromRGB(40, 36, 40), 63)
 		Kit.stroke(sign, ink, 2)
-		local flame = box(sign, 0.4, 0.15, 0.2, 0.7, Color3.fromRGB(255, 120, 40), 64)
+		local flame = box(sign, 0.4, 0.15, 0.2, 0.7, Color3.fromRGB(200, 117, 68), 64)
 		Kit.round(flame, 40)
-		local truck = box(parent, 0.66, 0.56, 0.2, 0.12, Color3.fromRGB(230, 70, 50), 64)
+		local truck = box(parent, 0.66, 0.56, 0.2, 0.12, Color3.fromRGB(174, 76, 64), 64)
 		Kit.stroke(truck, ink, 2)
 	elseif kind == "club" then
 		-- the Opal Room: red curtains, a small stage, a chandelier and the Duchess's booth (Hostile Takeover)
 		for i = 0, 1 do
-			box(parent, i * 0.82, 0, 0.18, 0.72, Color3.fromRGB(150, 30, 50), 62)
+			box(parent, i * 0.82, 0, 0.18, 0.72, Color3.fromRGB(111, 38, 50), 62)
 		end
-		local stage = box(parent, 0.18, 0.58, 0.64, 0.14, Color3.fromRGB(110, 70, 40), 62)
+		local stage = box(parent, 0.18, 0.58, 0.64, 0.14, Color3.fromRGB(90, 65, 47), 62)
 		Kit.stroke(stage, ink, 2)
-		local lamp = box(parent, 0.42, 0.06, 0.16, 0.1, Color3.fromRGB(255, 240, 190), 63)
+		local lamp = box(parent, 0.42, 0.06, 0.16, 0.1, Color3.fromRGB(225, 216, 185), 63)
 		Kit.round(lamp, 40)
 		Kit.stroke(lamp, ink, 2)
-		figure(parent, 0.47, Color3.fromRGB(70, 50, 120), false)
+		figure(parent, 0.47, Color3.fromRGB(61, 49, 92), false)
 		local pearl = box(parent, 0.475, 0.53, 0.04, 0.02, Color3.fromRGB(245, 240, 230), 65)
 		Kit.round(pearl, 40)
 	elseif kind == "tv" or kind == "blackout" then
@@ -853,14 +853,14 @@ local function picture(parent: Frame, p: any)
 			0.1,
 			0.86,
 			0.8,
-			if kind == "tv" then Color3.fromRGB(120, 190, 255) else Color3.fromRGB(14, 14, 18),
+			if kind == "tv" then Color3.fromRGB(124, 167, 207) else Color3.fromRGB(14, 14, 18),
 			63
 		)
 		if kind == "tv" then
-			box(screen, 0.4, 0.3, 0.2, 0.7, Color3.fromRGB(230, 70, 60), 64)
-			local head = box(screen, 0.43, 0.08, 0.14, 0.24, Color3.fromRGB(224, 172, 130), 64)
+			box(screen, 0.4, 0.3, 0.2, 0.7, Color3.fromRGB(174, 76, 70), 64)
+			local head = box(screen, 0.43, 0.08, 0.14, 0.24, Color3.fromRGB(190, 158, 132), 64)
 			Kit.round(head, 40)
-			box(screen, 0, 0.78, 1, 0.22, Color3.fromRGB(230, 60, 50), 65)
+			box(screen, 0, 0.78, 1, 0.22, Color3.fromRGB(172, 68, 62), 65)
 		else
 			for i = 0, 2 do
 				local bar =
@@ -884,40 +884,40 @@ local function picture(parent: Frame, p: any)
 		Kit.stroke(front, ink, 2)
 		for r = 0, 2 do
 			for i = 0, 4 do
-				box(front, 0.06 + i * 0.19, 0.08 + r * 0.24, 0.12, 0.14, Color3.fromRGB(150, 230, 240), 63)
+				box(front, 0.06 + i * 0.19, 0.08 + r * 0.24, 0.12, 0.14, Color3.fromRGB(151, 200, 207), 63)
 			end
 		end
-		box(front, 0.42, 0.78, 0.16, 0.22, Color3.fromRGB(60, 80, 110), 63)
-		local flask = box(parent, 0.5, 0.2, 0.1, 0.1, Color3.fromRGB(80, 255, 255), 63)
+		box(front, 0.42, 0.78, 0.16, 0.22, Color3.fromRGB(59, 71, 90), 63)
+		local flask = box(parent, 0.5, 0.2, 0.1, 0.1, Color3.fromRGB(107, 214, 214), 63)
 		flask.AnchorPoint = Vector2.new(0.5, 0.5)
 		flask.Rotation = 45
 		Kit.stroke(flask, ink, 2)
 	elseif kind == "kindler" then
 		-- the Kindler: a figure in a ring of light, rays bursting out of it
-		local ring = box(parent, 0.5, 0.5, 0.46, 0.66, Color3.fromRGB(80, 255, 255), 62)
+		local ring = box(parent, 0.5, 0.5, 0.46, 0.66, Color3.fromRGB(107, 214, 214), 62)
 		ring.AnchorPoint = Vector2.new(0.5, 0.5)
 		ring.BackgroundTransparency = 0.6
 		Kit.round(ring, 200)
-		Kit.stroke(ring, Color3.fromRGB(200, 255, 255), 4)
+		Kit.stroke(ring, Color3.fromRGB(191, 225, 225), 4)
 		for i = 0, 5 do
 			local ray = box(parent, 0.5, 0.5, 0.8, 0.025, Color3.fromRGB(230, 255, 255), 62)
 			ray.AnchorPoint = Vector2.new(0.5, 0.5)
 			ray.Rotation = i * 30
 		end
-		figure(parent, 0.47, Color3.fromRGB(255, 240, 160), false)
+		figure(parent, 0.47, Color3.fromRGB(224, 215, 166), false)
 	elseif kind == "spark" then
 		-- the one Spark: a row of different people, each with the same small light in the chest
 		local cols = {
-			Color3.fromRGB(70, 150, 255),
-			Color3.fromRGB(150, 220, 120),
-			Color3.fromRGB(235, 90, 90),
-			Color3.fromRGB(190, 110, 240),
-			Color3.fromRGB(255, 170, 60),
+			Color3.fromRGB(83, 132, 196),
+			Color3.fromRGB(146, 189, 127),
+			Color3.fromRGB(182, 93, 93),
+			Color3.fromRGB(159, 110, 190),
+			Color3.fromRGB(209, 157, 89),
 		}
 		for i, c in cols do
 			local x = 0.08 + (i - 1) * 0.18
 			figure(parent, x, c, false)
-			local glow = box(parent, x + 0.015, 0.6, 0.03, 0.05, Color3.fromRGB(255, 240, 140), 65)
+			local glow = box(parent, x + 0.015, 0.6, 0.03, 0.05, Color3.fromRGB(223, 214, 153), 65)
 			Kit.round(glow, 200)
 			Kit.stroke(glow, Color3.fromRGB(255, 255, 230), 2)
 		end
@@ -928,7 +928,7 @@ local function picture(parent: Frame, p: any)
 				box(parent, (i * 0.37) % 1, 0.04 + ((i * 0.23) % 0.5), 0.015, 0.025, Color3.new(1, 1, 1), 62)
 			star.Rotation = 45
 		end
-		local tail = box(parent, 0.2, 0.18, 0.5, 0.05, Color3.fromRGB(255, 220, 150), 63)
+		local tail = box(parent, 0.2, 0.18, 0.5, 0.05, Color3.fromRGB(220, 199, 156), 63)
 		tail.Rotation = 35
 		tail.BackgroundTransparency = 0.3
 		local ship = box(parent, 0.6, 0.46, 0.14, 0.12, Color3.fromRGB(190, 200, 220), 64)
@@ -940,10 +940,10 @@ local function picture(parent: Frame, p: any)
 		local pod = box(parent, 0.58, 0.5, 0.22, 0.22, Color3.fromRGB(190, 200, 220), 62)
 		Kit.round(pod, 200)
 		Kit.stroke(pod, ink, 2)
-		box(pod, 0.3, 0.3, 0.4, 0.3, Color3.fromRGB(190, 90, 255), 63)
-		figure(parent, 0.3, Color3.fromRGB(150, 110, 230), false)
-		figure(parent, 0.4, Color3.fromRGB(255, 190, 120), false)
-		local house = box(parent, 0.04, 0.5, 0.16, 0.22, Color3.fromRGB(230, 200, 160), 62)
+		box(pod, 0.3, 0.3, 0.4, 0.3, Color3.fromRGB(156, 95, 196), 63)
+		figure(parent, 0.3, Color3.fromRGB(131, 106, 180), false)
+		figure(parent, 0.4, Color3.fromRGB(214, 174, 131), false)
+		local house = box(parent, 0.04, 0.5, 0.16, 0.22, Color3.fromRGB(200, 181, 157), 62)
 		Kit.stroke(house, ink, 2)
 	elseif kind == "radiomast" then
 		-- Radio Hill's mast on its stepped hill at night, song rings rising off its tip
@@ -958,22 +958,22 @@ local function picture(parent: Frame, p: any)
 				62
 			)
 		end
-		box(parent, 0.49, 0.12, 0.02, 0.36, Color3.fromRGB(200, 60, 60), 63)
+		box(parent, 0.49, 0.12, 0.02, 0.36, Color3.fromRGB(152, 66, 66), 63)
 		for i = 0, 2 do
 			local ring = box(parent, 0.5, 0.12, 0.12 + i * 0.1, 0.06 + i * 0.05, Color3.new(1, 1, 1), 63)
 			ring.AnchorPoint = Vector2.new(0.5, 0.5)
 			ring.BackgroundTransparency = 1
 			Kit.round(ring, 200)
-			Kit.stroke(ring, Color3.fromRGB(190, 90, 255), 2)
+			Kit.stroke(ring, Color3.fromRGB(156, 95, 196), 2)
 		end
 	elseif kind == "stage" then
 		-- a theatre stage: red curtains, a spotlight, a magician in a top hat
 		for i = 0, 1 do
-			local curtain = box(parent, i * 0.8, 0, 0.2, 0.72, Color3.fromRGB(170, 30, 45), 63)
+			local curtain = box(parent, i * 0.8, 0, 0.2, 0.72, Color3.fromRGB(125, 40, 49), 63)
 			Kit.stroke(curtain, ink, 2)
 		end
-		box(parent, 0, 0, 1, 0.08, Color3.fromRGB(140, 25, 40), 63)
-		local spot = box(parent, 0.5, 0.56, 0.36, 0.4, Color3.fromRGB(255, 245, 190), 62)
+		box(parent, 0, 0, 1, 0.08, Color3.fromRGB(103, 33, 42), 63)
+		local spot = box(parent, 0.5, 0.56, 0.36, 0.4, Color3.fromRGB(226, 220, 186), 62)
 		spot.AnchorPoint = Vector2.new(0.5, 0.5)
 		spot.BackgroundTransparency = 0.5
 		Kit.round(spot, 200)
@@ -981,9 +981,9 @@ local function picture(parent: Frame, p: any)
 		box(parent, 0.465, 0.38, 0.06, 0.08, Color3.fromRGB(24, 24, 28), 65)
 	elseif kind == "relic" then
 		-- the relic in an old hand: a glowing moonstone on a little stand, sparkles round it
-		local stand = box(parent, 0.42, 0.56, 0.16, 0.16, Color3.fromRGB(180, 130, 70), 62)
+		local stand = box(parent, 0.42, 0.56, 0.16, 0.16, Color3.fromRGB(150, 119, 83), 62)
 		Kit.stroke(stand, ink, 2)
-		local stone = box(parent, 0.5, 0.44, 0.16, 0.2, Color3.fromRGB(190, 200, 255), 63)
+		local stone = box(parent, 0.5, 0.44, 0.16, 0.2, Color3.fromRGB(175, 181, 215), 63)
 		stone.AnchorPoint = Vector2.new(0.5, 0.5)
 		Kit.round(stone, 200)
 		Kit.stroke(stone, Color3.fromRGB(255, 255, 255), 3)
@@ -995,38 +995,38 @@ local function picture(parent: Frame, p: any)
 				0.44 + math.sin(a) * 0.26,
 				0.03,
 				0.04,
-				Color3.fromRGB(255, 240, 160),
+				Color3.fromRGB(224, 215, 166),
 				64
 			)
 			s.Rotation = 45
 		end
 	elseif kind == "tinkergarage" then
 		-- Tinker Tess's garage: an open roll-up door, a workbench, a half-built suit on a stand
-		local front = box(parent, 0.1, 0.22, 0.8, 0.5, Color3.fromRGB(200, 170, 130), 62)
+		local front = box(parent, 0.1, 0.22, 0.8, 0.5, Color3.fromRGB(173, 154, 130), 62)
 		Kit.stroke(front, ink, 2)
 		local door = box(front, 0.08, 0.2, 0.84, 0.8, Color3.fromRGB(60, 56, 54), 63)
 		for i = 0, 2 do
 			box(door, 0, 0.08 + i * 0.1, 1, 0.03, Color3.fromRGB(150, 145, 140), 64)
 		end
 		figure(parent, 0.6, Color3.fromRGB(150, 155, 165), true)
-		box(parent, 0.2, 0.6, 0.24, 0.05, Color3.fromRGB(150, 100, 55), 65)
+		box(parent, 0.2, 0.6, 0.24, 0.05, Color3.fromRGB(123, 93, 65), 65)
 	elseif kind == "suitup" then
 		-- the suit lighting up: a hero in a grey suit, a core glowing in its chest, rays out of it
 		for i = 0, 5 do
-			local ray = box(parent, 0.5, 0.6, 0.7, 0.02, Color3.fromRGB(120, 230, 255), 62)
+			local ray = box(parent, 0.5, 0.6, 0.7, 0.02, Color3.fromRGB(131, 198, 214), 62)
 			ray.AnchorPoint = Vector2.new(0.5, 0.5)
 			ray.Rotation = i * 30
 		end
 		figure(parent, 0.47, Color3.fromRGB(150, 155, 165), false)
-		local core = box(parent, 0.5, 0.62, 0.06, 0.08, Color3.fromRGB(120, 230, 255), 65)
+		local core = box(parent, 0.5, 0.62, 0.06, 0.08, Color3.fromRGB(131, 198, 214), 65)
 		core.AnchorPoint = Vector2.new(0.5, 0.5)
 		Kit.round(core, 200)
 		Kit.stroke(core, Color3.new(1, 1, 1), 2)
 	elseif kind == "repo" then
 		-- Clawback's tow truck: a yellow cab, its crane arm and a hook swinging down for a car
-		local cab = box(parent, 0.06, 0.5, 0.24, 0.22, Color3.fromRGB(230, 190, 60), 63)
+		local cab = box(parent, 0.06, 0.5, 0.24, 0.22, Color3.fromRGB(195, 170, 91), 63)
 		Kit.stroke(cab, ink, 2)
-		box(cab, 0.15, 0.12, 0.5, 0.35, Color3.fromRGB(150, 210, 255), 64)
+		box(cab, 0.15, 0.12, 0.5, 0.35, Color3.fromRGB(149, 185, 213), 64)
 		local bed = box(parent, 0.3, 0.6, 0.3, 0.12, Color3.fromRGB(80, 84, 92), 63)
 		Kit.stroke(bed, ink, 2)
 		local arm = box(parent, 0.42, 0.28, 0.36, 0.035, Color3.fromRGB(110, 115, 125), 63)
@@ -1040,13 +1040,13 @@ local function picture(parent: Frame, p: any)
 		end
 	elseif kind == "dojo" then
 		-- the Willow Street Dojo: a low hall with a curved roof, a willow, a student in a white gi
-		local hall = box(parent, 0.18, 0.4, 0.64, 0.32, Color3.fromRGB(240, 225, 200), 62)
+		local hall = box(parent, 0.18, 0.4, 0.64, 0.32, Color3.fromRGB(212, 203, 188), 62)
 		Kit.stroke(hall, ink, 2)
-		local roof = box(parent, 0.12, 0.3, 0.76, 0.12, Color3.fromRGB(150, 40, 40), 63)
+		local roof = box(parent, 0.12, 0.3, 0.76, 0.12, Color3.fromRGB(113, 45, 45), 63)
 		Kit.round(roof, 40)
 		Kit.stroke(roof, ink, 2)
-		box(hall, 0.4, 0.4, 0.2, 0.6, Color3.fromRGB(120, 80, 50), 63)
-		local willow = box(parent, 0.84, 0.2, 0.16, 0.5, Color3.fromRGB(110, 170, 80), 63)
+		box(hall, 0.4, 0.4, 0.2, 0.6, Color3.fromRGB(99, 74, 56), 63)
+		local willow = box(parent, 0.84, 0.2, 0.16, 0.5, Color3.fromRGB(108, 145, 90), 63)
 		Kit.round(willow, 60)
 		figure(parent, 0.3, Color3.fromRGB(245, 245, 245), false)
 	end
@@ -1139,7 +1139,7 @@ local function openPage(id: string)
 				then UDim2.fromScale(U.phone.comicCaption[1], U.phone.comicCaption[2])
 				else UDim2.fromScale(0.7, 0.2),
 			BackgroundTransparency = 0,
-			BackgroundColor3 = Color3.fromRGB(255, 236, 150),
+			BackgroundColor3 = Color3.fromRGB(223, 211, 159),
 			Font = Kit.bodyFont,
 			TextWrapped = true,
 			TextXAlignment = Enum.TextXAlignment.Left,
@@ -1243,7 +1243,7 @@ local function pageFrame(t: number)
 			f.Position = UDim2.fromScale(r[1], r[2] + 0.06)
 			TweenService:Create(
 				f,
-				TweenInfo.new(C.comic.panelIn, Enum.EasingStyle.Back),
+				TweenInfo.new(C.comic.panelIn, Enum.EasingStyle.Quint),
 				{ Position = UDim2.fromScale(r[1], r[2]) }
 			):Play()
 		end
@@ -1324,7 +1324,7 @@ local function buildCard()
 		Name = "Slash",
 		Position = UDim2.fromScale(0, 0.6),
 		Size = UDim2.fromScale(1, 0.06),
-		BackgroundColor3 = Color3.fromRGB(235, 70, 70),
+		BackgroundColor3 = Color3.fromRGB(178, 77, 77),
 		round = false,
 		ZIndex = 21,
 	})
@@ -1437,7 +1437,7 @@ local function cardNow(name: string, title: string, theme: { number }?, pic: { k
 	cardTitle.Text = title
 	cardSlash.BackgroundColor3 = if theme
 		then Color3.fromRGB(theme[1], theme[2], theme[3])
-		else Color3.fromRGB(235, 70, 70)
+		else Color3.fromRGB(178, 77, 77)
 	-- the words move right of a picture (its share of the card's width from the card's own shape)
 	local shown = cardPicture(pic)
 	cardPic.Visible = shown
@@ -1454,7 +1454,7 @@ local function cardNow(name: string, title: string, theme: { number }?, pic: { k
 	local sx = if shown then left - 0.02 else inset
 	card.Visible = true
 	cardScale.Scale = 1.5
-	TweenService:Create(cardScale, TweenInfo.new(0.22, Enum.EasingStyle.Back), { Scale = 1 }):Play()
+	TweenService:Create(cardScale, TweenInfo.new(0.22, Enum.EasingStyle.Quint), { Scale = 1 }):Play()
 	cardSlash.Position = UDim2.fromScale(sx, 0.6)
 	cardSlash.Size = UDim2.fromScale(0, 0.06)
 	TweenService
@@ -1539,7 +1539,7 @@ function CinemaHud.finisher(plan: CinemaPlan.Finisher, text: string)
 		word.TextTransparency = 0
 		word.TextStrokeTransparency = 0
 		wordScale.Scale = 2.2
-		TweenService:Create(wordScale, TweenInfo.new(0.18, Enum.EasingStyle.Back), { Scale = 1 }):Play()
+		TweenService:Create(wordScale, TweenInfo.new(0.18, Enum.EasingStyle.Quint), { Scale = 1 }):Play()
 		local hold = C.finisher.comic.wordSeconds
 			* (if plan.hitStop > 0 or plan.seconds >= 0.8 then 1 else 0.6)
 		task.delay(hold, function()

@@ -1886,7 +1886,9 @@ return function(T: any)
 				check(mp ~= nil and mp:IsA("MeshPart"), name .. " is imported")
 				check(art[name] ~= nil and art[name].tris < 2500, name .. " is light")
 			end
-			for key, file in { stamp = "Stamp", badge = "Badge", confetti = "Confetti" } do
+			-- (2026-12-25 tone pass, nate: "kiddish") the gold rosette and the confetti sheet are out; the plate stays
+			check(Config.Ui.juiceArt.confetti == nil, "no confetti")
+			for key, file in { stamp = "Stamp" } do
 				check(type(Config.Ui.juiceArt[key]) == "number", key .. " has its uploaded picture")
 				check(
 					fs.isFile("art/export/ui/juice/" .. file .. ".png"),
@@ -1934,16 +1936,22 @@ return function(T: any)
 				JuiceFx.respawn()
 				JuiceFx.dazed(true)
 			end)
-			check(count("JuiceCoin") == 6, "the coin burst is six struck coins")
+			check(
+				count("JuiceCoin") == 0 and count("JuiceStar") == 0,
+				"no coin burst and no stars (2026-12-25 tone pass)"
+			)
 			check(count("JuiceRing") >= 2, "the rescue and drop rings are glow rings")
 			check(count("JuiceBeam") == 1, "the tier beam is the twisting column")
 			check(count("GuardBubble") == 1, "the respawn shield is the geodesic bubble")
 			local dazed = folder:FindFirstChild("Dazed")
-			check(dazed ~= nil and #dazed:GetChildren() == 3, "three dazed stars")
+			check(
+				dazed ~= nil and dazed:FindFirstChild("Tag") ~= nil,
+				"a stun wears its STUNNED tag (was three stars)"
+			)
 			sim:run("undazed", function()
 				JuiceFx.dazed(false)
 			end)
-			check(folder:FindFirstChild("Dazed") == nil, "the stars go when the stun ends")
+			check(folder:FindFirstChild("Dazed") == nil, "the tag goes when the stun ends")
 			check(#sim.errors == 0, "no errors: " .. table.concat(sim.errors, "; "))
 		end
 	)
@@ -3416,12 +3424,10 @@ return function(T: any)
 		check(#sim.errors == 0, "no errors: " .. table.concat(sim.errors, " | "))
 	end)
 
-	test("List combat: a Comic hit pops an inked hit star", function()
+	-- (2026-12-25, the tone pass, nate: "kiddish") a hit throws sparks, soot and chips; the inked comic star is out
+	test("List combat: a Comic hit throws sparks and grit, no hit star", function()
 		local roblox = require("@lune/roblox")
 		local L = Config.Fx.lib
-		check(L.textures.hitstar ~= nil and L.textures.hitstar.id > 0, "the hit star is uploaded")
-		check(fs.isFile("art/export/fx/hitstar.png"), "drawn by art/fx/hitstar.py")
-		check(L.kinds.hitstar ~= nil and L.kinds.hitstar.light == 0, "unlit, so its ink rim stays black")
 		if not T.placePath then
 			return
 		end
@@ -3450,7 +3456,16 @@ return function(T: any)
 				star = d
 			end
 		end
-		check(star ~= nil, "the hit star's emitter is made")
+		check(star == nil, "no hit star")
+		local function drew(kind: string): boolean
+			for _, d in sim.service("Workspace"):GetDescendants() do
+				if d:IsA("ParticleEmitter") and string.find(d.Parent.Name, "^" .. kind .. ":") then
+					return true
+				end
+			end
+			return false
+		end
+		check(drew("smoke") and drew("chip") and drew("hitspark"), "soot, chips and sparks off every hit")
 		-- a weighty hit's spray: textured spark streaks from the particle budget (two part streaks on heavy hits)
 		sim:run("sparks", function()
 			CombatFx.hitSparks(roblox.Vector3.new(0, 5, 0), roblox.Vector3.new(0, 0, -1), nil, true)
@@ -3463,10 +3478,7 @@ return function(T: any)
 		end
 		check(sparks ~= nil, "the spark spray is particles")
 		local src = fs.readFile("src/client/Fx/CombatFx.luau")
-		check(
-			string.find(src, 'FxLib.emit("hitstar", color:Lerp(WHITE, 0.35), center, 1', 1, true) ~= nil,
-			"a Comic nova pops a big hit star too"
-		)
+		check(not string.find(src, '"hitstar"', 1, true), "nor on a nova")
 		check(#sim.errors == 0, "no errors: " .. table.concat(sim.errors, " | "))
 	end)
 

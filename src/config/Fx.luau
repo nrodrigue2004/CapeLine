@@ -1,5 +1,31 @@
 -- Juice numbers for the M1 actions (spec: Audio, VFX, juice and accessibility). Client only. (tune)
 return {
+	-- the effects' film grade (nate 2026-12-24/25: "kiddish" is the top thing to fix; the approved tone is a serious
+	-- superhero movie; rules in Shared.FxTone). `sat` and `value`: every effect colour is pulled this far to its own grey
+	-- and darkened (greys closer than `greyBelow` stay, so white-hot stays white); `neon`: extra see-through on part-built
+	-- glow shapes; `soot`: what smoke, dust and rubble are coloured, with `keep` of the effect's own colour (what every hit
+	-- kicks up on top of its element is lib.grit); `embers`:
+	-- a reward's embers over the screen (count x share, at most max); `words`: the comic sound words over hits (off: the
+	-- hit throws grit instead; F.words stays as the list if they ever come back)
+	tone = {
+		sat = 0.7,
+		value = 0.9,
+		greyBelow = 0.08,
+		neon = 0.12,
+		keep = 0.14,
+		soot = {
+			smoke = { 58, 55, 54 },
+			dust = { 138, 128, 114 },
+			chip = { 104, 98, 90 },
+			rock = { 112, 104, 94 },
+			cloud = { 120, 120, 122 },
+			puff = { 112, 106, 98 },
+			paperbit = { 66, 62, 62 },
+			halftone = { 60, 56, 60 },
+		},
+		embers = { share = { low = 0.4, medium = 0.75, high = 1 }, max = 40 },
+		words = false,
+	},
 	-- the uploaded animation tracks on a device (HeroAnimator, Shared.AnimTracks; the missions lane's phone pass,
 	-- 2026-11-23): another hero's playing tracks are looked up every `scanGap` s (not every frame); your own loaded
 	-- tracks stay under `maxLoaded` (the least recently used idle ones are let go: Roblox warns past 256 an Animator,
@@ -67,7 +93,7 @@ return {
 	-- (art/export/fx/crack_1..3.png, preview art/preview/fx_cracks.png), uploaded from the cloud as Image assets;
 	-- an id of 0 keeps the old dark disc for that variant. It fades out over the last `fade` seconds of `life`.
 	crack = {
-		life = 30,
+		life = 60, -- (tone, nate 2026-12-24: cracks that stay; was 30)
 		minFall = 30,
 		fade = 4,
 		decals = { 73304555568597, 119974560537634, 105615552551392 },
@@ -559,24 +585,24 @@ return {
 			-- along its direction, falling a little
 			hitspark = {
 				tex = "spark",
-				size = { 0.7, 0 },
-				life = { 0.25, 0.4 },
+				size = { 0.6, 0 },
+				life = { 0.25, 0.5 },
 				speed = { 18, 38 },
 				spread = 45,
 				drag = 4,
-				rise = -25,
+				rise = -45,
 				light = 1,
 				alpha = 0,
 				face = "streak",
 			},
 			spark = {
 				tex = "spark",
-				size = { 0.5, 0 },
-				life = { 0.22, 0.4 },
+				size = { 0.42, 0 },
+				life = { 0.25, 0.55 },
 				speed = { 22, 46 },
 				spread = 180,
 				drag = 5,
-				rise = -30,
+				rise = -48,
 				light = 1,
 				alpha = 0,
 				face = "streak",
@@ -595,49 +621,49 @@ return {
 			},
 			glow = {
 				tex = "glow",
-				size = { 1.5, 7 },
+				size = { 1.2, 4.6 },
 				life = { 0.12, 0.18 },
 				speed = { 0, 0 },
 				spread = 0,
 				drag = 0,
 				rise = 0,
 				light = 1,
-				alpha = 0.15,
+				alpha = 0.45,
 			},
 			core = {
 				tex = "core",
-				size = { 2, 9 },
+				size = { 1.8, 6.2 },
 				life = { 0.18, 0.26 },
 				speed = { 0, 0 },
 				spread = 0,
 				drag = 0,
 				rise = 0,
 				light = 1,
-				alpha = 0.1,
+				alpha = 0.35,
 				spin = 90,
 			},
 			smoke = {
 				tex = "smoke",
-				size = { 2, 6 },
-				life = { 0.8, 1.3 },
+				size = { 2.4, 8 },
+				life = { 1.2, 2 },
 				speed = { 3, 9 },
 				spread = 180,
 				drag = 2,
 				rise = 3,
 				light = 0,
-				alpha = 0.45,
+				alpha = 0.35,
 				spin = 40,
 			},
 			dust = {
 				tex = "smoke",
-				size = { 3, 9 },
-				life = { 0.9, 1.4 },
+				size = { 3, 10 },
+				life = { 1.2, 1.9 },
 				speed = { 10, 18 },
 				spread = 25,
 				drag = 3,
 				rise = 1,
 				light = 0,
-				alpha = 0.35,
+				alpha = 0.32,
 				spin = 30,
 			},
 			-- the Smoke Bomb's cloud (gap polish 2026-11-19, GadgetFx): big slow puffs that hang over the blinded
@@ -656,8 +682,8 @@ return {
 			},
 			ember = {
 				tex = "ember",
-				size = { 0.6, 0.1 },
-				life = { 0.5, 0.9 },
+				size = { 0.5, 0.1 },
+				life = { 0.8, 1.5 },
 				speed = { 6, 18 },
 				spread = 180,
 				drag = 2,
@@ -708,7 +734,7 @@ return {
 			chip = {
 				tex = "chip",
 				size = { 1.5, 1.1 },
-				life = { 0.6, 1 },
+				life = { 0.7, 1.2 },
 				speed = { 16, 32 },
 				spread = 55,
 				drag = 1.2,
@@ -725,8 +751,8 @@ return {
 				spread = 180,
 				drag = 1,
 				rise = 6,
-				light = 1,
-				alpha = 0.2,
+				light = 0.55,
+				alpha = 0.4,
 			},
 			vortex = {
 				tex = "vortex",
@@ -737,7 +763,7 @@ return {
 				drag = 0,
 				rise = 0,
 				light = 1,
-				alpha = 0.2,
+				alpha = 0.4,
 				spin = 360,
 			},
 			implode = {
@@ -749,7 +775,7 @@ return {
 				drag = 0,
 				rise = 0,
 				light = 1,
-				alpha = 0.2,
+				alpha = 0.4,
 			},
 			shock = {
 				tex = "shock",
@@ -760,7 +786,7 @@ return {
 				drag = 0,
 				rise = 0,
 				light = 1,
-				alpha = 0.1,
+				alpha = 0.35,
 				face = "flat",
 			},
 			-- the other paths (overhaul plan step 6)
@@ -778,14 +804,14 @@ return {
 			},
 			bubble = { -- Tide: bubbles that swell and rise
 				tex = "bubble",
-				size = { 0.5, 1.3 },
+				size = { 0.35, 0.8 },
 				life = { 0.5, 0.9 },
 				speed = { 4, 10 },
 				spread = 180,
 				drag = 2,
 				rise = 8,
-				light = 0.3,
-				alpha = 0.15,
+				light = 0.1,
+				alpha = 0.35,
 			},
 			rock = { -- Earth, Colossus, Titan: chunks that tumble and fall
 				tex = "rock",
@@ -807,7 +833,7 @@ return {
 				spread = 180,
 				drag = 2,
 				rise = -6,
-				light = 0.2,
+				light = 0,
 				alpha = 0,
 				spin = 220,
 			},
@@ -820,7 +846,7 @@ return {
 				drag = 0,
 				rise = 0,
 				light = 1,
-				alpha = 0.15,
+				alpha = 0.4,
 				spin = 60,
 			},
 			slash = { -- Blade: thin cuts streaking out
@@ -837,8 +863,8 @@ return {
 			},
 			star = { -- Light, Martial, Gunslinger, Titan: a twinkle
 				tex = "star",
-				size = { 1.6, 0 },
-				life = { 0.2, 0.35 },
+				size = { 1, 0 },
+				life = { 0.12, 0.22 },
 				speed = { 0, 6 },
 				spread = 180,
 				drag = 2,
@@ -875,14 +901,14 @@ return {
 			-- uploaded glow and leaf sheets, tinted; no new upload)
 			pollen = {
 				tex = "glow",
-				size = { 0.45, 0.2 },
+				size = { 0.3, 0.12 },
 				life = { 0.8, 1.4 },
 				speed = { 2, 6 },
 				spread = 180,
 				drag = 2.5,
 				rise = 2,
-				light = 0.7,
-				alpha = 0.1,
+				light = 0.35,
+				alpha = 0.3,
 			},
 			petal = {
 				tex = "leaf",
@@ -892,7 +918,7 @@ return {
 				spread = 180,
 				drag = 2.5,
 				rise = -3,
-				light = 0.3,
+				light = 0,
 				alpha = 0,
 				spin = 160,
 			},
@@ -911,8 +937,8 @@ return {
 			},
 			chime = {
 				tex = "star",
-				size = { 1.1, 0 },
-				life = { 0.3, 0.5 },
+				size = { 0.7, 0 },
+				life = { 0.15, 0.3 },
 				speed = { 0, 3 },
 				spread = 180,
 				drag = 1,
@@ -989,7 +1015,7 @@ return {
 			},
 			plasma = {
 				tex = "glow",
-				size = { 1.1, 0.2 },
+				size = { 0.8, 0.15 },
 				life = { 0.25, 0.45 },
 				speed = { 8, 18 },
 				spread = 120,
@@ -1047,8 +1073,8 @@ return {
 				spread = 180,
 				drag = 6,
 				rise = 1,
-				light = 0.5,
-				alpha = 0.05,
+				light = 0,
+				alpha = 0.3,
 				spin = 40,
 			},
 			fur = {
@@ -1071,7 +1097,7 @@ return {
 				spread = 180,
 				drag = 3,
 				rise = -2,
-				light = 0.3,
+				light = 0,
 				alpha = 0,
 				spin = 200,
 			},
@@ -1080,7 +1106,7 @@ return {
 			-- uploaded spark and fire sheets, tinted; no upload)
 			stardust = {
 				tex = "star",
-				size = { 0.6, 0.1 },
+				size = { 0.4, 0.05 },
 				life = { 0.6, 1.1 },
 				speed = { 1, 5 },
 				spread = 180,
@@ -1120,7 +1146,7 @@ return {
 			},
 			glitter = {
 				tex = "star",
-				size = { 0.35, 0.05 },
+				size = { 0.25, 0.03 },
 				life = { 0.6, 1.2 },
 				speed = { 2, 8 },
 				spread = 180,
@@ -1141,7 +1167,7 @@ return {
 				drag = 0,
 				rise = 0,
 				light = 1,
-				alpha = 0.2,
+				alpha = 0.4,
 			},
 			eqspark = {
 				tex = "spark",
@@ -1159,14 +1185,14 @@ return {
 			-- that flutter down (the uploaded glow and chip sheets, tinted; no upload)
 			halftone = {
 				tex = "glow",
-				size = { 0.7, 0.55 },
+				size = { 0.6, 1.2 },
 				life = { 0.45, 0.8 },
 				speed = { 3, 9 },
 				spread = 180,
 				drag = 5,
 				rise = 0,
 				light = 0,
-				alpha = 0,
+				alpha = 0.3,
 			},
 			glitchbit = {
 				tex = "chip",
@@ -1207,7 +1233,7 @@ return {
 			},
 			mirrorglint = {
 				tex = "star",
-				size = { 1.1, 0.1 },
+				size = { 0.8, 0.05 },
 				life = { 0.15, 0.3 },
 				speed = { 0, 2 },
 				spread = 180,
@@ -1256,7 +1282,7 @@ return {
 			scorch = { -- a dark scorch mark that lingers in a crater
 				tex = "scorch",
 				size = { 5, 7 },
-				life = { 1.4, 1.8 },
+				life = { 6, 8 },
 				speed = { 0.01, 0.01 },
 				spread = 0,
 				drag = 0,
@@ -1271,6 +1297,13 @@ return {
 		-- skill charges or a windup builds (charge) and at a super's big moment (super), and how many of each
 		-- (counts are at the high preset; lower presets and the budget scale them down). Every path has its own
 		-- element (overhaul plan step 6); weapons stay steel, energy is the fallback.
+		-- grit (tone pass, nate 2026-12-24): what every hit, burst and super kicks up on top of its own element, in the
+		-- street's colours (Config.Fx.tone.soot): a kind the element already draws takes the higher of the two counts
+		grit = {
+			impact = { smoke = 1, chip = 2 },
+			burst = { smoke = 2, dust = 3, chip = 4 },
+			super = { smoke = 4, dust = 5, chip = 6 },
+		},
 		elements = {
 			electric = {
 				impact = { spark = 10, crackle = 3, glow = 1 },
@@ -1301,11 +1334,11 @@ return {
 				super = { leaf = 24, rock = 12, dust = 8 },
 			},
 			water = {
-				impact = { shard = 6, bubble = 4, smoke = 1 },
+				impact = { shard = 8, bubble = 1, smoke = 2 },
 				trail = { bubble = 1, shard = 1 },
-				burst = { shard = 16, bubble = 10, smoke = 4 },
+				burst = { shard = 22, bubble = 3, smoke = 6 },
 				charge = { bubble = 3 },
-				super = { bubble = 20, shard = 24, smoke = 8 },
+				super = { bubble = 6, shard = 32, smoke = 12 },
 			},
 			blade = {
 				impact = { spark = 8, slash = 2, glow = 1 },
@@ -1371,11 +1404,11 @@ return {
 				super = { slash = 14, dust = 12, leaf = 6, core = 1 },
 			},
 			verdant = { -- Nature (2026-11-21): leaves, blossom petals and pollen (Earth's element is stone and dust)
-				impact = { leaf = 3, petal = 2, pollen = 2 },
+				impact = { leaf = 4, rock = 2, pollen = 1 },
 				trail = { leaf = 1, pollen = 1 },
-				burst = { leaf = 10, petal = 8, pollen = 6, dust = 2 },
+				burst = { leaf = 12, petal = 2, rock = 6, pollen = 2, dust = 4 },
 				charge = { pollen = 2, leaf = 1 },
-				super = { leaf = 18, petal = 14, pollen = 10, rock = 6, dust = 6 },
+				super = { leaf = 20, petal = 4, pollen = 4, rock = 14, dust = 8 },
 			},
 			chrono = { -- Time (2026-11-21): sand, brass chimes and a dial's glyph (Light is sparks, Mind sigils alone)
 				impact = { sand = 4, chime = 1, glyph = 1 },
@@ -1399,11 +1432,11 @@ return {
 				super = { quickdrop = 16, mirrorglint = 8, scanpixel = 8, rock = 6, dust = 6 },
 			},
 			comic = { -- Reality (2026-11-21): print dots, paper scraps, glitch chips and the comic hit star
-				impact = { halftone = 4, paperbit = 2, hitstar = 1 },
+				impact = { halftone = 2, paperbit = 2, glitchbit = 3 },
 				trail = { halftone = 1 },
-				burst = { halftone = 10, paperbit = 6, glitchbit = 4, hitstar = 1 },
+				burst = { halftone = 5, paperbit = 6, glitchbit = 8 },
 				charge = { halftone = 2, paperbit = 1 },
-				super = { halftone = 14, paperbit = 14, glitchbit = 8, hitstar = 2, dust = 6 },
+				super = { halftone = 8, paperbit = 12, glitchbit = 16, dust = 6 },
 			},
 			sonic = { -- Sound (2026-11-21): ripples and equalizer flecks (Volt is sparks and crackle, Tide bubbles and spray)
 				impact = { ripple = 2, eqspark = 4, glow = 1 },
@@ -1434,11 +1467,11 @@ return {
 				super = { filing = 18, polar = 10, chip = 8, rock = 6, dust = 6 },
 			},
 			wildform = { -- Morph (2026-11-21): morph puffs, shed fur and feathers (Beast's element is claw streaks and dust)
-				impact = { puff = 2, fur = 3, star = 1 },
+				impact = { puff = 1, fur = 3, slash = 1 },
 				trail = { puff = 1, fur = 1 },
-				burst = { puff = 8, fur = 8, feather = 4, star = 2 },
+				burst = { puff = 5, fur = 8, feather = 2, slash = 3 },
 				charge = { puff = 1, fur = 2 },
-				super = { puff = 14, fur = 12, feather = 8, rock = 6, dust = 8 },
+				super = { puff = 8, fur = 12, feather = 4, rock = 10, dust = 10 },
 			},
 			cosmos = { -- Space (the rework, 2026-11-21): stardust, a hole in space (implode) and a vortex; no wisps (Gravity's)
 				impact = { stardust = 5, implode = 1, glow = 1 },
@@ -1464,11 +1497,11 @@ return {
 				super = { hardlight = 20, spark = 12, core = 1, dust = 4 },
 			},
 			illusion = {
-				impact = { glitter = 5, wisp = 2, glow = 1 },
+				impact = { glitter = 2, wisp = 2, shard = 3 },
 				trail = { glitter = 2 },
-				burst = { glitter = 14, smoke = 3, wisp = 4 },
+				burst = { glitter = 5, smoke = 6, wisp = 4, shard = 8 },
 				charge = { glitter = 2, wisp = 1 },
-				super = { glitter = 22, wisp = 8, smoke = 4, dust = 4 },
+				super = { glitter = 8, wisp = 8, smoke = 8, shard = 12, dust = 5 },
 			},
 			soul = { -- Soul (the rework, 2026-11-21): ghost flames off torn-out cores and a sigil (Spirit's were wisps)
 				impact = { soulfire = 3, spark = 3, glow = 1 },
@@ -1614,7 +1647,7 @@ return {
 			land_light = { shock = 1, dust = 4, chip = 5 },
 			land_medium = { shock = 1, dust = 6, chip = 9 },
 			land_heavy = { shock = 1, dust = 10, chip = 16 },
-			back = { glow = 1, star = 6 },
+			back = { spark = 6 },
 			smash = { chip = 14, dust = 4 },
 		},
 		scale = { low = 0.4, medium = 0.7, high = 1 },
@@ -2085,7 +2118,7 @@ return {
 			draw = "bonk",
 			parts = 5,
 			fx = { shock = 1, hitspark = 4, dust = 2 },
-			hit = { hitstar = 1 },
+			hit = { hitspark = 3, chip = 1 },
 			big = true,
 		}, -- Z bonk: a huge wind-up pop with comic rays
 		grabSlam = { draw = "dent", parts = 4, fx = { dust = 4, rock = 2 }, hit = { dust = 2 } }, -- X dent: the robot slammed: a dent in the street and comic rays
@@ -2094,7 +2127,7 @@ return {
 			draw = "quake",
 			parts = 9,
 			fx = { dust = 8, rock = 4, shock = 1 },
-			hit = { hitstar = 1 },
+			hit = { hitspark = 3, chip = 1 },
 			cine = true,
 			rings = 2,
 		}, -- V quake: two shock rings and the street cracked out from the fists
@@ -2138,7 +2171,7 @@ return {
 			draw = "spinring",
 			parts = 10,
 			fx = { flame = 4, ember = 4, dust = 2 },
-			hit = { hitstar = 1 },
+			hit = { hitspark = 3, chip = 1 },
 			cine = true,
 			rings = 2,
 		}, -- V spinring: two rings of fire whirl round the hero
@@ -2199,7 +2232,7 @@ return {
 			draw = "quake",
 			parts = 9,
 			fx = { dust = 8, rock = 5, scorch = 1 },
-			hit = { hitstar = 1 },
+			hit = { hitspark = 3, chip = 1 },
 			cine = true,
 			rings = 3,
 		}, -- V quake: three gold shock rings and a cracked street
@@ -2365,7 +2398,7 @@ return {
 		twinHammer = {
 			draw = "quake",
 			parts = 8,
-			fx = { dust = 5, rock = 3, hitstar = 1 },
+			fx = { dust = 6, rock = 4 },
 			cine = true,
 			rings = 2,
 		}, -- V quake: a double slam: two shock rings

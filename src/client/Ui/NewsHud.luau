@@ -51,7 +51,7 @@ local player = Players.LocalPlayer
 local feed = NewsPlan.feed()
 NewsHud.feed = feed
 
-local RED = Color3.fromRGB(200, 30, 40)
+local RED = Color3.fromRGB(146, 42, 48)
 local NAVY = Color3.fromRGB(16, 22, 44)
 
 type Screen = {

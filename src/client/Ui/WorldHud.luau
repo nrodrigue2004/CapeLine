@@ -242,7 +242,7 @@ local function refreshTracker()
 				compass(math.floor(d.X), math.floor(d.Z))
 			),
 			0,
-			Color3.fromRGB(80, 220, 140),
+			Color3.fromRGB(98, 183, 134),
 			{ "diamond", "marker", if home then "safehouse" else "help" }
 		)
 	end
@@ -321,7 +321,7 @@ local function refreshTracker()
 				heroicTitle("CONTRACT: " .. string.upper(title), heroic),
 				sub,
 				c[2] / math.max(1, c[3]),
-				if heroic then HEROIC_COLOR else Color3.fromRGB(255, 150, 70),
+				if heroic then HEROIC_COLOR else Color3.fromRGB(206, 141, 92),
 				if id then { "hex", "contract", rules or id } else nil
 			)
 		end
@@ -557,7 +557,7 @@ local function refreshMarkers()
 			"rescue",
 			goal,
 			string.format("%s  %dm", if home then "SAFEHOUSE" else "DROP-OFF", d),
-			Color3.fromRGB(80, 220, 140),
+			Color3.fromRGB(98, 183, 134),
 			4000,
 			"diamond",
 			"marker",
@@ -576,7 +576,7 @@ local function refreshMarkers()
 			p.CastShadow = false
 			p.Shape = Enum.PartType.Cylinder
 			p.Material = Enum.Material.Neon
-			p.Color = Color3.fromRGB(80, 220, 140)
+			p.Color = Color3.fromRGB(98, 183, 134)
 			p.Transparency = 0.6
 			p.Size = Vector3.new(160, 3, 3)
 			p.Parent = anchor
@@ -599,7 +599,7 @@ local function refreshMarkers()
 			"boss",
 			at,
 			string.format("%s  %dm", string.upper(def.name), d),
-			Color3.fromRGB(255, 90, 60),
+			Color3.fromRGB(195, 94, 76),
 			BOSS_MARKER_RANGE,
 			"diamond",
 			"marker",
@@ -661,7 +661,7 @@ local function refreshBoss()
 		bossName.Text = string.upper(def.name) .. string.format("   LV %d", s.level or 1)
 		-- gap-icons2: the boss's own symbol on its diamond, a sticker on the panel's corner
 		local sticker = bossPanel:FindFirstChild("BossMark") :: Frame
-		local on = Kit.showMark(sticker, "diamond", Color3.fromRGB(255, 90, 60), "marker", bossKey(s.id))
+		local on = Kit.showMark(sticker, "diamond", Color3.fromRGB(195, 94, 76), "marker", bossKey(s.id))
 		bossName.Position = UDim2.fromOffset(if on then 30 else 6, 2)
 		local share = if (s.max or 0) > 0 then s.hp / s.max else 1
 		bossFill.Size = UDim2.fromScale(math.clamp(share, 0, 1), 1)
@@ -748,7 +748,7 @@ local function showResultNow(r: { [string]: any })
 	Kit.showMark(
 		sticker,
 		"diamond",
-		if r.defeated then Kit.color.gold else Color3.fromRGB(255, 90, 60),
+		if r.defeated then Kit.color.gold else Color3.fromRGB(195, 94, 76),
 		"marker",
 		bossKey(id)
 	)
@@ -782,7 +782,7 @@ local function showResultNow(r: { [string]: any })
 				Config.Boss.bounty.mult,
 				Config.Boss.bounty.dust
 			),
-			Color3.fromRGB(255, 170, 60),
+			Color3.fromRGB(209, 157, 89),
 			20,
 		})
 	end
@@ -795,7 +795,7 @@ local function showResultNow(r: { [string]: any })
 	if (r.style or 0) > 0 then
 		table.insert(lines, {
 			if r.shiny then "SHINY BOSS STYLE UNLOCKED!" else "Boss style unlocked! (GEAR > STYLES)",
-			Color3.fromRGB(255, 120, 220),
+			Color3.fromRGB(206, 123, 184),
 			20,
 		})
 	end
@@ -834,7 +834,7 @@ local function showResultNow(r: { [string]: any })
 				pop,
 				TweenInfo.new(
 					if i == 2 then 0.45 else 0.25,
-					Enum.EasingStyle.Back,
+					Enum.EasingStyle.Quint,
 					Enum.EasingDirection.Out,
 					0,
 					false,
@@ -986,7 +986,7 @@ function WorldHud.init()
 	bossName = Kit.label({
 		Size = UDim2.new(1, -12, 0, 18),
 		Position = UDim2.fromOffset(6, 2),
-		TextColor3 = Color3.fromRGB(255, 120, 90),
+		TextColor3 = Color3.fromRGB(201, 119, 100),
 		maxText = 18,
 	})
 	bossName.Parent = bossPanel
@@ -1004,7 +1004,7 @@ function WorldHud.init()
 		BackgroundColor3 = Kit.color.ink,
 	})
 	bar.Parent = bossPanel
-	bossFill = Kit.frame({ Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(235, 70, 60) })
+	bossFill = Kit.frame({ Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(178, 77, 71) })
 	bossFill.Parent = bar
 	for _, mark in Config.Boss.phases do
 		local tick = Kit.frame({
@@ -1123,7 +1123,7 @@ function WorldHud.init()
 		Position = UDim2.new(0.5, 0, 0, 8),
 		Size = UDim2.new(0.6, 0, 0, 40),
 		BackgroundTransparency = 0.15,
-		BackgroundColor3 = Color3.fromRGB(120, 20, 20),
+		BackgroundColor3 = Color3.fromRGB(88, 27, 27),
 		TextColor3 = Kit.color.gold,
 		TextStrokeTransparency = 0.3,
 		Visible = false,

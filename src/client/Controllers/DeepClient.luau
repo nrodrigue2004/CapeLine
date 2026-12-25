@@ -100,7 +100,7 @@ local function cacheMarker(adornee: BasePart, range: number): (TextLabel, ImageL
 	label.Size = UDim2.new(1, 0, 0, 20)
 	label.Position = UDim2.fromOffset(0, 84)
 	label.BackgroundTransparency = 1
-	label.Font = Enum.Font.Bangers
+	label.Font = Enum.Font.Oswald
 	label.TextScaled = true
 	label.TextColor3 = Color3.fromRGB(255, 247, 224)
 	label.TextStrokeColor3 = Color3.fromRGB(31, 42, 68)

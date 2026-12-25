@@ -36,7 +36,7 @@ local MirrorCopyFx = {}
 
 local MC = Config.Mimic.copy
 local SHIMMER = Color3.fromRGB(MC.shimmer[1], MC.shimmer[2], MC.shimmer[3])
-local GLASS = Color3.fromRGB(190, 240, 255)
+local GLASS = Color3.fromRGB(184, 218, 228)
 local CHROME = Color3.fromRGB(205, 214, 230)
 local RAD = math.rad
 local IDENTITY = CFrame.identity

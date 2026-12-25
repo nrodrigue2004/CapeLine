@@ -150,7 +150,7 @@ local function draw()
 				origin,
 				-yaw,
 				"diamond",
-				Color3.fromRGB(255, 90, 60),
+				Color3.fromRGB(195, 94, 76),
 				20,
 				"marker",
 				if b.id and Kit.iconCell("marker", b.id) then b.id else "boss"
@@ -164,7 +164,7 @@ local function draw()
 		end
 		for _, dz in dangers do
 			n += 1
-			place(n, dz.pos, origin, -yaw, "triangle", Color3.fromRGB(255, 90, 80), 20, "marker", "danger")
+			place(n, dz.pos, origin, -yaw, "triangle", Color3.fromRGB(196, 95, 89), 20, "marker", "danger")
 		end
 		-- Everything Left 490: the control points in their holder's colour (PvP zones: seen before walking in)
 		for _, cp in ControlClient.points() do
@@ -193,7 +193,7 @@ local function draw()
 						origin,
 						-yaw,
 						"circle",
-						Color3.fromRGB(255, 220, 90),
+						Color3.fromRGB(218, 197, 117),
 						12,
 						"marker",
 						"cache"
@@ -223,7 +223,7 @@ local function draw()
 							origin,
 							-yaw,
 							"star",
-							Color3.fromRGB(235, 90, 70),
+							Color3.fromRGB(182, 93, 81),
 							14,
 							"marker",
 							"bounty"
@@ -236,7 +236,7 @@ local function draw()
 			end
 			if trackTop and best and not bestShown then
 				n += 1
-				place(n, best, origin, -yaw, "star", Color3.fromRGB(255, 120, 90), 16, "marker", "bounty")
+				place(n, best, origin, -yaw, "star", Color3.fromRGB(201, 119, 100), 16, "marker", "bounty")
 			end
 		end
 		for _, m in SquadClient.state.members or {} do
@@ -277,7 +277,7 @@ local function draw()
 	local left = (s.at or 0) - (os.clock() - (s.received or os.clock()))
 	if s.state == 1 then
 		bossText.Text = "BOSS IN " .. Kit.time(math.max(0, left))
-		bossText.TextColor3 = Color3.fromRGB(255, 120, 90)
+		bossText.TextColor3 = Color3.fromRGB(201, 119, 100)
 	elseif s.state == 2 or s.state == 3 then
 		-- fix-hud: far from the fight this corner line is all there is (WorldHud's bar shows only near it)
 		local char = me.Character
@@ -290,7 +290,7 @@ local function draw()
 			end
 		end
 		bossText.Text = "◆ BOSS FIGHT!" .. far
-		bossText.TextColor3 = Color3.fromRGB(255, 120, 90)
+		bossText.TextColor3 = Color3.fromRGB(201, 119, 100)
 	elseif left > 0 then
 		bossText.Text = "Next boss " .. Kit.time(left)
 		bossText.TextColor3 = Kit.color.paper
@@ -330,9 +330,9 @@ local function buildWheel()
 	pad.Parent = wheel
 	for kind, row in
 		{
-			{ "HELP", Color3.fromRGB(255, 220, 90), "help" },
-			{ "HERE", Color3.fromRGB(120, 220, 255), "here" },
-			{ "▲ DANGER", Color3.fromRGB(255, 90, 80), "danger" },
+			{ "HELP", Color3.fromRGB(218, 197, 117), "help" },
+			{ "HERE", Color3.fromRGB(129, 191, 212), "here" },
+			{ "▲ DANGER", Color3.fromRGB(196, 95, 89), "danger" },
 		}
 	do
 		local b = Kit.button({

@@ -102,11 +102,11 @@ function NemesisHud.drawInto(container: Instance, onStart: (() -> ())?)
 		Name = "Wanted",
 		Size = UDim2.new(1, -8, 0, if d.showdown then 280 else 216),
 		LayoutOrder = 1,
-		BackgroundColor3 = Color3.fromRGB(236, 220, 180),
+		BackgroundColor3 = Color3.fromRGB(208, 198, 174),
 	})
 	Kit.stroke(card, Kit.color.ink, 3)
 	card.Parent = container
-	label(card, "WANTED", 6, 44, 40, Color3.fromRGB(150, 30, 30))
+	label(card, "WANTED", 6, 44, 40, Color3.fromRGB(111, 37, 37))
 	label(card, string.upper(d.name or ""), 50, 34, 30)
 	label(card, "RANK " .. (d.rank or 1) .. "  " .. string.rep("★", d.rank or 1), 86, 24, 20)
 	local traits = label(card, "Traits: " .. traitNames(d.traits or 0), 112, 34, 14, nil, true)
@@ -187,7 +187,7 @@ function NemesisHud.init()
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromScale(0.5, 0.5),
 		Size = UDim2.fromOffset(340, 400),
-		BackgroundColor3 = Color3.fromRGB(236, 220, 180),
+		BackgroundColor3 = Color3.fromRGB(208, 198, 174),
 		Visible = false,
 	})
 	Kit.stroke(poster, Kit.color.ink, 4)
@@ -195,7 +195,7 @@ function NemesisHud.init()
 	-- phone's safe area); its rows fit 370 px, SHOWDOWN at the bottom
 	Kit.fit(poster, 340, 370, 340, 400)
 	poster.Parent = gui
-	local wanted = label(poster, "WANTED", 8, 50, 56, Color3.fromRGB(150, 30, 30))
+	local wanted = label(poster, "WANTED", 8, 50, 56, Color3.fromRGB(111, 37, 37))
 	wanted.Size = UDim2.new(1, -2 * (T + 14), 0, 50) -- clear of X
 	wanted.Position = UDim2.fromOffset(T + 14, 8)
 	nameL = label(poster, "", 62, 40, 36)
@@ -249,7 +249,7 @@ function NemesisHud.init()
 	})
 	Kit.stroke(panel, Kit.color.ink, 4)
 	panel.Parent = gui
-	panelName = label(panel, "", 6, 36, 30, Color3.fromRGB(180, 30, 30))
+	panelName = label(panel, "", 6, 36, 30, Color3.fromRGB(132, 40, 40))
 	panelLine = label(panel, "", 44, 56, 22)
 	panelLine.TextWrapped = true
 	-- (Lane C, 2026-11-27) on touch the taunt takes the corner card's spot (over the display-only radar and status

@@ -27,8 +27,8 @@ local ComboHud = {}
 
 local FEEL = Config.Combat.feel
 local COLD = Color3.fromRGB(255, 255, 255)
-local WARM = Color3.fromRGB(255, 205, 70)
-local HOT = Color3.fromRGB(255, 90, 50)
+local WARM = Color3.fromRGB(215, 184, 102)
+local HOT = Color3.fromRGB(195, 94, 69)
 
 local gui: ScreenGui
 local holder: Frame
@@ -96,7 +96,11 @@ local function onCombo(count: number, word: string?, cls: string?)
 	-- a pop on every hit, bigger on a launch or a finisher
 	scale.Scale = base * (if cls == "launch" or cls == "finisher" then 1.35 else 1.18)
 	TweenService
-		:Create(scale, TweenInfo.new(0.16, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = base })
+		:Create(
+			scale,
+			TweenInfo.new(0.16, Enum.EasingStyle.Quint, Enum.EasingDirection.Out),
+			{ Scale = base }
+		)
 		:Play()
 	if word then
 		wordText.Text = word
@@ -129,7 +133,7 @@ function ComboHud.init()
 		Size = UDim2.new(1, 0, 0, 42),
 		Text = "",
 		TextXAlignment = Enum.TextXAlignment.Right,
-		Font = Enum.Font.Bangers,
+		Font = Enum.Font.Oswald,
 		maxText = 40, -- (Lane C) was 12: the "big comic count" drew 12 px, under 10 on a phone's scale
 	})
 	countText.Parent = holder
@@ -149,7 +153,7 @@ function ComboHud.init()
 		TextXAlignment = Enum.TextXAlignment.Right,
 		TextColor3 = WARM,
 		TextTransparency = 1,
-		Font = Enum.Font.Bangers,
+		Font = Enum.Font.Oswald,
 		maxText = 22, -- (Lane C) was 14
 	})
 	wordText.Parent = holder

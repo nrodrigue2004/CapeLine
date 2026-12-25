@@ -294,7 +294,7 @@ local function build()
 		Text = "REPORT",
 		Size = UDim2.fromOffset(150, U.touchTarget),
 		Position = UDim2.fromOffset(12, 56),
-		BackgroundColor3 = Color3.fromRGB(240, 110, 90),
+		BackgroundColor3 = Color3.fromRGB(189, 110, 97),
 	}, function()
 		showReasons(true)
 	end)

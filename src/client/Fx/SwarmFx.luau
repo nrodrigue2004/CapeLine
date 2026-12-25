@@ -23,7 +23,7 @@ local SwarmFx = {}
 
 local CFG = Config.Boss.bosses.SwarmQueen
 local DRONE_COLOR = Color3.fromRGB(54, 58, 72)
-local LENS = Color3.fromRGB(255, 150, 50)
+local LENS = Color3.fromRGB(214, 143, 75)
 
 export type Swarm = {
 	folder: Folder,

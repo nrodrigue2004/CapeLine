@@ -65,8 +65,8 @@ local WorldFx = {}
 
 local B = Config.Boss
 local folder: Folder
-local WARN = Color3.fromRGB(255, 70, 60)
-local SCRAP = Color3.fromRGB(150, 110, 80)
+local WARN = Color3.fromRGB(203, 77, 71)
+local SCRAP = Color3.fromRGB(130, 103, 83)
 local STEEL = Color3.fromRGB(90, 96, 108)
 local ART = Config.BossArt
 local LUMEN = Color3.fromRGB(ART.LumenMaw.theme[1], ART.LumenMaw.theme[2], ART.LumenMaw.theme[3]) -- the Maw's light
@@ -160,8 +160,8 @@ end
 -- tower shield on the left arm (Everything Left 252). PLACEHOLDER ART: parts only until Art.Bosses is imported (the
 -- meshes, art/blender/bosses.py, are the real look).
 local function warframe(m: Model): { BasePart }
-	local plate = Color3.fromRGB(40, 110, 220)
-	local trim = Color3.fromRGB(255, 236, 80)
+	local plate = Color3.fromRGB(52, 99, 174)
+	local trim = Color3.fromRGB(227, 214, 108)
 	local silver = Color3.fromRGB(178, 184, 196)
 	-- the tower shield on the left forearm, with a yellow band
 	part(
@@ -197,7 +197,7 @@ local function warframe(m: Model): { BasePart }
 	part(m, Vector3.new(30, 20, 18), CFrame.new(0, 42, 0), silver, Enum.Material.Metal) -- chest
 	part(m, Vector3.new(10, 6, 2), CFrame.new(0, 44, -9.2), trim, Enum.Material.Neon) -- chest light
 	part(m, Vector3.new(11, 9, 11), CFrame.new(0, 56, -3), plate, Enum.Material.Metal) -- head
-	part(m, Vector3.new(8, 2, 1), CFrame.new(0, 57, -8.6), Color3.fromRGB(255, 80, 80), Enum.Material.Neon) -- visor
+	part(m, Vector3.new(8, 2, 1), CFrame.new(0, 57, -8.6), Color3.fromRGB(205, 86, 86), Enum.Material.Neon) -- visor
 	local back = part(m, Vector3.new(6, 6, 3), CFrame.new(0, 40, 10.5), trim, Enum.Material.Neon)
 	back.Name = "BackCore"
 	local cannons = {}
@@ -507,7 +507,7 @@ local ROD = Color3.fromRGB(178, 188, 204)
 local function drawLifts(sh: Shown, list: { { number } })
 	sh.lifts = true
 	local fit = ART[sh.id]
-	local glow = if fit and fit.theme then rgb(fit.theme) else Color3.fromRGB(150, 230, 255)
+	local glow = if fit and fit.theme then rgb(fit.theme) else Color3.fromRGB(152, 207, 224)
 	for _, l in list do
 		local at = Vector3.new(l[1], l[2], l[3])
 		local parts: { BasePart } = {}
@@ -540,7 +540,7 @@ local function drawLifts(sh: Shown, list: { { number } })
 					folder,
 					Vector3.new(6, 2, 6),
 					CFrame.new(at + Vector3.new(0, 1, 0)),
-					Color3.fromRGB(250, 196, 40),
+					Color3.fromRGB(217, 180, 74),
 					Enum.Material.Metal
 				)
 			)
@@ -766,7 +766,7 @@ local function onState()
 			sh.model,
 			Vector3.one * def.height * 1.2,
 			sh.model:GetPivot() * CFrame.new(0, def.height * 0.55, 0),
-			Color3.fromRGB(170, 110, 255),
+			Color3.fromRGB(150, 109, 208),
 			Enum.Material.ForceField,
 			Enum.PartType.Ball
 		)
@@ -874,7 +874,7 @@ local function lookFx(sh: Shown)
 				local reach = fx.reach or 20
 				local drop = pos
 					+ Vector3.new(math.random(-reach, reach), 0, math.random(-reach, reach) * 0.8)
-				FxLib.emit("spatter", Color3.fromRGB(150, 200, 250), drop, 3, Vector3.new(0, -1, 0))
+				FxLib.emit("spatter", Color3.fromRGB(148, 182, 216), drop, 3, Vector3.new(0, -1, 0))
 				if math.random() < 0.3 then
 					FxLib.emit(
 						"cloud",
@@ -917,7 +917,7 @@ local function lookFx(sh: Shown)
 		c.Brightness += (dimWant - c.Brightness) * 0.05
 		c.Saturation = c.Brightness * 1.4
 		c.TintColor = Color3.new(1, 1, 1)
-			:Lerp(Color3.fromRGB(170, 180, 255), math.clamp(-c.Brightness * 3, 0, 1))
+			:Lerp(Color3.fromRGB(160, 167, 218), math.clamp(-c.Brightness * 3, 0, 1))
 		if dimWant == 0 and math.abs(c.Brightness) < 0.005 then
 			c:Destroy()
 			mawDim = nil
@@ -976,7 +976,7 @@ local function zoneStep()
 				local a = math.random() * math.pi * 2
 				FxLib.emit(
 					"spatter",
-					Color3.fromRGB(200, 235, 255),
+					Color3.fromRGB(190, 214, 228),
 					w.centre + Vector3.new(math.cos(a) * front, h, math.sin(a) * front),
 					4,
 					Vector3.new(math.cos(a), 1, math.sin(a))
@@ -1182,7 +1182,7 @@ local function warn(ev: { [string]: any })
 	if ev.shape == "wave" then
 		local hp = heroPos()
 		if hp and (hp - c).Magnitude <= (ev.r or 150) + 20 then
-			CombatFx.say(hp + Vector3.new(0, 3, 0), "JUMP THE WAVE!", Color3.fromRGB(120, 200, 255), true)
+			CombatFx.say(hp + Vector3.new(0, 3, 0), "JUMP THE WAVE!", Color3.fromRGB(125, 180, 217), true)
 		end
 	end
 	-- the boss winds up over the warning so the strike lands on the hit (the cannons have their own small kick)
@@ -1277,7 +1277,7 @@ local function strike(ev: { [string]: any })
 					folder,
 					Vector3.new(0.4, ev.r * 2, ev.r * 2),
 					CFrame.new(p[1], fy + 0.3, p[2]) * CFrame.Angles(0, 0, math.rad(90)),
-					Color3.fromRGB(90, 170, 240),
+					Color3.fromRGB(98, 153, 200),
 					Enum.Material.Glass,
 					Enum.PartType.Cylinder
 				)
@@ -1295,7 +1295,7 @@ local function strike(ev: { [string]: any })
 				table.insert(parts, rim)
 				FxLib.emit(
 					"spatter",
-					Color3.fromRGB(170, 220, 255),
+					Color3.fromRGB(166, 200, 224),
 					Vector3.new(p[1], fy + 1, p[2]),
 					10,
 					Vector3.new(0, 1, 0)
@@ -1305,7 +1305,7 @@ local function strike(ev: { [string]: any })
 					folder,
 					Vector3.new(0.6, ev.r * 2, ev.r * 2),
 					CFrame.new(p[1], fy + 0.35, p[2]) * CFrame.Angles(0, 0, math.rad(90)),
-					Color3.fromRGB(255, 120, 40),
+					Color3.fromRGB(210, 118, 63),
 					Enum.Material.Neon,
 					Enum.PartType.Cylinder
 				)
@@ -1313,7 +1313,7 @@ local function strike(ev: { [string]: any })
 				table.insert(parts, pool)
 				FxLib.emit(
 					"spark",
-					Color3.fromRGB(255, 160, 60),
+					Color3.fromRGB(216, 151, 83),
 					Vector3.new(p[1], fy + 1, p[2]),
 					8,
 					Vector3.new(0, 1, 0)
@@ -1405,7 +1405,7 @@ local function strike(ev: { [string]: any })
 				folder,
 				Vector3.one,
 				CFrame.new(w.centre),
-				Color3.fromRGB(70, 150, 230),
+				Color3.fromRGB(80, 134, 189),
 				Enum.Material.Glass
 			)
 			p.CastShadow = false
@@ -1425,16 +1425,16 @@ local function strike(ev: { [string]: any })
 		for k = 1, 8 do
 			local a = k / 8 * math.pi * 2
 			local at = Vector3.new(math.cos(a), 0, math.sin(a)) * (ev.r or 40) * 0.6
-			FxLib.emit("spatter", Color3.fromRGB(150, 205, 255), top + at, 8, Vector3.new(0, -1, 0))
+			FxLib.emit("spatter", Color3.fromRGB(149, 186, 220), top + at, 8, Vector3.new(0, -1, 0))
 			FxLib.emit(
 				"spatter",
-				Color3.fromRGB(200, 235, 255),
+				Color3.fromRGB(190, 214, 228),
 				c + at + Vector3.new(0, 1, 0),
 				6,
 				Vector3.new(0, 1, 0)
 			)
 		end
-		FxLib.shock(c + Vector3.new(0, 0.6, 0), ev.r or 40, Color3.fromRGB(120, 200, 255))
+		FxLib.shock(c + Vector3.new(0, 0.6, 0), ev.r or 40, Color3.fromRGB(125, 180, 217))
 	end
 	if near(c, (ev.r or 40) + 60) then
 		CameraController.shake(0.4, if ev.struct then 1.2 else 0.6)
@@ -1444,7 +1444,7 @@ end
 -- The MVP spotlight (boss fights pass 2, 2026-11-20): once a boss falls, everyone near sees its top heroes lit up
 -- where they stand: a gold column of light over each, a gold outline, a crown tag with MVP and the name over the head,
 -- a burst and a ring at their feet, and a banner naming them, for Config.Fx.boss.mvp.time s
-local MVP_GOLD = Color3.fromRGB(255, 205, 70)
+local MVP_GOLD = Color3.fromRGB(223, 188, 97)
 local function mvpSpotlight(ev: { [string]: any })
 	local M = FB.mvp
 	local cam = Workspace.CurrentCamera
@@ -1484,7 +1484,7 @@ local function mvpSpotlight(ev: { [string]: any })
 		local crown = Instance.new("TextLabel")
 		crown.BackgroundTransparency = 1
 		crown.Size = UDim2.new(1, 0, 0.55, 0)
-		crown.Font = Enum.Font.FredokaOne
+		crown.Font = Enum.Font.Oswald
 		crown.TextScaled = true
 		crown.Text = string.format("MVP #%d", i)
 		crown.TextColor3 = MVP_GOLD
@@ -1634,7 +1634,7 @@ local function bigMoment(ev: { [string]: any })
 				BossAnim.play(s.anim, "enrage")
 			end
 		elseif hears then
-			CombatFx.banner("IT CALMS DOWN!", Color3.fromRGB(255, 200, 60), style)
+			CombatFx.banner("IT CALMS DOWN!", Color3.fromRGB(222, 184, 89), style)
 		end
 	elseif ev.k == "shield" and s and s.anim and (ev.left or 0) <= 0 then
 		-- the War-Frame's shield broke: it reels and shows its back core
@@ -1655,7 +1655,7 @@ local function bigMoment(ev: { [string]: any })
 		end
 		-- (Lane B, after polish pass 33) the banner only where the fight's bar shows, like its other calls
 		if nearEnd(ev) then
-			CombatFx.banner("BOSS DEFEATED!", Color3.fromRGB(255, 200, 60), style)
+			CombatFx.banner("BOSS DEFEATED!", Color3.fromRGB(222, 184, 89), style)
 		end
 		-- it collapses first (BossAnim's defeat clip), then sinks away
 		local hold = 0
@@ -1696,7 +1696,7 @@ local function bigMoment(ev: { [string]: any })
 		-- bosses-3: the Storm Colossus comes down to rooftop height (its fan sputters): everyone can reach it
 		if ev.on then
 			if hears then
-				CombatFx.banner("IT'S COMING DOWN! HIT IT!", Color3.fromRGB(150, 230, 255), style)
+				CombatFx.banner("IT'S COMING DOWN! HIT IT!", Color3.fromRGB(152, 207, 224), style)
 			end
 			if s.anim then
 				BossAnim.play(s.anim, "weak")
@@ -1706,7 +1706,7 @@ local function bigMoment(ev: { [string]: any })
 		-- bosses-3: every formation broken: the Swarm Queen's core crashes down, its shells open
 		if ev.on then
 			if hears then
-				CombatFx.banner("CORE EXPOSED! SMASH IT!", Color3.fromRGB(255, 200, 60), style)
+				CombatFx.banner("CORE EXPOSED! SMASH IT!", Color3.fromRGB(222, 184, 89), style)
 				Juice.fire("bossPhase", s.model:GetPivot().Position, { mine = false })
 			end
 			if s.anim then
@@ -1718,18 +1718,18 @@ local function bigMoment(ev: { [string]: any })
 	elseif ev.k == "plink" and s then
 		-- Doctor Drizzle's umbrella: a hit bounced off the canopy (a word now and then, only near the fight)
 		local top = s.model:GetPivot() * Vector3.new(0, 52, 0)
-		FxLib.emit("spark", Color3.fromRGB(255, 240, 200), top, 6, Vector3.new(0, 1, 0))
+		FxLib.emit("spark", Color3.fromRGB(231, 221, 194), top, 6, Vector3.new(0, 1, 0))
 		local now = os.clock()
 		if now - plinkSaid >= 3 and near(top, 300) then
 			plinkSaid = now
-			CombatFx.say(top, "BLOCKED! HIT THE TANK!", Color3.fromRGB(255, 220, 60), true)
+			CombatFx.say(top, "BLOCKED! HIT THE TANK!", Color3.fromRGB(224, 201, 92), true)
 			AudioController.play("clash", top, { volume = 0.6, pitch = 1.8 })
 		end
 	elseif ev.k == "lift" then
 		-- bosses-3: a hero rides a lightning rod or roof pad up: a whoosh of light up the column
 		local at = Vector3.new(ev.x, ev.y, ev.z)
 		local fit = s and ART[s.id]
-		local glow = if fit and fit.theme then rgb(fit.theme) else Color3.fromRGB(150, 230, 255)
+		local glow = if fit and fit.theme then rgb(fit.theme) else Color3.fromRGB(152, 207, 224)
 		CombatFx.nova(at + Vector3.new(0, 2, 0), 10, style, glow, false)
 		FxLib.emit("spark", glow, at + Vector3.new(0, 4, 0), 10, Vector3.new(0, 1, 0))
 	elseif ev.k == "retreat" then

@@ -454,8 +454,8 @@ function ThrowClient.init()
 	label.Size = UDim2.fromScale(1, 1)
 	label.BackgroundColor3 = Color3.fromRGB(24, 26, 34)
 	label.BackgroundTransparency = 0.2
-	label.TextColor3 = Color3.fromRGB(255, 220, 90)
-	label.Font = Enum.Font.Bangers
+	label.TextColor3 = Color3.fromRGB(226, 201, 111)
+	label.Font = Enum.Font.Oswald
 	label.TextScaled = true
 	label.AutoButtonColor = true
 	label.Parent = gui

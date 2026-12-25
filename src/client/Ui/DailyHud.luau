@@ -50,7 +50,7 @@ local pinned = false
 local folded = false -- no free spot for the small tracker (a phone): the DAILY button shows the count
 local openUntil = 0 -- the tracker's rows stay open until this os.clock()
 
-local GOT = Color3.fromRGB(110, 220, 120)
+local GOT = Color3.fromRGB(118, 185, 124)
 local DIM = Color3.fromRGB(150, 150, 165)
 
 local function clear()

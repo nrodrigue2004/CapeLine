@@ -69,7 +69,7 @@ HqClient.visitors = {} :: { { userId: number, name: string } } -- WP12: visitors
 
 local H = Config.Hq
 local VT = H.visit.text
-local GOLD = Color3.fromRGB(255, 200, 60)
+local GOLD = Color3.fromRGB(223, 184, 86)
 local function paletteColor(key: string): Color3
 	local rgb = Config.City.palette[key] or { 255, 0, 255 }
 	return Color3.fromRGB(rgb[1], rgb[2], rgb[3])
@@ -135,7 +135,7 @@ local function sign(parent: BasePart, text: string, sub: string?, height: number
 	local l = Instance.new("TextLabel")
 	l.BackgroundTransparency = 1
 	l.Size = UDim2.new(1, 0, 0, 40)
-	l.Font = Enum.Font.Bangers
+	l.Font = Enum.Font.Oswald
 	l.TextScaled = true
 	l.TextColor3 = Color3.new(1, 1, 1)
 	l.TextStrokeTransparency = 0.2
@@ -348,7 +348,7 @@ end
 local DUMMY_COLORS = {
 	hero = {
 		body = Color3.fromRGB(232, 236, 246),
-		limb = Color3.fromRGB(150, 176, 226),
+		limb = Color3.fromRGB(143, 161, 196),
 		ends = SIDE_COLORS.hero.main,
 	},
 	villain = {
@@ -403,7 +403,7 @@ local function dummy(f: Folder, pos: Vector3, big: boolean?, look: Vector3?, sid
 	local eye = Instance.new("Part")
 	eye.Name = "Eye"
 	eye.Size = Vector3.new(head.Size.X * 0.7, head.Size.Y * 0.18, 0.2)
-	eye.Color = if big then Color3.fromRGB(255, 120, 60) else Color3.fromRGB(120, 220, 255)
+	eye.Color = if big then Color3.fromRGB(212, 118, 76) else Color3.fromRGB(127, 197, 221)
 	eye.Material = Enum.Material.Neon
 	eye.CastShadow = false
 	NpcRig.fix(rig, "Head", eye, CFrame.new(0, head.Size.Y * 0.08, -head.Size.Z * 0.5))
@@ -412,7 +412,7 @@ local function dummy(f: Folder, pos: Vector3, big: boolean?, look: Vector3?, sid
 	target.Name = "Target"
 	target.Shape = Enum.PartType.Cylinder
 	target.Size = Vector3.new(0.2, chest.Size.Y * 0.8, chest.Size.Y * 0.8)
-	target.Color = Color3.fromRGB(230, 70, 60)
+	target.Color = Color3.fromRGB(187, 75, 68)
 	target.Material = Enum.Material.Neon
 	target.CastShadow = false
 	NpcRig.fix(
@@ -464,7 +464,7 @@ local function statue(f: Folder, entry: { [string]: any }, at: CFrame)
 		model.Parent = f
 	end
 	local plate =
-		part(f, Vector3.new(4, 0.6, 0.2), at * CFrame.new(0, 1.2, -2.6), Color3.fromRGB(200, 170, 90))
+		part(f, Vector3.new(4, 0.6, 0.2), at * CFrame.new(0, 1.2, -2.6), Color3.fromRGB(177, 156, 100))
 	plate.Material = Enum.Material.Foil
 	sign(
 		plate,
@@ -544,7 +544,7 @@ local function props(f: Folder)
 				f,
 				Vector3.new(3, 3, 3),
 				CFrame.new(at + Vector3.new(0, 1.5, 0)),
-				Color3.fromRGB(120, 180, 110)
+				Color3.fromRGB(118, 160, 111)
 			)
 			if bit == 6 then
 				p.Size = Vector3.new(1, 4, 0.4)
@@ -553,7 +553,7 @@ local function props(f: Folder)
 				p.CFrame = CFrame.new(at + Vector3.new(0, 6, 0)) * CFrame.Angles(0, 0, math.rad(30))
 			elseif bit == 1 then
 				p.Size = Vector3.new(6, 2, 0.4)
-				p.Color = Color3.fromRGB(240, 140, 90)
+				p.Color = Color3.fromRGB(204, 134, 99)
 			end
 			sign(p, name, nil, 3)
 			local look = HqArtKit.PROPS[bit]
@@ -607,7 +607,7 @@ local function captive(f: Folder, torso: Vector3): boolean
 		f,
 		Vector3.new(0.3, K.strap, 0.3),
 		CFrame.new(torso + Vector3.new(0, K.feet + K.scale * 5 - K.strap / 2 + 0.6, K.forward + 0.55)),
-		Color3.fromRGB(218, 186, 120),
+		Color3.fromRGB(194, 172, 125),
 		Enum.Material.Fabric
 	)
 	strap.Name = "Strap"
@@ -697,14 +697,14 @@ end
 -- shoulders and cape, and Art.NemParts' eyes, dome, cyclops eye, neck, plates, cannon, heal drone and antenna;
 -- list-combat 2026-11-20, Everything Left 397), each in its own colours. Parts stand in for anything not imported.
 local W = H.wanted
-local PAPER = Color3.fromRGB(236, 220, 180)
+local PAPER = Color3.fromRGB(214, 202, 174)
 local INK = Color3.fromRGB(40, 30, 24)
-local WANTED_RED = Color3.fromRGB(150, 30, 30)
-local WOOD = Color3.fromRGB(120, 78, 44)
+local WANTED_RED = Color3.fromRGB(119, 36, 36)
+local WOOD = Color3.fromRGB(103, 74, 50)
 local STAMPS: { [string]: { any } } = {
 	locked = { "LEVEL " .. Config.Nemesis.minLevel, Color3.fromRGB(70, 70, 80) },
 	waiting = { "ON ITS WAY", Color3.fromRGB(70, 70, 80) },
-	showdown = { "SHOWDOWN READY", Color3.fromRGB(200, 40, 40) },
+	showdown = { "SHOWDOWN READY", Color3.fromRGB(159, 47, 47) },
 }
 -- the same notes as the WANTED panel (NemesisHud)
 local function wantedNote(st: string): string
@@ -759,7 +759,7 @@ local function words(
 	l.BackgroundTransparency = 1
 	l.Position = UDim2.new(0.04, 0, 0, y)
 	l.Size = UDim2.new(0.92, 0, 0, h)
-	l.Font = font or Enum.Font.Bangers
+	l.Font = font or Enum.Font.Oswald
 	l.TextScaled = true
 	l.TextWrapped = true
 	l.TextColor3 = color
@@ -797,7 +797,7 @@ local function wantedPoster(f: Folder)
 			f,
 			Vector3.new(0.35, 0.35, 0.35),
 			frame * CFrame.new(at[1], at[2], at[3]),
-			Color3.fromRGB(200, 40, 40)
+			Color3.fromRGB(159, 47, 47)
 		)
 		pin.Shape = Enum.PartType.Ball
 		table.insert(pins, pin)
@@ -838,7 +838,7 @@ local function wantedPoster(f: Folder)
 	words(back, "WANTED", 8, h * 0.15, WANTED_RED)
 	-- its bust (a black silhouette while it is locked or on its way)
 	local vp = Instance.new("ViewportFrame")
-	vp.BackgroundColor3 = Color3.fromRGB(214, 196, 156)
+	vp.BackgroundColor3 = Color3.fromRGB(193, 181, 153)
 	vp.BorderSizePixel = 0
 	vp.Position = UDim2.new(0.1, 0, 0, h * 0.17)
 	vp.Size = UDim2.new(0.8, 0, 0, h * 0.44)
@@ -945,7 +945,7 @@ local function nemesisHeads(f: Folder)
 				HqMeshes.cover(lookPart(f, p, frame), p.name)
 			end
 		else
-			local mark = words(surface(plaque, 40), "?", 0, 0, Color3.fromRGB(150, 130, 110))
+			local mark = words(surface(plaque, 40), "?", 0, 0, Color3.fromRGB(134, 120, 106))
 			mark.Position = UDim2.fromScale(0, 0)
 			mark.Size = UDim2.fromScale(1, 1)
 		end
@@ -1008,7 +1008,7 @@ local function slam(s: { number })
 		f,
 		Vector3.new(0.3, radius * 2, radius * 2),
 		CFrame.new(pos - Vector3.new(0, 2.6, 0)) * CFrame.Angles(0, 0, math.pi / 2),
-		Color3.fromRGB(255, 80, 60),
+		Color3.fromRGB(207, 85, 71),
 		Enum.Material.Neon
 	)
 	ring.Shape = Enum.PartType.Cylinder
@@ -1141,7 +1141,7 @@ local function serviceDoor()
 		local l = Instance.new("TextLabel")
 		l.BackgroundTransparency = 1
 		l.Size = UDim2.fromScale(1, 1)
-		l.Font = Enum.Font.Bangers
+		l.Font = Enum.Font.Oswald
 		l.TextScaled = true
 		l.TextColor3 = SIDE_COLORS.hero.main
 		l.TextStrokeTransparency = 0.1

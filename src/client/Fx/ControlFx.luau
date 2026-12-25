@@ -50,7 +50,7 @@ local function text(parent: Instance, y: number, h: number, size: number): TextL
 	l.BackgroundTransparency = 1
 	l.Position = UDim2.fromScale(0, y)
 	l.Size = UDim2.fromScale(1, h)
-	l.Font = Enum.Font.Bangers
+	l.Font = Enum.Font.Oswald
 	l.TextScaled = true
 	l.TextColor3 = Color3.new(1, 1, 1)
 	l.TextStrokeTransparency = 0
@@ -105,7 +105,7 @@ local function build(p: { [string]: any }): Look
 	local name = text(g, 0, 0.34, 26)
 	local zone = text(g, 0.34, 0.24, 18)
 	zone.Text = T.zone .. "  ·  PVP ZONE"
-	zone.TextColor3 = Color3.fromRGB(255, 220, 90)
+	zone.TextColor3 = Color3.fromRGB(225, 201, 113)
 	local line = text(g, 0.58, 0.24, 18)
 	local back = Instance.new("Frame")
 	back.Position = UDim2.fromScale(0.15, 0.86)

@@ -191,7 +191,7 @@ function SpeedFx.boom(at: Vector3?, vel: Vector3)
 	local B = S.ring
 	ring(at, vel, B.from, B.to, B.time, Color3.fromRGB(235, 245, 255))
 	task.delay(B.time * 0.3, function()
-		ring(at - vel.Unit * 3, vel, B.from * 0.7, B.to * 0.7, B.time, Color3.fromRGB(200, 225, 255))
+		ring(at - vel.Unit * 3, vel, B.from * 0.7, B.to * 0.7, B.time, Color3.fromRGB(189, 206, 226))
 	end)
 	CameraController.punch(B.punch)
 	flash = 1

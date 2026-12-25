@@ -1,13 +1,13 @@
 -- RealityFx: the Reality path's moments that are more than one cast's look (Mystic, 2026-11-21). CombatClient hands
 -- it every Reality result.
--- * toys: a robot hit by Rubber Reality (or caught inside Page Tear) is drawn as a squeaky rubber duck (or a flat
---   paper doodle) that wobbles where the robot stands, its own model hidden (LocalTransparencyModifier, the renderer
+-- * toys: a robot hit by Petrify (id RubberReality; or caught inside Page Tear) is drawn set in cracked stone (or as a
+--   burnt shadow) where it stands, its own model hidden (LocalTransparencyModifier, the renderer
 --   never touches it) and shown again when the toy wears off or pops. At most Config.Fx.reality.toys[preset] at once
 --   (Shared.RealityRules.keepToy): the rest stay robots on screen, still harmless. One Heartbeat loop for them all,
 --   only while a toy is live.
 -- * Flip Panel: a big comic panel's ink frame cut round the street at the aim flips over, and slams back at the end.
 -- * Glitch Slice's snap-back: a colour-shifted slab at every robot the second slice hits.
--- * What-If Double: a cardboard cut-out of the hero stands where it was placed for its time, then folds shut and
+-- * What-If Double: a dark copy of the hero stands where it was placed for its time, then falls flat and
 --   bursts with the server's blast.
 -- * Unreal Step: the hero's own body is a pencil sketch for the dash (sketchSelf).
 -- * Page Tear's redraw: every toy inside shatters into ink, and the caster gets a beat of hit-stop (CombatClient),
@@ -33,11 +33,10 @@ local RealityFx = {}
 local A = Config.Abilities
 local R = Config.Fx.reality
 local INK = Color3.fromRGB(22, 18, 26)
-local PAPER = Color3.fromRGB(252, 248, 236)
-local CARD = Color3.fromRGB(196, 150, 96)
-local DUCK = Color3.fromRGB(255, 215, 40)
-local BEAK = Color3.fromRGB(255, 130, 30)
-local CYAN = Color3.fromRGB(40, 220, 255)
+local PAPER = Color3.fromRGB(150, 144, 138)
+local CARD = Color3.fromRGB(92, 82, 74)
+local STONE = Color3.fromRGB(118, 114, 108)
+local CYAN = Color3.fromRGB(96, 160, 176)
 local UP = Vector3.new(0, 1, 0)
 
 local function kit(): any
@@ -89,45 +88,46 @@ local function hideModel(model: Model?, hidden: boolean)
 	end
 end
 
--- the toy's parts, each with its offset from the toy's foot: a duck (body, head, beak, tail) or a doodle (a paper
--- card standing up with a scribbled face)
+-- the husk's parts, each with its offset from its foot. "duck" (the name in Config and the saves' ability rows, kept):
+-- the robot set in stone, a cracked slate figure bent over with one arm up; "doodle": its ash shadow, a burnt black
+-- silhouette standing in the air (tone pass, nate 2026-12-24: were a squeaky rubber duck and a paper doodle)
 local function buildToy(K: any, look: string, color: Color3): { { any } }
 	local out = {}
 	if look == "doodle" then
 		local s = R.doodleSize
-		local card = printed(K, Vector3.new(s * 0.7, s, 0.12), CFrame.new(), PAPER)
-		outline(card)
-		table.insert(out, { card, CFrame.new(0, s / 2, 0) })
+		local body = printed(K, Vector3.new(s * 0.42, s * 0.62, 0.16), CFrame.new(), INK)
+		table.insert(out, { body, CFrame.new(0, s * 0.42, 0) })
 		table.insert(out, {
-			printed(K, Vector3.new(s * 0.5, 0.14, 0.14), CFrame.new(), color),
-			CFrame.new(0, s * 0.35, -0.1),
+			printed(K, Vector3.new(s * 0.24, s * 0.24, 0.16), CFrame.new(), INK, Enum.PartType.Ball),
+			CFrame.new(0, s * 0.86, 0),
 		})
 		table.insert(out, {
-			printed(K, Vector3.new(0.4, 0.4, 0.14), CFrame.new(), INK, Enum.PartType.Ball),
-			CFrame.new(-0.6, s * 0.7, -0.1),
+			printed(K, Vector3.new(s * 0.1, s * 0.5, 0.14), CFrame.new(), INK),
+			CFrame.new(s * 0.3, s * 0.5, 0) * CFrame.Angles(0, 0, 0.35),
 		})
-		table.insert(out, {
-			printed(K, Vector3.new(0.4, 0.4, 0.14), CFrame.new(), INK, Enum.PartType.Ball),
-			CFrame.new(0.6, s * 0.7, -0.1),
-		})
+		-- the edge still burning
+		local edge = K.part(Vector3.new(s * 0.44, 0.08, 0.2), CFrame.new(), color)
+		table.insert(out, { edge, CFrame.new(0, s * 0.12, 0) })
 		return out
 	end
 	local s = R.duckSize
-	local body = printed(K, Vector3.new(s, s * 0.75, s * 1.2), CFrame.new(), DUCK, Enum.PartType.Ball)
-	outline(body)
-	table.insert(out, { body, CFrame.new(0, s * 0.38, 0) })
-	table.insert(out, {
-		printed(K, Vector3.one * s * 0.6, CFrame.new(), DUCK, Enum.PartType.Ball),
-		CFrame.new(0, s * 0.95, -s * 0.35),
-	})
-	table.insert(out, {
-		printed(K, Vector3.new(s * 0.32, s * 0.12, s * 0.3), CFrame.new(), BEAK),
-		CFrame.new(0, s * 0.9, -s * 0.7),
-	})
-	table.insert(out, {
-		printed(K, Vector3.new(s * 0.3, s * 0.3, s * 0.12), CFrame.new(), INK, Enum.PartType.Ball),
-		CFrame.new(0, s * 1.05, -s * 0.62),
-	})
+	local function stone(size: Vector3, off: CFrame, shade: number)
+		local p = printed(K, size, CFrame.new(), STONE:Lerp(INK, shade))
+		p.Material = Enum.Material.Slate
+		table.insert(out, { p, off })
+	end
+	stone(
+		Vector3.new(s * 0.5, s * 0.42, s * 0.3),
+		CFrame.new(0, s * 0.82, 0) * CFrame.Angles(-0.25, 0, 0.06),
+		0
+	)
+	stone(Vector3.new(s * 0.27, s * 0.27, s * 0.27), CFrame.new(0.05, s * 1.16, -s * 0.1), 0.1)
+	stone(Vector3.new(s * 0.44, s * 0.62, s * 0.3), CFrame.new(0, s * 0.31, 0), 0.25)
+	stone(
+		Vector3.new(s * 0.15, s * 0.46, s * 0.17),
+		CFrame.new(s * 0.33, s * 1.02, -s * 0.1) * CFrame.Angles(-0.5, 0, 0.25),
+		0.15
+	)
 	return out
 end
 
@@ -146,20 +146,20 @@ local function dropToy(id: number, pop: boolean)
 		if p.Parent then
 			at = at or p.Position
 			if K and pop then
-				K.fade(p, 0.18, { Size = p.Size * 1.5 })
+				-- it breaks: each piece drops and rolls away
+				K.fade(p, 0.4, {
+					CFrame = p.CFrame
+						* CFrame.new((math.random() - 0.5) * 3, -2, (math.random() - 0.5) * 3)
+						* CFrame.Angles(math.random() * 2, 0, math.random() * 2),
+				})
 			else
 				p:Destroy()
 			end
 		end
 	end
 	if pop and at then
-		FxLib.emit(
-			if d.look == "doodle" then "paperbit" else "halftone",
-			if d.look == "doodle" then PAPER else DUCK,
-			at,
-			3,
-			UP
-		)
+		FxLib.emit("chip", if d.look == "doodle" then INK else STONE, at, 8, UP)
+		FxLib.emit("dust", STONE, at, 3, UP)
 	end
 end
 
@@ -175,9 +175,9 @@ local function step()
 			dropToy(id, false)
 			continue
 		end
-		-- the robot's root sits about 3 studs up: the toy stands on the street under it, wobbling
+		-- the robot's root sits about 3 studs up: the toy stands on the street under it, shivering a little
 		local foot = p - Vector3.new(0, 2.8, 0)
-		local wob = CFrame.new(foot) * CFrame.Angles(0, d.phase, math.sin(t + d.phase) * 0.18)
+		local wob = CFrame.new(foot) * CFrame.Angles(0, d.phase, math.sin(t * 4 + d.phase) * 0.015)
 		for _, m in d.parts do
 			local part = m[1] :: BasePart
 			if part.Parent then
@@ -232,7 +232,7 @@ local function panelFlip(K: any, at: Vector3, radius: number, color: Color3, acc
 			CFrame.new(g + (sd[2] :: Vector3) + Vector3.new(0, if back then radius * 0.8 else 0, 0)),
 			if i % 2 == 0 then INK else accent
 		)
-		TweenService:Create(p, TweenInfo.new(if back then 0.15 else 0.4, Enum.EasingStyle.Back), {
+		TweenService:Create(p, TweenInfo.new(if back then 0.15 else 0.4, Enum.EasingStyle.Quint), {
 			CFrame = CFrame.new(g + (sd[2] :: Vector3) + Vector3.new(0, lift, 0))
 				* CFrame.Angles(if back then 0 else math.pi, 0, 0),
 		}):Play()
@@ -245,7 +245,7 @@ local function panelFlip(K: any, at: Vector3, radius: number, color: Color3, acc
 	end
 end
 
--- What-If Double: a cardboard cut-out of the hero at `at` for `dur` s; folds shut and bursts at the end
+-- What-If Double: a dark flat copy of the hero at `at` for `dur` s; folds shut and bursts at the end
 local cutouts: { [string]: { BasePart } } = {}
 local function cutout(K: any, key: string, at: Vector3, dur: number, color: Color3, accent: Color3)
 	local g = K.groundBelow(at, 10)
@@ -275,7 +275,7 @@ local function cutout(K: any, key: string, at: Vector3, dur: number, color: Colo
 		-- it pops up off the street
 		local final = p.CFrame
 		p.CFrame = CFrame.new(g) * CFrame.Angles(math.rad(90), 0, 0)
-		TweenService:Create(p, TweenInfo.new(0.25, Enum.EasingStyle.Back), { CFrame = final }):Play()
+		TweenService:Create(p, TweenInfo.new(0.25, Enum.EasingStyle.Quint), { CFrame = final }):Play()
 	end
 	cutouts[key] = parts
 	task.delay(dur + 1, function()

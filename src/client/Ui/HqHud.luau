@@ -572,7 +572,7 @@ local function build()
 		Visible = false,
 	})
 	simBar.Parent = gui
-	simFill = Kit.frame({ Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(255, 120, 60) })
+	simFill = Kit.frame({ Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(200, 118, 81) })
 	simFill.Parent = simBar
 	simText = Kit.label({
 		Text = "",

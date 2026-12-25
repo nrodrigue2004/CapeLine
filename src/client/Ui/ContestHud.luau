@@ -80,7 +80,7 @@ local function beamTo(head: BasePart)
 	p.CanTouch = false
 	p.CastShadow = false
 	p.Material = Enum.Material.Neon
-	p.Color = Color3.fromRGB(255, 244, 210)
+	p.Color = Color3.fromRGB(226, 219, 199)
 	p.Transparency = A.SpotCone.alpha or 0.8
 	p.Size = Vector3.new(7, len, 7)
 	p.CFrame = CFrame.fromMatrix((can + feet) / 2, right, up) * MeshFix.turn("Stage")
@@ -156,7 +156,7 @@ local function spotlightOn(userId: number?)
 		l.Angle = 50
 		l.Range = 24
 		l.Brightness = 6
-		l.Color = Color3.fromRGB(255, 240, 200)
+		l.Color = Color3.fromRGB(225, 216, 191)
 		l.Parent = head
 		light = l
 		beamTo(head)
@@ -340,7 +340,7 @@ function ContestHud.init()
 		AnchorPoint = Vector2.new(0.5, 0),
 		Position = UDim2.new(0.5, 0, 0, 190), -- under the toasts (pt-ui: it sat on them)
 		Size = UDim2.new(0.9, 0, 0, 74),
-		BackgroundColor3 = Color3.fromRGB(80, 40, 120),
+		BackgroundColor3 = Color3.fromRGB(67, 42, 91),
 		BackgroundTransparency = 0.1,
 		Visible = false,
 	})

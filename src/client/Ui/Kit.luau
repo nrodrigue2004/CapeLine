@@ -24,7 +24,7 @@ Kit.color = {}
 for name, value in Config.Ui.colors do
 	Kit.color[name] = rgb(value)
 end
-Kit.font = Enum.Font.Bangers -- comic-book display face
+Kit.font = Enum.Font.Oswald -- (tone pass, nate 2026-12-24) condensed film-poster capitals; was the comic face Oswald
 Kit.bodyFont = Enum.Font.GothamBold
 Kit.textScale = 1 -- Settings: text size 100 to 160 percent (spec: Accessibility)
 -- Console (EL 890): a TV (GuiService:IsTenFootInterface()) reads from the couch: every kit text limit grows by
@@ -46,6 +46,12 @@ local function limitFor(parent: Instance, base: number)
 	limit.MaxTextSize = math.max(1, math.floor(base * textMult()))
 	limit.Parent = parent
 	limits[limit] = base
+end
+
+-- The display face is condensed and draws its capitals smaller in its line than the old comic face did, so its size
+-- limits stand a little higher (Config.Ui.displaySize); it is still narrower at that size, so nothing gets wider
+local function displaySize(t: TextLabel | TextButton, base: number): number
+	return if t.Font == Kit.font then math.floor(base * Config.Ui.displaySize + 0.5) else base
 end
 
 function Kit.setTextScale(scale: number)
@@ -1073,7 +1079,7 @@ function Kit.discInk(b: GuiObject, burst: boolean?)
 	corner.CornerRadius = UDim.new(0.5, 0)
 	corner.Parent = shadow
 	local rays: { Frame } = {}
-	if burst then
+	if burst and INK.burst then
 		for i = 0, 2 do
 			local r = disc("Burst" .. i, Kit.color.red)
 			r.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -1093,7 +1099,7 @@ function Kit.discInk(b: GuiObject, burst: boolean?)
 		shadow.AnchorPoint = a
 		shadow.Position = p + UDim2.fromOffset((2 * a.X - 1) * w * k + d, (2 * a.Y - 1) * w * k + d)
 		shadow.Size = UDim2.fromOffset((size + 2 * w) * k, (size + 2 * w) * k)
-		shadow.Visible = b.Visible and not burst -- the starburst stands in for Super's shadow
+		shadow.Visible = b.Visible and not (burst and INK.burst) -- the starburst stands in for Super's shadow
 		shadow.BackgroundTransparency = b.BackgroundTransparency
 		local side = math.floor(size * k * 0.93) -- the squares' crossings sit just inside the button's outline
 		for _, r in rays do
@@ -1451,7 +1457,7 @@ function Kit.label(props: { [string]: any }): TextLabel
 			(l :: any)[k] = v
 		end
 	end
-	limitFor(l, props.maxText or 32)
+	limitFor(l, displaySize(l, props.maxText or 32))
 	if props.ink ~= false and l.BackgroundTransparency < 0.99 then
 		Kit.ink(l)
 	end
@@ -1479,7 +1485,7 @@ function Kit.button(props: { [string]: any }, onClick: (() -> ())?): TextButton
 	pad.PaddingLeft = UDim.new(0, 8)
 	pad.PaddingRight = UDim.new(0, 8)
 	pad.Parent = b
-	limitFor(b, props.maxText or 28)
+	limitFor(b, displaySize(b, props.maxText or 28))
 	if props.ink ~= false then
 		inkWhenDrawn(b)
 	end
@@ -1744,7 +1750,7 @@ function Kit.stateNote(parent: Instance, kind: string, text: string, retry: (() 
 		Text = (if kind == "loading" then "⏳ " elseif kind == "error" then "⚠ " else "") .. text,
 		Size = UDim2.new(1, -16, 0, 48),
 		Position = UDim2.fromOffset(8, 4),
-		TextColor3 = if kind == "error" then Color3.fromRGB(255, 150, 120) else Kit.color.paper,
+		TextColor3 = if kind == "error" then Color3.fromRGB(207, 143, 125) else Kit.color.paper,
 		Font = Kit.bodyFont,
 		TextWrapped = true,
 		maxText = 16,
@@ -1766,7 +1772,7 @@ function Kit.stateNote(parent: Instance, kind: string, text: string, retry: (() 
 		task.delay(Config.Ui.answerWait, function()
 			if f.Parent and l.Parent then
 				l.Text = "⚠ " .. Config.Ui.noAnswer
-				l.TextColor3 = Color3.fromRGB(255, 150, 120)
+				l.TextColor3 = Color3.fromRGB(207, 143, 125)
 			end
 		end)
 	end
@@ -1784,15 +1790,19 @@ end
 
 function Kit.bounce(inst: GuiObject)
 	local scale, rest = restScale(inst)
-	scale.Scale = 0.9 * rest
+	scale.Scale = 0.95 * rest
 	TweenService
-		:Create(scale, TweenInfo.new(0.18, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = rest })
+		:Create(
+			scale,
+			TweenInfo.new(0.12, Enum.EasingStyle.Quint, Enum.EasingDirection.Out),
+			{ Scale = rest }
+		)
 		:Play()
 end
 
 function Kit.pulse(inst: GuiObject, amount: number?)
 	local scale, rest = restScale(inst)
-	scale.Scale = (1 + (amount or 0.12)) * rest
+	scale.Scale = (1 + (amount or 0.12) * 0.6) * rest
 	TweenService
 		:Create(scale, TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Scale = rest })
 		:Play()

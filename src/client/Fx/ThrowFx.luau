@@ -35,7 +35,7 @@ local DUST = Color3.fromRGB(196, 186, 170)
 local flights: { [number]: any } = {}
 local carrying: { [Player]: string? } = {}
 local W = T.wreck
-local SPARK = Color3.fromRGB(255, 226, 120)
+local SPARK = Color3.fromRGB(227, 207, 135)
 local METAL = Color3.fromRGB(90, 90, 100)
 local wrecks: { [Model]: { next: number, dim: boolean } } = {}
 
@@ -329,7 +329,7 @@ function ThrowFx.init()
 	Net.listen("ThrowBack", function(id: number)
 		local m = ThrowFx.model(id)
 		if m then
-			FxLib.throwMoment("back", m:GetPivot().Position, Color3.fromRGB(200, 240, 255))
+			FxLib.throwMoment("back", m:GetPivot().Position, Color3.fromRGB(191, 218, 229))
 		end
 	end)
 	Players.PlayerRemoving:Connect(function(p: Player)

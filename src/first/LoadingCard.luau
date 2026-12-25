@@ -1,24 +1,25 @@
 -- LoadingCard (ReplicatedFirst): the comic splash the loading screen shows (gap polish 2026-11-19; it was a title
 -- on a night gradient). The PURE COMIC UI look of Kit (Config.Ui.ink: 3 px ink outlines, hard 4 px ink drop
--- shadows, cream paper and navy panels, faint halftone dots, Bangers display text outlined in ink) drawn here
+-- shadows, cream paper and navy panels, faint halftone dots, Oswald display text outlined in ink) drawn here
 -- with plain instances, because ReplicatedFirst runs before ReplicatedStorage is there: no requires at all,
 -- the few colours and numbers copied from Config.Ui (keep them in step). Built by LoadingScreen; tests/uishot
 -- renders it ("loading" scene).
--- The card: a navy page with halftone dots and a gold sunburst, the CAPELINE logo (gold Bangers with a thick ink
+-- The card: a navy page with halftone dots and a gold sunburst, the CAPELINE logo (gold Oswald with a thick ink
 -- outline and an ink drop shadow, a little tilted), a red caption box, the spinning volt spark, the status line
 -- and a cream TIP panel whose tip changes every few seconds.
 
 local LoadingCard = {}
 
 -- copied from Config.Ui (colors, ink) so ReplicatedFirst needs nothing else
-local INK = Color3.fromRGB(17, 17, 17)
-local PAPER = Color3.fromRGB(255, 247, 224)
-local NIGHT = Color3.fromRGB(31, 42, 68)
-local GOLD = Color3.fromRGB(255, 210, 60)
-local RED = Color3.fromRGB(255, 77, 77)
-local VOLT = Color3.fromRGB(120, 210, 255)
-local STROKE = 3
-local SHADOW = 4
+-- (tone pass, nate 2026-12-24) the game's own darker palette (Config.Ui.colors): gunmetal, bone, brass and rust
+local INK = Color3.fromRGB(11, 12, 15)
+local PAPER = Color3.fromRGB(222, 217, 206)
+local NIGHT = Color3.fromRGB(18, 21, 27)
+local GOLD = Color3.fromRGB(219, 176, 88)
+local RED = Color3.fromRGB(150, 44, 38)
+local VOLT = Color3.fromRGB(134, 184, 210)
+local STROKE = 2
+local SHADOW = 3
 local HALFTONE = "rbxassetid://89303571654854"
 
 -- the music that starts the moment the card shows (list-combat 2026-11-20, nate: loading "that doesn't feel like
@@ -26,9 +27,9 @@ local HALFTONE = "rbxassetid://89303571654854"
 -- tests/intro_film_test keeps it in step), at the default music level (Config.Settings music 2 of 10) until the
 -- saved setting takes over; LoadingScreen fades it out as the game's own music starts
 -- the drawn CAPELINE logo (Everything Left 85; art/ui/logo.py, preview art/preview/logo.png, DRAFT until nate OKs
--- it): shown over the typed Bangers title once the image has loaded (the typed one stays if it never does).
+-- it): shown over the typed Oswald title once the image has loaded (the typed one stays if it never does).
 -- Config.Ui.logo holds the same id for the main menu.
-LoadingCard.LOGO = 138065040749947
+LoadingCard.LOGO = 0 -- (tone pass) the typed title; the drawn comic logo was 138065040749947
 
 LoadingCard.MUSIC = { atlas = 91586630557187, start = 0.05, length = 34.2857, volume = 0.35, group = 0.2 }
 
@@ -50,7 +51,7 @@ LoadingCard.TIPS = {
 	"Your gadget slot holds a Grappling Hook, Smoke Bomb, Shield Drone or Decoy.",
 	"Bank your Credits at a safehouse so they are safe from a PvP defeat.",
 	"Fill your Awakening meter in a fight, then let it loose.",
-	"A Downed friend can be revived. Get to them before they give up!",
+	"A Downed friend can be revived. Get to them before they give up.",
 	"Side quests start from the people with a gold marker over their heads.",
 }
 
@@ -180,14 +181,14 @@ function LoadingCard.build(parent: Instance): Card
 	root.BorderSizePixel = 0
 	root.Parent = parent
 
-	-- halftone dots over the whole page
+	-- a faint print grain over the whole page
 	local dots = Instance.new("ImageLabel")
 	dots.Name = "Halftone"
 	dots.BackgroundTransparency = 1
 	dots.Size = UDim2.fromScale(1, 1)
 	dots.Image = HALFTONE
 	dots.ImageColor3 = Color3.new(1, 1, 1)
-	dots.ImageTransparency = 0.9
+	dots.ImageTransparency = 0.97
 	dots.ScaleType = Enum.ScaleType.Tile
 	dots.TileSize = UDim2.fromOffset(14, 14)
 	dots.ZIndex = 1
@@ -214,7 +215,7 @@ function LoadingCard.build(parent: Instance): Card
 		ray.Rotation = i * 11.25
 		ray.BorderSizePixel = 0
 		ray.BackgroundColor3 = if i % 2 == 0 then GOLD else VOLT
-		ray.BackgroundTransparency = if i % 2 == 0 then 0.8 else 0.88
+		ray.BackgroundTransparency = if i % 2 == 0 then 0.93 else 0.95
 		ray.ZIndex = 2
 		-- each ray fades out toward its ends, so the burst glows behind the logo and melts into the page
 		local fadeOut = Instance.new("UIGradient")
@@ -230,8 +231,8 @@ function LoadingCard.build(parent: Instance): Card
 
 	-- the city along the foot (behind the TIP panel): a far layer in dusk blue, a near one in ink, and a hero's
 	-- gold streak across the sky (the cold open's first shot, in the comic's own style)
-	local far = skylineLayer(root, LoadingCard.SKYLINE.far, Color3.fromRGB(52, 68, 106), 3, 2)
-	local near = skylineLayer(root, LoadingCard.SKYLINE.near, Color3.fromRGB(20, 24, 38), 4, 2)
+	local far = skylineLayer(root, LoadingCard.SKYLINE.far, Color3.fromRGB(34, 40, 52), 3, 2)
+	local near = skylineLayer(root, LoadingCard.SKYLINE.near, Color3.fromRGB(12, 14, 19), 4, 2)
 	near.Size = UDim2.fromScale(2, 0.3)
 	local streak = Instance.new("Frame")
 	streak.Name = "Streak"
@@ -254,7 +255,7 @@ function LoadingCard.build(parent: Instance): Card
 	logoBox.AnchorPoint = Vector2.new(0.5, 0.5)
 	logoBox.Position = UDim2.fromScale(0.5, 0.29)
 	logoBox.Size = UDim2.fromScale(0.74, 0.2)
-	logoBox.Rotation = -4
+	logoBox.Rotation = 0
 	logoBox.ZIndex = 3
 	logoBox.Parent = root
 	local pop = Instance.new("UIScale")
@@ -264,7 +265,7 @@ function LoadingCard.build(parent: Instance): Card
 		Name = "LogoShadow",
 		Size = UDim2.fromScale(1, 1),
 		Position = UDim2.fromOffset(7, 7),
-		Font = Enum.Font.Bangers,
+		Font = Enum.Font.Oswald,
 		Text = "CAPELINE",
 		TextColor3 = INK,
 		ZIndex = 3,
@@ -273,7 +274,7 @@ function LoadingCard.build(parent: Instance): Card
 	local logo = text(logoBox, {
 		Name = "LogoText",
 		Size = UDim2.fromScale(1, 1),
-		Font = Enum.Font.Bangers,
+		Font = Enum.Font.Oswald,
 		Text = "CAPELINE",
 		TextColor3 = GOLD,
 		ZIndex = 4,
@@ -289,6 +290,7 @@ function LoadingCard.build(parent: Instance): Card
 		drawn.ScaleType = Enum.ScaleType.Fit
 		drawn.Image = "rbxassetid://" .. LoadingCard.LOGO
 		drawn.ImageTransparency = 1
+		drawn.ImageColor3 = Color3.fromRGB(214, 200, 178) -- (tone pass) the bright gold logo drawn as worn brass
 		drawn.ZIndex = 5
 		drawn.Parent = logoBox
 		task.spawn(function()
@@ -307,7 +309,7 @@ function LoadingCard.build(parent: Instance): Card
 	local cap, capShadow =
 		panel(root, RED, UDim2.fromScale(0.5, 0.45), UDim2.fromScale(0.5, 0.07), Vector2.new(0.5, 0.5), 5)
 	cap.Name = "Caption"
-	cap.Rotation = 2
+	cap.Rotation = 0
 	-- (Lane C mobile pass, 2026-11-26) 7% of a 302 px phone left the caption 8 px text: it keeps 30 px
 	for _, f in { cap, capShadow } do
 		local floor = Instance.new("UISizeConstraint")
@@ -318,13 +320,13 @@ function LoadingCard.build(parent: Instance): Card
 		Name = "CaptionText",
 		Size = UDim2.new(1, -40, 1, -10),
 		Position = UDim2.fromOffset(20, 5),
-		Font = Enum.Font.Bangers,
+		Font = Enum.Font.Oswald,
 		-- (gaps125, nate 2026-12-18: the store title "Capeline: Superhero City") the card reads the full name
 		Text = "SUPERHERO CITY",
 		TextColor3 = Color3.new(1, 1, 1),
 		ZIndex = 7,
 	})
-	capShadow.Rotation = 2
+	capShadow.Rotation = 0
 
 	-- the spinning volt spark and the status line
 	local spark = Instance.new("Frame")
@@ -343,7 +345,7 @@ function LoadingCard.build(parent: Instance): Card
 		AnchorPoint = Vector2.new(0.5, 0),
 		Position = UDim2.fromScale(0.5, 0.61),
 		Size = UDim2.fromScale(0.6, 0.045),
-		Font = Enum.Font.Bangers,
+		Font = Enum.Font.Oswald,
 		Text = "LOADING THE CITY",
 		TextColor3 = PAPER,
 		ZIndex = 6,
@@ -367,19 +369,19 @@ function LoadingCard.build(parent: Instance): Card
 	end
 	local tipDots = dots:Clone()
 	tipDots.ImageColor3 = INK
-	tipDots.ImageTransparency = 0.9
+	tipDots.ImageTransparency = 0.96
 	tipDots.ZIndex = 6
 	tipDots.Parent = tipBox
 	local tag, tagShadow =
 		panel(tipBox, RED, UDim2.fromOffset(12, -14), UDim2.fromOffset(58, 28), Vector2.zero, 7)
 	tag.Name = "TipTag"
-	tag.Rotation = -3
-	tagShadow.Rotation = -3
+	tag.Rotation = 0
+	tagShadow.Rotation = 0
 	text(tag, {
 		Name = "TipTagText",
 		Size = UDim2.fromScale(1, 1),
-		Font = Enum.Font.Bangers,
-		Text = "TIP!",
+		Font = Enum.Font.Oswald,
+		Text = "TIP",
 		TextColor3 = Color3.new(1, 1, 1),
 		ZIndex = 9,
 	})
