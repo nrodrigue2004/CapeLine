@@ -1,0 +1,145 @@
+# Capeline: full audit and overhaul (doc for Claude Duet)
+
+Written 2026-12-25 from nate's own messages in the Roblox Games project (22 to 25 Dec 2026), the project notes and this repo. It is self-contained: Duet cannot see that project, so everything nate asked for, approved or cut is here. Where something was only suggested to him and never approved, it is marked **PITCHED**, and it is not a decision.
+
+**Branch:** `claude/project-thread-sqowtx` in `nrodrigue2004/CapeLine`. It is the overhaul branch `claude/project-thread-v9rg83` (commit 75388aa3, from gaps156) plus this doc. Newest build nate has is **gaps155**. Next build number **gaps157**, next Studio check number **4451**.
+
+Read first: `CLAUDE.md`, `notes/Overhaul Plan.md` (12-24, older than the map, mobility, showdown and giant robot decisions below), `notes/Pre-release Audit.md`, `notes/Decisions.md`, `notes/Working Agreement.md`.
+
+**Order between the games:** nate wants one game at a time, Slowdraw first, then Capeline.
+
+---
+
+## 1. nate's rules for this work
+- **Main pillar:** get players and keep them. Near all ages, but **not kiddish**: a power fantasy where you really feel how much destruction your character causes. Fair, fluid and fun for everyone.
+- **"Especially the kiddish part of Capeline"** is the top priority.
+- **Audit every aspect:** gameplay, currency, combat, PvP, camera, bugs, online, quests, cutscenes, animations, UI, 3D models, particles, effects, sound, "literally everything". Improve, add or remove where it helps.
+- **Quality:** senior engineer and senior designer level thinking. nate wanted Opus 5.6 at high effort.
+- **ONE build at the end.** No partial builds. **Before and after pictures** along the way. **Don't break anything.**
+- **PC and mobile** fully work, UI uncluttered on both, edge cases on both, controller too. Touch controls for every move, QTE and menu.
+- **Extras he approved (12-23):** first 5 minutes, nearly empty and full servers (30 players), cheaters, saves, controller, drop-off tracking, **every purchase works correctly**.
+- **Check before building:** some approved ideas may already exist. Check the code first and improve what is there instead of building it twice.
+- **No holding content back for updates** (12-25: "I don't wanna hear no update bs"). The whole 3x map ships in one drop.
+- Standing rules (CLAUDE.md and project notes): faces, hair, facial hair and eyes come from the Roblox catalog; robots look humanoid, metal only shows when damaged; no blood ever (light bursts, sparks, metal); original characters and powers; nothing sold changes stats; downloads allowed with licences noted in `notes/Tools.md`; never spend money or publish without nate. Every new ask goes into `handoff/Everything Left.md` the same turn, in his words, with a status. Never edit nate's docs; spec changes go in `notes/Decisions.md`.
+
+## 2. Already done in code (not in any build, not seen in Studio)
+- **gaps156 WIP:** "ferocious" hit sound layers, and impact sounds when you hit walls, ground and street objects. nate (12-22): impact sounds on objects and buildings only; **misses should NOT make impact sounds**. Also: side quest incident steps start and mark their incident; this likely fixes the side quest a friend found broken (**Fan Mail**: the "stop the attack" step never started). Summit towers kitted.
+- **Overhaul (12-24):** 28 childish side quests benched in `Config.SideQuests.bench` (sheep show, puppet show, sweet shop...), by id, reversible. Givers don't stand, Rogues File drops their pages, AutoTest skips them. **NOT TESTED.** nate was told on 12-24 and didn't object; new side quests are meant to replace them (section 3F).
+- **Test baseline at gaps156** stopped at 9 of 24 shards: 1, 3, 4, 6, 8 pass; 2 and 7 never finished (Lune froze); 5 has 11 failures in "H8: weekly episodes" (probably stale since Hero Pass season 1 moved to 2026-12-21; not checked); 9-24 not run.
+- Earlier (gaps155, in nate's build): the Ceremony choice plays out on screen for both sides, clean chase hops, textured prologue debris. The prologue is now being rebuilt anyway (3C).
+
+## 3. What's left: everything nate approved
+
+### A. First: make the suite green with the bench
+Update tests that count chains and pages (tests/rogues_test.luau, first30_test, side_content_test, park_sites_test, gaps122_test, polish_b_test, mission_qa_test, audit.luau, run.luau: search "chains"); check villain portraits still match their pages; lint, callcheck, place build. Look into shard 5 and run the rest. Use `tests/run.sh` (one Lune run at a time).
+
+### B. Not kiddish (top priority)
+nate (12-24): it feels kiddish because of **the cutscenes, the sound effects, the visual effects, the NPCs, maybe the city look**.
+- From `notes/Overhaul Plan.md` (part of the approved audit): JuiceFx confetti, coin bursts, dazed stars, medal stamps and word pops become embers, dust and sparks; heavier sounds; shorter, darker cutscenes; adult voices; robot uniforms, trees and city palette muted; darken the lines of kept chains that read young (Wind-Up Lane, Fan Mail, Perfect Street); Rustjaw Prime and the other bosses' looks darkened.
+- PITCHED tone (12-24, nate didn't confirm or reject): "a serious superhero movie that still has some fun in it", blood-free. Cutscenes shorter, darker, lower camera, fewer lines, cut to gameplay mid-punch; heavy low hits with metal and concrete, a split second of quiet before the biggest; less glow, more dust, sparks, debris, smoke, cracks that stay; NPCs in normal clothes who talk like adults, dry jokes; muted grimy city, wet streets, stronger shadows, damage that sticks around.
+
+### C. Prologue rebuild (approved 12-24 on a voice call: "Yeah, I'm fine with that change")
+nate: "Entire prologue scene needs a lot of work." Rebuild, don't patch:
+- The ceremony is already being torn apart in the first 5 seconds.
+- You smash something big within about 20 seconds, with full powers for a moment.
+- About 2 minutes total (was about 4).
+- Real gameplay instead of a cutscene with taps (this replaces his November "cutscene with quick taps until the subway" ask).
+- You rip Skylance's face open and there is metal underneath (first dismemberment moment).
+- Ends with Crane blaming you on every screen in the city, then the title.
+
+### D. Combat and interactive ideas
+nate (12-24): "there should be more fun/interactive stuff", robot dismemberment "since they're robots", throwing your weapon. Approved: "These are all great ideas", then "Mostly good ideas... I think we already have some" (check the code first).
+- Robot dismemberment.
+- Rip and use: tear off a robot's arm and beat the next one with it, or fire its arm cannon.
+- Damaged robots keep coming: no legs means it crawls at you, no head means it swings blind.
+- Grab anyone: throw them through a window, slam them into a car, drag them along a wall while flying.
+- City as a weapon: swing lampposts, throw cars, drop a billboard on a crowd.
+- Finishers that use what's nearby (a wall, a car, a ledge each gives a different one).
+- Weapon throw.
+- Power clash: two big attacks meet, both mash, loser goes through a building.
+- Air juggling: launch someone, fly up after them, spike them into the street.
+- Team-up moves: a friend throws you at a boss like a missile.
+- Climb the giants and rip pieces off while they try to shake you.
+- Skin tears off: robots look human until the fight peels them down to metal, more with every hit.
+- People react: crowds film, cheer or run depending on what you've done.
+- Already in the game per the 12-24 read (improve only): throwing cars, props and wrecks; grabbing and slamming robots; takedowns; robot shells breaking to metal; team combos; fleeing citizens.
+
+Also approved 12-23 ("i like all the ideas"):
+- **60 s rampage timer:** wreck as much as possible, damage total in dollars, leaderboard. Also the store hook (12-24): lead with "wreck the city for cash", better with friends.
+- **Escalating response:** the more you destroy, the bigger what they send after you, up to a boss.
+- **Bigger scale moments:** throw a bus, punch someone through three buildings, level a skyscraper (check which work, make them hit harder).
+- **Private servers** (nothing set up yet).
+
+### E. Ragdoll (nate 12-24)
+- **Players ragdoll ONLY when defeated**, never from hits mid-fight. The final hit decides how they fly.
+- **Enemies and NPCs** knocked into a ragdoll **must get back up properly** and keep fighting unless defeated. Test they never stay stuck on the ground, in walls or on ledges.
+- PITCHED: limit the ragdoll count on phones.
+
+### F. Map: 3x bigger, whole map overhaul (nate 12-25)
+nate: "way too small and kinda copy and paste. The large set piece areas just don't look great... map needs to be way bigger... with more variety." "All the set pieces are bad." "I want all the districts." "Map needs to be huge." "We'd probably have to add new side quests and maybe adjust some main quests." **"Let's do 3x our map."** He is scared it breaks main quests, side quests or anything else, so it must not.
+- **Size: 3x the current map** (not 4x). Measure today's playable area first and record the target in Decisions.md.
+- **All the districts:** downtown glass towers (for flying), cramped old town (rooftop chases), harbor with cranes and ships to wreck, factory zone, rich hillside, beach with a pier. Docks, Old Town and Coast already exist by name: rebuild them, don't duplicate. Factory zone and rich hillside are new.
+- **Redo every set piece.** One big breakable landmark per district, good enough for a thumbnail.
+- **Whole map in ONE drop.** No districts held back.
+- **Not breaking quests (approved approach):** quests find places by name, not fixed positions; build one district at a time internally; after each district, an automated check that every main and side quest spot is reachable, spawns and can finish; main missions get full Studio playthroughs (on nate's Studio test list).
+- **New side quests** in the districts, replacing the 28 benched ones (e.g. a smuggling ship at the harbor, a hillside mansion break-in: PITCHED examples). Adjust main quests to fit. PITCHED: the story moves through the districts one by one, big moments on the new set pieces.
+- Bigger but not empty: crimes, fights and secrets in every district (PITCHED). Phones only load what's near (PITCHED, needed for speed). Faster travel between visited districts (PITCHED).
+- **Start with a plain grey version of the 3x map plus the new swinging** so nate can check the size before detail goes in (agreed order, 12-25). Show it with pictures or a fly-through; ask nate whether he wants a test place for it, since his rule is one build at the end.
+
+### G. Mobility rework (nate 12-25)
+"The mobility might need a rework too with this change." Swinging feels worst: do it first. "I think they could all be polished."
+- **Swinging (approved 12-25, "Love it"):** the line uses a building when one is close and **grabs the air when there isn't** (never drop out over a park, water or a wide street); each swing builds on the last, up to about flying speed; a timed release launches you well above the rooftops (a bad one still gives some height); a few good swings take you from the street to a skyscraper top; a mid-swing line yank for a boost. **Test: a swinger can race a flyer across the city and have a real shot at winning.** nate's diagnosis: swinging doesn't get you high enough or fast enough.
+- **All other types polished.** PITCHED details (direction agreed, specifics not approved): speed builds the longer you move (wind, sonic boom, windows shake) and drops in fights; each type has its own long-distance trick (flyers dive, swingers slingshot, runners run up walls and across water); momentum kept through landing, jumping, turning; hard landings crack the street and knock robots over; all cross the city in about the same time; one button to go fast on phones.
+
+### H. Cinematic and power fantasy (nate 12-25: "Whole game could be a bit more cinematic and like power fantasy type shit")
+PITCHED details (nate raised no objection): weak robots break in one or two hits in crowds, elites and bosses stay hard; camera shakes, punches in and follows someone you sent through a building; slow-mo only for finishers and huge moments; hero entrances (drop in, ground cracks, cars bounce); windows rattle and car alarms go off as you pass; visible power growth (dent a car at level 1, throw it through a building at max).
+
+### I. Bosses and difficulty (nate 12-23)
+"Not a fan of a lot of the boss fights or the really big boss fight like the robot. The design and attacks are poop and it's super easy. Game is slightly too easy."
+- **Overhaul the boss fights**, and make **the whole game slightly harder**; first minutes stay welcoming. Existing balance tests pin solo 90-150 s and crowd 60-120 s fights.
+- **Giant robot redesign (approved 12-25: "Good ideas"):** it marches through the city stepping on cars and smashing buildings, and you must stop it before downtown; climb it and rip off the arm cannon, the shoulder launchers, then the chest plate, each removing one of its attacks; pick up the torn-off cannon and fire it back; 3 phases (march and stomp; damaged, faster, angry; crawling on one arm with the core exposed); readable big attacks (stomp shockwave you jump, beam that cuts through buildings, a grab that throws you across the city); finish by flying into its chest and blowing it up from inside; harder by dodging and picking the right part, not a health sponge; more players make it tougher. Overhaul Plan C: redesign Rustjaw Prime in `art/blender/bosses.py` (dark, rusted, hunched junk titan, molten core; keep rig segments, pivots and target spheres; at most 16,000 triangles).
+
+### J. City showdowns and events (nate 12-25)
+- **City showdowns approved:** heroes and villains fight over something big (a runaway train, a bank vault), giving the server a reason to meet up.
+- nate: "this is a lot of live events for players so balance that." Told him: one big event at a time server-wide on a shared schedule; a showdown takes an existing event's slot; list every current event and cut or merge the weak ones; easy to skip, one small notice, never interrupts a mission or side quest.
+
+### K. Audits still to do (all approved)
+Every side quest and mission start to finish, cutscenes, animations, 3D models, particles, effects, sound, UI, PvP, camera, currency, purchases (all products), saves, cheating, empty and full servers, controller, phone speed, funnel and drop-off tracking, thumbnails and icon reworked to pop and look higher quality.
+
+## 4. Cut by nate (do not build)
+- Boss signature tricks for every other boss, and boss drops/trophy parts (cut 12-25). The general boss overhaul and the giant robot stay.
+- Flop button and best dive replay (Slowdraw ideas, cut 12-24).
+- Releasing districts as updates; 4x map size (he chose 3x).
+- Players ragdolling from hits mid-fight (only when defeated).
+- Swing lines that only grab buildings (air grabs required).
+
+## 5. PITCHED, never approved (ask before building)
+- The tone line in 3B, the cinematic list in 3H, the mobility details in 3G, the example side quests and story route in 3F.
+- Phone ragdoll limit; real playtests with 5-10 friends and target numbers before ads.
+- Hero vs villain events "every ~10 minutes" (nate approved showdowns but asked to balance; follow 3J, not a fixed 10 minutes).
+
+## 6. Build order
+1. Section 3A: suite green with the bench.
+2. Grey-box 3x map + new swinging; show nate (pictures or fly-through); adjust size.
+3. Mobility polish for all types against the new street widths and gaps.
+4. Districts one at a time, each with the quest location check; set pieces and landmarks; new side quests; main quest adjustments.
+5. Not-kiddish pass (cutscenes, sound, effects, NPCs, city look, kept chains' lines).
+6. Prologue rebuild.
+7. Ragdoll, dismemberment and the combat ideas in 3D, cinematic pass.
+8. Bosses: giant robot redesign, the rest overhauled, difficulty pass.
+9. Rampage timer, escalating response, city showdowns + event balance, private servers.
+10. PvP, camera, currency, purchases, saves, cheating, server sizes, controller, funnel, phone speed.
+11. UI on phone and PC, thumbnails and icon.
+12. Notes (Decisions.md, Tasks.md Studio list, Everything Left), lint, full suite, ONE build (gaps157 or next) with before and after pictures.
+
+## 7. How to tell each part is done
+- **Every part:** `tests/run.sh build/Capeline.rbxl` passes (one run at a time; `ONLY=` for targeted runs), `selene src tests` clean, `stylua src tests` (twice), `python3 tests/callcheck.py .`, luau-lsp type check on changed files, `rojo build default.project.json -o build/Capeline.rbxl` works. Studio-only proof goes on the Studio list in `notes/Tasks.md` from number 4451.
+- **Map:** measured area is about 3x today's; the quest location check passes for every main and side quest after each district; main missions play through in Studio; a phone keeps its frame-rate target while crossing the city.
+- **Swinging:** a test or recorded run shows street to skyscraper top in a few swings, air grabs over open ground, and a swinger finishing a cross-city race close to a flyer.
+- **Prologue:** about 2 minutes; first big smash under ~20 s; no tap-only cutscene sections; Skylance face reveal and the Crane broadcast play; works on touch.
+- **Ragdoll:** players never ragdoll before defeat; an automated test knocks robots into ground, walls and ledges and they always get up.
+- **Giant robot:** each part ripped off removes its attack; 3 phases trigger; solo and crowd fights land in the pinned time windows; it isn't won by standing still.
+- **Not kiddish:** before/after pictures of effects, UI stamps, NPCs, city and bosses; no confetti, stars or cartoon pops left; benched chains stay benched.
+- **Events:** never more than one big event at a time; none interrupts a mission.
+- **Purchases:** every product grants once and survives a rejoin.
+- **Final:** one build file, nate plays it.
