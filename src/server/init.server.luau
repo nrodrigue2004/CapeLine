@@ -114,6 +114,7 @@ local AnalyticsHooks = require(Services.AnalyticsHooks)
 local FavoriteService = require(Services.FavoriteService) -- WP4: the favorite prompt, once per account
 local BoardService = require(Services.BoardService) -- WP2: the weekly boards
 local RideService = require(Services.RideService) -- EL 879: car and tram surfing, the hero carry
+local TitanService = require(Services.TitanService) -- 2026-12-25: climbing the giants, tearing parts off, the finish
 local TrialService = require(Services.TrialService) -- EL 879: the mobility time trials
 local LoadBots = require(Services.LoadBots)
 local DevService = require(Services.DevService)
@@ -264,6 +265,7 @@ boot("BalanceService", BalanceService.init) -- WP8: balance_live once per sessio
 boot("FavoriteService", FavoriteService.init)
 boot("BoardService", BoardService.init) -- WP2: the weekly boards (before DataService: the claim on join)
 boot("RideService", RideService.init) -- EL 879: after SquadService and FlagService (the carry's rules)
+boot("TitanService", TitanService.init) -- after BossService (its hooks and events) and DeathService
 boot("TrialService", TrialService.init) -- EL 879: after RideService (it chains MoveGuard.onReset) and BoardService
 boot("DataService", DataService.init) -- last of the game services: profile loads fire into the handlers above
 boot("LoadBots", LoadBots.init)

@@ -2238,6 +2238,28 @@ BossPose.SETS.RustjawPrime.clips.crawl = {
 		}),
 	},
 }
+-- how it stands: bent under the boiler on its back, the head thrust out, the arms hanging wide and low
+BossPose.SETS.RustjawPrime.clips.hunch = {
+	dur = 1,
+	hold = true,
+	keys = {
+		K(0, BossPose.NONE),
+		K(1, {
+			Root = V(0, 0, 0, 0, -2.4),
+			Body = V(-15),
+			Head = V(4),
+			Jaw = V(5),
+			ArmL = V(16, 0, -9),
+			ForeL = V(8),
+			ArmR = V(14, 0, 8),
+			ForeR = V(6),
+			ThighL = V(12),
+			ShinL = V(-20),
+			ThighR = V(9),
+			ShinR = V(-17),
+		}),
+	},
+}
 -- the drag: the good arm reaches out, digs in and pulls the whole wreck after it
 BossPose.SETS.RustjawPrime.clips.crawlWalk = clip(2.6, {
 	K(0, { ArmL = V(24, 0, -4), ForeL = V(-4), Body = V(-3, 4), Root = V(0, 0, 0, 0, -2) }),

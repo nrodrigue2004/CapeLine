@@ -59,6 +59,7 @@ local NAMES = {
 	"Heroic",
 	"Boss",
 	"Titan", -- climbing the giants, tearing their parts off, the torn cannon, the core (2026-12-25; Shared.TitanParts)
+	"TitanLook", -- the giant robot's dark look over its meshes, as parts (2026-12-25; Fx.TitanFx)
 	"Difficulty", -- the whole game's difficulty curve in one place (2026-12-25; Shared.DifficultyRules)
 	"Story",
 	"Pvp",
