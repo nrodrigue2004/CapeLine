@@ -1381,6 +1381,7 @@ local function endLaunch(sim: Sim, e: Enemy, landed: boolean?)
 			end
 			if go then
 				local N = e.launch :: Launch
+				N.through, N.maxThrough = L.through, L.maxThrough -- (the bounce is the same throw: no fresh walls)
 				N.stage = if what == "bounce" then 1 else 2
 				N.pops = L.pops
 			elseif what == "down" or (what ~= nil) then
