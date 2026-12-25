@@ -315,7 +315,15 @@ return function(T: any)
 			check(Config.NpcLooks.people[id] ~= nil, id .. " is a real person")
 			check(math.max(c[1], c[2], c[3]) < W.people[1], id .. " is darker than the rest")
 		end
-		check(PeopleLooks.dye(Config, "Scoops") == W.person.Scoops, "their own")
+		check(PeopleLooks.dye(Config, "Superfan") == W.person.Superfan, "their own")
+		for id, w in W.plain do
+			check(W.person[id] == nil, id .. " is dyed in one place")
+			local plain = PeopleLooks.outfit(Config, id) :: any
+			check(
+				plain and plain.shirt and plain.pants and plain.dye == w[3] and plain.dyePants == w[4],
+				id .. " wears normal clothes off the heroes' rail"
+			)
+		end
 		check(PeopleLooks.dye(Config, "Gus") == W.people, "or everybody's")
 		local fit = PeopleLooks.outfit(Config, "Gus")
 		check(fit ~= nil and (fit :: any).dye == W.people, "the outfit carries it")

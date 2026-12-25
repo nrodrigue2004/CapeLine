@@ -223,7 +223,7 @@ local FRAMED_FAKE = {
 local FRAMED_PROOF = {
 	kind = "scene",
 	cast = "Radiant", -- EL 898: who stands at the focus while it plays (StoryFx; the real one replaces it)
-	seconds = 4.8,
+	seconds = 5,
 	focus = "fake",
 	lines = {
 		{
@@ -491,7 +491,7 @@ local LIVE_FAKE = {
 local LIVE_UNMASKED = {
 	kind = "scene",
 	cast = "Bulwark", -- EL 898: who stands at the focus while it plays (StoryFx; the real one replaces it)
-	seconds = 4.8,
+	seconds = 5,
 	focus = "fake",
 	lines = {
 		{ at = 0.3, who = "patch", text = "Every screen in the city just saw that. Bulwark is a robot." },

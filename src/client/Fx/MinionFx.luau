@@ -301,7 +301,7 @@ local function burstUp(at: Vector3, scale: number, color: Color3, set: string?)
 	FxLib.dust(at, 2 * scale, DIRT)
 	FxLib.emit("leaf", LEAF_LIGHT, at + Vector3.new(0, 1, 0), math.ceil(3 * scale), Vector3.new(0, 1, 0))
 	FxLib.emit("rock", DIRT, at, math.ceil(2 * scale), Vector3.new(0, 1, 0))
-	FxLib.emit("star", color, at + Vector3.new(0, 1.5 * scale, 0), 1)
+	FxLib.emit("spark", color, at + Vector3.new(0, 1.5 * scale, 0), 1)
 end
 
 local function make(id: number, row: { number }): Drawn?

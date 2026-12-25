@@ -177,13 +177,13 @@ function MoveActClient.draw(id: string, at: Vector3, dir: Vector3, extra: any, o
 		end
 	elseif id == "moonJump" then
 		FxLib.shock(at - Vector3.new(0, 2.5, 0), 6, c)
-		FxLib.emit("star", c, at, 6)
+		FxLib.emit("spark", c, at, 6)
 		Juice.fire("leap", at, { mine = mine })
 	elseif id == "kickChain" then
 		local n = if type(extra) == "number" then extra else 1
 		FxLib.emit("spark", c, at, 3 + n * 3, dir)
 		if n >= MOVES.kickChain.most then
-			FxLib.emit("star", c, at, 4)
+			FxLib.emit("spark", c, at, 4)
 		end
 	elseif id == "ceilingDrop" then
 		FxLib.trail(at, at + dir, set, c)

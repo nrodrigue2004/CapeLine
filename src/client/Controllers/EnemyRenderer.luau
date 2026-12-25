@@ -138,7 +138,8 @@ type Body = {
 	typeId: number,
 	cfg: any,
 	wear: number, -- how worn its uniform is, 0 to 1 by its id (wornTint)
-	dye: { number }?, -- a villain's own cloth dye (Config.NpcLooks.worn.person)
+	dye: { number }?, -- a villain's own cloth dye (Config.NpcLooks.worn: person, plain)
+	dyePants: { number }?, -- its trousers' own (plain)
 	metal: Color3,
 	shell: { RobotDamage.Piece },
 	sparks: ParticleEmitter,
@@ -1522,7 +1523,8 @@ local function makeRobot(typeId: number, ident: { [string]: any }?): Body
 		fill = fill,
 		typeId = typeId,
 		wear = 0,
-		dye = who and WORN.person[who],
+		dye = if fit and fit.shirt then fit.dye else who and WORN.person[who],
+		dyePants = if fit then fit.dyePants else nil,
 		cfg = cfg,
 		metal = metal,
 		shell = shell,
@@ -1964,7 +1966,12 @@ local function applyFlags(body: Body)
 		if wear == "street" then
 			NpcRig.tintClothes(body.rig, body.streetTint[1], body.streetTint[2])
 		else
-			NpcRig.tintClothes(body.rig, if cold then ICE else wornTint(body))
+			local p = body.dyePants
+			NpcRig.tintClothes(
+				body.rig,
+				if cold then ICE else wornTint(body),
+				if p and not cold then Color3.fromRGB(p[1], p[2], p[3]) else nil
+			)
 		end
 	end
 	if body.light then

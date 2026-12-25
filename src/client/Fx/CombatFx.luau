@@ -2906,7 +2906,7 @@ MARK.kiring = function(pos, _style, color, accent, s) -- Martial: a ki ring burs
 	local n = if cam then cam.CFrame.Position - pos else UP
 	disc(pos, n, 4 * s, accent, 0.22, 0.2)
 	disc(pos, n, 2.6 * s, color, 0.3, 0.4)
-	FxLib.emit("star", accent, pos, 2)
+	FxLib.emit("spark", accent, pos, 2)
 end
 MARK.clang = function(pos, style, color, accent, s) -- Juggernaut: a white clang flash and hot metal bits
 	local flash = PIECE.ball(1.6 * s, WHITE)
@@ -3468,7 +3468,7 @@ CAST.shrink = function(o, feet, _d, style, color, accent) -- Size Shrink: rings 
 		local pop = PIECE.glow(0.6, accent)
 		pop.CFrame = CFrame.new(feet + Vector3.new(0, 0.4, 0))
 		fade(pop, 0.2, { Size = Vector3.one * 2.4 })
-		FxLib.emit("star", accent, feet + Vector3.new(0, 0.4, 0), 3)
+		FxLib.emit("spark", accent, feet + Vector3.new(0, 0.4, 0), 3)
 	end)
 	FxLib.emit("implode", color, o, 1)
 end
@@ -3851,7 +3851,7 @@ CAST.halo = function(o, _feet, _d, _style, color, accent) -- Light: a halo shine
 	)
 	h.Transparency = 0.1
 	fade(h, 0.5, { Size = Vector3.new(0.05, 3.4, 3.4) })
-	FxLib.emit("star", color, top, 1)
+	FxLib.emit("spark", color, top, 1)
 end
 
 ---------------------------------------------------------------------------
@@ -5273,7 +5273,7 @@ SUPER.bassquake = function(x) -- Sound Bassquake: a speaker stack slams down, th
 					0.02 * i
 				)
 			end
-			bits(floor + Vector3.new(0, 4, 0), "note", 4, 2.4, 22, x.accent, x.style, 0.8, nil, 0.7)
+			bits(floor + Vector3.new(0, 4, 0), "rock", 4, 2.4, 22, x.accent, x.style, 0.8, nil, 0.7)
 			FxLib.emit("ripple", x.accent, floor + Vector3.new(0, 2, 0), 3)
 		end)
 	end
@@ -7001,10 +7001,10 @@ SUPER.blackrift = function(x) -- Space Black Rift: a jagged tear in space over t
 	-- spins in the middle of it, so the Gravity art lives on inside the rift
 	local heart = (SUPER :: any).singularity
 	heart(x)
-	-- it collapses: a white flash ring, the burst across the block, stars thrown out
+	-- it collapses: a white flash ring, the burst across the block, rubble thrown out
 	task.delay(dur, function()
 		disc(floor + Vector3.new(0, 0.4, 0), UP, x.r * 1.25, WHITE, 0.5, 0.5)
-		bits(base.Position, "star", 10, 2.4, 40, x.accent, x.style, 0.2, nil, 0.8)
+		bits(base.Position, "rock", 10, 2.4, 40, x.accent, x.style, 0.2, nil, 0.8)
 		FxLib.burst(x.c, x.r, "Pulse", x.color, true)
 		FxLib.dust(floor, x.r * 0.7, Color3.fromRGB(150, 140, 125))
 	end)

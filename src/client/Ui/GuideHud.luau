@@ -246,6 +246,7 @@ local function buildPortrait(who: string, sp: any): Frame
 		img.Size = UDim2.fromScale(1, 1)
 		img.BackgroundTransparency = 1
 		img.Image = art.image
+		img.ImageColor3 = Color3.fromRGB(table.unpack(Config.Cinema.comic.wash)) -- (tone pass) the pages' dusty wash
 		img.ImageRectOffset = Vector2.new(art.offset[1], art.offset[2])
 		img.ImageRectSize = Vector2.new(art.size[1], art.size[2])
 		img.Parent = frame

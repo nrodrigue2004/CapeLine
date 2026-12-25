@@ -66,6 +66,19 @@ def lerp(a, b, t):
     return tuple(int(a[i] + (b[i] - a[i]) * t) for i in range(3))
 
 
+def graded(tone, kind, color):
+    """the film grade the game puts a colour through (Shared.FxTone): soot for smoke and rubble, else duller"""
+    if not tone:
+        return color
+    soot = tone["soot"].get(kind)
+    if soot:
+        return lerp(soot, color, tone["keep"])
+    if max(color) - min(color) < tone["greyBelow"] * 255:
+        return color
+    l = 0.299 * color[0] + 0.587 * color[1] + 0.114 * color[2]
+    return tuple(max(0, min(255, int((l + (v - l) * tone["sat"]) * tone["value"]))) for v in color)
+
+
 def scatter(canvas, data, sheets, counts, color, accent, style, rng, spread):
     """draw a moment's particles around the tile centre, like FxLib.emit would"""
     cx = cy = TILE / 2
@@ -85,11 +98,11 @@ def scatter(canvas, data, sheets, counts, color, accent, style, rng, spread):
             size = (k["size"][0] + k["size"][1]) / 2 * 9 * (1.25 if comic else 0.85) * rng.uniform(0.7, 1.2)
             size = min(size, TILE * 0.9)
             light = k["light"] > 0
-            c = color
+            c = graded(data.get("tone"), kind, color)
             if light and not comic:
-                c = lerp(color, (255, 255, 255), 0.45 if i % 2 == 0 else 0.15)
+                c = lerp(c, (255, 255, 255), 0.45 if i % 2 == 0 else 0.15)
             elif light:
-                c = lerp(color, (255, 255, 255), 0.2)
+                c = lerp(c, (255, 255, 255), 0.2)
             rot = math.degrees(a) if k.get("face") == "streak" else rng.uniform(0, 360)
             streak = k.get("face") == "streak"
             if streak:

@@ -15205,7 +15205,7 @@ do
 				seenBits[s.bit] = true
 			end
 			local page = Config.Cinema.comic.pages.tobyStory
-			check(page ~= nil and #page.panels == 4, "Toby's story is a comic page")
+			check(page ~= nil and #page.panels == 3, "Toby's story is a comic page") -- (tone pass 2026-12-25: 4 -> 3)
 			local hud = fs.readFile("src/client/Ui/CinemaHud.luau")
 			for _, p in page.panels do
 				check(

@@ -389,7 +389,7 @@ local function blackoutStep(ev: { [string]: any }?, now: number)
 		local e = eyes[math.random(1, #eyes)]
 		local from = hero + Vector3.new(math.random(-8, 8), math.random(1, 6), math.random(-8, 8))
 		FxLib.emit("wisp", EYE, from, 1, (e.at - from).Unit)
-		FxLib.emit("star", EYE, from, 1, (e.at - from).Unit)
+		FxLib.emit("spark", EYE, from, 1, (e.at - from).Unit)
 	end
 end
 

@@ -369,8 +369,8 @@ return function(T: any)
 		check(has(hs, "evade = 8192") and has(hs, "regen = 16384"), "others see the tiny and healing buffs")
 		-- phones: the tiny form's look and the healing glow go through the effects library's budget
 		check(
-			has("src/client/Fx/FormFx.luau", 'FxLib.emit("star", color, root.Position, G.tiny.count)'),
-			"twinkles"
+			has("src/client/Fx/FormFx.luau", 'FxLib.emit("spark", color, root.Position, G.tiny.count)'),
+			"sparks (tone pass, 2026-12-25: were twinkles)"
 		)
 		check(has("src/client/Fx/AuraFx.luau", 'FxLib.emit("wisp", MEND'), "Wild Mend's glow")
 		check(Config.Fx.giant.tiny.count <= 3 and Config.Fx.giant.tiny.every >= 0.15, "light on phones")

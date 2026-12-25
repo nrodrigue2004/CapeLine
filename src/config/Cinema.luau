@@ -305,7 +305,7 @@ return {
 				},
 			},
 		},
-		tobyStory = { bit = 14, client = true, seconds = 14, comic = "tobyStory" },
+		tobyStory = { bit = 14, client = true, seconds = 11, comic = "tobyStory" },
 		windupGiant = {
 			bit = 15,
 			client = true,
@@ -1659,6 +1659,8 @@ return {
 	},
 
 	comic = {
+		-- (tone pass) a dusty wash over every rendered panel: the uploads are brighter than the film around them
+		wash = { 184, 176, 166 },
 		pages = {
 			-- The exposition a brand-new hero sees before the creator (fix-flow, 2026-11-19; Config.Story.opening.intro):
 			-- who you are, Brightharbor, the Spark, the hunt and Crane's machines, in the lore's own facts (Crane's
@@ -1781,7 +1783,7 @@ return {
 						sky = { 166, 161, 146 },
 						ground = { 131, 123, 111 },
 						scene = "letters",
-						caption = "Letters home, full of doodles: \"Star says I'm the strongest he's ever trained.\"",
+						caption = "Letters home, full of doodles: \"Star says I'm the strongest he's ever trained!\"",
 						at = 0,
 					},
 					{
@@ -1996,7 +1998,8 @@ return {
 					},
 				},
 			},
-			-- Toby's story (Wind-Up Lane, step 5): how the Toymaker uses him
+			-- Toby's story (Wind-Up Lane, step 5): how the Toymaker uses him. (tone pass, 2026-12-25) three panels,
+			-- not four: the bright toy blocks on the lawn are gone
 			tobyStory = {
 				title = "TOBY",
 				panels = {
@@ -2010,27 +2013,19 @@ return {
 					},
 					{
 						rect = { 0.52, 0.12, 0.45, 0.4 },
-						sky = { 165, 151, 130 },
-						ground = { 84, 108, 76 },
-						scene = "gnome",
-						caption = "I told him. That night every machine on the street stood up.",
-						at = 3.5,
-					},
-					{
-						rect = { 0.03, 0.56, 0.45, 0.38 },
 						sky = { 61, 56, 73 },
 						ground = { 46, 42, 46 },
 						scene = "tantrum",
-						caption = "So he locked me in the dark. Every night. So I would stay afraid.",
-						at = 7,
+						caption = "I told him. So every night he locks me in with it, until I am.",
+						at = 3.5,
 					},
 					{
-						rect = { 0.52, 0.56, 0.45, 0.38 },
+						rect = { 0.03, 0.56, 0.94, 0.38 },
 						sky = { 28, 28, 36 },
 						ground = { 21, 21, 25 },
 						scene = "tap",
 						caption = "There's an engine in the basement. It runs on me. When I'm scared, they march.",
-						at = 10.5,
+						at = 7,
 					},
 				},
 			},

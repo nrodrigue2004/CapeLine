@@ -1122,6 +1122,7 @@ local function openPage(id: string)
 			img.BackgroundTransparency = 1
 			img.ScaleType = Enum.ScaleType.Crop
 			img.Image = art
+			img.ImageColor3 = Color3.fromRGB(table.unpack(Config.Cinema.comic.wash))
 			img.ZIndex = 62
 			-- (EL 826) a motion comic: the picture sits a little larger than its panel so it can drift and push in
 			img.AnchorPoint = Vector2.new(0.5, 0.5)

@@ -362,7 +362,7 @@ return function(ctx: { [string]: any })
 	test("Polish B: a better drop and a stash swap say so (polish pass 7 ask)", function()
 		local fs = require("@lune/fs")
 		local t = fs.readFile("src/client/Ui/Toasts.luau")
-		check(string.find(t, 'if data.better then "BETTER!  "', 1, true) ~= nil, "BETTER on a better drop")
+		check(string.find(t, 'if data.better then "BETTER  "', 1, true) ~= nil, "BETTER on a better drop")
 		check(
 			string.find(t, 'data.kind == "replaced"', 1, true) ~= nil,
 			"a replaced drop says the stash swap"

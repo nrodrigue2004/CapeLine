@@ -113,7 +113,16 @@ PeopleLooks.DRAWN = { "suit", "shirt", "pants", "legs" }
 -- with them, unless the outfit draws bare feet or sandals (Config.NpcLooks.people[id].keepFeet)
 PeopleLooks.DRAWN_FEET = "feet"
 
-export type Outfit = { clothes: string?, face: string?, cracked: string?, keepFeet: boolean?, dye: { number }? }
+export type Outfit = {
+	clothes: string?,
+	face: string?,
+	cracked: string?,
+	keepFeet: boolean?,
+	dye: { number }?,
+	shirt: string?,
+	pants: string?,
+	dyePants: { number }?,
+}
 
 local function image(n: any): string?
 	if type(n) == "number" and n > 0 then
@@ -146,6 +155,17 @@ function PeopleLooks.outfit(Config: any, id: string?): Outfit?
 	}
 	if not fit.clothes and not fit.cracked then
 		return nil
+	end
+	-- (tone pass) normal clothes off the heroes' own rail, each half its own colour
+	local w = Config.NpcLooks.worn and Config.NpcLooks.worn.plain[id]
+	local rail = Config.Creator.clothes
+	if w and rail then
+		fit.shirt, fit.pants = image(rail.shirts[w[1]]), image(rail.pants[w[2]])
+		if fit.shirt and fit.pants then
+			fit.dye, fit.dyePants = w[3], w[4]
+		else
+			fit.shirt, fit.pants = nil, nil
+		end
 	end
 	return fit
 end

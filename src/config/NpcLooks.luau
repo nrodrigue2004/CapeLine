@@ -16,28 +16,37 @@ return {
 	-- robot up to `vary` darker by its id; `fake` is the famous fakes' and the villains' own suits, only dulled a little;
 	-- `people` the named people's street clothes
 	worn = {
-		default = { 176, 168, 150 },
+		default = { 134, 132, 118 },
 		vary = 0.12,
-		SparkDrone = { 158, 152, 138 }, -- the blue jet suit reads slate
-		MedicUnit = { 162, 160, 146 }, -- the white tunic, dirty
-		Interceptor = { 158, 158, 152 },
-		Captain = { 184, 170, 152 },
-		Swarmer = { 156, 148, 132 },
-		WindupToy = { 150, 134, 118 },
+		BruteBot = { 118, 110, 98 },
+		SneakBot = { 112, 116, 104 },
+		SparkDrone = { 108, 112, 106 }, -- the blue jet suit reads slate
+		MedicUnit = { 138, 138, 124 }, -- the white tunic, dirty
+		Interceptor = { 130, 132, 126 },
+		Captain = { 146, 134, 118 },
+		Swarmer = { 128, 122, 106 },
+		WindupToy = { 120, 106, 92 },
 		fake = { 222, 216, 206 },
 		people = { 214, 208, 196 },
+		-- (nate: "NPCs in normal clothes") these people leave the costume drawn for them in the wardrobe and wear the
+		-- heroes' own uploaded shirts and trousers (Config.Creator.clothes), each half dyed: shirt, trousers, the two
+		-- colours. `person` rows below are for costumes that stay
+		plain = {
+			Scoops = { "Flannel", "Jeans", { 112, 62, 52 }, { 58, 66, 82 } }, -- Ray, a truck driver
+			Penny = { "Turtleneck", "Slacks", { 72, 76, 84 }, { 40, 42, 48 } },
+			Milo = { "Hoodie", "Jeans", { 78, 88, 72 }, { 56, 62, 76 } },
+			Toby = { "Sweater", "Chinos", { 104, 98, 86 }, { 66, 62, 56 } },
+			Wes = { "Hoodie", "Cargo", { 74, 82, 94 }, { 70, 66, 58 } },
+			Delphine = { "Bomber", "Cargo", { 62, 78, 82 }, { 48, 50, 54 } },
+			Roxy = { "Blazer", "Slacks", { 96, 44, 58 }, { 32, 32, 38 } },
+			Frank = { "Blazer", "Slacks", { 54, 52, 56 }, { 40, 40, 44 } }, -- Frank Dorsey, a developer in a dark suit
+			Glitterbomb = { "LeatherJacket", "Slacks", { 78, 60, 84 }, { 30, 30, 36 } }, -- Limelight
+		},
 		-- the outfits drawn loud (candy stripes, sequins, a cartoon crest) are dyed harder, by people key: the shape
 		-- and the cut stay, the colour goes to a dusty dark cloth (no new pictures needed)
 		person = {
-			Scoops = { 104, 100, 98 }, -- the pink and mint apron reads as a driver's grey work apron
-			Penny = { 108, 104, 112 },
-			Roxy = { 142, 124, 130 },
-			Milo = { 142, 138, 126 },
-			Toby = { 150, 146, 138 },
-			Wes = { 142, 142, 142 },
 			Primrose = { 150, 142, 146 },
 			Bree = { 176, 164, 158 },
-			Delphine = { 150, 148, 142 },
 			Tilly = { 156, 144, 140 },
 			Ana = { 158, 158, 160 },
 			Rocco = { 178, 168, 158 },
@@ -45,11 +54,9 @@ return {
 			MasqueARade = { 126, 118, 118 },
 			HarvestKing = { 164, 154, 138 },
 			Superfan = { 132, 126, 120 },
-			Glitterbomb = { 88, 80, 94 },
 			Saucerman = { 118, 120, 126 },
 			Barnacle = { 122, 126, 124 },
 			Volume = { 152, 146, 148 },
-			Frank = { 104, 98, 94 },
 			Bram = { 156, 148, 140 },
 			Lugnut = { 158, 152, 146 },
 			Firebug = { 150, 136, 126 },

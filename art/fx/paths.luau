@@ -7,7 +7,22 @@ local Config = require("../../src/config")
 local F = Config.Fx
 local L = F.lib
 
-local out = { paths = {}, kinds = {}, elements = L.elements, order = {} }
+-- (tone pass, 2026-12-25) what the game really throws: each moment with the grit every hit kicks up
+-- (Shared.FxPlan.plan: the higher count wins), and the grade its colours go through (Shared.FxTone)
+local elements = {}
+for id, el in L.elements do
+	local e = table.clone(el)
+	for moment, grit in L.grit do
+		local counts = table.clone(e[moment] or {})
+		for kind, n in grit do
+			counts[kind] = math.max(counts[kind] or 0, n)
+		end
+		e[moment] = counts
+	end
+	elements[id] = e
+end
+
+local out = { paths = {}, kinds = {}, elements = elements, tone = F.tone, order = {} }
 for set in Config.Abilities.setColor do
 	table.insert(out.order, set)
 end

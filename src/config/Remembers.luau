@@ -140,7 +140,7 @@ return {
 				},
 				villain = {
 					"You put the truth feed on every screen, free. I watched the whole thing.",
-					"You held the city's feed for ransom. My mother thought the war had started.",
+					"You held the city's feed for ransom. I thought it was a war.",
 				},
 			},
 			[3] = {
@@ -170,7 +170,7 @@ return {
 				},
 				villain = {
 					"Working for the Chairman now? Keep your head down, friend.",
-					"I heard you asked the Chairman for a bigger cut. People have gone missing for less.",
+					"You asked the Chairman for a bigger cut. People vanish for less.",
 				},
 			},
 			[6] = {
@@ -179,7 +179,7 @@ return {
 					"You kept your mask on at Live. Smart. Everyone's guessing who you are.",
 				},
 				villain = {
-					"You threatened Crane on every screen in town. Nobody's done that and stayed.",
+					"You threatened Crane on every screen. Nobody does that.",
 					"They replay that robot's fall every hour. And you got paid for it?",
 				},
 			},
@@ -219,7 +219,7 @@ return {
 					"The old replay's gone dark for good. Some things are better buried.",
 				},
 				villain = {
-					"The Syndicate's got the old Vigil Spark tech now. I bought a second lock.",
+					"The Syndicate has the old Vigil tech. I bought a second lock.",
 					"You wrecked the old Spark tech so nobody gets it. Fair enough.",
 				},
 			},
@@ -229,7 +229,7 @@ return {
 					"Taking a little time away from your mentor? We all need a break.",
 				},
 				villain = {
-					"You know something about the Vigil's leader. I can tell. I won't ask twice.",
+					"You know something about the Vigil's leader. I won't ask.",
 					"It's on every channel. You leaked that? The whole city's talking.",
 				},
 			},
