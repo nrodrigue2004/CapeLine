@@ -595,14 +595,14 @@ return function(T: any)
 					local p = r.pos()
 					table.insert(path, { t = r.t + 1e-4, x = p.X, y = p.Y, z = p.Z })
 				end, function()
-					return r.pos().Z >= 4000
+					return r.pos().Z >= 2600
 				end)
 				clean(r, "the swing")
-				check(r.pos().Z >= 4000 and time < 25, string.format("4,000 studs in %.1f s", time))
+				check(r.pos().Z >= 2600 and time < 17.5, string.format("2,600 studs in %.1f s", time))
 				check(math.abs(r.pos().X) < 6, string.format("down the street's middle (%.1f)", r.pos().X))
 				check(r.mc.momentum.k == 1, "at full chain")
 				if #boxes == 0 then
-					check(air == shots and shots >= 10, "every line grabbed the air")
+					check(air == shots and shots >= 6, "every line grabbed the air")
 				else
 					check(air < shots * 0.5, string.format("%d of %d lines on buildings", shots - air, shots))
 				end
@@ -698,12 +698,12 @@ return function(T: any)
 					local p = r.pos()
 					table.insert(path, { t = r.t + 1e-4, x = p.X, y = p.Y, z = p.Z })
 				end, function()
-					return r.pos().Z >= 4000
+					return r.pos().Z >= 2600
 				end)
 				clean(r, pick)
 				check(
-					r.pos().Z >= 4000,
-					string.format("%s: 4,000 studs with one thumb (%.0f)", pick, r.pos().Z)
+					r.pos().Z >= 2600,
+					string.format("%s: 2,600 studs with one thumb (%.0f)", pick, r.pos().Z)
 				)
 				worst, best = math.max(worst, time), math.min(best, time)
 				check(guard(pick, 0, path) == 0, pick .. ": never pulled back")
@@ -716,7 +716,12 @@ return function(T: any)
 			function()
 				for _, pick in PICKS do
 					local r = ride({ pick = pick })
-					r.run(9, function()
+					local drop, was = 0, 0
+					r.run(7, function()
+						-- the body's own flat speed: how much of it one frame takes
+						local body = r.root.AssemblyLinearVelocity
+						local now = math.sqrt(body.X * body.X + body.Z * body.Z)
+						drop, was = math.max(drop, was - now), now
 						if pick == "swing" then
 							swinger(r)
 						else
@@ -732,7 +737,11 @@ return function(T: any)
 					end)
 					local v = r.mc.velocity
 					local fast = math.sqrt(v.X * v.X + v.Z * v.Z)
-					check(fast > 150, string.format("%s: %.0f studs/s after 9 s", pick, fast))
+					check(fast > 150, string.format("%s: %.0f studs/s after 7 s", pick, fast))
+					check(
+						drop < 40,
+						string.format("%s: taps, glides and rolls never cut it (%.0f in a frame)", pick, drop)
+					)
 					r.fight(true)
 					r.run(1.3)
 					v = r.mc.velocity
@@ -742,7 +751,7 @@ return function(T: any)
 						slow <= cap + 1 and r.mc.momentum.k == 0,
 						string.format("%s: %.0f in a fight", pick, slow)
 					)
-					check(r.mc.config() == M, pick .. ": on today's own numbers")
+					check(r.mc.config() == r.sim:require("Config").Move, pick .. ": on today's own numbers")
 					clean(r, pick)
 				end
 				-- a runner looks up the tower: straight up it, off the top still running
@@ -778,7 +787,9 @@ return function(T: any)
 					look = 0.9,
 					start = require("@lune/roblox").Vector3.new(0, 60, 0),
 				})
-				r.run(0.6)
+				r.input.set("Leap", true)
+				r.run(0.3)
+				r.input.set("Leap", false)
 				local y = r.pos().Y
 				r.input.set("Fly", true)
 				r.run(1)

@@ -602,7 +602,16 @@ local function toGround(fallSpeed: number, keepRun: boolean?, quiet: boolean?)
 	local keep = if keepRun then 1 else 0.3
 	root.AssemblyLinearVelocity = Vector3.new(vel.X * keep, 0, vel.Z * keep)
 	if keepRun then
-		sprint = math.max(sprint, math.min(M.mobility.speed.sprint, Vector3.new(vel.X, 0, vel.Z).Magnitude))
+		local run = Vector3.new(vel.X, 0, vel.Z).Magnitude
+		sprint = math.max(sprint, math.min(M.mobility.speed.sprint, run))
+		if TravelSpeed.k > 0 then
+			-- travelling: everyone's run picks up where the landing left off, no ramp from a jog
+			local A = M.mobility.acrobat
+			local own = if mobility() == "acrobat"
+				then M.run.speed + (run - A.run) / (A.sprintGain or 1)
+				else run
+			baseRun = math.clamp(own, baseRun, math.max(baseRun, M.sprint.speed))
+		end
 		hum.WalkSpeed = runSpeed()
 	end
 	hopping = false

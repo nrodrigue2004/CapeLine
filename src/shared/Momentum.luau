@@ -228,11 +228,16 @@ function Momentum.config(cfg: any, pick: string?, level: number): any
 	end
 	local k = level / cfg.momentum.steps
 	local out = branch(cfg, BRANCH[pick :: string])
-	-- everyone: a landing roll at travel speed keeps it (Config.Move.feel.roll)
+	-- everyone: a landing roll at travel speed keeps it (Config.Move.feel.roll), and so does opening a glide
+	local T = cfg.mobility[pick :: string].travel
+	out.glide = table.clone(cfg.glide)
+	out.glide.forward += (T.top * cfg.momentum.glide - cfg.glide.forward) * k
+	out.glide.cap += (T.cap - cfg.glide.cap) * k
 	out.feel = table.clone(cfg.feel)
 	out.feel.roll = table.clone(cfg.feel.roll)
-	out.feel.roll.max += (cfg.mobility[pick :: string].travel.top - cfg.feel.roll.max) * k
+	out.feel.roll.max += (T.top - cfg.feel.roll.max) * k
 	out.feel.roll.keep += (1 - cfg.feel.roll.keep) * k
+	out.feel.roll.carry = k
 	build(cfg, out, function(a: number, b: number): number
 		return a + (b - a) * k
 	end)

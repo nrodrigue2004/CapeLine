@@ -117,7 +117,7 @@ function FeelMath.rollSpeed(cfg: any, flat: number, run: number, t: number): num
 	local from = math.min(flat * R.keep, R.max)
 	local u = math.clamp(t / R.time, 0, 1)
 	u = u * u
-	return from + (math.min(run, from) - from) * u
+	return from + (math.min(math.max(run, from * (R.carry or 0)), from) - from) * u
 end
 
 ---------------------------------------------------------------------------

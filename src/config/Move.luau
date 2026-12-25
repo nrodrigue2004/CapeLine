@@ -121,6 +121,7 @@ return {
 		-- extra speed on top of the travel speed that a trick earns (a flyer's dive, a yanked line, a slingshot): at most
 		-- `max`, bleeding off at `decay` studs/s a second
 		surge = { max = 45, decay = 7 },
+		glide = 0.75, -- everyone's glide at full speed, a share of the travel's top (it eases there, never a snap)
 		-- the touch steering help (Shared.SteerHelp): fast on a phone with nobody turning the camera, a building close
 		-- ahead at a slant turns the view gently toward the open side (`rate` degrees a second at most); square on to a
 		-- wall (`square` of head-on) it leaves the hero alone: that is a smash, a climb or a wall run
@@ -1194,6 +1195,7 @@ return {
 			time = 0.5,
 			keep = 0.9,
 			max = 70,
+			carry = 0, -- share of its own speed a roll still has at its end (1 at travel speed: Shared.Momentum)
 		},
 		-- wall kick-jump: in the air within `reach` studs of a wall, Leap kicks off it up `up` and out `out`, keeping
 		-- `keep` of the speed along the wall; `max` in a row, then the hero must touch the ground. Not before `minAir` s
