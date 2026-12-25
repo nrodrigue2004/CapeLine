@@ -392,7 +392,7 @@ local SIGNAL_ON_AIR = {
 		{
 			at = 3.6,
 			who = "crane",
-			text = "Brightharbor, criminals hijacked our towers tonight. Tomorrow, Bulwark speaks at the Hero Hall.",
+			text = "Criminals hijacked our towers tonight. Tomorrow, Bulwark speaks at the Hero Hall.",
 		},
 		-- choices pass (2026-11-23): the earlier pick remembered (DRAFT lines, nate to approve)
 		{

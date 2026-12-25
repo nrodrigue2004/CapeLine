@@ -592,8 +592,8 @@ return function(T: any)
 				frames(3)
 				if k == 1 then
 					check(
-						string.find(texts(), name .. "!", 1, true) ~= nil,
-						"the first use stamps " .. name .. "!: " .. texts()
+						string.find(texts(), name, 1, true) ~= nil,
+						"the first use stamps " .. name .. ": " .. texts()
 					)
 				end
 			end

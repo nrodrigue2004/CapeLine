@@ -554,7 +554,9 @@ return function(T: any)
 	test("List combat: the drawn logo is on the loading card and the menu", function()
 		local card = fs.readFile("src/first/LoadingCard.luau")
 		local id = tonumber(string.match(card, "LoadingCard.LOGO = (%d+)"))
-		check(id ~= nil and id > 0, "the loading card has the logo's id")
+		-- (tone pass, 2026-12-25) the drawn logo is candy gold on a cartoon cape: 0 shows the typed film title until a
+		-- graver logo is uploaded; both places must still agree
+		check(id ~= nil and id >= 0, "the loading card has the logo's id, or 0 for the typed title")
 		check(Config.Ui.logo == id, "the menu shows the same logo")
 		check(
 			string.find(card, "if drawn.IsLoaded then", 1, true) ~= nil,
@@ -2618,7 +2620,8 @@ return function(T: any)
 
 	test("List combat: the prologue's title card shows the drawn CAPELINE logo", function()
 		local roblox = require("@lune/roblox")
-		check((Config.Ui.logo or 0) ~= 0, "the logo is uploaded")
+		-- (tone pass, 2026-12-25) logo 0: the typed title stands in; with an id the drawn one must slam in as before
+		local hasLogo = (Config.Ui.logo or 0) ~= 0
 		check(
 			not string.find(
 				fs.readFile("src/client/Ui/StoryHud.luau"),
@@ -2642,7 +2645,18 @@ return function(T: any)
 			or sim.service("Players").LocalPlayer:FindFirstChild("TitleCard", true)
 		check(card ~= nil, "the title card")
 		local logo = card and card:FindFirstChild("Logo")
-		check(logo ~= nil and logo.ClassName == "ImageLabel", "with the drawn logo")
+		check((logo ~= nil and logo.ClassName == "ImageLabel") == hasLogo, "the drawn logo when there is one")
+		if not hasLogo then
+			local typed = false
+			for _, d in card and card:GetDescendants() or {} do
+				typed = typed
+					or (
+						d.ClassName == "TextLabel"
+						and string.find(string.upper(d.Text), "CAPELINE", 1, true) ~= nil
+					)
+			end
+			check(typed, "else the title in type")
+		end
 		if logo then
 			check(logo.Image == "rbxassetid://" .. Config.Ui.logo, "the uploaded logo")
 			check(logo:FindFirstChildOfClass("UIScale") ~= nil, "it can slam in")
