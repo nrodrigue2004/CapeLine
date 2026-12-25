@@ -51,11 +51,11 @@ function CripplePose.joints(
 			local name = if side < 0 then "Left" else "Right"
 			local pull = s * side
 			if acting then
-				o[name .. "Shoulder"] = { 172, 0, side * 6 }
+				o[name .. "Shoulder"] = { 138, 0, side * 6 }
 				o[name .. "Elbow"] = { 4, 0, 0 }
 			else
-				o[name .. "Shoulder"] = { 128 + 40 * pull, 0, side * (14 - 8 * pull) }
-				o[name .. "Elbow"] = { 30 + 38 * math.max(0, -pull), 0, 0 }
+				o[name .. "Shoulder"] = { 104 + 30 * pull, 0, side * (14 - 8 * pull) }
+				o[name .. "Elbow"] = { 22 + 26 * math.max(0, -pull), 0, 0 }
 			end
 		end
 	elseif gait == "hop" then

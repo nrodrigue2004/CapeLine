@@ -849,6 +849,88 @@ return function(T: any)
 		)
 	end)
 
+	test("Overhaul fight scale: throw a bus, through three buildings, level a skyscraper", function()
+		local BuildingState = require("../src/shared/BuildingState")
+		local Vehicles = require("../src/shared/Vehicles")
+		local TT = Config.Throw
+		local buses = 0
+		for _, v in Vehicles.place(Config) do
+			buses += if v.kind == "bus" then 1 else 0
+		end
+		check(buses >= 2, buses .. " buses to throw")
+		check(ThrowMath.canLift(TT, "bus", "Powerhouse", false), "a strong hero lifts one")
+		check(ThrowMath.canLift(TT, "bus", "Rogue", true), "and anyone Awakened")
+		local W = TT.weights
+		check(
+			W.huge.coeff > W.heavy.coeff and W.huge.struct > W.heavy.struct and W.huge.radius > W.heavy.radius,
+			"it hits harder than a car"
+		)
+		-- three buildings in a row, 30 wide, 20 apart: a hero's level says how many a throw goes through
+		local function height(x: number): number
+			return if x > 20 and x < 170 and (x - 20) % 50 < 30 then 60 else 0
+		end
+		local function through(level: number): (number, number)
+			local broke = 0
+			local sim = EnemySim.new(Config, {
+				heightAt = height,
+				wallHit = function(_, _, _, _, _, _, _, exit: boolean)
+					broke += if exit then 0 else 1
+					return true
+				end,
+				water = function()
+					return false
+				end,
+			})
+			local e = EnemySim.spawn(sim, "BruteBot", 0, 0, 0, 5) :: any
+			local dist = 95 * GrowthRules.mult(B.growth, "knock", level)
+			EnemySim.step(sim, 0.03, {})
+			EnemySim.launch(sim, e.id, 1, 0, dist, 4, 110, 1, GrowthRules.buildings(B.growth, level, true))
+			for i = 2, 400 do
+				EnemySim.step(sim, i / 30, {})
+			end
+			check(e.launch == nil, "and it stops")
+			return broke, e.x
+		end
+		local low, lowX = through(1)
+		local top, topX = through(60)
+		check(low <= 1, "a new hero: one at most (" .. low .. ")")
+		check(top == 3 and topX > lowX, string.format("at the top: %d buildings, %d studs", top, topX))
+		-- the tallest tower comes down to supers round its foot, and to nothing less than a proper fight
+		local DS = Config.Destruction
+		local world = WorldMap.build(Config, 1)
+		local tall
+		for _, b in world.buildings do
+			if not tall or b.top - b.base > tall.top - tall.base then
+				tall = b
+			end
+		end
+		local b = table.clone(tall)
+		b.id, b.district = 1, "A"
+		local book = BuildingState.new(DS, { b })
+		local hits = 0
+		local state = 0
+		while state ~= BuildingState.COLLAPSED and hits < 80 do
+			hits += 1
+			local a = hits * 2.4
+			state = BuildingState.blast(
+				DS,
+				book,
+				1,
+				b.x + math.cos(a) * b.sx * 0.45,
+				b.base + 5,
+				b.z + math.sin(a) * b.sz * 0.45,
+				18,
+				DS.superStruct * DS.superStructMult,
+				hits
+			).state
+		end
+		check(
+			state == BuildingState.COLLAPSED and hits >= 2 and hits <= 30,
+			string.format("a %d stud tower falls to %d supers", b.top - b.base, hits)
+		)
+		print(string.format("  the tallest tower (%d studs) comes down to %d supers", b.top - b.base, hits))
+	end)
+
 	test("Overhaul fight wires: every act and look the server sends has its other end", function()
 		local acts = {}
 		for _, a in Remotes.BrawlAct.schema[1].oneOf do

@@ -142,7 +142,10 @@ return function(T: any)
 			elseif v.kind == "truck" then
 				check(look == "DockTruck", "a Docks truck is a DockTruck")
 			elseif v.kind == "bus" then
-				check(look == "FieldTripBus", "a bus is the school bus (2026-12-25: something bigger to throw)")
+				check(
+					look == "FieldTripBus",
+					"a bus is the school bus (2026-12-25: something bigger to throw)"
+				)
 			elseif v.district == "OldTown" then
 				check(look == "CarBubble", "Old Town's cars are the little round car")
 			else

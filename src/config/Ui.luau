@@ -203,6 +203,20 @@ return {
 			touch = { [1] = "Hold BLOCK to block. You move at half speed and cannot cast." },
 		},
 		{
+			title = "BRAWL", -- (2026-12-25, Config.Brawl: no new buttons, so the moves are told here)
+			lines = {
+				"Stagger a robot: tap B to grab it, hold B to tear its arm off.",
+				"Weapon out: hold block and attack to throw it. The same again calls it back.",
+				"A prompt over a robot is a big move (B, X on a gamepad): finish it, follow it, spike it.",
+				"Two big blows that meet lock you both: mash or hold attack to win.",
+			},
+			touch = {
+				[1] = "Stagger a robot, then tap GRAB, or tap RIP ITS ARM OFF.",
+				[2] = "Weapon out: hold BLOCK, press ATTACK to throw it. The same again calls it back.",
+				[3] = "A prompt over a robot is a big move: tap it to finish, follow or spike it.",
+			},
+		},
+		{
 			title = "POWERS",
 			lines = {
 				"POWERS (L): pick your skills and spend skill points on their ranks.",

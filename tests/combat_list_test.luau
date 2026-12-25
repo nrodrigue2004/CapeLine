@@ -319,7 +319,10 @@ return function(T: any)
 			if K.arm then
 				-- (2026-12-25) a robot's torn arm wears the robot's own arm (Fx.BrawlFx), not a dress row
 				local bf = fs.readFile("src/client/Fx/BrawlFx.luau")
-				check(string.find(bf, "local function dressArm(", 1, true) ~= nil, "a torn arm is the robot's own")
+				check(
+					string.find(bf, "local function dressArm(", 1, true) ~= nil,
+					"a torn arm is the robot's own"
+				)
 				continue
 			end
 			local d = Th.dress[kind]
