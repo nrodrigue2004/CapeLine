@@ -3320,45 +3320,42 @@ test("M5: Damaged at 40% lost, warning at 75%, Collapsed at 100%; a 4th collapse
 	)
 end)
 
-test(
-	"M5: repair drones fix quiet buildings: Damaged after 180 s, Collapsed after 240 s, 20 s each",
-	function()
-		local book = testBook(4)
-		-- (polish pass 37) plus each district's surge crews, who work only while it is badly wrecked
-		local own = 0
-		for _, d in book.drones do
-			own += if (d.rank or 1) <= DS.repair.dronesPerDistrict then 1 else 0
-		end
-		check(own == 2 * DS.repair.dronesPerDistrict, "3 drones in each district")
-		check(#book.drones == 2 * (DS.repair.dronesPerDistrict + DS.repair.surge.max), "and its surge crews")
-		BuildingState.hit(DS, book, 1, 5000, 0) -- Damaged
-		BuildingState.hit(DS, book, 3, 99999, 0) -- Collapsed (also district A)
-		local _, started = BuildingState.stepDrones(DS, book, 179)
-		check(#started == 0, "nothing before 180 quiet seconds")
-		_, started = BuildingState.stepDrones(DS, book, 180)
-		check(#started == 1 and started[1].target == 1, "a drone takes the Damaged building at 180 s")
-		local repaired = BuildingState.stepDrones(DS, book, 199)
-		check(#repaired == 0, "the job takes 20 s")
-		repaired = BuildingState.stepDrones(DS, book, 200)
-		check(
-			#repaired == 1 and repaired[1] == 1 and book.state[1] == 0 and book.hp[1] == 10000,
-			"repaired whole"
-		)
-		_, started = BuildingState.stepDrones(DS, book, 239)
-		check(#started == 0, "the collapsed one waits 240 s")
-		_, started = BuildingState.stepDrones(DS, book, 240)
-		check(#started == 1 and started[1].target == 3, "then a drone starts on it")
-		BuildingState.hit(DS, book, 3, 1, 250) -- no effect on a collapsed building, but a Damaged one:
-		BuildingState.hit(DS, book, 2, 5000, 0)
-		BuildingState.stepDrones(DS, book, 180)
-		BuildingState.hit(DS, book, 2, 10, 190) -- hit again during its job
-		repaired = BuildingState.stepDrones(DS, book, 200)
-		check(
-			table.find(repaired, 2) == nil and book.state[2] == 1,
-			"a building hit during the job stays broken"
-		)
+test("M5: repair drones fix quiet buildings: Damaged first, Collapsed later, 20 s each", function()
+	local book = testBook(4)
+	-- (tone pass, 2026-12-25: damage lingers) 180 s and 240 s became 300 s and 360 s: read from the config
+	local A, C, E = DS.repair.damagedAfter, DS.repair.collapsedAfter, DS.repair.each
+	check(A >= 180 and C > A and E == 20, "the quiet times")
+	-- (polish pass 37) plus each district's surge crews, who work only while it is badly wrecked
+	local own = 0
+	for _, d in book.drones do
+		own += if (d.rank or 1) <= DS.repair.dronesPerDistrict then 1 else 0
 	end
-)
+	check(own == 2 * DS.repair.dronesPerDistrict, "3 drones in each district")
+	check(#book.drones == 2 * (DS.repair.dronesPerDistrict + DS.repair.surge.max), "and its surge crews")
+	BuildingState.hit(DS, book, 1, 5000, 0) -- Damaged
+	BuildingState.hit(DS, book, 3, 99999, 0) -- Collapsed (also district A)
+	local _, started = BuildingState.stepDrones(DS, book, A - 1)
+	check(#started == 0, "nothing before the quiet time")
+	_, started = BuildingState.stepDrones(DS, book, A)
+	check(#started == 1 and started[1].target == 1, "a drone takes the Damaged building once it is quiet")
+	local repaired = BuildingState.stepDrones(DS, book, A + E - 1)
+	check(#repaired == 0, "the job takes 20 s")
+	repaired = BuildingState.stepDrones(DS, book, A + E)
+	check(
+		#repaired == 1 and repaired[1] == 1 and book.state[1] == 0 and book.hp[1] == 10000,
+		"repaired whole"
+	)
+	_, started = BuildingState.stepDrones(DS, book, C - 1)
+	check(#started == 0, "the collapsed one waits longer")
+	_, started = BuildingState.stepDrones(DS, book, C)
+	check(#started == 1 and started[1].target == 3, "then a drone starts on it")
+	BuildingState.hit(DS, book, 3, 1, C + 10) -- no effect on a collapsed building, but a Damaged one:
+	BuildingState.hit(DS, book, 2, 5000, 0)
+	BuildingState.stepDrones(DS, book, A)
+	BuildingState.hit(DS, book, 2, 10, A + 10) -- hit again during its job
+	repaired = BuildingState.stepDrones(DS, book, A + E)
+	check(table.find(repaired, 2) == nil and book.state[2] == 1, "a building hit during the job stays broken")
+end)
 
 test("M5: 2 bits a building: the hub's 220 states pack into 55 bytes and back", function()
 	local list = {}
@@ -24198,7 +24195,9 @@ local pass8 = (require :: any)("./polish_pass8_test")({
 	placePath = placePath,
 }); -- gaps132 (2026-12-19): lifts up the Docks cranes and Crane Tower; ONLY="Gaps132"
 (require :: any)("./gaps132_cranes_test")({ test = test, check = check, Config = Config });
-(require :: any)("./gaps138_cinema_test")({ test = test, check = check, Config = Config }) -- gaps138 cuts
+(require :: any)("./gaps138_cinema_test")({ test = test, check = check, Config = Config }); -- gaps138 cuts
+-- the overhaul's tone pass (2026-12-25): "a serious superhero movie that still has some fun in it"; ONLY="Tone"
+(require :: any)("./overhaul_tone_test")({ test = test, check = check, Config = Config })
 print(string.format("\n%d passed, %d failed", passed, failed))
 if failed > 0 then
 	process.exit(1)

@@ -77,23 +77,18 @@ local SAFEHOUSE_GAUNTLET = {
 }
 local SAFEHOUSE_OFFER = {
 	kind = "scene",
-	seconds = 12,
+	seconds = 9,
 	focus = "door",
 	lodestar = "door",
 	lines = {
 		{
 			at = 0.3,
 			who = "lodestar",
-			text = "Everyone with the Spark is being hunted. Crane's machines scan for it, so nobody can hide.",
-		},
-		{
-			at = 3.3,
-			who = "lodestar",
 			hero = "The Vigil protects this city, even while it hunts us. Stand with us.",
 			villain = "I know what you are. Crane wants your Spark as much as mine. Share the hideout, and keep your hands off my people.",
 		},
 		{
-			at = 6.3,
+			at = 3.3,
 			who = "patch",
 			hero = "Welcome to the Vigil. I made you a badge. It scans clean, mostly.",
 			villain = "A Syndicate crook in our safehouse. Fine. I've counted the cutlery, Old Star.",
@@ -102,13 +97,13 @@ local SAFEHOUSE_OFFER = {
 		-- side only (StoryPlan.sceneLines): Lodestar asks the Vigil's name; the Syndicate's offer comes from the
 		-- Chairman, the masked boss who sends the Syndicate's orders in Acts 1 and 2 (lore "More decisions")
 		{
-			at = 9,
+			at = 6,
 			who = "lodestar",
 			side = "hero",
 			text = "One more thing, rookie. I like to know who I'm trusting. What's your real name?",
 		},
 		{
-			at = 9,
+			at = 6,
 			who = "chairman",
 			side = "villain",
 			text = "This is the Chairman. Keep the old hero's roof, but you work for me now. A fair cut of every job.",
@@ -836,7 +831,7 @@ local LIVE_STAGEHAND = {
 -- Most Wanted: the registration law is in force and Crane's hunter squads sweep the city. The hideout moves.
 local WANTED_OPEN = {
 	kind = "scene",
-	seconds = 12,
+	seconds = 8.7,
 	focus = "spawn",
 	lines = {
 		{
@@ -846,39 +841,34 @@ local WANTED_OPEN = {
 		},
 		{
 			at = 3.3,
-			who = "crane",
-			text = "And to the rookie who attacked Bulwark: every hunter in the city knows your face.",
-		},
-		{
-			at = 6.6,
 			who = "patch",
 			hero = "Hunter squads on every street. Old Star says the safehouse is blown. We're moving everyone.",
 			villain = "Hunter squads on every street. The Chairman has a job for you. A big one.",
 		},
 		-- choices pass (2026-11-23): the earlier pick remembered (DRAFT lines, nate to approve)
 		{
-			at = 9.3,
+			at = 6,
 			who = "patch",
 			side = "hero",
 			when = { 6, 1 },
 			text = "Since you showed your face on TV, strangers keep thanking me for you. The hunters noticed too.",
 		},
 		{
-			at = 9.3,
+			at = 6,
 			who = "patch",
 			side = "hero",
 			when = { 6, 2 },
 			text = "Your mask kept you off the hunters' list. They're hunting a costume, not a person.",
 		},
 		{
-			at = 9.3,
+			at = 6,
 			who = "patch",
 			side = "villain",
 			when = { 6, 1 },
 			text = "Since you threatened Crane on air, the Syndicate's new recruits ask for you by name.",
 		},
 		{
-			at = 9.3,
+			at = 6,
 			who = "patch",
 			side = "villain",
 			when = { 6, 2 },
@@ -980,7 +970,7 @@ local WANTED_AFTER = {
 -- The Line: Patch traces fake parts to a Crane plant at the Docks: the copier line where the fakes are built
 local LINE_OPEN = {
 	kind = "scene",
-	seconds = 10.5,
+	seconds = 8.4,
 	focus = "screen",
 	lines = {
 		{
@@ -994,35 +984,30 @@ local LINE_OPEN = {
 			hero = "Inside is the line where the fakes get built. Film it, and nobody can say they aren't Crane's.",
 			villain = "Inside is the line where the fakes get built. Its copier core is worth more than the plant.",
 		},
-		{
-			at = 5.7,
-			who = "patch",
-			text = "Alarm boxes on the walls. Cut those first, or the whole place locks down.",
-		},
 		-- choices pass (2026-11-23): the earlier pick remembered (DRAFT lines, nate to approve)
 		{
-			at = 7.8,
+			at = 5.7,
 			who = "patch",
 			side = "hero",
 			when = { 7, 1 },
 			text = "A mum from the tunnel families used to work here. She drew us a map. Slow and safe paid off.",
 		},
 		{
-			at = 7.8,
+			at = 5.7,
 			who = "patch",
 			side = "hero",
 			when = { 7, 2 },
 			text = "Your roof run put Crane's turrets on alert. They doubled the guards here. Keep your head down.",
 		},
 		{
-			at = 7.8,
+			at = 5.7,
 			who = "patch",
 			side = "villain",
 			when = { 7, 1 },
 			text = "Your three new recruits are on watch outside. They owe the Syndicate. They'll warn us.",
 		},
 		{
-			at = 7.8,
+			at = 5.7,
 			who = "patch",
 			side = "villain",
 			when = { 7, 2 },
@@ -1221,7 +1206,7 @@ local LINE_AFTER = {
 -- The Archive: Crane's private archive under his Uptown offices (a sealed vault, so it keeps a pocket)
 local ARCHIVE_OPEN = {
 	kind = "scene",
-	seconds = 11.7,
+	seconds = 8.7,
 	focus = "vault",
 	lines = {
 		{
@@ -1231,39 +1216,33 @@ local ARCHIVE_OPEN = {
 		},
 		{
 			at = 3.3,
-			who = "patch",
-			hero = "I can crack her file, but I need a relay in the reading room and time. Get me in there.",
-			villain = "The Chairman wants every page Crane keeps on that sister. Leverage, he says. Get in.",
-		},
-		{
-			at = 6.3,
 			who = "crane",
 			text = "Visitors in my archive? These are private memories. Leave them alone.",
 		},
 		-- choices pass (2026-11-23): the earlier pick remembered (DRAFT lines, nate to approve)
 		{
-			at = 9,
+			at = 6,
 			who = "patch",
 			side = "hero",
 			when = { 8, 1 },
 			text = "Since you blew the copier line, Crane's down to old fakes. He's guarding this place with scrap bots.",
 		},
 		{
-			at = 9,
+			at = 6,
 			who = "patch",
 			side = "hero",
 			when = { 8, 2 },
 			text = "My trackers in the fakes say three are guarding this archive. I know exactly where they stand.",
 		},
 		{
-			at = 9,
+			at = 6,
 			who = "chairman",
 			side = "villain",
 			when = { 8, 1 },
 			text = "The copier core is in my workshop. Our first faces roll off it next week. Thanks to you.",
 		},
 		{
-			at = 9,
+			at = 6,
 			who = "chairman",
 			side = "villain",
 			when = { 8, 2 },
@@ -1366,49 +1345,44 @@ local ARCHIVE_AFTER = {
 -- pocket). Crane's machines replay the lesson as a hologram while the party fights through the ruins.
 local GROUNDS_OPEN = {
 	kind = "scene",
-	seconds = 11.7,
+	seconds = 8.7,
 	focus = "gate",
 	lines = {
 		{
 			at = 0.3,
 			who = "patch",
-			text = "The Vigil's old training grounds. Closed for years. Crane's robots got here first.",
-		},
-		{
-			at = 3.3,
-			who = "patch",
 			hero = "His machines are playing something back. Holograms. Of that day, I think.",
 			villain = "Crane's machines are playing old footage. Footage the Chairman would pay a lot for.",
 		},
 		{
-			at = 6.3,
+			at = 3.3,
 			who = "crane",
 			text = "Welcome to the Old Grounds. Watch closely. This is where the Vigil made me.",
 		},
 		-- choices pass (2026-11-23): the earlier pick remembered (DRAFT lines, nate to approve)
 		{
-			at = 9,
+			at = 6,
 			who = "patch",
 			side = "hero",
 			when = { 9, 1 },
 			text = "Old Star read June's file because you shared it. He hasn't slept since. Let's get him answers.",
 		},
 		{
-			at = 9,
+			at = 6,
 			who = "patch",
 			side = "hero",
 			when = { 9, 2 },
 			text = "Old Star still doesn't know we have June's file. Let's be sure first. Like you said.",
 		},
 		{
-			at = 9,
+			at = 6,
 			who = "chairman",
 			side = "villain",
 			when = { 9, 1 },
 			text = "Crane's sister's file is on my desk. Leverage. Now let's see what the Old Grounds add to it.",
 		},
 		{
-			at = 9,
+			at = 6,
 			who = "chairman",
 			side = "villain",
 			when = { 9, 2 },
@@ -1473,28 +1447,23 @@ local GROUNDS_DRONE = {
 -- Spark swelling to a white flash; a cartoon burst of light, nobody hurt on screen). The recording's own lines.
 local GROUNDS_REPLAY = {
 	kind = "scene",
-	seconds = 11.4,
+	seconds = 9,
 	focus = "ring",
 	holo = "ring",
 	lines = {
 		{
 			at = 0.3,
-			who = "lodestar",
-			text = "(recording) Again, June. Harder. The city needs heroes who never stop.",
-		},
-		{
-			at = 2.7,
 			who = "june",
 			text = "(recording) Star, it's too much today. Something's wrong. It's too bright.",
 		},
 		{
-			at = 5.1,
+			at = 2.7,
 			who = "lodestar",
 			text = "(recording) Push through it. You're the strongest I've ever trained.",
 		},
-		{ at = 7.2, who = "june", text = "(recording) Star." },
+		{ at = 4.8, who = "june", text = "(recording) Star." },
 		{
-			at = 9,
+			at = 6.6,
 			who = "patch",
 			hero = "...Her Spark overloaded. And he was the one pushing her.",
 			villain = "Her Spark overloaded, and Lodestar pushed her into it. Now that is a secret.",
@@ -1725,54 +1694,43 @@ local CONFESS_AFTER = {
 -- Spark (a comic page, Config.Cinema.comic.pages.stolenLight), then the Act 2 ending broadcast.
 local LIGHT_OPEN = {
 	kind = "scene",
-	seconds = 12,
+	seconds = 7.8,
 	focus = "screen",
 	lines = {
 		{
 			at = 0.3,
 			who = "crane",
-			text = "Brightharbor. Tonight you deserve the truth about the heroes you cheer for.",
-		},
-		{
-			at = 3,
-			who = "crane",
 			text = "Years ago the Vigil trained my little sister, June. Their best hero pushed her until her Spark gave out.",
 		},
 		{
-			at = 6.3,
+			at = 3.6,
 			who = "crane",
 			text = "They called it an accident. They lied to you. And Lodestar still leads them.",
 		},
-		{
-			at = 8.7,
-			who = "patch",
-			hero = "He's telling the whole city. The crowd's turning on us. On Old Star.",
-			villain = "The whole city just turned on the Vigil. That's cover. Time to work.",
-		},
 		-- choices pass (2026-11-23): the earlier pick remembered (DRAFT lines, nate to approve)
 		{
-			at = 10.2,
+			at = 6,
 			who = "patch",
 			side = "hero",
 			when = { 11, 1 },
 			text = "You stood by Old Star, so he's here. On the roof, right behind you. He won't hide from this.",
 		},
 		{
-			at = 10.2,
+			at = 6,
 			who = "patch",
 			side = "hero",
 			when = { 11, 2 },
 			text = "You stepped away, so Old Star came alone. He's on the roof. He looks so tired.",
 		},
 		{
-			at = 10.2,
+			at = 6,
 			who = "patch",
 			side = "villain",
 			when = { 11, 1 },
 			text = "We kept the secret, and Crane told everyone anyway. All that leverage, gone in one broadcast.",
 		},
 		{
-			at = 10.2,
+			at = 6,
 			who = "patch",
 			side = "villain",
 			when = { 11, 2 },
@@ -1874,7 +1832,7 @@ local LIGHT_CLIFF = {
 -- Taken: abduction drones carry Sparks to Crane's Spark Vault under Crane Tower (a sealed vault: a pocket)
 local TAKEN_OPEN = {
 	kind = "scene",
-	seconds = 11.7,
+	seconds = 8.7,
 	focus = "gate",
 	lines = {
 		{
@@ -1884,39 +1842,33 @@ local TAKEN_OPEN = {
 		},
 		{
 			at = 3.3,
-			who = "patch",
-			hero = "The Spark Vault. Whoever he took is in there. Let's get them out.",
-			villain = "The Chairman says Crane keeps their Sparks in cells. Bottled power. Worth a fortune.",
-		},
-		{
-			at = 6.3,
 			who = "crane",
 			text = "Every Spark I keep is one accident that never happens. You should be thanking me.",
 		},
 		-- choices pass (2026-11-23): the earlier pick remembered (DRAFT lines, nate to approve)
 		{
-			at = 9,
+			at = 6,
 			who = "patch",
 			side = "hero",
 			when = { 12, 1 },
 			text = "The decoy drone you chased had a flight log. It's how I found this vault. Good chase after all.",
 		},
 		{
-			at = 9,
+			at = 6,
 			who = "patch",
 			side = "hero",
 			when = { 12, 2 },
 			text = "The people you shielded at the plaza are calling in Spark sightings. They trust us again. A little.",
 		},
 		{
-			at = 9,
+			at = 6,
 			who = "chairman",
 			side = "villain",
 			when = { 12, 1 },
 			text = "The lab plans from Crane's office led us here. Project Stolen Light. Let's see it for ourselves.",
 		},
 		{
-			at = 9,
+			at = 6,
 			who = "chairman",
 			side = "villain",
 			when = { 12, 2 },
@@ -2056,50 +2008,44 @@ local TAKEN_AFTER = {
 -- Crane alone. The Chairman takes the mask off: Duchess Vanta (lore "More decisions": the Syndicate's own reveal)
 local TRUCE_OPEN = {
 	kind = "scene",
-	seconds = 11.7,
+	seconds = 8.4,
 	focus = "contact",
 	lodestar = "lodestar",
 	lines = {
 		{
 			at = 0.3,
-			who = "patch",
-			hero = "Old Town's roofs. Syndicate turf. Old Star says we hear them out. I say we keep one eye open.",
-			villain = "The Chairman wants the Vigil on our roofs tonight. A truce. I know, I know.",
-		},
-		{
-			at = 3.6,
 			who = "lodestar",
 			text = "Crane is taking Sparks from both sides. Alone, we lose. That's all tonight is.",
 		},
 		{
-			at = 6.6,
+			at = 3.3,
 			who = "chairman",
 			text = "Punctual. Good. Let's see if the Vigil keeps its word better than its secrets.",
 		},
 		-- choices pass (2026-11-23): the earlier pick remembered (DRAFT lines, nate to approve)
 		{
-			at = 9,
+			at = 5.7,
 			who = "patch",
 			side = "hero",
 			when = { 13, 1 },
 			text = "The prisoners you freed first are keeping watch on these roofs. Nobody sneaks up on us tonight.",
 		},
 		{
-			at = 9,
+			at = 5.7,
 			who = "patch",
 			side = "hero",
 			when = { 13, 2 },
 			text = "Crane's collector drones followed the Sparks you set loose. They're on the roofs. Get ready.",
 		},
 		{
-			at = 9,
+			at = 5.7,
 			who = "chairman",
 			side = "villain",
 			when = { 13, 1 },
 			text = "Crane wants his Spark cells back. His collectors tracked the van here. Deal with them.",
 		},
 		{
-			at = 9,
+			at = 5.7,
 			who = "chairman",
 			side = "villain",
 			when = { 13, 2 },
@@ -2245,7 +2191,7 @@ local TRUCE_AFTER = {
 -- streets and put the factory and archive proof on every screen to win the public back
 local GUARD_OPEN = {
 	kind = "scene",
-	seconds = 11.7,
+	seconds = 9,
 	focus = "mast",
 	lines = {
 		{
@@ -2259,36 +2205,30 @@ local GUARD_OPEN = {
 			hero = "Every fake hero in the city is in the streets. They're herding people like cattle.",
 			villain = "Every fake in town is out. And every shop is wide open.",
 		},
-		{
-			at = 6.3,
-			who = "patch",
-			hero = "Hold the streets. Then we put the factory and archive proof on every screen in town.",
-			villain = "Vanta wants our mark on that broadcast. If the city's watching, it watches us.",
-		},
 		-- choices pass (2026-11-23): the earlier pick remembered (DRAFT lines, nate to approve)
 		{
-			at = 9,
+			at = 6.3,
 			who = "patch",
 			side = "hero",
 			when = { 14, 1 },
 			text = "The Syndicate used my intel. Their crews are holding the east streets. For once, they're helping.",
 		},
 		{
-			at = 9,
+			at = 6.3,
 			who = "patch",
 			side = "hero",
 			when = { 14, 2 },
 			text = "The factory maps I held back just showed us where the fakes come from. Worth keeping.",
 		},
 		{
-			at = 9,
+			at = 6.3,
 			who = "vanta",
 			side = "villain",
 			when = { 14, 1 },
 			text = "The truce holds, darling. Vigil to the east, us to the west. How civilised.",
 		},
 		{
-			at = 9,
+			at = 6.3,
 			who = "vanta",
 			side = "villain",
 			when = { 14, 2 },
@@ -2414,7 +2354,7 @@ local GUARD_AFTER = {
 -- Skylance come back upgraded as the gatekeepers (Mk II looks over the famous fakes' suits and brains)
 local HALL_OPEN = {
 	kind = "scene",
-	seconds = 11.7,
+	seconds = 9,
 	focus = "gateOne",
 	lines = {
 		{
@@ -2428,35 +2368,30 @@ local HALL_OPEN = {
 			who = "crane",
 			text = "You remember my heroes. I rebuilt them. Better. Radiant, Bulwark, Skylance: the doors.",
 		},
-		{
-			at = 6.3,
-			who = "radiant",
-			text = "Radiant Mark Two. Twice as bright. Three times as angry.",
-		},
 		-- choices pass (2026-11-23): the earlier pick remembered (DRAFT lines, nate to approve)
 		{
-			at = 9,
+			at = 6.3,
 			who = "patch",
 			side = "hero",
 			when = { 15, 1 },
 			text = "The nurses from the hospital are outside Hero Hall. They came to stand behind you.",
 		},
 		{
-			at = 9,
+			at = 6.3,
 			who = "patch",
 			side = "hero",
 			when = { 15, 2 },
 			text = "People from the school are outside Hero Hall. They hung a banner off the bus stop. It's yours.",
 		},
 		{
-			at = 9,
+			at = 6.3,
 			who = "vanta",
 			side = "villain",
 			when = { 15, 1 },
 			text = "Our hideout stood, so every crew in it is behind you tonight. Don't waste them.",
 		},
 		{
-			at = 9,
+			at = 6.3,
 			who = "vanta",
 			side = "villain",
 			when = { 15, 2 },
@@ -2604,7 +2539,7 @@ local HALL_AFTER = {
 -- emblem is all that is left. No injury is shown.
 local CORE_OPEN = {
 	kind = "scene",
-	seconds = 11.7,
+	seconds = 9.3,
 	focus = "core",
 	lodestar = "lodestar",
 	lines = {
@@ -2618,35 +2553,30 @@ local CORE_OPEN = {
 			who = "crane",
 			text = "Almost done. A few more minutes and I'll never need to be afraid of a Spark again.",
 		},
-		{
-			at = 6.6,
-			who = "lodestar",
-			text = "Cut the power to that core. Whatever it takes. Go.",
-		},
 		-- choices pass (2026-11-23): the earlier pick remembered (DRAFT lines, nate to approve)
 		{
-			at = 9,
+			at = 6.6,
 			who = "lodestar",
 			side = "hero",
 			when = { 16, 1 },
 			text = "You spared the gatekeepers' cores. Good. Whatever Crane made them, they can be something better.",
 		},
 		{
-			at = 9,
+			at = 6.6,
 			who = "lodestar",
 			side = "hero",
 			when = { 16, 2 },
 			text = "Three cores smashed. Crane has no heroes left to send. It's just him now.",
 		},
 		{
-			at = 9,
+			at = 6.6,
 			who = "vanta",
 			side = "villain",
 			when = { 16, 1 },
 			text = "Skylance is circling the summit for us. Our own fast messenger. Your gift, darling.",
 		},
 		{
-			at = 9,
+			at = 6.6,
 			who = "vanta",
 			side = "villain",
 			when = { 16, 2 },
@@ -2845,7 +2775,7 @@ local CORE_AFTER = {
 -- Light, Free the Sparks, Overload; Config.Story.bossScripts.crane), then each side's own ending
 local ONE_OPEN = {
 	kind = "scene",
-	seconds = 12,
+	seconds = 8.7,
 	focus = "boss",
 	lines = {
 		{
@@ -2855,39 +2785,33 @@ local ONE_OPEN = {
 		},
 		{
 			at = 3.6,
-			who = "patch",
-			hero = "That's not a suit. Those are people's Sparks. We get them back. All of them.",
-			villain = "Vanta says the tower is ours once he's down. So, you know. Get him down.",
-		},
-		{
-			at = 6.9,
 			who = "crane",
 			text = "No more accidents. No more heroes. Only me.",
 		},
 		-- choices pass (2026-11-23): the earlier pick remembered (DRAFT lines, nate to approve)
 		{
-			at = 9.3,
+			at = 6,
 			who = "patch",
 			side = "hero",
 			when = { 17, 1 },
 			text = "Old Star's emblem is in your pocket. I swear it's glowing. He's still with us.",
 		},
 		{
-			at = 9.3,
+			at = 6,
 			who = "patch",
 			side = "hero",
 			when = { 17, 2 },
 			text = "We left his star where he stood. It's shining up here. He's watching this fight.",
 		},
 		{
-			at = 9.3,
+			at = 6,
 			who = "vanta",
 			side = "villain",
 			when = { 17, 1 },
 			text = "That stolen Spark in your pocket is humming. Don't let Crane smell it on you.",
 		},
 		{
-			at = 9.3,
+			at = 6,
 			who = "vanta",
 			side = "villain",
 			when = { 17, 2 },

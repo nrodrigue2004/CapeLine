@@ -33,7 +33,7 @@ return {
 		radiusMult = 1.2,
 		minRadius = 8,
 		fling = 40,
-		life = 4,
+		life = 7, -- (tone pass 2026-12-25: damage lingers; was 4)
 		segment = 6,
 		-- destroy-all (2026-11-20, nate: "destroy EVERYTHING"): a dressed look (the park's structures, the Deep's
 		-- coral; Shared.StreetBreak) breaks as one group; a big one (a bandshell, a bridge) only from a hit of
@@ -102,8 +102,8 @@ return {
 	repair = {
 		dronesPerDistrict = 3,
 		districtDrones = { Outskirts = 8 }, -- the outskirts are big: more drones there (2026-11-19)
-		damagedAfter = 180, -- quiet seconds before a Damaged building is repaired
-		collapsedAfter = 240,
+		damagedAfter = 300, -- quiet seconds before a Damaged building is repaired (tone pass 2026-12-25: was 180)
+		collapsedAfter = 360, -- (tone pass: was 240)
 		each = 20, -- seconds a drone spends on one building
 		-- (polish pass 37, 2026-11-27) a building with a hero standing in its box (pad studs round its footprint, under
 		-- its roof plus above) is not mended until they are out: the repair put the solid body back round them
@@ -157,7 +157,7 @@ return {
 		superAt = 8000, -- a blast this big or bigger counts as a super's for maxPerSuper
 		clashPanels = 2, -- a robot thrown through a wall breaks this many panels
 		warnLost = 0.3, -- citizens nearby run once 30% of the weight is gone or a storey falls
-		debrisLife = 5, -- seconds a loose piece tumbles on the device before it fades
+		debrisLife = 7, -- seconds a loose piece tumbles on the device before it fades
 		-- a knocked-out wall panel spits `count` broken concrete bits off its torn edges (Art.Rubble chunks; inside the
 		-- debris budget), each size[1] to size[2] times the panel's thickness, at most `most` studs (list-combat 2026-11-20)
 		bits = { count = 2, size = { 1.2, 2.4 }, most = 2.5 },
@@ -168,7 +168,7 @@ return {
 	},
 	-- clash moments
 	clash = { wallRange = 20, perPlayer = 3, window = 10, knock = 26 },
-	crater = { radius = 6, life = 30 },
+	crater = { radius = 6, life = 60 }, -- (tone pass 2026-12-25: damage lingers; was 30)
 	-- ground craters (fix-destroy, 2026-11-19, nate: "even terrain"; Shared.CraterRules, CraterService, GroundFx): a hit of
 	-- minDmg structure damage or more (a super 3,000, a boss slam 2,000, a pound 1,800, a big drop 1,200 to 3,600) at
 	-- the ground digs a crater radius[1] to radius[2] across (fullDmg and up). Terrain (the seabed and the rock under
@@ -194,12 +194,12 @@ return {
 		-- (2026-11-21) a dug Terrain bowl's lining shows the earth under the lawn: these materials in its soft band
 		-- turn to the named one (CraterRules.carve; written back as read when it heals)
 		expose = { Grass = "Ground", LeafyGrass = "Mud", Pavement = "Ground", Concrete = "Ground" },
-		life = 180,
+		life = 240, -- (tone pass 2026-12-25: damage lingers; was 180; maxLive still caps it)
 		heal = 45,
 		perSecond = 8, -- (polish pass 11, 2026-11-24: 5 -> 8: a line super digs along its way; maxLive, slab and part caps unchanged)
 		cell = 40,
 		perCell = 5, -- (2026-11-23: 3 -> 5, a fight in one spot keeps digging)
-		maxLive = 64,
+		maxLive = 84, -- (tone pass: 64 -> 84 with the longer life)
 		near = 6, -- the hit must be this close above the ground to crater it
 		landReach = 8, -- (2026-11-23) a shot or slash with no target stops where its line meets the ground, up to this past its reach
 		-- destroy-all (2026-11-20): a hit of splashMin+ on the open sea throws a splash (BuildingImpact kind 5) on the
@@ -278,12 +278,12 @@ return {
 			depth = 0.45,
 			soft = 0.35,
 			voxel = 4,
-			life = 45,
-			heal = 12,
+			life = 90, -- (tone pass 2026-12-25: damage lingers; was 45; maxLive still caps it)
+			heal = 15,
 			perSecond = 10,
 			cell = 24,
 			perCell = 5,
-			maxLive = 120,
+			maxLive = 180, -- (tone pass: 120 -> 180 with the longer life, so a long fight still marks the street)
 			merge = 0.7,
 			grow = 1.15,
 			near = 5,

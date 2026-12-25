@@ -750,6 +750,16 @@ local function holoBall(name: string, color: Color3): BasePart
 	return b
 end
 
+-- (tone pass) a beat's own lines on their real clock (StoryPlan.sceneTimed: a line waits until the one before it has
+-- been read), so a flash lands on the word it belongs to however the lines are cut
+local function linesOf(st: any): { any }
+	local ok, cues = pcall(function()
+		local j = StoryClient.journal
+		return (StoryPlan.sceneTimed(Config, st, StoryClient.mission.side or "hero", j and j.choices or {}))
+	end)
+	return if ok then cues :: any else {}
+end
+
 local function holoStep(st: any?, at: { number }?, t: number)
 	if not st or not at then
 		if holo then
@@ -785,8 +795,16 @@ local function holoStep(st: any?, at: { number }?, t: number)
 		}
 	end
 	local h = holo :: any
-	local seconds = math.max(1, st.seconds)
-	local burst = seconds * 0.63 -- the flash (her "STAR" line)
+	if not h.burst then
+		h.burst = math.max(1, st.seconds) * 0.58
+		for _, l in linesOf(st) do
+			if l.who == "june" then
+				h.burst = l.at + 0.6 -- the flash on her last word
+			end
+		end
+	end
+	local burst = h.burst
+	local seconds = burst / 0.63
 	-- the recording flickers: a soft shimmer and a hard dropout now and then
 	local flick = 0.45 + 0.1 * math.sin(t * 23) + (if (t * 7) % 3 < 0.12 then 0.35 else 0)
 	NpcRig.place(h.star, CFrame.new(base + Vector3.new(-6, 0, 0)) * CFrame.Angles(0, math.rad(-90), 0))
@@ -901,9 +919,22 @@ local function sacrificeStep(st: any?, at: { number }?, from: { number }?, t: nu
 	end
 	local h = sac :: any
 	local him = Vector3.new(from[1], from[2] + 3, from[3])
-	local seconds = math.max(1, st.seconds)
-	local pour = seconds * 0.24 -- his light starts pouring at his second line
-	local burst = seconds * 0.74 -- the flash at his last line
+	if not h.burst then
+		local seconds = math.max(1, st.seconds)
+		h.pour, h.burst = seconds * 0.24, seconds * 0.74
+		local n = 0
+		for _, l in linesOf(st) do
+			if l.who == "lodestar" then
+				n += 1
+				if n == 2 then
+					h.pour = l.at -- his light starts pouring at his second line
+				elseif n > 2 then
+					h.burst = l.at + 1.2 -- the flash on his last
+				end
+			end
+		end
+	end
+	local pour, burst = h.pour, h.burst
 	local glow = math.clamp((t - pour) / (burst - pour), 0, 1)
 	-- the dome over the core until the flash (the shell turns slowly; it shivers as his light fills it)
 	if h.domeLook then

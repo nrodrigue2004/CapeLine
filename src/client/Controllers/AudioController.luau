@@ -192,13 +192,13 @@ end
 
 -- The split second of quiet before the biggest (tone pass, nate 2026-12-24; Config.Audio.mix.hush): everything else
 -- drops away at once, `land` plays into it, and the fight and the street come back under it
-local hushed = false
+local quiet = false
 local function hush(seconds: number, land: () -> ())
-	if hushed then
+	if quiet then
 		land() -- two big ones together: the second lands with the first's quiet
 		return
 	end
-	hushed = true
+	quiet = true
 	local names = { "Combat", "World", "Ambience", "Score" }
 	for _, name in names do
 		local g = groups[name]
@@ -207,7 +207,7 @@ local function hush(seconds: number, land: () -> ())
 		end
 	end
 	task.delay(seconds, function()
-		hushed = false
+		quiet = false
 		for _, name in names do
 			local g = groups[name]
 			if g then
