@@ -85,7 +85,7 @@ function QuestJuice.result(
 	extra: { [string]: any }?
 ): Result
 	local out: Result = {
-		title = string.upper(chain.name or "SIDE QUEST") .. " COMPLETE!",
+		title = string.upper(chain.name or "SIDE QUEST") .. " COMPLETE",
 		villain = if type(chain.villain) == "table" and type(chain.villain.name) == "string"
 			then string.upper(chain.villain.name)
 			else nil,

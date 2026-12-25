@@ -786,7 +786,7 @@ local function holoStep(st: any?, at: { number }?, t: number)
 	end
 	local h = holo :: any
 	local seconds = math.max(1, st.seconds)
-	local burst = seconds * 0.63 -- the flash (her "STAR!" line)
+	local burst = seconds * 0.63 -- the flash (her "STAR" line)
 	-- the recording flickers: a soft shimmer and a hard dropout now and then
 	local flick = 0.45 + 0.1 * math.sin(t * 23) + (if (t * 7) % 3 < 0.12 then 0.35 else 0)
 	NpcRig.place(h.star, CFrame.new(base + Vector3.new(-6, 0, 0)) * CFrame.Angles(0, math.rad(-90), 0))

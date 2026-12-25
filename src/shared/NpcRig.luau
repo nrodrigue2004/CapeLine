@@ -763,10 +763,13 @@ end
 -- clothes Textures by part (nil without a clothes image).
 function NpcRig.wearOutfit(
 	rig: Rig,
-	fit: { clothes: string?, face: string? },
+	fit: { clothes: string?, face: string?, dye: { number }? },
 	sign: number?
 ): { [string]: { Texture } }?
 	local clothes = if fit.clothes then NpcRig.dress(rig, fit.clothes, sign) else nil
+	if fit.dye then
+		NpcRig.tintClothes(rig, Color3.fromRGB(fit.dye[1], fit.dye[2], fit.dye[3])) -- the tone pass's worn cloth
+	end
 	if fit.face then
 		local d = rig.parts.Head:FindFirstChild("face")
 		if d and d:IsA("Decal") then

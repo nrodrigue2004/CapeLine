@@ -26,6 +26,35 @@ return {
 		WindupToy = { 150, 134, 118 },
 		fake = { 222, 216, 206 },
 		people = { 214, 208, 196 },
+		-- the outfits drawn loud (candy stripes, sequins, a cartoon crest) are dyed harder, by people key: the shape
+		-- and the cut stay, the colour goes to a dusty dark cloth (no new pictures needed)
+		person = {
+			Scoops = { 104, 100, 98 }, -- the pink and mint apron reads as a driver's grey work apron
+			Penny = { 108, 104, 112 },
+			Roxy = { 142, 124, 130 },
+			Milo = { 142, 138, 126 },
+			Toby = { 150, 146, 138 },
+			Wes = { 142, 142, 142 },
+			Primrose = { 150, 142, 146 },
+			Bree = { 176, 164, 158 },
+			Delphine = { 150, 148, 142 },
+			Tilly = { 156, 144, 140 },
+			Ana = { 158, 158, 160 },
+			Rocco = { 178, 168, 158 },
+			-- the finale villains
+			MasqueARade = { 126, 118, 118 },
+			HarvestKing = { 164, 154, 138 },
+			Superfan = { 132, 126, 120 },
+			Glitterbomb = { 88, 80, 94 },
+			Saucerman = { 118, 120, 126 },
+			Barnacle = { 122, 126, 124 },
+			Volume = { 152, 146, 148 },
+			Frank = { 104, 98, 94 },
+			Bram = { 156, 148, 140 },
+			Lugnut = { 158, 152, 146 },
+			Firebug = { 150, 136, 126 },
+			Facet = { 142, 146, 146 },
+		},
 	},
 	-- +1, or -1 if Studio shows the clothes shifted the wrong way on every face (one number fixes them all)
 	offsetSign = 1,

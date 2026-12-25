@@ -651,7 +651,7 @@ local function refreshBoss()
 	end
 	if s.state == 1 and def then
 		banner.Visible = true
-		banner.Text = string.format("WORLD BOSS: %s arrives in %s!", string.upper(def.name), Kit.time(left))
+		banner.Text = string.format("WORLD BOSS: %s arrives in %s.", string.upper(def.name), Kit.time(left))
 		bossPanel.Visible = false
 		return
 	end
@@ -676,7 +676,7 @@ local function refreshBoss()
 		-- read "generators" (anything not a cannon did)
 		local objName = OBJ_NAME[def.objectives.kind] or "generators"
 		if s.state == 2 then
-			bossText.Text = "IT'S LANDING!"
+			bossText.Text = "IT'S LANDING"
 		elseif bossCompact then
 			bossText.Text = string.format(
 				"%d%%   phase %d   %s",
@@ -757,7 +757,7 @@ local function showResultNow(r: { [string]: any })
 			string.format(
 				"%s %s",
 				string.upper(if def then def.name else "Boss"),
-				if r.defeated then "DEFEATED!" else "RETREATED"
+				if r.defeated then "DEFEATED" else "RETREATED"
 			),
 			if r.defeated then Kit.color.gold else Kit.color.paper,
 			30,
@@ -778,7 +778,7 @@ local function showResultNow(r: { [string]: any })
 		-- the week's bounty boss (list-combat 2026-11-20): paid twice over plus Dust, once a week
 		table.insert(lines, {
 			string.format(
-				"WEEKLY BOUNTY! x%d pay + %d Dust",
+				"WEEKLY BOUNTY. x%d pay + %d Dust",
 				Config.Boss.bounty.mult,
 				Config.Boss.bounty.dust
 			),
@@ -794,7 +794,7 @@ local function showResultNow(r: { [string]: any })
 	end
 	if (r.style or 0) > 0 then
 		table.insert(lines, {
-			if r.shiny then "SHINY BOSS STYLE UNLOCKED!" else "Boss style unlocked! (GEAR > STYLES)",
+			if r.shiny then "RARE BOSS STYLE UNLOCKED" else "Boss style unlocked. (GEAR > STYLES)",
 			Color3.fromRGB(206, 123, 184),
 			20,
 		})
@@ -807,7 +807,7 @@ local function showResultNow(r: { [string]: any })
 	end
 	-- an MVP's tier row is gold and stamped bigger
 	if r.defeated and r.tier == "mvp" then
-		lines[2][1] = string.format("MVP!   #%d", r.rank or 0)
+		lines[2][1] = string.format("MVP   #%d", r.rank or 0)
 		lines[2][2] = Kit.color.gold
 		lines[2][3] = 28
 	end
@@ -897,7 +897,7 @@ local function showResult(r: { [string]: any })
 		return string.format(
 			"%s %s  %s",
 			string.upper(if def then def.name else "Boss"),
-			if r.defeated then "DEFEATED!" else "RETREATED",
+			if r.defeated then "DEFEATED" else "RETREATED",
 			Kit.payLine(r.credits or 0, r.renown or 0, 1)
 		)
 	end)

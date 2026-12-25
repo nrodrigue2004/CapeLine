@@ -2,7 +2,7 @@
 -- every one of the 28 paths combos (families: the archetypes with the Elemental split in its sky and ground halves; the
 -- 10 named pairs stay the specials; two of the same path make Twin Surge), (2) the combo's reward pays today (street
 -- work x1.25 for 10 s, a small one-time Renown bonus capped per hour), (3) the SUPER button's calm combo hint (ring
--- and "COMBO!" chip) and (4) the form timer under SUPER. The rules run as plain data; the HUD runs headless
+-- and "COMBO" chip) and (4) the form timer under SUPER. The rules run as plain data; the HUD runs headless
 -- (tests/uisim.luau) on touch, pad and PC. The list is notes/Polish Pass.md ("Eighteenth pass"); the Studio checks are
 -- notes/Tasks.md 2350-2399. Called from tests/run.luau:
 --   require("./polish_pass18_test")({ test = test, check = check, Config = Config, place = process.args[1] })
@@ -359,7 +359,7 @@ return function(T: any)
 			sim.player:SetAttribute("FormDur", 12)
 			sim:renderFrame(1 / 60)
 			check(super.ComboRing.Visible, d.name .. ": the ring pulses")
-			check(super.ComboChip.Visible and super.ComboChip.Text == "COMBO!", d.name .. ": the chip")
+			check(super.ComboChip.Visible and super.ComboChip.Text == "COMBO", d.name .. ": the chip")
 			check(super.FormTimer.Visible, d.name .. ": the form timer")
 			local fill = super.FormTimer:FindFirstChild("Fill")
 			check(fill ~= nil and math.abs(fill.Size.X.Scale - 0.5) < 0.05, d.name .. ": half the form left")

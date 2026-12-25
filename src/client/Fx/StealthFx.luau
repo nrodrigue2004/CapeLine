@@ -467,7 +467,7 @@ local function takedown(data: any)
 		if h then
 			word(
 				h,
-				if data.kill then "LIGHTS OUT!" else "TAKEDOWN!",
+				if data.kill then "LIGHTS OUT" else "TAKEDOWN",
 				if data.kill then YELLOW else WARM,
 				6,
 				4.6,
@@ -481,9 +481,9 @@ local function takedown(data: any)
 			CameraController.punch(0.06)
 			ImpactFrameFx.cut(if data.kill then "finisher" else "crit", at)
 			JuiceFx.stamp(
-				if data.kill then "TAKEDOWN!" else "STAGGERED!",
+				if data.kill then "TAKEDOWN" else "STAGGERED",
 				YELLOW,
-				if data.kill then "Lights out" else "It's still up: finish it!"
+				if data.kill then "Lights out" else "It's still up. Finish it."
 			)
 			task.delay(0.32, function()
 				beatOn(false, 0.3)
@@ -725,7 +725,7 @@ function StealthFx.init()
 		elseif data.k == "ghost" then
 			Juice.fire("ghostRun", nil, { mine = true })
 			JuiceFx.stamp(
-				"GHOST RUN!",
+				"UNSEEN",
 				HAZE,
 				string.format("+%d Credits  +%d Renown", data.credits or 0, data.renown or 0)
 			)

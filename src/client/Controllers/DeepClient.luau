@@ -212,7 +212,7 @@ local function buildMarkers()
 	for _, r in layout.rescues do
 		local m = commuter(Vector3.new(r.x, r.y, r.z), r.id)
 		commuterLabels[r.id] =
-			marker(m.PrimaryPart :: BasePart, "TRAPPED! SWIM CLOSE", Color3.fromRGB(255, 255, 255), 160)
+			marker(m.PrimaryPart :: BasePart, "TRAPPED. SWIM CLOSE", Color3.fromRGB(255, 255, 255), 160)
 		commuters[r.id] = m
 	end
 	-- the quay: where a carried commuter is set down

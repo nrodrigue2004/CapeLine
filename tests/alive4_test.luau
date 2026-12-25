@@ -105,7 +105,7 @@ return function(T: any)
 			check(d.owed > 0, "the day's reward is owed")
 			local cd, f = card(p, { level = 5, visit = "next" })
 			wellFormed(cd, "day 2")
-			check(cd.title == "WELCOME BACK!", "a short title after one night away")
+			check(cd.title == "WELCOME BACK", "a short title after one night away")
 			check(f.away == 0, "here yesterday: away 0 days")
 			check(cd.news[1] and cd.news[1].id == "streak", "the streak is the first news")
 			check(
@@ -147,7 +147,7 @@ return function(T: any)
 			wellFormed(cd, "day 7")
 			check(f.away == 3, "three days away")
 			check(
-				cd.title ~= "WELCOME BACK!",
+				cd.title ~= "WELCOME BACK",
 				"the long title after " .. Config.Daily.welcome.longAway .. " days away"
 			)
 			local news = {}

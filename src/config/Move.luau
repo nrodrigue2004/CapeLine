@@ -680,7 +680,7 @@ return {
 			-- flips that dodge (Down: Ctrl, B, the FLIP button): a quick flip along the stick (back when it is
 			-- still) on the ground or in the air; for `iframes` s attacks miss (the server's own clock, MoveFlip:
 			-- HeroService.damage). Every `cooldown` s.
-			flip = { speed = 46, up = 24, time = 0.45, iframes = 0.4, cooldown = 1.1, word = "DODGE!" }, -- (2026-11-23: 0.32 s was too quick to read as a flip)
+			flip = { speed = 46, up = 24, time = 0.45, iframes = 0.4, cooldown = 1.1, word = "DODGE" }, -- (2026-11-23: 0.32 s was too quick to read as a flip)
 			-- wall runs (nate's playtest 2026-11-19: "jump onto building and keep wall running"): jump at a wall
 			-- glancingly and the hero runs along it at the speed it came in with (wallRun to cap); the run lasts while
 			-- the stick is held, up to wallRunTime, sinking `sink` studs/s; Leap kicks off keeping the speed along
@@ -1013,7 +1013,7 @@ return {
 			keep = 0.5,
 			chainGap = 1.2,
 			-- the fixed words FeelFx pops over the hero (UI words, no free text): each bounce in a row, a perfect one
-			words = { chain = { "BOUNCE!", "DOUBLE!", "TRIPLE!" }, perfect = "PERFECT!" },
+			words = { chain = { "REBOUND", "DOUBLE", "TRIPLE" }, perfect = "PERFECT" },
 		},
 		-- dolphin leap (Super-speed): swimming at `minShare` of the swim speed or more within `surface` studs of the
 		-- top, Leap arcs out of the water: flat `flat` x the swim speed, up `up` plus `chainAdd` a leap in a row (up to
@@ -1125,9 +1125,9 @@ return {
 				gone = "The ask ran out",
 				on = "Carrying %s: Grab or Leap lets go",
 				held = "%s has you: Grab or Leap lets go",
-				downed = "Dropped!",
+				downed = "Dropped.",
 				moved = "Let go",
-				stun = "Knocked loose!",
+				stun = "Knocked loose.",
 				time = "Arms tired: let go",
 				landed = "Set down",
 				let = "Let go",

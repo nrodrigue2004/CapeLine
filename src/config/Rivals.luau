@@ -99,7 +99,7 @@ return {
 			mob = "flight",
 			fly = true,
 			intro = "Hold still. Ice keeps everything perfect.",
-			win = "Frozen in place. How fitting.",
+			win = "You stopped moving. They all do.",
 			escape = "The cold always comes back.",
 			body = {
 				metal = { 190, 210, 230 },
@@ -140,7 +140,7 @@ return {
 			mob = "speed",
 			fly = false,
 			intro = "Lights out, hero.",
-			win = "Shocking, right?",
+			win = "You felt that one.",
 			escape = "Catch me if you can. You can't.",
 			body = {
 				metal = { 140, 140, 160 },
@@ -346,7 +346,7 @@ return {
 			fly = false,
 			intro = "I built something special for you.",
 			win = "Working as designed.",
-			escape = "Back to the workshop!",
+			escape = "Back to the workshop. I have notes.",
 			body = {
 				metal = { 180, 120, 40 },
 				eye = { 46, 255, 220 },
@@ -510,7 +510,7 @@ return {
 			pers = "showboat",
 			mob = "flight",
 			fly = true,
-			intro = "Kneel to the dark, little hero.",
+			intro = "Kneel. It's easier.",
 			win = "Darkness wins. It always does.",
 			escape = "Night will come for you again.",
 			body = {
@@ -678,9 +678,9 @@ return {
 			pers = "aggressive",
 			mob = "speed",
 			fly = false,
-			intro = "Let's turn it up!",
+			intro = "Louder. I can still hear you standing.",
 			win = "That's a wrap.",
-			escape = "Encore later!",
+			escape = "I never do just one show.",
 			body = {
 				metal = { 150, 150, 170 },
 				eye = { 255, 60, 140 },
@@ -764,7 +764,7 @@ return {
 			mob = "flight",
 			fly = true,
 			intro = "Stand down. The sun's coming up on you.",
-			win = "Justice, served bright.",
+			win = "It's over. Stay where you are.",
 			escape = "I'll fly back with backup.",
 			body = {
 				metal = { 210, 200, 170 },
@@ -846,8 +846,8 @@ return {
 			mob = "flight",
 			fly = true,
 			intro = "The wind's on my side.",
-			win = "Blown away.",
-			escape = "Catch the next breeze.",
+			win = "You were never going to hold that ground.",
+			escape = "The wind changes. So will I.",
 			body = {
 				metal = { 170, 200, 210 },
 				eye = { 110, 210, 255 },
@@ -970,7 +970,7 @@ return {
 			mob = "swing",
 			fly = false,
 			intro = "The harbour's off limits, crook.",
-			win = "Washed out.",
+			win = "The sea keeps what it takes.",
 			escape = "The tide turns. So will I.",
 			body = {
 				metal = { 150, 180, 190 },
@@ -1050,8 +1050,8 @@ return {
 			mob = "speed",
 			fly = false,
 			intro = "Ready? Because I'm fully charged.",
-			win = "And that's the highlight reel.",
-			escape = "Gotta recharge. Later!",
+			win = "That's all it takes.",
+			escape = "I'm spent. This isn't finished.",
 			body = {
 				metal = { 170, 150, 190 },
 				eye = { 255, 60, 140 },
@@ -1175,7 +1175,7 @@ return {
 			fly = true,
 			intro = "Let's see how you handle version two.",
 			win = "Field test: passed.",
-			escape = "Jetpack low. Back soon!",
+			escape = "Fuel's low. We'll do this again.",
 			body = {
 				metal = { 200, 160, 80 },
 				eye = { 110, 210, 255 },
@@ -1257,7 +1257,7 @@ return {
 			mob = "acrobat",
 			fly = false,
 			intro = "Guess what I'll turn into next.",
-			win = "Didn't see that coming, huh?",
+			win = "You were looking at the wrong shape.",
 			escape = "You'll never recognize me next time.",
 			body = {
 				metal = { 150, 170, 150 },
@@ -1338,7 +1338,7 @@ return {
 			fly = true,
 			intro = "Let me redraw this scene.",
 			win = "The end. Curtain falls.",
-			escape = "To be continued!",
+			escape = "This isn't the last page.",
 			body = {
 				metal = { 220, 210, 190 },
 				eye = { 255, 60, 140 },
@@ -1377,9 +1377,9 @@ return {
 			pers = "balanced",
 			mob = "speed",
 			fly = false,
-			intro = "Chill out. Literally.",
-			win = "Cooled off?",
-			escape = "I'll skate back in a minute.",
+			intro = "Hold still. It only hurts at first.",
+			win = "You've stopped shaking. That's a bad sign.",
+			escape = "The cold doesn't leave. It waits.",
 			body = {
 				metal = { 190, 210, 230 },
 				eye = { 110, 210, 255 },

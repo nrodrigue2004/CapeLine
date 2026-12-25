@@ -146,7 +146,7 @@ local function mine(value: any, was: any)
 	end
 	local root = rootOf(Players.LocalPlayer.Character)
 	Juice.fire("rageFull", root and root.Position, { mine = true })
-	JuiceFx.stamp("RAGE!", RED, "+" .. math.floor(Config.Gear.perks.Rage.bonus * 100 + 0.5) .. "% damage")
+	JuiceFx.stamp("RAGE", RED, "+" .. math.floor(Config.Gear.perks.Rage.bonus * 100 + 0.5) .. "% damage")
 	if not CameraController.reduceMotion then
 		CameraController.punch(0.03)
 	end

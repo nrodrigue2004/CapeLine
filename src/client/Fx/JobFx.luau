@@ -109,7 +109,7 @@ function JobFx.init()
 		Juice.fire(
 			"badgeEarned",
 			nil,
-			{ stamp = "RANK UP!", name = string.format("%s RANK %d", name, rank), mine = true }
+			{ stamp = "RANK UP", name = string.format("%s RANK %d", name, rank), mine = true }
 		)
 	end)
 	RunService.Heartbeat:Connect(step)

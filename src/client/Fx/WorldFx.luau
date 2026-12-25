@@ -1182,7 +1182,7 @@ local function warn(ev: { [string]: any })
 	if ev.shape == "wave" then
 		local hp = heroPos()
 		if hp and (hp - c).Magnitude <= (ev.r or 150) + 20 then
-			CombatFx.say(hp + Vector3.new(0, 3, 0), "JUMP THE WAVE!", Color3.fromRGB(125, 180, 217), true)
+			CombatFx.say(hp + Vector3.new(0, 3, 0), "JUMP THE WAVE", Color3.fromRGB(125, 180, 217), true)
 		end
 	end
 	-- the boss winds up over the warning so the strike lands on the hit (the cannons have their own small kick)
@@ -1600,7 +1600,7 @@ local function bigMoment(ev: { [string]: any })
 		local glow = if fit and fit.look then rgb(fit.glow[math.clamp(ev.phase or 2, 1, #fit.glow)]) else WARN
 		CombatFx.nova(top, 40, style, glow, true)
 		if hears then
-			CombatFx.banner(string.format("PHASE %d!", ev.phase), WARN, style)
+			CombatFx.banner(string.format("PHASE %d", ev.phase), WARN, style)
 			Juice.fire("bossPhase", top, { mine = near(top, 500) })
 		end
 		-- (boss fights pass, 2026-11-20) a phase hits the whole arena: a shockwave runs out over the ground from its feet
@@ -1628,13 +1628,13 @@ local function bigMoment(ev: { [string]: any })
 		-- nobody has come close for a while (2026-11-19): it attacks faster and harder until someone does
 		if ev.on then
 			if hears then
-				CombatFx.banner("ENRAGED! GET IN CLOSE!", WARN, style)
+				CombatFx.banner("ENRAGED. GET IN CLOSE", WARN, style)
 			end
 			if s and s.anim then
 				BossAnim.play(s.anim, "enrage")
 			end
 		elseif hears then
-			CombatFx.banner("IT CALMS DOWN!", Color3.fromRGB(222, 184, 89), style)
+			CombatFx.banner("IT CALMS DOWN", Color3.fromRGB(222, 184, 89), style)
 		end
 	elseif ev.k == "shield" and s and s.anim and (ev.left or 0) <= 0 then
 		-- the War-Frame's shield broke: it reels and shows its back core
@@ -1655,7 +1655,7 @@ local function bigMoment(ev: { [string]: any })
 		end
 		-- (Lane B, after polish pass 33) the banner only where the fight's bar shows, like its other calls
 		if nearEnd(ev) then
-			CombatFx.banner("BOSS DEFEATED!", Color3.fromRGB(222, 184, 89), style)
+			CombatFx.banner("BOSS DEFEATED", Color3.fromRGB(222, 184, 89), style)
 		end
 		-- it collapses first (BossAnim's defeat clip), then sinks away
 		local hold = 0
@@ -1696,7 +1696,7 @@ local function bigMoment(ev: { [string]: any })
 		-- bosses-3: the Storm Colossus comes down to rooftop height (its fan sputters): everyone can reach it
 		if ev.on then
 			if hears then
-				CombatFx.banner("IT'S COMING DOWN! HIT IT!", Color3.fromRGB(152, 207, 224), style)
+				CombatFx.banner("IT'S COMING DOWN. HIT IT", Color3.fromRGB(152, 207, 224), style)
 			end
 			if s.anim then
 				BossAnim.play(s.anim, "weak")
@@ -1706,14 +1706,14 @@ local function bigMoment(ev: { [string]: any })
 		-- bosses-3: every formation broken: the Swarm Queen's core crashes down, its shells open
 		if ev.on then
 			if hears then
-				CombatFx.banner("CORE EXPOSED! SMASH IT!", Color3.fromRGB(222, 184, 89), style)
+				CombatFx.banner("CORE EXPOSED. SMASH IT", Color3.fromRGB(222, 184, 89), style)
 				Juice.fire("bossPhase", s.model:GetPivot().Position, { mine = false })
 			end
 			if s.anim then
 				BossAnim.play(s.anim, "weak")
 			end
 		elseif hears then
-			CombatFx.banner("THE SWARM RE-FORMS!", WARN, style)
+			CombatFx.banner("THE SWARM RE-FORMS", WARN, style)
 		end
 	elseif ev.k == "plink" and s then
 		-- Doctor Drizzle's umbrella: a hit bounced off the canopy (a word now and then, only near the fight)
@@ -1722,7 +1722,7 @@ local function bigMoment(ev: { [string]: any })
 		local now = os.clock()
 		if now - plinkSaid >= 3 and near(top, 300) then
 			plinkSaid = now
-			CombatFx.say(top, "BLOCKED! HIT THE TANK!", Color3.fromRGB(224, 201, 92), true)
+			CombatFx.say(top, "BLOCKED. HIT THE TANK", Color3.fromRGB(224, 201, 92), true)
 			AudioController.play("clash", top, { volume = 0.6, pitch = 1.8 })
 		end
 	elseif ev.k == "lift" then
@@ -1734,7 +1734,7 @@ local function bigMoment(ev: { [string]: any })
 		FxLib.emit("spark", glow, at + Vector3.new(0, 4, 0), 10, Vector3.new(0, 1, 0))
 	elseif ev.k == "retreat" then
 		if nearEnd(ev) then -- (Lane B, after polish pass 33) only where the fight's bar showed
-			CombatFx.banner("IT GOT AWAY!", Color3.fromRGB(200, 200, 210), style)
+			CombatFx.banner("IT GOT AWAY", Color3.fromRGB(200, 200, 210), style)
 		end
 		task.delay(5, function()
 			if shown and shown.state == 5 then

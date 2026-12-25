@@ -50,7 +50,7 @@ return function(T: any)
 				{ "TurretDrop", "Sentry Construct" },
 				{ "GrappleYank", "Hook-Shot" },
 				{ "ShockMines", "Piston Fist" },
-				{ "FixItDrone", "Drone Buddy" },
+				{ "FixItDrone", "Guard Drone" },
 				{ "HoloDecoy", "Shield Dome" },
 				{ "MechSuit", "Lightforge Mech" },
 			},

@@ -516,7 +516,7 @@ local function showResult(r: { [string]: any })
 	local sq = r.sq and SideQuestPlan.byBit(Config, r.sq)
 	if sq then
 		fillCard({
-			{ string.format("%s CLEAR!", string.upper(sq.name)), Kit.color.gold, 34 },
+			{ string.format("%s CLEAR", string.upper(sq.name)), Kit.color.gold, 34 },
 			{ Kit.payLine(r.credits or 0, r.renown or 0, 1), Kit.color.paper, 20, true },
 		}, r.credits or 0, r.renown or 0)
 		return
@@ -525,7 +525,7 @@ local function showResult(r: { [string]: any })
 	local lines = {
 		{
 			string.format(
-				"%s%s CLEAR!",
+				"%s%s CLEAR",
 				if r.heroic then Config.Heroic.story.tag .. " " else "",
 				string.upper(missionName(r.num or 0))
 			),
@@ -558,7 +558,7 @@ local function showResult(r: { [string]: any })
 			table.insert(lines, { "Heroic gear for this mission already earned", Kit.color.muted, 14 })
 		end
 		if r.heroicAll then
-			table.insert(lines, { "HEROIC LEGEND! Every mission on Heroic", heroicCol, 20 })
+			table.insert(lines, { "HEROIC LEGEND. Every mission on Heroic", heroicCol, 20 })
 		end
 	end
 	if r.first then

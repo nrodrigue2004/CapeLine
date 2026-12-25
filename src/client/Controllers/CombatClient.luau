@@ -2111,7 +2111,7 @@ local function stopSweep(overheat: boolean?)
 			if Cooldowns.left(book, s.id, now) < SW.heat.lockout then
 				Cooldowns.start(book, s.id, now, SW.heat.lockout)
 			end
-			State.Toast:Fire({ id = "note", text = "OVERHEATED!" })
+			State.Toast:Fire({ id = "note", text = "OVERHEATED" })
 		else
 			SweepRules.setOn(SW.heat, myHeat, false, now)
 		end

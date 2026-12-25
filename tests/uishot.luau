@@ -876,7 +876,7 @@ for _, sceneArg in scenes do
 			c.Visible = true
 			for _, d in c:GetDescendants() do
 				if d:IsA("TextLabel") and d.Text == "" then
-					d.Text = if d.TextSize > 30 or d.Size.Y.Offset > 30 then "24 HITS" else "SUPER!"
+					d.Text = if d.TextSize > 30 or d.Size.Y.Offset > 30 then "24 HITS" else "SAVAGE"
 				end
 			end
 			sim:run("stealth", function()

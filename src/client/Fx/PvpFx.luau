@@ -34,7 +34,7 @@ local downRings: { [Player]: BasePart } = {}
 local overloads: { [Player]: number } = {}
 
 local PING = {
-	{ text = "HELP!", color = Color3.fromRGB(225, 201, 113), mark = "help", shape = "circle" },
+	{ text = "DOWN", color = Color3.fromRGB(225, 201, 113), mark = "help", shape = "circle" },
 	{ text = "HERE", color = Color3.fromRGB(128, 196, 220), mark = "here", shape = "circle" },
 	{ text = "▲ DANGER", color = Color3.fromRGB(207, 94, 88), mark = "danger", shape = "triangle" }, -- the triangle: colorblind-safe danger
 }
@@ -218,7 +218,7 @@ local function showPing(ping: any)
 	label.TextScaled = true
 	label.TextColor3 = row.color
 	label.TextStrokeTransparency = 0.2
-	label.Text = if ping.downed then "HELP!" else row.text
+	label.Text = if ping.downed then "DOWN" else row.text
 	label.Parent = bb
 	-- gap-icons2: the ping's comic icon on its shape above the word (the word then drops its triangle)
 	local mark = Instance.new("Frame")

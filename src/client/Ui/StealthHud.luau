@@ -69,10 +69,10 @@ local lastQr = 0
 -- (Lane B, after polish pass 35) a refused takedown says why on its robot's tag for a moment (StealthEvent
 -- "refused"; the cooldown is not shown, the prompt already waits it out)
 local REFUSED = {
-	aware = "IT SEES YOU!",
+	aware = "IT SEES YOU",
 	far = "GET CLOSER",
 	front = "GET BEHIND IT",
-	boss = "TOO BIG!",
+	boss = "TOO BIG",
 	busy = "NOT NOW",
 	gone = "IT'S GONE",
 }
@@ -392,7 +392,7 @@ local function step(now: number)
 		local a = d.a or 0
 		local m = math.clamp((d.m or 0) / 100, 0, 1)
 		if a >= 2 then
-			stateText.Text, stateText.TextColor3 = "SEEN!", RED
+			stateText.Text, stateText.TextColor3 = "SEEN", RED
 			lid.Size = UDim2.fromScale(1, 0)
 			eye.BackgroundColor3 = Color3.fromRGB(255, 220, 220)
 		elseif a == 1 then
@@ -401,7 +401,7 @@ local function step(now: number)
 			end
 			local grace = (S.awareness and S.awareness.grace) or 0
 			stateText.Text, stateText.TextColor3 =
-				if now - watchedAt < grace then "HIDE NOW!" else "WATCHED", GOLD
+				if now - watchedAt < grace then "HIDE NOW" else "WATCHED", GOLD
 			lid.Size = UDim2.fromScale(1, 0.45)
 			eye.BackgroundColor3 = Kit.color.paper
 		else

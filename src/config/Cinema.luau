@@ -125,7 +125,7 @@ return {
 				{
 					at = 0.3,
 					who = "halo",
-					text = "Welcome to Halo Academy, where every Spark shines! Enrol today!",
+					text = "Welcome to Halo Academy, where every Spark has a future. Enrol today.",
 				},
 				{
 					at = 3.6,
@@ -156,12 +156,12 @@ return {
 				{
 					at = 0.2,
 					who = "halo",
-					text = "Ding-dong! That's the bell, children. Time for your final exam!",
+					text = "You've seen the basement. I'm sorry. Nobody who sees the basement goes home.",
 				},
 				{
 					at = 2.9,
 					who = "patch",
-					text = "That's Halo himself. Every screen is on him. Make it count!",
+					text = "That's Halo himself. Every screen is on him. Make it count.",
 				},
 			},
 		},
@@ -196,7 +196,7 @@ return {
 				{
 					at = 0.3,
 					who = "masque",
-					text = "Bonsoir, Brightharbor! Such lovely jewels. Such lovely, unguarded jewels.",
+					text = "Good evening, Brightharbor. Please remain seated. This won't take long.",
 				},
 				{
 					at = 4,
@@ -230,7 +230,7 @@ return {
 				{
 					at = 2.9,
 					who = "patch",
-					text = "Alarms all over Uptown! The crew's inside the bank!",
+					text = "Alarms all over Uptown. The crew's inside the bank.",
 				},
 			},
 		},
@@ -260,7 +260,7 @@ return {
 				{
 					at = 2.9,
 					who = "masque",
-					text = "And for the grand finale, darlings: me!",
+					text = "I planned this for two years. I won't lose it to you.",
 				},
 			},
 		},
@@ -296,12 +296,12 @@ return {
 				{
 					at = 0.3,
 					who = "toymaker",
-					text = "Tick-Tock Toys! Toys that play all by themselves! Don't cry, little ones. Not yet.",
+					text = "Bring me the boy. The street has been quiet for far too long.",
 				},
 				{
 					at = 4,
 					who = "Scoops",
-					text = "That's the Toymaker. Sweet old man. Real sweet. Too sweet.",
+					text = "That's the Toymaker. Forty years on this street, and nobody ever asked what he was building.",
 				},
 			},
 		},
@@ -327,12 +327,12 @@ return {
 				{
 					at = 0.2,
 					who = "toymaker",
-					text = "Behold my masterpiece! Wound up by hand, by me. Who needs a crying child?",
+					text = "My life's work. I turned every gear by hand. It doesn't need the boy. Only me.",
 				},
 				{
 					at = 2.9,
 					who = "patch",
-					text = "That's a giant toy soldier. Of course it is. Knock it over!",
+					text = "Four storeys of clockwork and no off switch. Bring it down.",
 				},
 			},
 		},
@@ -368,12 +368,12 @@ return {
 				{
 					at = 0.3,
 					who = "Dot",
-					text = "Every night at dusk the ground shakes. Then the corn just... disappears.",
+					text = "Every night at dusk the ground shakes. Then the corn is just gone.",
 				},
 				{
 					at = 4,
 					who = "harvest",
-					text = "Eat up, my beauty. Every field from here to the sea is yours.",
+					text = "Eat. Every field from here to the sea is yours.",
 				},
 			},
 		},
@@ -399,12 +399,12 @@ return {
 				{
 					at = 0.2,
 					who = "harvest",
-					text = "You hurt my crops, my bots, my fields. You will NOT hurt my creation!",
+					text = "You hurt my crops, my bots, my fields. You will not hurt what I made.",
 				},
 				{
 					at = 2.9,
 					who = "patch",
-					text = "The ground's moving! That's not a hill. That's the beast!",
+					text = "The ground's moving. That's not a hill. That's the beast.",
 				},
 			},
 		},
@@ -440,7 +440,7 @@ return {
 				{
 					at = 0.3,
 					who = "brine",
-					text = "Yo ho! Mind the fog, little ferries. The ghost ship of Captain Brine sails tonight!",
+					text = "To every ferry in the bay. Captain Brine sails tonight. Leave your cargo on deck and get off.",
 				},
 				{
 					at = 4,
@@ -471,12 +471,12 @@ return {
 				{
 					at = 0.2,
 					who = "brine",
-					text = "The tide answers to Captain Brine! Batten down, barnacles, here comes the big wave!",
+					text = "The tide answers to me. Everything it takes, I keep.",
 				},
 				{
 					at = 2.9,
 					who = "patch",
-					text = "A pirate in a powered diving suit, riding a wave. Sure. Why not. Sink him!",
+					text = "Diving rig the size of a truck, riding a wave straight at us. Sink him.",
 				},
 			},
 		},
@@ -512,7 +512,7 @@ return {
 				{
 					at = 0.3,
 					who = "pitboss",
-					text = "Welcome to the Pit, folks! Two Sparks go in, one walks out, and the house always wins!",
+					text = "Welcome to the Pit. Two Sparks go in, one walks out, and the house always wins.",
 				},
 				{
 					at = 4,
@@ -543,12 +543,12 @@ return {
 				{
 					at = 0.2,
 					who = "pitboss",
-					text = "You busted my Pit and robbed my house. Fine. Main event: you against the champ. That's ME.",
+					text = "You busted my Pit and robbed my house. Fine. Main event. You against me.",
 				},
 				{
 					at = 2.9,
 					who = "patch",
-					text = "His skin's solid stone and that rig punches like a truck. Hit the rig, not the rock!",
+					text = "His skin's solid stone and that rig punches like a truck. Hit the rig, not the rock.",
 				},
 			},
 		},
@@ -615,12 +615,12 @@ return {
 				{
 					at = 0.2,
 					who = "tidewright",
-					text = "I kept Velmara a thousand years. I will keep it from you. Let the tide rise!",
+					text = "I kept Velmara a thousand years. I will keep it from you. Let the tide rise.",
 				},
 				{
 					at = 2.9,
 					who = "patch",
-					text = "That's not a robot someone built last week. That's the city's guardian. And it's HUGE.",
+					text = "That's not a robot someone built last week. That's the city's guardian. And it's enormous.",
 				},
 			},
 		},
@@ -661,7 +661,7 @@ return {
 				{
 					at = 4,
 					who = "patch",
-					text = "Old Star never talks about his partner. Like, ever. Whatever this is, it's big.",
+					text = "Old Star never talks about his partner. Not once, in all the years I've known him.",
 				},
 			},
 		},
@@ -727,7 +727,7 @@ return {
 				{
 					at = 0.2,
 					who = "vesper",
-					text = "Lodestar? You look old. I don't remember you. Should I? Smile for the cameras, darling.",
+					text = "Lodestar? You look old. I don't remember you. Should I?",
 				},
 				{
 					at = 2.9,
@@ -757,7 +757,7 @@ return {
 				{
 					at = 0.2,
 					who = "vesper",
-					text = "Two stars on the clouds? How retro. Nobody's coming, darling. Smile for the cameras.",
+					text = "Two stars on the clouds. Nobody's coming.",
 				},
 				{
 					at = 2.9,
@@ -832,7 +832,7 @@ return {
 				{
 					at = 2.9,
 					who = "lark",
-					text = "Patch? Patch, is that you on the radio? I'm out! Now let's net the netter.",
+					text = "Patch? Is that you on the radio? I'm out. And he's not putting me back.",
 				},
 			},
 		},
@@ -897,7 +897,7 @@ return {
 				{
 					at = 0.2,
 					who = "scorch",
-					text = "My garages, my crew, my lieutenant? You're the Duchess's new help? Then you burn first!",
+					text = "My garages, my crew, my lieutenant. You're the Duchess's new help? Then you burn first.",
 				},
 				{
 					at = 2.9,
@@ -967,12 +967,12 @@ return {
 				{
 					at = 0.2,
 					who = "censor",
-					text = "You put it ON AIR? The whole city is watching. Then they can watch you get cut.",
+					text = "You put it on air. The whole city is watching. Then they can watch you get cut.",
 				},
 				{
 					at = 2.9,
 					who = "Nora",
-					text = "Keep fighting, the camera's rolling! That's the Censor, Brightharbor. Live!",
+					text = "Keep fighting, the camera's rolling. That's the Censor, Brightharbor. Live.",
 				},
 			},
 		},
@@ -1006,7 +1006,7 @@ return {
 				{
 					at = 2.9,
 					who = "patch",
-					text = "His rig runs on Kindling cells. Break that front shield, then hit him from the side!",
+					text = "His rig runs on Kindling cells. Break that front shield, then hit him from the side.",
 				},
 			},
 		},
@@ -1037,7 +1037,7 @@ return {
 				{
 					at = 2.9,
 					who = "Ruth",
-					text = "It chased that ship across the stars for a thousand years. Send it home in pieces, kid!",
+					text = "It chased that ship across the stars for a thousand years. Send it home in pieces, kid.",
 				},
 			},
 		},
@@ -1063,12 +1063,12 @@ return {
 				{
 					at = 0.2,
 					who = "morrow",
-					text = "Ladies and gentlemen, my greatest trick! The relic's new owner... disappears!",
+					text = "You were all so good to come. The next thing that disappears will be you.",
 				},
 				{
 					at = 2.9,
 					who = "ambrose",
-					text = "Mirrors and wires, old friend. Always mirrors and wires. Break his mirrors!",
+					text = "Mirrors and wires, old friend. Always mirrors and wires. Break his mirrors.",
 				},
 			},
 		},
@@ -1094,12 +1094,12 @@ return {
 				{
 					at = 0.2,
 					who = "clawback",
-					text = "Final notice! Clawback Recovery takes back the suit, the core and YOU!",
+					text = "Final notice. Clawback Recovery is taking the suit, the core and whatever's inside it.",
 				},
 				{
 					at = 2.9,
 					who = "Tess",
-					text = "That hook pulls you in. Keep moving, and hit him hard every time it misses!",
+					text = "That hook pulls you in. Keep moving, and hit him hard every time it misses.",
 				},
 			},
 		},
@@ -1140,7 +1140,7 @@ return {
 				{
 					at = 3.9,
 					who = "patch",
-					text = "Look at the roofs. Those tin cans are pulling the sky in like a drain.",
+					text = "Look at the roofs. Those cans are pulling the sky in like a drain.",
 				},
 			},
 		},
@@ -1165,12 +1165,12 @@ return {
 				{
 					at = 0.2,
 					who = "squall",
-					text = "CAPTAIN SQUALL, WEATHER COLLECTION. YOUR BREEZE IS NOW COMPANY PROPERTY.",
+					text = "CAPTAIN SQUALL, WEATHER COLLECTION. YOUR WIND IS NOW COMPANY PROPERTY.",
 				},
 				{
 					at = 2.9,
 					who = "WeatherDesk",
-					text = "That tank on his back is humming like a hurricane. Crack it open!",
+					text = "That tank on his back sounds like a hurricane. Crack it open.",
 				},
 			},
 		},
@@ -1203,7 +1203,7 @@ return {
 				{
 					at = 0.3,
 					who = "WeatherDesk",
-					text = "Every flag in the city just snapped straight! And look, the wind is curling round YOU.",
+					text = "Every flag in the city just snapped straight. And look, the wind is curling round you.",
 				},
 				{
 					at = 4,
@@ -1405,7 +1405,7 @@ return {
 			StormColossus = "THE WEATHER MACHINE", -- bosses-3 (2026-11-20): DRAFT titles until nate OKs them
 			SwarmQueen = "THE HIVE CORE",
 			QuarryTitan = "THE MAGMA GOLEM",
-			DoctorDrizzle = "THE MAD METEOROLOGIST", -- 2026-11-22: DRAFT title until nate OKs it
+			DoctorDrizzle = "THE STORM MAKER", -- 2026-12-25 (tone pass; was "the mad meteorologist"): DRAFT title until nate OKs it
 			NullWarFrame = "THE IRON OATH",
 		},
 		-- lore step 9: place and event cards in the same style (CinemaHud.card): the Crater the first time a
@@ -1611,7 +1611,7 @@ return {
 		-- the templates: %s is the hero name (CreatorRules.heroName) and %t the thing (a boss, a fake, a
 		-- mission, a number); no other text ever goes in
 		templates = {
-			boss = "BREAKING: IT'S %t! HEROES AND VILLAINS ON THE WAY", -- %t: its name and title
+			boss = "BREAKING: IT'S %t. HEROES AND VILLAINS ON THE WAY", -- %t: its name and title
 			bossDown = "%s BRINGS DOWN %t",
 			bossAway = "%t ESCAPES. CITY CLEANS UP",
 			unmask = "%s CRACKS %t'S FACE. IT'S A ROBOT FAKE",
@@ -1781,7 +1781,7 @@ return {
 						sky = { 166, 161, 146 },
 						ground = { 131, 123, 111 },
 						scene = "letters",
-						caption = "Letters home, full of doodles: \"Star says I'm the strongest he's ever trained!\"",
+						caption = "Letters home, full of doodles: \"Star says I'm the strongest he's ever trained.\"",
 						at = 0,
 					},
 					{
@@ -1983,7 +1983,7 @@ return {
 						sky = { 30, 34, 42 },
 						ground = { 21, 21, 25 },
 						scene = "scan",
-						caption = "Downstairs, a machine measured my Spark. A robot stood up... with MY powers.",
+						caption = "Downstairs, a machine measured my Spark. A robot stood up with my powers.",
 						at = 7,
 					},
 					{
@@ -1998,14 +1998,14 @@ return {
 			},
 			-- Toby's story (Wind-Up Lane, step 5): how the Toymaker uses him
 			tobyStory = {
-				title = "TOBY AND THE WIND-UP BEAR",
+				title = "TOBY",
 				panels = {
 					{
 						rect = { 0.03, 0.12, 0.45, 0.4 },
 						sky = { 126, 147, 161 },
 						ground = { 84, 108, 76 },
 						scene = "toyshop",
-						caption = "Tick-Tock Toys was my favourite shop. The Toymaker said I was special.",
+						caption = "The clockmaker on our street said I was special. He asked what I was afraid of.",
 						at = 0,
 					},
 					{
@@ -2013,7 +2013,7 @@ return {
 						sky = { 165, 151, 130 },
 						ground = { 84, 108, 76 },
 						scene = "gnome",
-						caption = "He gave me a wind-up bear. When I cried, every toy on the street woke up!",
+						caption = "I told him. That night every machine on the street stood up.",
 						at = 3.5,
 					},
 					{
@@ -2021,7 +2021,7 @@ return {
 						sky = { 61, 56, 73 },
 						ground = { 46, 42, 46 },
 						scene = "tantrum",
-						caption = "Then he broke my toys on purpose. Every day. So I would keep crying.",
+						caption = "So he locked me in the dark. Every night. So I would stay afraid.",
 						at = 7,
 					},
 					{
@@ -2029,7 +2029,7 @@ return {
 						sky = { 28, 28, 36 },
 						ground = { 21, 21, 25 },
 						scene = "tap",
-						caption = "His machine in the basement drinks it all up. He calls it the Tantrum Tap.",
+						caption = "There's an engine in the basement. It runs on me. When I'm scared, they march.",
 						at = 10.5,
 					},
 				},
@@ -2051,7 +2051,7 @@ return {
 						sky = { 115, 139, 158 },
 						ground = { 68, 89, 56 },
 						scene = "sprout",
-						caption = "Then my Spark woke up. Anything I touched would grow. Anything!",
+						caption = "Then my Spark woke up. Anything I touched would grow. Anything.",
 						at = 3.5,
 					},
 					{
@@ -2067,7 +2067,7 @@ return {
 						sky = { 150, 103, 83 },
 						ground = { 50, 58, 42 },
 						scene = "farm",
-						caption = "Now it's always hungry. But it's MINE. Nobody hurts what I made.",
+						caption = "Now it's always hungry. But it's mine. Nobody hurts what I made.",
 						at = 10.5,
 					},
 				},
@@ -2607,14 +2607,14 @@ return {
 			},
 			-- Fan Mail (Penny's chain, hero side, step 5): the club, the tips, the camera bot, the vice president
 			fanMailStory = {
-				title = "YOUR NUMBER ONE FAN",
+				title = "HE WANTS YOUR LIFE",
 				panels = {
 					{
 						rect = { 0.03, 0.12, 0.45, 0.4 },
 						sky = { 165, 151, 130 },
 						ground = { 94, 77, 69 },
 						scene = "club",
-						caption = "Penny's fan club: forty members, a meetup every week and a letter for you every day.",
+						caption = "Penny's group: forty people who meet every week and read every letter you get.",
 						at = 0,
 					},
 					{
@@ -2638,7 +2638,7 @@ return {
 						sky = { 48, 32, 52 },
 						ground = { 40, 35, 44 },
 						scene = "villain",
-						caption = "The garage is Rex Archer's: the club's vice president, in his own copy of your suit.",
+						caption = "The garage is Rex Archer's. One of their own, with a copy of your suit on the wall.",
 						at = 10.5,
 					},
 				},
@@ -2668,7 +2668,7 @@ return {
 						sky = { 34, 46, 54 },
 						ground = { 38, 46, 50 },
 						scene = "salvage",
-						caption = "The ghost is no ghost. It's Sunny, the Sunrise's guide robot, barnacled and still on its route.",
+						caption = "The ghost is no ghost. It's the Sunrise's guide robot, half rust and still on its route.",
 						at = 7,
 					},
 					{
@@ -2676,7 +2676,7 @@ return {
 						sky = { 51, 31, 27 },
 						ground = { 32, 28, 28 },
 						scene = "villain",
-						caption = "For forty years Sunny has warned ships away from a false beacon someone keeps lighting.",
+						caption = "For forty years it has warned ships away from a false beacon someone keeps lighting.",
 						at = 10.5,
 					},
 				},
@@ -2690,7 +2690,7 @@ return {
 						sky = { 159, 124, 149 },
 						ground = { 75, 59, 75 },
 						scene = "stage",
-						caption = "Glitterbomb robs a jewel shop and the whole city calls it a show.",
+						caption = "Limelight robs a jewel shop and the whole city calls it a show.",
 						at = 0,
 					},
 					{
@@ -2698,7 +2698,7 @@ return {
 						sky = { 164, 145, 129 },
 						ground = { 72, 63, 72 },
 						scene = "tv",
-						caption = "So you crashed her rooftop records and photobombed her live shots. Roxy's channel loved it.",
+						caption = "So you beat her rooftop record and walked into her live shots. Roxy's channel ran all of it.",
 						at = 3.5,
 					},
 					{
@@ -2706,7 +2706,7 @@ return {
 						sky = { 38, 30, 42 },
 						ground = { 44, 36, 44 },
 						scene = "stage",
-						caption = "Then, in her dressing room, under the sequins: a Vigil badge.",
+						caption = "Then, in her dressing room, under the costumes: a Vigil badge.",
 						at = 7,
 					},
 					{

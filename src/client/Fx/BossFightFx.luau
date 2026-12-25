@@ -455,7 +455,7 @@ local function finish(ev: { [string]: any })
 		AudioController.play(CB.finish.sting)
 		local cfg = key and key ~= WORLD and EnemyRenderer.cfgOf(key)
 		if not (cfg and cfg.fake) then -- a fake's crack has its own unmask moment
-			CombatFx.banner("BOSS DEFEATED!", GOLD, State.hero.fxStyle or "Comic")
+			CombatFx.banner("BOSS DEFEATED", GOLD, State.hero.fxStyle or "Comic")
 		end
 	end
 	local spot, height = at0 :: Vector3, h0

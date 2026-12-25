@@ -166,6 +166,6 @@ return {
 		pickFirst = "Take the HQ Operator job to run ops.",
 		swept = "Sweep: %d robots marked",
 		earned = "+%d %s",
-		rankUp = "%s RANK %d!",
+		rankUp = "%s RANK %d.",
 	},
 }

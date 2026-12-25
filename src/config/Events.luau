@@ -337,8 +337,8 @@ return {
 			afkMove = 8,
 			spawnAt = { 35, 60 },
 			hpMult = 3, -- a fake of a whole hero: tough enough for a few helpers
-			text = "A fake wearing your face is loose. Crack it before it slips away!",
-			helpText = "A fake is copying a hero nearby. Help crack it!",
+			text = "A fake wearing your face is loose. Crack it before it slips away.",
+			helpText = "A fake is copying a hero nearby. Help crack it.",
 			notify = 300, -- heroes this close when it starts hear about it (everyone sees the news flash)
 		},
 		-- Side-vs-side events (nate's lore, build plan step 12): one side defends, the other steals, on an existing

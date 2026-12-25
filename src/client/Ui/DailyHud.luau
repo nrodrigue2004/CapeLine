@@ -259,7 +259,7 @@ local function drawQuests(d: { [string]: any })
 	if b then
 		line(
 			if b.paid
-				then "ALL 3 DONE: bonus paid. See you tomorrow!"
+				then "ALL 3 DONE: bonus paid. See you tomorrow."
 				else "ALL 3: " .. rewardText({ credits = b.credits, renown = b.renown, dust = b.dust }),
 			22,
 			16,
@@ -296,7 +296,7 @@ local function draw()
 		return
 	end
 	if d.on == false or type(d.days) ~= "table" then
-		Kit.stateNote(body, "empty", "Daily rewards are taking a break. Check back soon!")
+		Kit.stateNote(body, "empty", "Daily rewards are taking a break. Check back soon.")
 		return
 	end
 	line(
@@ -328,7 +328,7 @@ local function draw()
 		local tomorrow = d.days[nextDay]
 		line(
 			string.format(
-				"Claimed! Tomorrow, day %d: %s",
+				"Claimed. Tomorrow, day %d: %s",
 				nextDay,
 				if tomorrow and nextDay > d.day then rewardText(tomorrow) else "a new week"
 			),

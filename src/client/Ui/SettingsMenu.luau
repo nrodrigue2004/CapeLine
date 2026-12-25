@@ -186,7 +186,7 @@ end
 
 -- WP10: every answer is one of these fixed lines (the typed text is never shown back)
 local CODE_NOTES: { [string]: string } = {
-	ok = "CODE ACCEPTED! NEW LOOK PIECE: %s",
+	ok = "CODE ACCEPTED. NEW LOOK PIECE: %s",
 	owned = "Code accepted. You already own the %s.",
 	used = "You already used that code.",
 	unknown = "That is not one of our codes. Check the spelling.",
@@ -198,8 +198,8 @@ local CODE_NOTES: { [string]: string } = {
 	off = "Codes are off right now.",
 }
 local GROUP_NOTES: { [string]: string } = {
-	ok = "THANKS FOR JOINING! NEW LOOK PIECE: %s",
-	owned = "Thanks for joining! You already own the %s.",
+	ok = "THANKS FOR JOINING. NEW LOOK PIECE: %s",
+	owned = "Thanks for joining. You already own the %s.",
 	claimed = "You already have the group reward.",
 	notMember = "Join %s from the game page, then tap CHECK.",
 	error = "Could not reach Roblox. Try again soon.",

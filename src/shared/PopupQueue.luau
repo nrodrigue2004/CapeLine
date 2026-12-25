@@ -26,7 +26,7 @@ export type Item = {
 	kind: string, -- "card" | "toast"
 	pri: number,
 	urgent: boolean,
-	critical: boolean, -- EL 899: a time-critical cue ("IT'S OPEN: HIT IT NOW!"): shows over a card, pushes any note off
+	critical: boolean, -- EL 899: a time-critical cue ("IT'S OPEN: HIT IT NOW"): shows over a card, pushes any note off
 	offer: boolean,
 	fightOk: boolean, -- a card that may show while fighting (a timed ask: squad invite, visit ask)
 	group: string?,

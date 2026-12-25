@@ -658,7 +658,7 @@ function JuiceFx.roguePage(_at: Vector3?, data: { [string]: any }?)
 	local d = data or {}
 	if d.milestone then
 		stamp(
-			string.format("%d PAGES!", d.milestone),
+			string.format("%d PAGES", d.milestone),
 			GOLD,
 			d.piece and string.upper(d.piece) or "ROGUES FILE"
 		)
@@ -677,7 +677,7 @@ function JuiceFx.dailyClaim(_at: Vector3?, data: { [string]: any }?)
 	local sub = if d.title
 		then "NEW TITLE: " .. string.upper(d.title)
 		else string.format("STREAK %d", d.streak or 1)
-	stamp(string.format("DAY %d!", d.day or 1), GOLD, sub)
+	stamp(string.format("DAY %d", d.day or 1), GOLD, sub)
 	embers(if d.title then 60 else 24)
 end
 

@@ -59,7 +59,7 @@ return {
 	-- its size in pixels, how far over its part it floats, its tilt, the screen's draw order, and the role's symbol
 	-- (a Config.Icons "marker" key) by a word in what it does, when the server named none (PromptIcon)
 	promptCard = {
-		w = 340, -- room for a full name ("DEX THE FIREFIGHTER") at its full size
+		w = 340, -- room for a full name ("DEX, ENGINE 9") at its full size
 		h = 78,
 		phone = 0.72, -- the card's size on a phone (a compact screen)
 		lift = 0.5,

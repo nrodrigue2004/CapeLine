@@ -200,7 +200,7 @@ local function drawPass(d: { [string]: any })
 	local into = d.xp - d.tier * P.xpPerTier
 	line(
 		if d.tier >= P.tiers
-			then string.format("TIER %d  ·  the season is done!", d.tier)
+			then string.format("TIER %d  ·  the season is done.", d.tier)
 			else string.format(
 				"TIER %d  ·  %s / %s XP to tier %d",
 				d.tier,
@@ -314,7 +314,7 @@ local function drawEpisode(d: { [string]: any })
 		Kit.color.muted
 	)
 	if ep.done then
-		line("EPISODE DONE! See you next week.", 24, 16, Kit.color.gold, Kit.font)
+		line("EPISODE DONE. See you next week.", 24, 16, Kit.color.gold, Kit.font)
 	end
 	-- the week's own op (Everything Left 341): its own short mission, solo or with squadmates near you
 	if ep.op then
@@ -776,7 +776,7 @@ function PassHud.init()
 		if d.tier > d.before then
 			Juice.fire("passTier", nil, { tier = d.tier, mine = true })
 			card(
-				string.format("HERO PASS TIER %d!", d.tier),
+				string.format("HERO PASS TIER %d", d.tier),
 				"A reward is ready to claim",
 				Kit.color.gold,
 				function()

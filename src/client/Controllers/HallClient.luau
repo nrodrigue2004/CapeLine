@@ -133,7 +133,7 @@ local function drawScore()
 		table.insert(
 			rows,
 			if InputController.device == "touch"
-				then "No scores yet. Stand on the orange pad and tap its button!"
+				then "No scores yet. Stand on the orange pad and tap its button."
 				else "No scores yet. Stand on the orange pad and press " .. key .. "!"
 		)
 	end
@@ -354,7 +354,7 @@ end
 local function onDps(p: any)
 	local l = meterLabel()
 	if type(p.burstDone) == "number" then
-		l.Text = string.format("BURST TEST: %s DAMAGE!", Kit.comma(p.burstDone))
+		l.Text = string.format("BURST TEST: %s DAMAGE", Kit.comma(p.burstDone))
 		meterUntil = os.clock() + 5
 	elseif type(p.burst) == "table" then
 		l.Text = string.format("BURST TEST  %d s   %s", p.burst.left or 0, Kit.comma(p.burst.score or 0))

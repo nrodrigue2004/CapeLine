@@ -73,7 +73,7 @@ return {
 		confirmMission = "Join %s in their server? You will leave this one and your mission.",
 		yes = "JOIN",
 		no = "NO",
-		alert = "%s just landed in another server! Join the fight?",
+		alert = "%s just landed in another server. Join the fight?",
 		alertJoin = "JOIN THE FIGHT",
 		going = "JOINING YOUR FRIEND",
 		goingBoss = "HEADING TO THE FIGHT",

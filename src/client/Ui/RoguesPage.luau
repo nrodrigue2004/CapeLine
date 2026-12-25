@@ -256,7 +256,7 @@ function RoguesPage.drawInto(body: Instance)
 	local m = RoguesFile.nextMilestone(Config, words)
 	local nextText = if m
 		then string.format("Next: %d pages for the %s", RoguesFile.need(Config, m), m.piece)
-		else "Every page found!"
+		else "Every page found."
 	label(
 		top,
 		string.format("Gold pages %d / %d  |  %s", g, gTotal, nextText),

@@ -48,7 +48,7 @@ return {
 		taking = "TAKING %d%%",
 		held = "HELD BY %s",
 		neutral = "UNCLAIMED",
-		taken = "%s took %s for the %s!",
+		taken = "%s took %s for the %s.",
 		region = "%s: %s HOLDS IT THIS WEEK",
 		vigil = "VIGIL",
 		syndicate = "SYNDICATE",

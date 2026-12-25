@@ -402,7 +402,7 @@ return {
 		-- the Rogue rework (2026-11-21): conjured light, never gunpowder or metal
 		Gunslinger = { "PSHEW!", "ZAANG!", "KRA-ZAAAAM!" }, -- Marksman: a light round, a pierce, the railgun
 		Gadgeteer = { "KLIK!", "VMMM!", "KA-CHUNNNK!" }, -- Engineer: a panel clicking in, a construct's hum, the mech
-		Shadow = { "TA-DA!", "FWISH!", "SHA-SHAAANG!" }, -- Trickster: a magic reveal, a card flick, mirrors breaking
+		Shadow = { "GONE!", "FWISH!", "SHA-SHAAANG!" }, -- Trickster: a magic reveal, a card flick, mirrors breaking
 		Martial = { "KIAI!", "WHAP!", "SHA-BOOM!" },
 		Juggernaut = { "CLANK!", "KRASH!", "KRA-KOOM!" },
 		Colossus = { "STOMP!", "WHUMP!", "QUAAAKE!" },
@@ -415,7 +415,7 @@ return {
 		Dark = { "SHLUK!", "GLRRK!", "KRA-THUMMM!" }, -- 2026-11-21: ink spiking up, the dark swallowing, the hand
 		Sound = { "BWOMP!", "WUBB!", "KA-BWOOOM!" }, -- 2026-11-21: a clap's pop, the bass's wobble, the drop
 		Morph = { "SPLORP!", "CHOMP!", "KA-STOMPP!" }, -- 2026-11-21: a shape popping, a creature's bite, the stampede
-		Reality = { "POP!", "SQUEAK!", "KA-RIIIP!" }, -- 2026-11-21: a panel popping, a rubber duck, the page tearing
+		Reality = { "CRACK!", "SNAP!", "RRRIP!" }, -- 2026-12-25 (tone pass; was pop, squeak): stone cracking, the page tearing
 		Magnet = { "KLANK!", "SHHNNK!", "KRA-KRUNCH!" }, -- 2026-11-21: metal slamming, filings snapping in, the scrap ball
 		Energy = { "VWOMM!", "FWASSH!", "KA-THOOOOM!" }, -- 2026-11-21: a plasma pop, the release, the nova
 		Gale = { "FWIP!", "WHOOOSH!", "HOOOWWL!" }, -- 2026-11-23: a dart of air, a gust, the funnel

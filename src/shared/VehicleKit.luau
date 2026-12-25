@@ -81,7 +81,7 @@ VehicleKit.LETTERS = {
 		len = 10,
 	},
 	IceCreamTruck = {
-		text = "SCOOPS",
+		text = "RAY",
 		ink = { 230, 60, 120 },
 		stroke = { 24, 22, 30 },
 		x = 3.37,

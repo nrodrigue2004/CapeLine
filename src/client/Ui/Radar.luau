@@ -289,7 +289,7 @@ local function draw()
 				far = string.format("  %s studs", Kit.comma(d))
 			end
 		end
-		bossText.Text = "◆ BOSS FIGHT!" .. far
+		bossText.Text = "◆ BOSS FIGHT" .. far
 		bossText.TextColor3 = Color3.fromRGB(201, 119, 100)
 	elseif left > 0 then
 		bossText.Text = "Next boss " .. Kit.time(left)

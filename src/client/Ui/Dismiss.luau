@@ -53,6 +53,7 @@ local CLOSERS = {
 	["NO THANKS"] = true,
 	LATER = true,
 	["NICE!"] = true,
+	DONE = true,
 	OK = true,
 }
 

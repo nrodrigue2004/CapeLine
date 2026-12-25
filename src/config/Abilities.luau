@@ -943,7 +943,7 @@ add(48, "Sunfall", {
 add(49, "PebbleBarrage", {
 	set = "Earth",
 	slot = "basic",
-	name = "Pebble Barrage",
+	name = "Stone Barrage",
 	shape = "bolt",
 	coeff = 0.6,
 	cd = 0.5,
@@ -1120,7 +1120,7 @@ add(58, "WaveSurf", {
 add(59, "BubblePrison", {
 	set = "Tide",
 	slot = "skill",
-	name = "Bubble Prison",
+	name = "Water Prison",
 	shape = "bolt",
 	coeff = 0.8,
 	cd = 12,
@@ -1130,8 +1130,8 @@ add(59, "BubblePrison", {
 	statusDur = 3,
 	pts = 11,
 	mods = {
-		{ name = "Long Bubble", add = { statusDur = 1.5 } },
-		{ name = "Twin Bubble", set = { targets = 2 } },
+		{ name = "Long Hold", add = { statusDur = 1.5 } },
+		{ name = "Twin Prison", set = { targets = 2 } },
 	},
 	cap = { name = "Pop", set = { endCoeff = 1.5 } },
 })
@@ -1523,7 +1523,7 @@ add(77, "ShockMines", {
 add(78, "FixItDrone", {
 	set = "Gadgeteer",
 	slot = "skill",
-	name = "Drone Buddy",
+	name = "Guard Drone",
 	shape = "field",
 	at = "self",
 	summon = "buddy",
@@ -1538,10 +1538,10 @@ add(78, "FixItDrone", {
 	allyHeal = 0.03,
 	pts = 10,
 	mods = {
-		{ name = "Big Buddy", mul = { radius = 1.3 } },
+		{ name = "Heavy Drone", mul = { radius = 1.3 } },
 		{ name = "Quick Patch", add = { allyHeal = 0.015 } },
 	},
-	cap = { name = "Zapper Buddy", set = { coeff = 0.25, single = true } },
+	cap = { name = "Shock Drone", set = { coeff = 0.25, single = true } },
 })
 add(79, "HoloDecoy", {
 	set = "Gadgeteer",
@@ -1662,7 +1662,7 @@ add(83, "SmokeBomb", {
 		{ name = "Long Vanish", add = { selfDur = 1.5 } },
 		{ name = "Wide Curtain", mul = { radius = 1.4 } },
 	},
-	cap = { name = "Dove Burst", set = { status2 = "stun", status2Dur = 0.8 } },
+	cap = { name = "Smoke Burst", set = { status2 = "stun", status2Dur = 0.8 } },
 })
 add(84, "ShadowClones", {
 	set = "Shadow",
@@ -3922,7 +3922,7 @@ add(184, "ChimeraStampede", {
 add(185, "PanelPop", {
 	set = "Reality",
 	slot = "basic",
-	name = "Panel Pop",
+	name = "Frame Break",
 	shape = "bolt",
 	-- a little comic panel spins off the fingertips and pops on the robot in a burst of halftone dots
 	coeff = 0.58,
@@ -3960,7 +3960,7 @@ add(186, "UnrealStep", {
 add(187, "RubberReality", {
 	set = "Reality",
 	slot = "skill",
-	name = "Rubber Reality",
+	name = "Petrify",
 	shape = "place",
 	-- a comic panel frame slams down where it is aimed and every robot inside is redrawn as a squeaky rubber duck for
 	-- a few seconds: it can only wobble and squeak (toy); a flagged hero caught in it is only slowed
@@ -3976,15 +3976,15 @@ add(187, "RubberReality", {
 	structDmg = 700,
 	pts = 12,
 	mods = {
-		{ name = "Bigger Bath", mul = { radius = 1.3 } },
-		{ name = "Long Squeak", add = { statusDur = 1 } },
+		{ name = "Wide Stone", mul = { radius = 1.3 } },
+		{ name = "Long Stone", add = { statusDur = 1 } },
 	},
-	cap = { name = "Pop Goes the Duck", set = { endCoeff = 1.4 } },
+	cap = { name = "Shatter Point", set = { endCoeff = 1.4 } },
 })
 add(188, "FlipPanel", {
 	set = "Reality",
 	slot = "skill",
-	name = "Flip Panel",
+	name = "Frame Flip",
 	shape = "field",
 	at = "aim",
 	-- a box of the street is cut out like a comic panel and turned upside down: robots inside fall up and hang there
@@ -4008,7 +4008,7 @@ add(188, "FlipPanel", {
 	structAtEnd = true,
 	pts = 12,
 	mods = {
-		{ name = "Bigger Panel", mul = { radius = 1.3 } },
+		{ name = "Wide Frame", mul = { radius = 1.3 } },
 		{ name = "Long Flip", add = { duration = 1 } },
 	},
 	cap = { name = "Hard Landing", mul = { endCoeff = 1.5 } },

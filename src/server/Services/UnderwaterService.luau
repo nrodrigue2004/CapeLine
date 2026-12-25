@@ -96,7 +96,7 @@ local function openCache(hero: any, cache: any, now: number)
 	-- zone's level, which GearMath.dropLevel already holds to what the hero can wear
 	EconomyService.reward(player, "deepCache", DeepLayout.cacheLevel(Config, level, hero.level))
 	GearService.grant(player, "deepCache", level)
-	Net.fire("Toast", player, { id = "note", text = "Sunken cache opened!" })
+	Net.fire("Toast", player, { id = "note", text = "Sunken cache opened." })
 	UnderwaterService.CacheOpened:Fire(player)
 	Net.fire("DeepState", player, stateFor(hero, now))
 end
@@ -165,7 +165,7 @@ local function step(now: number)
 						Net.fire(
 							"Toast",
 							hero.player,
-							{ id = "note", text = "Got them! Swim up to the quay." }
+							{ id = "note", text = "Got them. Swim up to the quay." }
 						)
 						break
 					end

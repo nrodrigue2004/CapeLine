@@ -182,7 +182,7 @@ return {
 			titleSub = "%s's HQ",
 		},
 		reasons = {
-			self = "That's your own HQ!",
+			self = "That's your own HQ",
 			visiting = "Leave this HQ first",
 			busy = "Finish what you are doing first",
 			new = "They don't have an HQ yet",

@@ -966,7 +966,7 @@ return {
 	MasqueARade = {
 		typeId = 25,
 		on = true,
-		name = "Madame Masque-a-rade",
+		name = "The Masquerade",
 		fake = {
 			costumed = true,
 			title = "The Masked Thief",
@@ -1035,7 +1035,7 @@ return {
 	WindupToy = {
 		typeId = 30,
 		on = true,
-		name = "Wind-Up Toy", -- a knee-high clockwork toy: marches up, hops in and nips
+		name = "Clockwork Soldier", -- a knee-high clockwork toy: marches up, hops in and nips
 		ai = "swarm",
 		hp = 45,
 		speed = 22,
@@ -1067,7 +1067,7 @@ return {
 	WindupGiant = {
 		typeId = 31,
 		on = true,
-		name = "Wind-Up Giant",
+		name = "Clockwork Giant",
 		ai = "brute",
 		hp = 1800,
 		speed = 13,
@@ -1121,7 +1121,7 @@ return {
 		fake = {
 			costumed = true,
 			creature = true,
-			title = "The Hungry Harvest",
+			title = "What He Grew",
 			path = "Earth",
 			look = {
 				gender = 1,
@@ -1191,7 +1191,7 @@ return {
 		name = "The Harvest King",
 		fake = {
 			costumed = true,
-			title = "Lord of the Fields",
+			title = "He Owns Every Row",
 			path = "Earth",
 			look = {
 				gender = 1,

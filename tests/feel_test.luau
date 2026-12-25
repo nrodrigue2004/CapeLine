@@ -330,7 +330,7 @@ return function(T: any)
 		check(string.find(fx, "Lane B's own clips", 1, true) ~= nil, "the sounds are Lane B's own clips")
 		-- words are fixed UI words
 		check(
-			#F.bounce.words.chain == #F.bounce.up and F.bounce.words.perfect == "PERFECT!",
+			#F.bounce.words.chain == #F.bounce.up and F.bounce.words.perfect == "PERFECT",
 			"the bounce's words"
 		)
 		-- the Hud's touch DOWN button shows whenever labels.down is set (so SLIDE reaches phones)

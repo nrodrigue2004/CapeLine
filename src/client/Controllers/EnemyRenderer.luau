@@ -103,6 +103,7 @@ end
 
 -- Which look robots wear (Config.NpcLooks.style; the Dev panel "Robots:" button cycles it to compare)
 local NL = Config.NpcLooks
+local WORN = NL.worn
 local style: string = NL.style
 local HAIR_SLOTS = 3 -- a Roblox-look robot carries up to this many of its kind's hairs and shows one
 -- the shared faces that are uploaded: { human image, turned image } (a missing turned id keeps the human face)
@@ -137,6 +138,7 @@ type Body = {
 	typeId: number,
 	cfg: any,
 	wear: number, -- how worn its uniform is, 0 to 1 by its id (wornTint)
+	dye: { number }?, -- a villain's own cloth dye (Config.NpcLooks.worn.person)
 	metal: Color3,
 	shell: { RobotDamage.Piece },
 	sparks: ParticleEmitter,
@@ -1520,6 +1522,7 @@ local function makeRobot(typeId: number, ident: { [string]: any }?): Body
 		fill = fill,
 		typeId = typeId,
 		wear = 0,
+		dye = who and WORN.person[who],
 		cfg = cfg,
 		metal = metal,
 		shell = shell,
@@ -1602,9 +1605,8 @@ local function vary(c: Color3, h: number): Color3
 end
 
 -- The uniform's dye (Config.NpcLooks.worn): a dusty field wash for its kind, a little darker on some robots by id
-local WORN = Config.NpcLooks.worn
 local function wornTint(body: Body): Color3
-	local c = if body.cfg.fake then WORN.fake else WORN[kindByType[body.typeId]] or WORN.default
+	local c = if body.cfg.fake then body.dye or WORN.fake else WORN[kindByType[body.typeId]] or WORN.default
 	local k = if body.cfg.fake then 1 else 1 - WORN.vary * body.wear
 	return Color3.fromRGB(c[1] * k, c[2] * k, c[3] * k)
 end

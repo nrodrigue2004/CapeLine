@@ -516,7 +516,7 @@ local function buildSuperExtras(around: GuiObject)
 	comboRing.Parent = around
 	comboChip = Kit.label({
 		Name = "ComboChip",
-		Text = "COMBO!",
+		Text = "COMBO",
 		AnchorPoint = Vector2.new(0.5, 1),
 		Size = UDim2.fromOffset(if Kit.tenFoot then 104 else 78, if Kit.tenFoot then 26 else 20),
 		Position = UDim2.new(0.5, 0, 0, -10),
@@ -586,7 +586,7 @@ local function updateSuperExtras()
 	local paying = typeof(bonus) == "number" and bonus > serverNow
 	comboChip.Visible = hint or paying
 	if hint then
-		comboChip.Text = "COMBO!"
+		comboChip.Text = "COMBO"
 	elseif paying then
 		comboChip.Text =
 			string.format("COMBO +%d%%", math.floor((Config.Abilities.combos.reward.mult - 1) * 100 + 0.5))

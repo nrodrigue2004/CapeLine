@@ -15225,7 +15225,7 @@ do
 		end
 		local card = SideQuestPlan.card(W, #W.steps) :: any
 		check(card ~= nil and card.name == "THE TOYMAKER", "the finale's card names the Toymaker")
-		check(card and card.title == "THE OLD INVENTOR", "and his title")
+		check(card and card.title == "HE BUILDS THEM TO WALK", "and his title")
 		check(
 			SideQuestPlan.fixedText(card.name, 32) == nil and SideQuestPlan.fixedText(card.title, 32) == nil,
 			"fixed text that fits the card"
@@ -17403,7 +17403,7 @@ do
 			check(SideQuestPlan.need(fin) == 2, "two villains to beat")
 			local a, b = SideQuestPlan.card(G, n, 1) :: any, SideQuestPlan.card(G, n, 2) :: any
 			check(a and a.name == "REDLINE" and #a.title > 0, "phase 1: Redline's card")
-			check(b and b.name == "MADAME MASQUE-A-RADE" and b.title == G.villain.title, "phase 2: hers")
+			check(b and b.name == "THE MASQUERADE" and b.title == G.villain.title, "phase 2: hers")
 			check(SideQuestPlan.card(G, n).name == "REDLINE", "the card starts on the first villain")
 			check(SideQuestPlan.finaleFoe(fin, 1).enemy == "Redline", "phase 1's foe")
 			check(SideQuestPlan.finaleFoe(fin, 2).enemy == "MasqueARade", "phase 2's foe")
@@ -21478,7 +21478,7 @@ do
 			giver = "Moth",
 			site = "VintageCurios",
 			dress = "Morrow",
-			card = { "MORROW THE MIRAGE", "THE JEALOUS ILLUSIONIST" },
+			card = { "MORROW THE MIRAGE", "HE WANTS WHAT CHOSE YOU" },
 			title = "Relic Keeper",
 			titleBit = 19,
 			style = "MoonstoneCirclet",

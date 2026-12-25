@@ -113,13 +113,20 @@ PeopleLooks.DRAWN = { "suit", "shirt", "pants", "legs" }
 -- with them, unless the outfit draws bare feet or sandals (Config.NpcLooks.people[id].keepFeet)
 PeopleLooks.DRAWN_FEET = "feet"
 
-export type Outfit = { clothes: string?, face: string?, cracked: string?, keepFeet: boolean? }
+export type Outfit = { clothes: string?, face: string?, cracked: string?, keepFeet: boolean?, dye: { number }? }
 
 local function image(n: any): string?
 	if type(n) == "number" and n > 0 then
 		return "rbxassetid://" .. string.format("%d", n)
 	end
 	return nil
+end
+
+-- The cloth dye of one person (tone pass, 2026-12-25): their own row in Config.NpcLooks.worn.person, else the
+-- people's shared worn wash
+function PeopleLooks.dye(Config: any, id: string?): { number }?
+	local W = Config.NpcLooks.worn
+	return W and ((id and W.person[id]) or W.people)
 end
 
 -- The uploaded images of one person (a people key), or nil when none is uploaded
@@ -130,8 +137,13 @@ function PeopleLooks.outfit(Config: any, id: string?): Outfit?
 	end
 	-- the drawn face (p.face) is not worn: faces come only from the Roblox catalog (the look's catalog face, or
 	-- the cast pick); a famous fake keeps its cracked face for the unmask
-	local fit: Outfit =
-		{ clothes = image(p.clothes), face = nil, cracked = image(p.cracked), keepFeet = p.keepFeet == true }
+	local fit: Outfit = {
+		clothes = image(p.clothes),
+		face = nil,
+		cracked = image(p.cracked),
+		keepFeet = p.keepFeet == true,
+		dye = PeopleLooks.dye(Config, id),
+	}
 	if not fit.clothes and not fit.cracked then
 		return nil
 	end

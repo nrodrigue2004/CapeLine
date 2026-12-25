@@ -688,7 +688,7 @@ return {
 				},
 			},
 			{
-				name = "Pier Pressure",
+				name = "The Long Pier",
 				theme = "The city throws a seaside fair on the piers and the robots crash it",
 				panels = {
 					{

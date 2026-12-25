@@ -130,7 +130,7 @@ local function draw(tick: boolean)
 		line(1, "Loading...", Kit.color.paper, 30, 18)
 		return
 	end
-	title.Text = tostring(s.title or "WELCOME BACK!")
+	title.Text = tostring(s.title or "WELCOME BACK")
 	local order = 0
 	local shown: { GuiObject } = {}
 	for _, n in (s.news or {}) :: { any } do
@@ -152,7 +152,7 @@ local function draw(tick: boolean)
 	end
 	if #todo == 0 then
 		order += 1
-		line(order, "All caught up! Fly the city: incidents pop up all the time", Kit.color.paper, 30, 16)
+		line(order, "All caught up. Fly the city: trouble never waits long", Kit.color.paper, 30, 16)
 	end
 	-- the tick-in: rows show one after another
 	if tick then
@@ -238,7 +238,7 @@ function ReturnHud.init()
 	end)
 	PopupGate.closeWith("welcome", panel, ReturnHud.close)
 	title = Kit.label({
-		Text = "WELCOME BACK!",
+		Text = "WELCOME BACK",
 		Size = UDim2.new(1, -T - 30, 0, 36),
 		Position = UDim2.fromOffset(14, 8),
 		TextXAlignment = Enum.TextXAlignment.Left,

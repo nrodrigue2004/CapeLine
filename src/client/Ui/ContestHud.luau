@@ -330,7 +330,7 @@ local function render()
 		bannerSub.Text = string.format("%d s left  ·  Theme: %s", left, state.theme or "")
 	elseif phase == "skipped" then
 		bannerTitle.Text = "CONTEST SKIPPED"
-		bannerSub.Text = "Not enough contestants or voters this time. See you in 30 minutes!"
+		bannerSub.Text = "Not enough contestants or voters this time. See you in 30 minutes."
 	end
 end
 
