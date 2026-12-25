@@ -58,6 +58,8 @@ local NAMES = {
 	"Events",
 	"Heroic",
 	"Boss",
+	"Titan", -- climbing the giants, tearing their parts off, the torn cannon, the core (2026-12-25; Shared.TitanParts)
+	"Difficulty", -- the whole game's difficulty curve in one place (2026-12-25; Shared.DifficultyRules)
 	"Story",
 	"Pvp",
 	"Creator",

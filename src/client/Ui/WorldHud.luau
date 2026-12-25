@@ -626,7 +626,8 @@ end
 
 local bossNear = false -- fix-hud: the bar showed last time (BossRange.hudNear's margin to leave)
 
-local OBJ_NAME = { cannon = "cannons", generator = "generators", formation = "nodes", rod = "rods" }
+local OBJ_NAME =
+	{ part = "parts", cannon = "cannons", generator = "generators", formation = "nodes", rod = "rods" }
 
 local function refreshBoss()
 	local s = WorldClient.boss

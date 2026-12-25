@@ -33,13 +33,37 @@
 --   umbrella turns hits on its covered targets into plinks from its phases on, except during its opening (BossSim.
 --   umbrellaUp; plink events; BossSim.targets marks them covered).
 
+-- * The boss overhaul (nate 2026-12-25; Config.Boss, Config.Titan, Shared.TitanParts):
+--   - parts: an objective row may `take` an attack: once every part that takes it is torn off, the attack is gone for
+--     good (BossSim.attackOn). A row's `r` sizes its hit sphere, `cover` hides that target behind it, `fire = false`
+--     never shells, `heal = false` never heals, `fallAt` drops it by itself at that phase, `fell` its stagger (s).
+--   - a ring may send a rolling `wave` out after it (jump it), lines may `sweep` (a fan of lanes fired one after the
+--     other), stay `low` (leap or fly over) and `cut` (buildings are no cover), zones may `drift` after the heroes,
+--     circles may land `atZones` (the puddles already lying there), and a `grab` closes on one hero and throws it.
+--   - climbers (Hero.climb): its body strikes miss them; its shake (react "climb") flings whoever is not holding on
+--     (Hero.grip) and its vents (react "vent") burst where they hang.
+--   - march: with sim.route the boss walks its path through the city instead of after the crowd; at its end it wins
+--     (breach). crawl: from its phase on it is down on one arm (its own targets, height and speed).
+--   - finish: a boss with a finish (sim.finishOn) opens its core at 0 health; a hero dives in and breaks it, or it melts
+--     down by itself, so nobody is ever stuck. knockout: heroes it keeps downing lose the fight (Config.Boss.stand).
+
 local BossMath = if script then require(script.Parent.BossMath) else (require :: any)("./BossMath")
 
 local BossSim = {}
 
 -- fights (polish pass 33): false for a hero near the fight who has not hit, healed or shielded in it lately (BossService);
 -- nil (tests, the War-Frame) counts as fighting
-export type Hero = { id: number, x: number, y: number, z: number, alive: boolean, fights: boolean? }
+-- climb: hanging on its body (TitanService); grip: holding on tight against its shake
+export type Hero = {
+	id: number,
+	x: number,
+	y: number,
+	z: number,
+	alive: boolean,
+	fights: boolean?,
+	climb: boolean?,
+	grip: boolean?,
+}
 export type Objective = {
 	idx: number,
 	alive: boolean,
@@ -89,6 +113,10 @@ export type Pending = {
 	-- (polish pass 33) circles and floor zones: the floor each lands on (a roof, a terrace), in order, when one of them
 	-- is not its own ground (nil: all on its ground); the devices draw them there
 	floors: { number }?,
+	low: boolean?, -- lines: only `up` studs high (a jump, a leap or a flight clears them)
+	cut: boolean?, -- lines: they cut through buildings, which are no cover from them
+	last: boolean?, -- a sweep's lane: only the last one leaves the boss spent
+	struck: { [number]: boolean }?, -- a sweep hits each hero once
 }
 export type Zone = {
 	a: string,
@@ -101,6 +129,9 @@ export type Zone = {
 	tick: number,
 	coeff: number,
 	slow: { number }?, -- a puddle: { speed multiplier, seconds } on who it ticks
+	drift: number?, -- it moves after the heroes this fast (studs a second)
+	nextSay: number?, -- when its place is next sent
+	movedAt: number?,
 }
 -- Doctor Drizzle's flood wave: a ring rolling out from (x, z) that hits each hero once as its crest passes
 export type Wave = {
@@ -172,6 +203,21 @@ export type Sim = {
 	crowd: number?, -- (polish pass 20) the smoothed crowd its health follows (BossSim.followCrowd); nil: fixed health
 	prep: number?, -- (polish pass 20) the Raid prep clears its health was weakened by
 	crowdAt: number?, -- the last followCrowd step
+	route: { { number } }?, -- the march: { x, z } points through the city, the last one what it must not reach
+	routeAt: number?, -- the point it walks to now
+	marchLeft: number?, -- studs of its path left
+	marchSpeed: number?, -- studs a second in phase 1 (from its path's length: TitanMarch.speed)
+	crawling: boolean?, -- down on one arm (cfg.crawl)
+	climbFor: number?, -- seconds somebody has been hanging on it
+	shakeUntil: number?,
+	shakeNext: number?,
+	finishOn: boolean?, -- at 0 health its core opens instead of it falling at once
+	coreUntil: number?,
+	diver: number?, -- the hero inside
+	battered: { [number]: { number } }?, -- hero id -> { hits in a row, the last one's time }
+	knockouts: number?, -- heroes it has put down that counted
+	downBy: { [number]: number }?,
+	standMax: number?,
 }
 
 local function objectHp(Config: any, hits: number, level: number): number
@@ -267,7 +313,7 @@ function BossSim.new(
 		else
 			ox, oy, oz = 0, 0, 0 -- moves with the boss (BossSim.objectivePos)
 		end
-		local hp = objectHp(Config, o.hits, level)
+		local hp = objectHp(Config, row.hits or o.hits, level)
 		table.insert(sim.objectives, {
 			idx = i,
 			alive = true,
@@ -348,10 +394,43 @@ end
 function BossSim.objectivePos(sim: Sim, ob: Objective): (number, number, number)
 	local row = sim.cfg.objectives.list[ob.idx]
 	if row.at then
-		local dx, dy, dz = BossMath.worldOffset(sim.yaw, row.at[1], row.at[2], row.at[3])
+		local C = sim.cfg.crawl
+		local at = if sim.crawling and C and C.parts and C.parts[row.id] then C.parts[row.id] else row.at
+		local g = sim.cfg.grow or 1
+		local dx, dy, dz = BossMath.worldOffset(sim.yaw, at[1] * g, at[2] * g, at[3] * g)
 		return sim.x + dx, sim.y + sim.alt + dy, sim.z + dz
 	end
 	return ob.x, ob.y, ob.z
+end
+
+-- How tall it stands now (on one arm it is low)
+function BossSim.heightOf(sim: Sim): number
+	local C = sim.cfg.crawl
+	return if sim.crawling and C then C.height else sim.cfg.height
+end
+
+-- The part (its objective's index) that still covers target `key`, or nil
+local function coverOf(sim: Sim, key: string): number?
+	for _, ob in sim.objectives do
+		if ob.alive and sim.cfg.objectives.list[ob.idx].cover == key then
+			return ob.idx
+		end
+	end
+	return nil
+end
+
+-- May it still use this attack? Gone for good once every part that takes it is torn off (cfg.objectives.list takes)
+function BossSim.attackOn(sim: Sim, id: string): boolean
+	local owned = false
+	for _, ob in sim.objectives do
+		if sim.cfg.objectives.list[ob.idx].takes == id then
+			if ob.alive then
+				return true
+			end
+			owned = true
+		end
+	end
+	return not owned
 end
 
 export type Target = {
@@ -385,14 +464,23 @@ function BossSim.targets(sim: Sim): { Target }
 	if sim.state ~= "fight" then
 		return out
 	end
+	local g = sim.cfg.grow or 1
+	local C = sim.cfg.crawl
 	for _, t in sim.cfg.targets do
-		local dx, dy, dz = BossMath.worldOffset(sim.yaw, t.at[1], t.at[2], t.at[3])
+		local at = t.at
+		if sim.crawling and C then
+			at = C.targets[t.id] -- on one arm: its own spots, the legs drag out of reach
+		end
+		if not at or coverOf(sim, t.id) then
+			continue
+		end
+		local dx, dy, dz = BossMath.worldOffset(sim.yaw, at[1] * g, at[2] * g, at[3] * g)
 		table.insert(out, {
 			key = t.id,
 			x = sim.x + dx,
 			y = sim.y + sim.alt + dy,
 			z = sim.z + dz,
-			r = t.r,
+			r = t.r * g,
 			weak = t.weak == true,
 			covered = if coveredKey(sim, t.id) then true else nil,
 		})
@@ -400,10 +488,16 @@ function BossSim.targets(sim: Sim): { Target }
 	for _, ob in sim.objectives do
 		if ob.alive then
 			local x, y, z = BossSim.objectivePos(sim, ob)
-			table.insert(
-				out,
-				{ key = "obj" .. ob.idx, x = x, y = y, z = z, r = 5, weak = false, objective = ob.idx }
-			)
+			local r = sim.cfg.objectives.list[ob.idx].r
+			table.insert(out, {
+				key = "obj" .. ob.idx,
+				x = x,
+				y = y,
+				z = z,
+				r = if r then r * g else 5,
+				weak = false,
+				objective = ob.idx,
+			})
 		end
 	end
 	return out
@@ -416,6 +510,46 @@ local function weakKey(sim: Sim, key: string): boolean
 		end
 	end
 	return false
+end
+
+-- A part (or a cannon, a generator, a node) breaks off: gone with the attack it takes; a big one (`fell`) staggers the
+-- boss: it drops what it was winding up and stands there, open
+function BossSim.partOff(sim: Sim, ob: Objective, now: number, rip: boolean?)
+	local row = sim.cfg.objectives.list[ob.idx]
+	ob.alive = false
+	ob.hp = 0
+	local ev: { [string]: any } = { k = "objective", idx = ob.idx }
+	if row.takes then
+		ev.takes = if not BossSim.attackOn(sim, row.takes) then row.takes else nil
+		for i = #sim.pending, 1, -1 do
+			if ev.takes and sim.pending[i].a == row.takes then
+				table.remove(sim.pending, i)
+				ev.drop = row.takes -- its warning goes from every screen
+			end
+		end
+	end
+	if rip then
+		ev.rip = true
+	end
+	local fell = row.fell or 0
+	if fell > 0 and sim.state == "fight" then
+		sim.openUntil = math.max(sim.openUntil or 0, now + fell)
+		sim.nextAttack = math.max(sim.nextAttack, now + fell + 0.3)
+		ev.open = fell
+	end
+	table.insert(sim.events, ev)
+end
+
+-- A hero hanging by a part that has come loose tears it off (TitanService checks who, where and how long; Config.Titan
+-- .rip.loose: the share of its health under which it can be torn). Returns whether it came off.
+function BossSim.rip(sim: Sim, idx: number, loose: number, now: number): (boolean, number)
+	local ob = sim.objectives[idx]
+	if sim.state ~= "fight" or not ob or not ob.alive or ob.hp > ob.maxHp * loose then
+		return false, 0
+	end
+	local left = ob.hp
+	BossSim.partOff(sim, ob, now, true)
+	return true, left
 end
 
 -- Damage a target. Returns damage dealt to the boss, damage dealt to an objective, and the objective
@@ -433,8 +567,7 @@ function BossSim.damage(sim: Sim, key: string, amount: number): (number, number,
 		local dealt = math.min(ob.hp, amount)
 		ob.hp -= dealt
 		if ob.hp <= 0 then
-			ob.alive = false
-			table.insert(sim.events, { k = "objective", idx = objIdx })
+			BossSim.partOff(sim, ob, sim.lastStep)
 			return 0, dealt, objIdx
 		end
 		return 0, dealt, nil
@@ -500,19 +633,135 @@ function BossSim.damage(sim: Sim, key: string, amount: number): (number, number,
 			table.insert(sim.events, { k = "summon", kind = su.kind, n = su.n })
 		end
 		BossSim.lower(sim, sim.lastStep) -- bosses-3: a hovering boss comes down at each phase
+		-- parts that cannot last into this phase fall by themselves (the arm it loses going down, the plate over its core)
+		for _, ob in sim.objectives do
+			local fallAt = sim.cfg.objectives.list[ob.idx].fallAt
+			if ob.alive and fallAt and phase >= fallAt then
+				BossSim.partOff(sim, ob, sim.lastStep)
+			end
+		end
+		local C = sim.cfg.crawl
+		if C and phase >= C.phase and not sim.crawling then
+			sim.crawling = true
+			sim.openUntil = nil
+		end
 	end
 	if sim.hp <= 0 then
-		sim.state = "dead"
 		sim.pending = {}
-		table.insert(sim.events, { k = "dead" })
+		if sim.finishOn and sim.cfg.finish then
+			-- its core stands open: somebody goes in and blows it up from the inside (BossSim.dive), or it melts down
+			sim.state = "core"
+			sim.zones, sim.waves = {}, {}
+			sim.coreUntil = sim.lastStep + sim.cfg.finish.window
+			table.insert(sim.events, { k = "core", t = sim.cfg.finish.window })
+		else
+			sim.state = "dead"
+			table.insert(sim.events, { k = "dead" })
+		end
 	end
 	return dealt, 0, nil
+end
+
+-- The first hero into its open core (TitanService checks the distance). Returns whether they are the one.
+function BossSim.dive(sim: Sim, heroId: number, now: number): boolean
+	if sim.state ~= "core" or sim.diver ~= nil then
+		return false
+	end
+	sim.diver = heroId
+	sim.coreUntil = now + sim.cfg.finish.inside
+	table.insert(sim.events, { k = "dive", id = heroId, t = sim.cfg.finish.inside })
+	return true
+end
+
+-- The core is broken (the diver did it, or time ran out): it blows up
+function BossSim.blow(sim: Sim, by: number?)
+	if sim.state ~= "core" then
+		return
+	end
+	sim.state = "dead"
+	table.insert(sim.events, { k = "dead", core = true, diver = by })
+end
+
+-- The core's clock: nobody goes in, or the diver leaves, goes down or runs out of time: it melts down by itself
+local function coreStep(sim: Sim, now: number, heroes: { Hero })
+	if now >= (sim.coreUntil or 0) then
+		BossSim.blow(sim, sim.diver)
+		return
+	end
+	if sim.diver then
+		for _, h in heroes do
+			if h.id == sim.diver and h.alive then
+				return
+			end
+		end
+		sim.diver = nil
+		sim.coreUntil = math.min(sim.coreUntil or now, now + 1.5)
+	end
+end
+
+-- It put a hero down (BossService). Heroes far under its level never count, one hero at most stand.each times, and the
+-- crowd may take stand.base + stand.perHero for each hero fighting (Config.Boss.stand). Returns how many are left (nil:
+-- this boss does not count them); at 0 it wins and leaves.
+function BossSim.standLeft(sim: Sim): number?
+	local S = sim.Config.Boss.stand
+	if not S or sim.cfg.mission then
+		return nil
+	end
+	local crowd = math.max(1, sim.crowd or 1)
+	local max = math.max(sim.standMax or 0, math.floor(S.base + S.perHero * crowd + 0.5))
+	sim.standMax = max -- (a leaver never takes one away)
+	return math.max(0, max - (sim.knockouts or 0))
+end
+function BossSim.knockout(sim: Sim, heroId: number, heroLevel: number): number?
+	local left = BossSim.standLeft(sim)
+	if not left or sim.state ~= "fight" then
+		return left
+	end
+	local S = sim.Config.Boss.stand
+	if sim.level - heroLevel >= sim.Config.Boss.newHero.gap then
+		return left
+	end
+	local by = sim.downBy or {}
+	sim.downBy = by
+	by[heroId] = (by[heroId] or 0) + 1
+	if by[heroId] > S.each and (sim.crowd or 1) > 1.5 then
+		return left
+	end
+	sim.knockouts = (sim.knockouts or 0) + 1
+	left -= 1
+	table.insert(sim.events, { k = "stand", left = left })
+	if left <= 0 then
+		sim.state = "retreat"
+		sim.pending = {}
+		table.insert(sim.events, { k = "retreat", beaten = true })
+	end
+	return left
 end
 
 local function heroDamage(sim: Sim, coeff: number): number
 	-- world bosses keep their own scale (Config.Boss.scale: still a raid's threat after the robots' superhero pass)
 	local s = sim.Config.Boss.scale or sim.Config.Enemies.scale
 	return (s.dmgBase + s.dmgPerLevel * sim.level) * coeff
+end
+
+-- What this hero takes of a hit: more for each one that landed on them just before (Config.Boss.batter), so standing in
+-- everything puts them down fast and one mistake does not
+function BossSim.batter(sim: Sim, heroId: number, amount: number, now: number): number
+	local K = sim.Config.Boss.batter
+	if not K then
+		return amount
+	end
+	local all = sim.battered or {}
+	sim.battered = all
+	local row = all[heroId]
+	if not row or now - row[2] > K.keep then
+		row = { 0, now }
+		all[heroId] = row
+	end
+	local out = amount * (1 + math.min(K.most, row[1] * K.step))
+	row[1] += 1
+	row[2] = now
+	return out
 end
 
 -- (polish pass 19) a boss with `below` (the Leviathan Engine at the surface over the 240-stud Trench): a hero more than
@@ -622,6 +871,7 @@ local function addPending(sim: Sim, p: Pending, warn: number)
 		speed = if p.shape == "wave" then p.speed else nil,
 		from = if p.shape == "wave" then p.from else nil,
 		floors = p.floors,
+		low = if p.low then p.up else nil,
 	})
 	if p.shape == "pull" then
 		table.insert(sim.events, { k = "pull", x = p.x, y = p.y, z = p.z, r = p.r, t = warn })
@@ -664,6 +914,8 @@ local function pending(sim: Sim, atk: any, now: number, src: string): Pending
 		crater = atk.crater or 0,
 		speed = atk.speed or 0,
 		from = atk.from or 0,
+		low = if atk.low then true else nil,
+		cut = if atk.cut then true else nil,
 	}
 end
 
@@ -679,7 +931,7 @@ function BossSim.isClose(sim: Sim, h: Hero): boolean
 		return false
 	end
 	local up = h.y - sim.y - sim.alt -- above its body's base (its feet, or a hovering boss's bottom)
-	return up <= sim.cfg.height + 15 and (sim.alt <= 0 or up >= -30)
+	return up <= BossSim.heightOf(sim) + 15 and (sim.alt <= 0 or up >= -30)
 end
 
 -- bosses-3: a hovering boss comes down to its low height for lowFor seconds (its timer, a phase, its exposed core)
@@ -842,7 +1094,7 @@ local function reactive(sim: Sim, now: number, heroes: { Hero }): (any?, Hero?)
 	end
 	local by: { [string]: any } = {}
 	for _, a in sim.cfg.attacks do
-		if a.react and table.find(a.phases, sim.phase) then
+		if a.react and table.find(a.phases, sim.phase) and BossSim.attackOn(sim, a.id) then
 			by[a.react] = a
 		end
 	end
@@ -854,6 +1106,14 @@ local function reactive(sim: Sim, now: number, heroes: { Hero }): (any?, Hero?)
 	end
 	local function ready(a: any): boolean
 		return a ~= nil and now >= (sim.cool[a.id] or 0)
+	end
+	-- somebody has hung on it for a while: it shakes them off, or vents steam where they hang
+	if (sim.climbFor or 0) >= (c.climbAfter or 3) then
+		if ready(by.climb) then
+			return by.climb, nil
+		elseif ready(by.vent) then
+			return by.vent, nil
+		end
 	end
 	if ready(by.kite) then
 		local best, bt = nil, c.kiteAfter
@@ -872,19 +1132,49 @@ local function reactive(sim: Sim, now: number, heroes: { Hero }): (any?, Hero?)
 	if ready(by.hover) then
 		for _, h in heroes do
 			-- a hero a lift just carried up (bosses-3) is fighting, not hovering out of reach: it never draws the swat
-			if h.alive and inColumn(sim, by.hover, h) and now >= (sim.liftAt[h.id] or 0) then
+			if h.alive and not h.climb and inColumn(sim, by.hover, h) and now >= (sim.liftAt[h.id] or 0) then
 				return by.hover, nil
 			end
 		end
 	end
 	if ready(by.air) then
 		for _, h in heroes do
-			if h.alive and h.fights ~= false and BossSim.isAir(sim, h) and flat(sim, h) <= 300 then
+			if
+				h.alive
+				and not h.climb
+				and h.fights ~= false
+				and BossSim.isAir(sim, h)
+				and flat(sim, h) <= 300
+			then
 				return by.air, nil
 			end
 		end
 	end
 	return nil, nil
+end
+
+-- The hero its hand goes for: the nearest one fighting it inside its reach, not one hanging on it
+function BossSim.grabMark(sim: Sim, heroes: { Hero }, a: any): Hero?
+	local best, bestD = nil, a.reach or 60
+	for _, h in heroes do
+		if h.alive and not h.climb and h.fights ~= false and h.y - sim.y <= (a.high or 50) then
+			local d = flat(sim, h)
+			if d <= bestD then
+				best, bestD = h, d
+			end
+		end
+	end
+	return best
+end
+
+-- Is anybody fighting it up in the air? (an attack only fliers feel is not spent on a crowd on the ground)
+function BossSim.anyAir(sim: Sim, heroes: { Hero }): boolean
+	for _, h in heroes do
+		if h.alive and not h.climb and h.y - sim.y > 14 and flat(sim, h) <= 300 then
+			return true
+		end
+	end
+	return false
 end
 
 local function gapOf(sim: Sim): number
@@ -896,13 +1186,25 @@ local function startReactive(sim: Sim, atk: any, target: Hero?, now: number, her
 	sim.lastReact = true
 	sim.cool[atk.id] = now + (atk.cooldown or 8)
 	local p = pending(sim, atk, now, "boss")
-	if atk.shape == "homing" then
+	if atk.react == "vent" then
+		for _, h in heroes do
+			if h.alive and h.climb and #p.shots < atk.count then
+				table.insert(p.shots, { h.x, h.y, h.z, h.id })
+			end
+		end
+	elseif atk.shape == "homing" then
 		sim.homingTurn = (sim.homingTurn or 0) + atk.count -- (polish pass 5: the next volley starts further along)
 		for _, h in BossSim.rotated(heroes, sim.homingTurn - atk.count) do
 			if #p.shots >= atk.count then
 				break
 			end
-			if h.alive and h.fights ~= false and BossSim.isAir(sim, h) and flat(sim, h) <= 300 then
+			if
+				h.alive
+				and not h.climb
+				and h.fights ~= false
+				and BossSim.isAir(sim, h)
+				and flat(sim, h) <= 300
+			then
 				table.insert(p.shots, { h.x, h.y, h.z, h.id })
 			end
 		end
@@ -912,6 +1214,10 @@ local function startReactive(sim: Sim, atk: any, target: Hero?, now: number, her
 		local tx, tz = sim.homeX, sim.homeZ
 		if target then
 			tx, tz = target.x, target.z
+		elseif sim.route then
+			-- on the march it jumps on down its path, never back
+			local pt = sim.route[math.min((sim.routeAt or 1) + 1, #sim.route)]
+			tx, tz = pt[1], pt[2]
 		else
 			local crowd = near(sim, heroes, sim.cfg.arenaRadius + 250)
 			if #crowd > 0 then
@@ -924,7 +1230,41 @@ local function startReactive(sim: Sim, atk: any, target: Hero?, now: number, her
 				tz /= #crowd
 			end
 		end
+		if atk.leapR then
+			-- a boss that belongs to its pit, its water or its tower never leaps further than that from where it came in
+			local hx, hz = tx - sim.homeX, tz - sim.homeZ
+			local hd = math.sqrt(hx * hx + hz * hz)
+			if hd > atk.leapR then
+				tx, tz = sim.homeX + hx / hd * atk.leapR, sim.homeZ + hz / hd * atk.leapR
+			end
+			for _, c in sim.cover do
+				local cx, cz = tx - c[1], tz - c[2]
+				local cd = math.sqrt(cx * cx + cz * cz)
+				local clear = c[3] + bodyR(sim)
+				if cd < clear then
+					if cd < 0.1 then
+						cx, cz, cd = 1, 0, 1
+					end
+					tx, tz = c[1] + cx / cd * clear, c[2] + cz / cd * clear
+				end
+			end
+		end
 		p.x, p.z = BossSim.openNear(sim, tx, tz)
+		if sim.walls and not sim.cfg.smash then
+			-- never through a tower on its way there: it comes down where it is instead
+			local mx, mz = (sim.x + p.x) / 2, (sim.z + p.z) / 2
+			local half = math.sqrt((p.x - sim.x) ^ 2 + (p.z - sim.z) ^ 2) / 2
+			for _, b in sim.walls(mx, mz, half + 1) do
+				if
+					(b.top or 0) - sim.y > sim.alt + sim.cfg.height
+					and segBox(sim.x, sim.z, p.x, p.z, b)
+					and not circleBox(sim.x, sim.z, 1, b)
+				then
+					p.x, p.z = sim.x, sim.z
+					break
+				end
+			end
+		end
 		sim.stuck = false
 		sim.stuckFor = 0
 	end
@@ -942,21 +1282,49 @@ local function startAttack(sim: Sim, now: number, heroes: { Hero })
 		return
 	end
 	sim.lastReact = false
-	local list, hazard = {}, nil
+	local list, hazards = {}, {}
 	for _, a in sim.cfg.attacks do
-		if table.find(a.phases, sim.phase) and not a.react then
-			if a.hazard then
-				hazard = a
-			else
-				table.insert(list, a)
-			end
+		if
+			table.find(a.phases, sim.phase)
+			and not a.react
+			and BossSim.attackOn(sim, a.id)
+			and not (a.atZones and #sim.zones == 0)
+			and not (a.air and not BossSim.anyAir(sim, heroes))
+			and not (a.shape == "grab" and not BossSim.grabMark(sim, heroes, a))
+		then
+			table.insert(if a.hazard then hazards else list, a)
 		end
 	end
 	sim.cycle += 1
-	local atk = if hazard and sim.cycle % 2 == 0 then hazard else list[(sim.cycle // 2) % #list + 1]
+	if #list == 0 then
+		list = hazards
+	end
+	local atk = if #hazards > 0 and sim.cycle % 2 == 0
+		then hazards[(sim.cycle // 2 - 1) % #hazards + 1]
+		else list[(sim.cycle // 2) % #list + 1]
+	if atk.leap then
+		-- a leap in its rotation: onto the heroes fighting it, in open ground
+		local by = marks(sim, heroes, 300)
+		startReactive(sim, atk, by[(sim.cycle - 1) % math.max(1, #by) + 1], now, heroes)
+		sim.lastReact = false
+		return
+	end
 	local p = pending(sim, atk, now, "boss")
+	if atk.shape == "grab" then
+		local h = BossSim.grabMark(sim, heroes, atk) :: Hero
+		table.insert(p.shots, { h.x, h.y, h.z, h.id })
+	end
 	local targets = BossSim.rotated(marks(sim, heroes, 300), sim.cycle * math.max(1, atk.count or 1))
-	if atk.shape == "circles" or atk.shape == "zone" then
+	if atk.atZones then
+		-- the pools already lying there (Doctor Drizzle's puddles go live)
+		for _, zn in sim.zones do
+			for _, pt in zn.points do
+				if #p.points < atk.count then
+					table.insert(p.points, { pt[1], pt[2] })
+				end
+			end
+		end
+	elseif atk.shape == "circles" or atk.shape == "zone" then
 		for i = 1, atk.count do
 			local h = targets[((i - 1) % math.max(1, #targets)) + 1]
 			local bx, bz = if h then h.x else sim.x, if h then h.z else sim.z
@@ -993,6 +1361,26 @@ local function startAttack(sim: Sim, now: number, heroes: { Hero })
 			table.insert(p.points, { dx / l, dz / l })
 		end
 	end
+	local sw = atk.sweep
+	if sw and #p.points > 0 then
+		-- a sweep: lane after lane, from one step beside the hero across them and on, each `gap` s after the last
+		local d = p.points[1]
+		local side = if sim.cycle % 4 < 2 then 1 else -1
+		local struck = {}
+		for i = 1, sw.n do
+			local a = math.rad(sw.step) * (i - 1 - (sw.lead or 1)) * side
+			local c, s = math.cos(a), math.sin(a)
+			local lane = table.clone(p)
+			lane.points = { { d[1] * c - d[2] * s, d[1] * s + d[2] * c } }
+			lane.shots = {}
+			lane.resolveAt = p.resolveAt + (i - 1) * sw.gap
+			lane.last = i == sw.n
+			lane.struck = struck
+			addPending(sim, lane, atk.warn + (i - 1) * sw.gap)
+		end
+		sim.nextAttack = now + atk.warn + (sw.n - 1) * sw.gap + gapOf(sim)
+		return
+	end
 	addPending(sim, p, atk.warn)
 	sim.nextAttack = now + atk.warn + gapOf(sim)
 end
@@ -1021,11 +1409,17 @@ local function hitTest(sim: Sim, p: Pending, h: Hero): boolean
 	if BossSim.outOfReach(sim, h) then
 		return false
 	end
+	if h.climb and p.shape ~= "homing" and p.shape ~= "shake" then
+		return false -- on its body: its fists, stomps and beams pass them by
+	end
+	if p.shape == "shake" then
+		return false -- (BossSim.shakeStep)
+	end
 	local dx, dz = h.x - p.x, h.z - p.z
 	local up = h.y - p.y
 	if p.shape == "column" then
 		return dx * dx + dz * dz <= p.r * p.r and up >= p.lo and up <= p.hi
-	elseif p.shape == "homing" or p.shape == "tether" then
+	elseif p.shape == "homing" or p.shape == "tether" or p.shape == "grab" then
 		for _, pt in p.points do
 			if (h.x - pt[1]) ^ 2 + (h.y - pt[2]) ^ 2 + (h.z - pt[3]) ^ 2 <= p.r * p.r then
 				return true
@@ -1039,7 +1433,7 @@ local function hitTest(sim: Sim, p: Pending, h: Hero): boolean
 	elseif p.shape == "circles" then
 		-- (polish pass 33) a rock or shell's 12 studs count from the floor under the hero (a roof, a terrace): a hero on
 		-- a roof or the quarry's top terrace was out of every ground circle's reach
-		local lim = if p.tall then p.alt + sim.cfg.height + 40 else 12
+		local lim = if p.tall then p.alt + BossSim.heightOf(sim) + 40 else 12
 		if up > lim and (p.tall or h.y - BossSim.floorUnder(sim, h.x, h.y, h.z) > lim) then
 			return false
 		end
@@ -1055,7 +1449,7 @@ local function hitTest(sim: Sim, p: Pending, h: Hero): boolean
 		return (fx * dx + fz * dz) / d >= math.cos(math.rad(p.arc / 2))
 	elseif p.shape == "zone" or p.shape == "wave" then
 		return false -- a zone hurts on its ticks (zoneTicks) and a wave as its crest passes (waveStep), not when it lands
-	elseif up > sim.cfg.height + p.alt then
+	elseif up > (if p.low then p.up else BossSim.heightOf(sim) + p.alt) then
 		return false
 	end
 	if p.shape == "ring" then
@@ -1126,23 +1520,37 @@ local function resolve(sim: Sim, p: Pending, heroes: { Hero })
 	local hits = {}
 	local c = sim.cfg.counters
 	local dmg = heroDamage(sim, p.coeff) * (if sim.enraged and c then c.enrage.dmg else 1)
-	if p.shape == "homing" or p.shape == "tether" then
+	if p.shape == "homing" or p.shape == "tether" or p.shape == "grab" then
 		homeIn(p, heroes)
+	end
+	if p.shape == "shake" then
+		sim.shakeUntil, sim.shakeNext = p.resolveAt + math.max(p.dur, 0.1), p.resolveAt
 	end
 	if p.leap then
 		sim.x, sim.z = p.x, p.z -- it lands
 	end
-	local walled = COVERS[p.shape] and p.src == "boss"
+	local walled = COVERS[p.shape] and p.src == "boss" and not p.cut
 	for _, h in heroes do
-		if h.alive and hitTest(sim, p, h) and not (walled and BossSim.sheltered(sim, p.x, p.z, h)) then
-			table.insert(hits, { h.id, dmg })
+		if
+			h.alive
+			and not (p.struck and p.struck[h.id])
+			and hitTest(sim, p, h)
+			and not (walled and BossSim.sheltered(sim, p.x, p.z, h))
+		then
+			if p.struck then
+				p.struck[h.id] = true
+			end
+			table.insert(hits, { h.id, BossSim.batter(sim, h.id, dmg, p.resolveAt) })
+			if p.shape == "grab" then
+				break -- one hand, one hero
+			end
 		end
 	end
 	local ev: { [string]: any } =
 		{ k = "strike", a = p.a, shape = p.shape, src = p.src, x = p.x, y = p.y, z = p.z, hits = hits }
 	-- its signature move spent it: an opening (Config.Boss.opening; nate 2026-11-22)
 	local O = sim.Config.Boss.opening
-	if O and O.attacks[p.a] and p.src == "boss" and sim.state == "fight" then
+	if O and O.attacks[p.a] and p.src == "boss" and sim.state == "fight" and p.last ~= false then
 		local at = p.resolveAt
 		sim.openUntil = at + O.time
 		sim.nextAttack = math.max(sim.nextAttack, sim.openUntil + 0.3)
@@ -1150,6 +1558,39 @@ local function resolve(sim: Sim, p: Pending, heroes: { Hero })
 		BossSim.lower(sim, at, O.time)
 		sim.nextLower = keep
 		ev.open = O.time
+	end
+	local row = BossSim.attackRow(sim, p.a) or {}
+	if row.toss and #hits > 0 then
+		ev.toss = row.toss -- the hero in its hand is thrown across the city (BossService)
+	end
+	if p.cut then
+		ev.cut = true
+	end
+	if p.low then
+		ev.low = p.up
+	end
+	if row.wave and p.src == "boss" then
+		-- the ground rolls: a wave runs out from where it hit (jump it or fly over it)
+		local W = row.wave
+		table.insert(sim.waves, {
+			a = p.a,
+			x = p.x,
+			y = p.y,
+			z = p.z,
+			t0 = p.resolveAt,
+			from = W.from or p.r,
+			r = W.r,
+			speed = W.speed,
+			width = W.width,
+			up = W.up,
+			coeff = W.coeff,
+			push = W.push or 0,
+			hit = {},
+		})
+		ev.wave = { r = W.r, speed = W.speed, from = W.from or p.r, width = W.width, up = W.up }
+	end
+	if row.lower then
+		BossSim.lower(sim, p.resolveAt, row.lower) -- it dropped out of the sky: it stays down there a while
 	end
 	if p.struct then
 		ev.struct = p.r
@@ -1186,7 +1627,10 @@ local function resolve(sim: Sim, p: Pending, heroes: { Hero })
 			tick = p.tick,
 			coeff = p.coeff,
 			slow = (BossSim.attackRow(sim, p.a) or {}).slow,
+			drift = row.drift,
+			nextSay = now,
 		})
+		ev.drift = row.drift
 		ev.dur = p.dur
 		ev.lo, ev.hi = p.lo, p.hi
 	elseif p.shape == "wave" then
@@ -1211,7 +1655,13 @@ local function resolve(sim: Sim, p: Pending, heroes: { Hero })
 	if p.alt ~= 0 then
 		ev.alt = p.alt
 	end
-	if p.shape == "circles" or p.shape == "homing" or p.shape == "tether" or p.shape == "zone" then
+	if
+		p.shape == "circles"
+		or p.shape == "homing"
+		or p.shape == "tether"
+		or p.shape == "zone"
+		or p.shape == "grab"
+	then
 		ev.points = p.points
 		ev.r = p.r
 		ev.floors = p.floors
@@ -1305,9 +1755,19 @@ function BossSim.step(sim: Sim, now: number, heroes: { Hero })
 		end
 		return
 	end
+	if sim.state == "core" then
+		coreStep(sim, now, heroes)
+		return
+	end
 	if sim.state ~= "fight" then
 		return
 	end
+	-- somebody hanging on it: how long (its shake and its vents)
+	local hanging = false
+	for _, h in heroes do
+		hanging = hanging or (h.alive and h.climb == true)
+	end
+	sim.climbFor = if hanging then (sim.climbFor or 0) + dt else math.max(0, (sim.climbFor or 0) - dt * 2)
 	-- move toward the crowd and face it (through buildings: walk() smashes them, pinned ones push it round)
 	local crowd = near(sim, heroes, sim.cfg.arenaRadius + 250)
 	if now >= sim.endsAt and not BossSim.overtime(sim, now, #crowd) then
@@ -1316,7 +1776,12 @@ function BossSim.step(sim: Sim, now: number, heroes: { Hero })
 		table.insert(sim.events, { k = "retreat" })
 		return
 	end
-	if #crowd > 0 then
+	if sim.route then
+		BossSim.march(sim, now, dt, pick(crowd))
+		if sim.state ~= "fight" then
+			return
+		end
+	elseif #crowd > 0 then
 		-- (polish pass 33) it walks and turns toward the heroes fighting it (everyone near while nobody is)
 		local by = pick(crowd)
 		local cx, cz = 0, 0
@@ -1343,7 +1808,8 @@ function BossSim.step(sim: Sim, now: number, heroes: { Hero })
 			local d = math.sqrt(dx * dx + dz * dz)
 			if d > 40 then
 				local ch = sim.cfg.chase
-				local speed = sim.cfg.speed * (if ch and d > ch.beyond then ch.mult else 1)
+				local own = if sim.crawling and sim.cfg.crawl then sim.cfg.crawl.speed else sim.cfg.speed
+				local speed = own * (if ch and d > ch.beyond then ch.mult else 1)
 				local stepLen = math.min(d - 40, speed * dt)
 				local nx, nz = leash(sim, sim.x + dx / d * stepLen, sim.z + dz / d * stepLen)
 				local want = math.sqrt((nx - sim.x) ^ 2 + (nz - sim.z) ^ 2)
@@ -1375,7 +1841,7 @@ function BossSim.step(sim: Sim, now: number, heroes: { Hero })
 			if BossSim.isClose(sim, h) then
 				anyClose = true
 				sim.far[h.id] = 0
-			elseif flat(sim, h) > c.kiteRange or h.y - sim.y - sim.alt > sim.cfg.height + 15 then
+			elseif flat(sim, h) > c.kiteRange or h.y - sim.y - sim.alt > BossSim.heightOf(sim) + 15 then
 				sim.far[h.id] = (sim.far[h.id] or 0) + dt
 			end
 		end
@@ -1394,10 +1860,16 @@ function BossSim.step(sim: Sim, now: number, heroes: { Hero })
 		if ob.alive then
 			-- (polish pass 20) only while someone is fighting it: a wiped or Downed crowd came back to a boss its
 			-- generators had healed up to 1.2% a second (most of a phase in a minute)
-			if o.heal and #crowd > 0 then
+			local own = o.list[ob.idx]
+			if o.heal and own.heal ~= false and #crowd > 0 then
 				sim.hp = math.min(sim.maxHp, sim.hp + sim.maxHp * o.heal * dt)
 			end
-			if o.fire and now >= ob.nextFire and not (sim.breakUntil and now < sim.breakUntil) then
+			if
+				o.fire
+				and own.fire ~= false
+				and now >= ob.nextFire
+				and not (sim.breakUntil and now < sim.breakUntil)
+			then
 				ob.nextFire = now + o.fire.every
 				local targets = marks(sim, heroes, 300)
 				if #targets > 0 then
@@ -1428,6 +1900,7 @@ function BossSim.step(sim: Sim, now: number, heroes: { Hero })
 	BossSim.settle(sim, dt)
 	BossSim.zoneTicks(sim, now, heroes)
 	BossSim.waveStep(sim, now, heroes)
+	BossSim.shakeStep(sim, now, heroes)
 	BossSim.liftStep(sim, now, heroes)
 	BossSim.guardStep(sim, now)
 	if now >= sim.nextAttack then
@@ -1439,6 +1912,116 @@ function BossSim.step(sim: Sim, now: number, heroes: { Hero })
 			table.remove(sim.pending, i)
 			resolve(sim, p, heroes)
 		end
+	end
+end
+
+-- The march (sim.route): it walks its path through the city whatever the crowd does, smashing what is in the way, stops
+-- only to swing, turns to the heroes fighting it as it winds up, and wins at the path's end (breach). A leap or a push
+-- off its path never costs it ground: it goes on to the next point it has not passed.
+function BossSim.march(sim: Sim, now: number, dt: number, crowd: { Hero })
+	local route, M = sim.route :: { { number } }, sim.cfg.march
+	local i = sim.routeAt or 1
+	-- past this point already (nearer the next one than the point is)? on to the next
+	while i < #route do
+		local a, b = route[i], route[i + 1]
+		local lx, lz = b[1] - a[1], b[2] - a[2]
+		local len2 = lx * lx + lz * lz
+		local along = if len2 > 1 then ((sim.x - a[1]) * lx + (sim.z - a[2]) * lz) / len2 else 1
+		if along >= 0 or (sim.x - a[1]) ^ 2 + (sim.z - a[2]) ^ 2 < M.near * M.near then
+			i += 1
+		else
+			break
+		end
+	end
+	sim.routeAt = i
+	local pt = route[i]
+	local dx, dz = pt[1] - sim.x, pt[2] - sim.z
+	local d = math.sqrt(dx * dx + dz * dz)
+	local left = d
+	for k = i, #route - 1 do
+		left += math.sqrt((route[k + 1][1] - route[k][1]) ^ 2 + (route[k + 1][2] - route[k][2]) ^ 2)
+	end
+	sim.marchLeft = left
+	if left <= M.near then
+		sim.state = "retreat"
+		sim.pending = {}
+		table.insert(sim.events, { k = "breach", x = pt[1], z = pt[2] })
+		return
+	end
+	local winding = false
+	for _, p in sim.pending do
+		winding = winding or p.src == "boss"
+	end
+	local broken = sim.breakUntil ~= nil and now < sim.breakUntil
+	local spent = (sim.openUntil ~= nil and now < sim.openUntil) or broken
+	if broken then
+		return
+	end
+	-- it looks where it goes, and at the crowd just before and while it swings
+	local tx, tz = pt[1], pt[2]
+	if #crowd > 0 and (winding or now >= sim.nextAttack - M.face) then
+		tx, tz = 0, 0
+		for _, h in crowd do
+			tx += h.x / #crowd
+			tz += h.z / #crowd
+		end
+	end
+	if not winding then
+		turnToward(sim, tx, tz, dt)
+	end
+	if winding or spent or d < 1e-3 then
+		return
+	end
+	local step = math.min(d, (sim.marchSpeed or M.speed[1]) * M.pace[sim.phase] * dt)
+	local ox, oz = sim.x, sim.z
+	BossSim.walk(sim, now, sim.x + dx / d * step, sim.z + dz / d * step)
+	sim.homeX, sim.homeZ = sim.x, sim.z
+	local got = d - math.sqrt((pt[1] - sim.x) ^ 2 + (pt[2] - sim.z) ^ 2)
+	if got < step * 0.25 then
+		sim.stuckFor += dt
+	else
+		sim.stuckFor = math.max(0, sim.stuckFor - dt * 2)
+	end
+	local u = sim.cfg.unstick
+	if u and sim.stuckFor >= u.after then
+		if sim.crawling then
+			-- on one arm it cannot leap: it drags itself on to the next point
+			sim.routeAt = math.min(i + 1, #route)
+			sim.stuckFor = 0
+			if sim.routeAt == i then
+				sim.x, sim.z = ox + dx / d * step, oz + dz / d * step
+			end
+		elseif not sim.stuck then
+			sim.stuck = true
+			sim.nextAttack = math.min(sim.nextAttack, now)
+		end
+	end
+end
+
+-- Its shake while it lasts: every beat, whoever hangs on it without holding on tight is flung off (BossService)
+function BossSim.shakeStep(sim: Sim, now: number, heroes: { Hero })
+	if not sim.shakeUntil or not sim.shakeNext or now < sim.shakeNext then
+		return
+	end
+	if now > sim.shakeUntil then
+		sim.shakeUntil, sim.shakeNext = nil, nil
+		return
+	end
+	sim.shakeNext = now + 0.4
+	local row = nil
+	for _, a in sim.cfg.attacks do
+		if a.shape == "shake" then
+			row = a
+		end
+	end
+	local hits = {}
+	for _, h in heroes do
+		if h.alive and h.climb and not h.grip then
+			table.insert(hits, { h.id, heroDamage(sim, if row then row.coeff else 0.4) })
+		end
+	end
+	if #hits > 0 then
+		table.insert(sim.events, { k = "shaken", hits = hits })
 	end
 end
 
@@ -1489,7 +2072,33 @@ function BossSim.zoneTicks(sim: Sim, now: number, heroes: { Hero })
 		local zn = sim.zones[i]
 		if now >= zn.untilT then
 			table.remove(sim.zones, i)
-		elseif now >= zn.nextTick then
+			continue
+		end
+		if zn.drift and #heroes > 0 then
+			-- it wanders after the nearest hero, slower than anyone runs (each pool on its own)
+			local dt = math.clamp(now - (zn.movedAt or now), 0, 0.5)
+			zn.movedAt = now
+			for _, pt in zn.points do
+				local bx, bz, bd = nil, nil, 200 * 200
+				for _, h in heroes do
+					local d2 = (h.x - pt[1]) ^ 2 + (h.z - pt[2]) ^ 2
+					if h.alive and not h.climb and h.fights ~= false and d2 < bd then
+						bx, bz, bd = h.x, h.z, d2
+					end
+				end
+				if bx and bd > 4 then
+					local d = math.sqrt(bd)
+					local s = math.min(d, zn.drift * dt)
+					pt[1] += (bx - pt[1]) / d * s
+					pt[2] += (bz - pt[2]) / d * s
+				end
+			end
+			if now >= (zn.nextSay or 0) then
+				zn.nextSay = now + 0.4
+				table.insert(sim.events, { k = "drift", a = zn.a, points = zn.points })
+			end
+		end
+		if now >= zn.nextTick then
 			zn.nextTick = now + zn.tick
 			local dmg = heroDamage(sim, zn.coeff) * (if sim.enraged and c then c.enrage.dmg else 1)
 			local hits = {}
@@ -1533,11 +2142,19 @@ function BossSim.waveStep(sim: Sim, now: number, heroes: { Hero })
 			local dmg = heroDamage(sim, w.coeff) * (if sim.enraged and c then c.enrage.dmg else 1)
 			local hits = {}
 			for _, h in heroes do
-				if h.alive and not w.hit[h.id] and h.y - w.y <= w.up then
+				-- (under water a dive below `sim.cfg.waveDive` studs lets it roll over: the Leviathan's tide)
+				local dive = sim.cfg.waveDive
+				if
+					h.alive
+					and not h.climb
+					and not w.hit[h.id]
+					and h.y - w.y <= w.up
+					and not (dive and h.y < w.y - dive)
+				then
 					local d = math.sqrt((h.x - w.x) ^ 2 + (h.z - w.z) ^ 2)
 					if math.abs(d - front) <= w.width / 2 and d <= w.r then
 						w.hit[h.id] = true
-						table.insert(hits, { h.id, dmg })
+						table.insert(hits, { h.id, BossSim.batter(sim, h.id, dmg, now) })
 					end
 				end
 			end
@@ -1567,7 +2184,7 @@ end
 -- Where a hero standing on a lift is carried to (its body's middle, a little above), or nil
 function BossSim.liftTo(sim: Sim): number
 	local lf = sim.cfg.lifts
-	return sim.y + sim.alt + sim.cfg.height * 0.4 + (if lf then lf.above else 0)
+	return sim.y + sim.alt + BossSim.heightOf(sim) * 0.4 + (if lf then lf.above else 0)
 end
 
 -- Pads on the roofs round a hovering boss (BossService passes the standing building boxes near it): the nearest roofs

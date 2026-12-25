@@ -2212,4 +2212,450 @@ for bossId, list in COUNTERS do
 	end
 end
 
+---------------------------------------------------------------------------
+-- The boss overhaul's moves (nate 2026-12-25): each new attack's own body language, and Rustjaw's crawl on one arm (a
+-- held pose with its own dragging walk). PLACEHOLDER ANIMATION like every boss clip.
+---------------------------------------------------------------------------
+
+BossPose.SETS.RustjawPrime.clips.crawl = {
+	dur = 1,
+	hold = true,
+	keys = {
+		K(0, BossPose.NONE),
+		-- down on its left arm, the chest and its open core held up off the street, the legs dragging behind
+		K(1, {
+			Root = V(0, 0, 0, 0, -40),
+			Body = V(-40),
+			Head = V(30),
+			Jaw = V(10),
+			ArmL = V(92, 0, -10),
+			ForeL = V(6),
+			ArmR = V(30, 0, 14),
+			ThighL = V(-80),
+			ThighR = V(-86),
+			ShinL = V(-6),
+			ShinR = V(-10),
+		}),
+	},
+}
+-- the drag: the good arm reaches out, digs in and pulls the whole wreck after it
+BossPose.SETS.RustjawPrime.clips.crawlWalk = clip(2.6, {
+	K(0, { ArmL = V(24, 0, -4), ForeL = V(-4), Body = V(-3, 4), Root = V(0, 0, 0, 0, -2) }),
+	K(0.5, { ArmL = V(26, 0, 0), ForeL = V(-10), Body = V(-5, 5), Root = V(0, 0, 0, 0, -3.4) }, "in"),
+	K(1.7, { ArmL = V(-22, 0, -2), ForeL = V(14), Body = V(4, -5), Root = V(0, 0, 0, 0, 1) }),
+	K(2.2, { ArmL = V(6, 0, -10), ForeL = V(20), Body = V(1, 0), Root = V(0, 0, 0, 0, -1) }),
+	K(2.6, { ArmL = V(24, 0, -4), ForeL = V(-4), Body = V(-3, 4), Root = V(0, 0, 0, 0, -2) }),
+}, true)
+do
+	-- it goes further over than the other titans when it is down
+	local t = table.clone(TITAN)
+	t.Root = L(12, 4, 6, 44)
+	t.Body = L(52, 40, 14, 2)
+	t.ThighL = L(90, 0, 0, 0)
+	t.ThighR = L(90, 0, 0, 0)
+	t.Head = L(40, 34, 0, 0)
+	BossPose.LIMITS.RustjawPrime = t
+end
+
+local MORE: { [string]: { [string]: Attack } } = {
+	RustjawPrime = {
+		-- the left hand opens wide out to the side, then snatches down across its front
+		Grab = attack(0.76, {
+			ArmL = V(40, 0, -54),
+			ForeL = V(44),
+			Body = V(4, 22),
+			Head = V(-10, 14),
+			Jaw = V(24),
+			ThighL = V(14),
+			ShinL = V(-18),
+			Root = V(0, 0, 0, 0, -2),
+		}, {
+			ArmL = V(66, 8, 10),
+			ForeL = V(-6),
+			Body = V(-22, -14),
+			Head = V(-14, -6),
+			Jaw = V(30),
+			ThighL = V(22),
+			ShinL = V(-30),
+			ThighR = V(16),
+			ShinR = V(-22),
+			Root = V(0, 0, 0, 0, -6),
+		}, 1.2, { K(0.4, { ArmL = V(20, 0, -40), ForeL = V(24), Body = V(2, 12), Head = V(-6, 8) }, "out") }),
+		-- the cannon arm swings up level and locks, the off hand braces, the legs dig in; the beam drives it back
+		CutterBeam = attack(0.72, {
+			ArmR = V(78, 6, 4),
+			ForeR = V(10),
+			ArmL = V(24, 0, -20),
+			ForeL = V(30),
+			Body = V(4, 16),
+			Head = V(-6, -10),
+			ThighR = V(-12),
+			ShinR = V(-6),
+			ThighL = V(14),
+			ShinL = V(-16),
+			Root = V(0, 0, 0, 0, -2),
+		}, {
+			ArmR = V(86, -6, 2),
+			ForeR = V(2),
+			ArmL = V(16, 0, -24),
+			ForeL = V(26),
+			Body = V(8, -14),
+			Head = V(-4, 10),
+			Jaw = V(20),
+			ThighR = V(-16),
+			ShinR = V(-8),
+			ThighL = V(16),
+			ShinL = V(-18),
+			Root = V(0, 0, 0, 0, -2, 2),
+		}, 1.5, { K(0.35, { ArmR = V(40, 0, 16), ForeR = V(30), Body = V(2, 8) }, "out") }),
+		-- the arms haul back, the chest swells open, then it heaves the furnace out over whoever stands there
+		FurnaceBlast = attack(0.8, {
+			Body = V(16),
+			ArmL = V(-40, 0, -40),
+			ArmR = V(-40, 0, 40),
+			ForeL = V(40),
+			ForeR = V(40),
+			Head = V(16),
+			Jaw = V(6),
+			Root = V(0, 0, 0, 0, 1.5),
+		}, {
+			Body = V(-16),
+			ArmL = V(-20, 0, -52),
+			ArmR = V(-20, 0, 52),
+			ForeL = V(10),
+			ForeR = V(10),
+			Head = V(14),
+			Jaw = V(34),
+			ThighL = V(12),
+			ShinL = V(-16),
+			ThighR = V(12),
+			ShinR = V(-16),
+			Root = V(0, 0, 0, 0, -2.5),
+		}, 1.3, { K(0.4, { Body = V(8), ArmL = V(-20, 0, -20), ArmR = V(-20, 0, 20), Head = V(8) }, "out") }),
+		-- crawling: it rears up off its good arm and drops the whole fist and chest on the street
+		CrawlSlam = attack(0.78, {
+			ArmL = V(34, 0, -24),
+			ForeL = V(36),
+			Body = V(10, 8),
+			Head = V(6),
+			Jaw = V(20),
+			Root = V(0, 0, 0, 0, 3),
+		}, {
+			ArmL = V(-14, 0, 6),
+			ForeL = V(-2),
+			Body = V(-6, -4),
+			Head = V(-8),
+			Jaw = V(8),
+			Root = V(0, 0, 0, 0, -2),
+		}, 1.1, { K(0.4, { ArmL = V(16, 0, -14), ForeL = V(18), Body = V(5, 4) }, "out") }),
+		-- the core gutters, it curls over it, then throws its chest open and it flares
+		CoreFlare = attack(0.84, {
+			Body = V(-8),
+			Head = V(-26),
+			Jaw = V(4),
+			ArmL = V(-12, 0, 10),
+			ForeL = V(30),
+			ArmR = V(20, 0, -14),
+			Root = V(0, 0, 0, 0, -2.5),
+		}, {
+			Body = V(10),
+			Head = V(8, 0),
+			Jaw = V(34),
+			ArmL = V(16, 0, -30),
+			ForeL = V(4),
+			ArmR = V(-20, 0, 40),
+			Root = V(0, 0, 0, 0, 3),
+		}, 1.4, { K(0.5, { Body = V(-4), Head = V(-14), ArmL = V(-6, 0, 4) }, "out") }),
+		-- it feels them on its back: hunches, then thrashes from side to side
+		Shake = attack(0.7, {
+			Body = V(-16, 0, -4),
+			Head = V(-12, 20),
+			ArmL = V(20, 0, -10),
+			ArmR = V(20, 0, 10),
+			ForeL = V(40),
+			ForeR = V(40),
+			ThighL = V(18),
+			ShinL = V(-24),
+			ThighR = V(18),
+			ShinR = V(-24),
+			Root = V(0, 0, 0, 0, -4),
+		}, {
+			Body = V(6, 34, 8),
+			Head = V(8, -24),
+			ArmL = V(-20, 0, -56),
+			ArmR = V(-20, 0, 56),
+			Jaw = V(34),
+			Root = V(0, 0, 4, 0, 1),
+		}, 1.9, { K(0.35, { Body = V(-8, 0, -2), Head = V(-6, 10), Root = V(0, 0, 0, 0, -2) }, "out") }),
+		-- pressure builds in the hull: it stiffens and trembles, then every vent blows
+		SteamVent = attack(0.8, {
+			Body = V(-8, -6),
+			Head = V(-14),
+			ArmL = V(8, 0, 6),
+			ArmR = V(8, 0, -6),
+			ForeL = V(28),
+			ForeR = V(28),
+			Root = V(0, 0, 0, 0, -1.4),
+		}, {
+			Body = V(12, 6),
+			Head = V(18),
+			Jaw = V(30),
+			ArmL = V(-6, 0, -34),
+			ArmR = V(-6, 0, 34),
+			Root = V(0, 0, 0, 0, 1.4),
+		}, 1, { K(0.45, { Body = V(-4, 5), Head = V(-6), Root = V(0, 0, 0, 0, -0.6) }, "out") }),
+	},
+	LumenMaw = {
+		-- the rump lifts, the tail coils up and over, then the whole back end slams down
+		TailQuake = attack(0.8, {
+			Tail = V(26, 18),
+			Body = V(-12),
+			Head = V(8, -10),
+			Jaw = V(10),
+			LegBL = V(-14),
+			LegBR = V(-14),
+			Root = V(0, 0, 0, 0, 3),
+		}, {
+			Tail = V(-24, -8),
+			Body = V(8),
+			Head = V(16),
+			Jaw = V(34),
+			LegFL = V(16),
+			LegFR = V(16),
+			Root = V(0, 0, 0, 0, -2),
+		}, 1, { K(0.4, { Tail = V(12, 26), Body = V(-6), Root = V(0, 0, 0, 0, 1) }, "out") }),
+		-- a cat's crouch, haunches bunched, then the spring with every claw out in front
+		Pounce = attack(0.5, {
+			Body = V(-10),
+			Head = V(6),
+			Jaw = V(14),
+			Tail = V(10, 24),
+			LegFL = V(26),
+			LegFR = V(26),
+			LegBL = V(-20),
+			LegBR = V(-20),
+			Root = V(0, 0, 0, 0, -9),
+		}, {
+			Body = V(-14),
+			Head = V(-10),
+			Jaw = V(56),
+			Tail = V(20),
+			LegFL = V(30, 0, -12),
+			LegFR = V(30, 0, 12),
+			LegBL = V(-18),
+			LegBR = V(-18),
+			Root = V(0, 0, 0, 0, -3),
+		}, 1.1, { K(0.25, { Body = V(-5), Tail = V(5, -20), Root = V(0, 0, 0, 0, -5) }, "out") }),
+		-- the head swings low, then up in a roar that shakes the walls loose
+		Rockslide = attack(0.74, {
+			Head = V(-24, 14),
+			Jaw = V(8),
+			Body = V(-8),
+			Tail = V(-6, 16),
+			Root = V(0, 0, 0, 0, -3),
+		}, {
+			Head = V(26, 0),
+			Jaw = V(56),
+			Body = V(12),
+			Tail = V(18, -14),
+			LegFL = V(-10),
+			LegFR = V(-10),
+			Root = V(0, 0, 0, 0, 2),
+		}, 1.2, { K(0.4, { Head = V(-12, -12), Jaw = V(4), Tail = V(0, -18) }, "out") }),
+	},
+	LeviathanEngine = {
+		-- the hull rolls away, the neck laid back, then it throws its whole side into the sea
+		TideWave = attack(0.78, {
+			Root = V(0, 0, 16, 0, 4),
+			Neck = V(20, 14),
+			Head = V(14),
+			Jaw = V(14),
+		}, {
+			Root = V(0, 0, -14, 0, -5),
+			Neck = V(-26, -14),
+			Head = V(-12),
+			Jaw = V(40),
+		}, 1.3, { K(0.4, { Root = V(0, 0, 8, 0, 2), Neck = V(10, 8) }, "out") }),
+		-- the neck curls under and the hull settles to dive, then it bursts up with its jaws wide
+		Submerge = attack(0.5, {
+			Root = V(0, 0, 0, 0, -10),
+			Neck = V(-34),
+			Head = V(-18),
+			Jaw = V(6),
+		}, {
+			Root = V(0, 0, 0, 0, 6),
+			Neck = V(30),
+			Head = V(16),
+			Jaw = V(48),
+		}, 1.3, { K(0.25, { Root = V(0, 0, 0, 0, -5), Neck = V(-14) }, "out") }),
+		-- the head draws back over the shoulder, throat alight, then drops level and sweeps
+		BoilerBeam = attack(0.76, {
+			Neck = V(26, 26),
+			Head = V(12, 18),
+			Jaw = V(26),
+			Root = V(0, 0, 4, 0, 2),
+		}, {
+			Neck = V(-18, -26),
+			Head = V(4, -18),
+			Jaw = V(50),
+			Root = V(0, 0, -4, 0, -1),
+		}, 1.8, { K(0.4, { Neck = V(12, 14), Jaw = V(12) }, "out") }),
+	},
+	StormColossus = {
+		-- both hands stir the air low and wide, then fling the twisters loose
+		Twister = attack(0.72, {
+			ArmL = V(30, 0, -50),
+			ArmR = V(30, 0, 50),
+			ForeL = V(30),
+			ForeR = V(30),
+			Body = V(6, 26),
+			Head = V(4, 12),
+			Root = V(0, 0, 6, 0, 2),
+		}, {
+			ArmL = V(74, 0, -10),
+			ArmR = V(74, 0, 10),
+			ForeL = V(4),
+			ForeR = V(4),
+			Body = V(-8, -26),
+			Head = V(-6, -12),
+			Root = V(0, 0, -6, 0, -2),
+		}, 1.1, { K(0.35, { ArmL = V(12, 0, -30), ArmR = V(12, 0, 30), Body = V(3, 12) }, "out") }),
+		-- the fan cuts out: it hangs a moment, arms thrown up, then falls fists first
+		StormDive = attack(0.55, {
+			ArmL = V(120, 0, -20),
+			ArmR = V(120, 0, 20),
+			Body = V(8),
+			Head = V(20),
+			Root = V(0, 0, 0, 0, 6),
+		}, {
+			ArmL = V(34, 0, -16),
+			ArmR = V(34, 0, 16),
+			ForeL = V(-4),
+			ForeR = V(-4),
+			Body = V(-10),
+			Head = V(-22),
+			Root = V(-8, 0, 0, 0, -8),
+		}, 1.3, { K(0.25, { ArmL = V(60, 0, -30), ArmR = V(60, 0, 30), Root = V(0, 0, 0, 0, 3) }, "out") }),
+	},
+	SwarmQueen = {
+		-- the shells lift like cranes and hold, then snap shut and the load drops
+		ContainerDrop = attack(0.76, {
+			ShellL = V(0, 0, -44),
+			ShellR = V(0, 0, 44),
+			Crown = V(18),
+			Body = V(-8),
+			Root = V(0, 0, 0, 0, 6),
+		}, {
+			ShellL = V(0, 0, 12),
+			ShellR = V(0, 0, -12),
+			Crown = V(-20),
+			Body = V(8),
+			Root = V(0, 0, 0, 0, -4),
+		}, 1, { K(0.4, { ShellL = V(0, 0, -20), ShellR = V(0, 0, 20), Root = V(0, 0, 0, 0, 3) }, "out") }),
+		-- she spins up, wings half open, and lets a cloud of them go
+		SwarmCloud = attack(0.72, {
+			Body = V(0, 30),
+			ShellL = V(0, 0, -26),
+			ShellR = V(0, 0, 26),
+			Crown = V(-12, 20),
+			Root = V(0, 0, 6, 0, 2),
+		}, {
+			Body = V(0, -30),
+			ShellL = V(0, 0, -52),
+			ShellR = V(0, 0, 52),
+			Crown = V(14, -20),
+			Root = V(0, 0, -6, 0, -1),
+		}, 1.1, { K(0.35, { Body = V(0, 16), ShellL = V(0, 0, -10), ShellR = V(0, 0, 10) }, "out") }),
+	},
+	QuarryTitan = {
+		-- both fists driven together high over one shoulder, then an axe chop that splits the floor
+		Fissure = attack(0.78, {
+			ArmL = V(118, 0, 6),
+			ArmR = V(118, 0, -6),
+			ForeL = V(26),
+			ForeR = V(26),
+			Body = V(12, 14),
+			Head = V(12),
+			ThighL = V(-10),
+			ThighR = V(12),
+			Root = V(0, 0, 0, 0, 1.6),
+		}, {
+			ArmL = V(46, 0, 8),
+			ArmR = V(46, 0, -8),
+			ForeL = V(-4),
+			ForeR = V(-4),
+			Body = V(-28, -6),
+			Head = V(-10),
+			ThighL = V(20),
+			ShinL = V(-28),
+			ThighR = V(20),
+			ShinR = V(-28),
+			Root = V(0, 0, 0, 0, -5),
+		}, 1.3, { K(0.4, { ArmL = V(60, 0, -14), ArmR = V(60, 0, 14), Body = V(6, 8) }, "out") }),
+	},
+	DoctorDrizzle = {
+		-- the pumps swing round to one side and swell, then whip across
+		HoseSweep = attack(0.74, {
+			Body = V(0, 34),
+			PumpL = V(-10, 20),
+			PumpR = V(-10, 20),
+			Cockpit = V(4, -20),
+			Root = V(0, 0, 8, 0, 1),
+		}, {
+			Body = V(0, -34),
+			PumpL = V(18, -20),
+			PumpR = V(18, -20),
+			Cockpit = V(-8, 20),
+			Tank = V(12),
+			Root = V(0, 0, -8, 0, -1),
+		}, 1.6, { K(0.4, { Body = V(0, 16), PumpL = V(-4, 10), PumpR = V(-4, 10) }, "out") }),
+		-- he hauls the big switch down with his whole weight
+		LivePuddles = attack(0.76, {
+			Cockpit = V(20, -14),
+			Body = V(6),
+			Tank = V(-10),
+			Root = V(0, 0, 0, 0, 3),
+		}, {
+			Cockpit = V(-22, 10),
+			Body = V(-8),
+			Tank = V(18),
+			PumpL = V(0, 0, -20),
+			PumpR = V(0, 0, 20),
+			Root = V(0, 0, 0, 0, -3),
+		}, 1.1, { K(0.4, { Cockpit = V(10, -20), Root = V(0, 0, 0, 0, 1.5) }, "out") }),
+	},
+	NullWarFrame = {
+		-- the tower shield comes across the chest, one leg back, then it drives forward behind it
+		ShieldCharge = attack(0.6, {
+			ArmL = V(44, 0, 10),
+			ForeL = V(40),
+			ArmR = V(-30, 0, 20),
+			ForeR = V(40),
+			Body = V(-10, 16),
+			Head = V(6, -10),
+			ThighR = V(-24),
+			ShinR = V(-10),
+			ThighL = V(20),
+			ShinL = V(-26),
+			Root = V(0, 0, 0, 0, -3),
+		}, {
+			ArmL = V(74, 0, 6),
+			ForeL = V(20),
+			ArmR = V(-44, 0, 26),
+			Body = V(-24, -6),
+			Head = V(10, 6),
+			ThighL = V(34),
+			ShinL = V(-14),
+			ThighR = V(-34),
+			ShinR = V(-14),
+			Root = V(0, 0, 0, 0, -2),
+		}, 1.1, { K(0.3, { ArmL = V(24, 0, 4), ForeL = V(24), Body = V(-4, 8) }, "out") }),
+	},
+}
+for bossId, list in MORE do
+	for id, a in list do
+		BossPose.SETS[bossId].attacks[id] = a
+	end
+end
+
 return BossPose
