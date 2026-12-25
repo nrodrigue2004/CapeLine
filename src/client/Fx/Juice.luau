@@ -55,8 +55,9 @@ function Juice.fire(id: string, at: Vector3?, data: { [string]: any }?)
 		local idx = table.find(Config.Gear.tierOrder or {}, d.tier) or 1
 		AudioController.play(id, at, { pitch = A.tierPitch[math.min(idx, #A.tierPitch)] })
 		if idx >= 5 then
-			task.delay(0.25, function()
-				AudioController.play(id, at, { pitch = A.tierPitch[math.min(idx, #A.tierPitch)] * 1.2 })
+			-- (tone pass) a second, lower toll: the top tiers land heavy (was a higher chime)
+			task.delay(0.3, function()
+				AudioController.play(id, at, { pitch = A.tierPitch[1] * 0.8 })
 			end)
 		end
 	else

@@ -6,6 +6,13 @@
 --     walls in proportion to its damage, at the wall it meets (Shared.BuildingState.wallPoint and abilityStruct,
 --     the same modules CombatService and BuildingService run).
 
+-- (2026-12-25 tone pass) every effect colour is drawn through the film grade (Shared.FxTone)
+local function toned(c: any): any
+	local roblox = require("@lune/roblox")
+	local FxTone = require("../src/shared/FxTone")
+	return roblox.Color3.new(FxTone.grade(require("../src/config").Fx.tone, c.R, c.G, c.B))
+end
+
 return function(T: any)
 	local test, check, Config, world = T.test, T.check, T.Config, T.world
 	local fs = require("@lune/fs")
@@ -3371,7 +3378,7 @@ return function(T: any)
 					check(
 						name == "HeadKunai"
 							or name == "HeadLance"
-							or found.Color == roblox.Color3.fromRGB(200, 120, 255),
+							or found.Color == toned(roblox.Color3.fromRGB(200, 120, 255)),
 						name .. " in the path colour (the kunai in its dark accent)"
 					)
 				end
@@ -5032,7 +5039,7 @@ return function(T: any)
 		)
 		if made then
 			check(made.Size.Z > made.Size.X * 1.8 and made.Size.Y < made.Size.X, "long, narrow and thin")
-			check(made.Color == pink, "in the path colour")
+			check(made.Color == toned(pink), "in the path colour")
 		end
 		local fx = fs.readFile("src/client/Fx/AbilityFx.luau")
 		check(string.find(fx, "K.PIECE.petal(", 1, true) ~= nil, "HIT.petals throws petals")

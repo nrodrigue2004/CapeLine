@@ -190,6 +190,40 @@ local function duckFx()
 	end)
 end
 
+-- The split second of quiet before the biggest (tone pass, nate 2026-12-24; Config.Audio.mix.hush): everything else
+-- drops away at once, `land` plays into it, and the fight and the street come back under it
+local hushed = false
+local function hush(seconds: number, land: () -> ())
+	if hushed then
+		land() -- two big ones together: the second lands with the first's quiet
+		return
+	end
+	hushed = true
+	local names = { "Combat", "World", "Ambience", "Score" }
+	for _, name in names do
+		local g = groups[name]
+		if g then
+			TweenService:Create(g, TweenInfo.new(0.02), { Volume = MIX.hush.to }):Play()
+		end
+	end
+	task.delay(seconds, function()
+		hushed = false
+		for _, name in names do
+			local g = groups[name]
+			if g then
+				-- the blow itself must be loud from its first sample, so its groups come back at once; the bed and the
+				-- music rise again slowly (duckFx, when the row ducks, holds them longer)
+				if name == "Ambience" or name == "Score" then
+					TweenService:Create(g, TweenInfo.new(0.7), { Volume = 1 }):Play()
+				else
+					g.Volume = 1 -- (the 0.02 s drop is long done)
+				end
+			end
+		end
+		land()
+	end)
+end
+
 -- Play one juice action's sound. `at` is a world spot (3D) or nil (2D, on you). opts: pitch, volume
 -- a scene's own track while it plays (the intro film: Fx.IntroFilm), nil: the world picks
 AudioController.musicOverride = nil :: string?
@@ -225,6 +259,19 @@ function AudioController.playSpec(
 	end
 	lastPlay[spec] = now
 	local o = opts or {}
+	if spec.hush and not o.now then
+		hush(spec.hush, function()
+			lastPlay[spec] = nil
+			local again = table.clone(o)
+			again.now = true
+			AudioController.playSpec(row, at, again, id)
+		end)
+		return
+	end
+	-- the low layers under it (Config.Audio.tone): each its own small row, at the same spot
+	for _, low in spec.layers or {} do
+		AudioController.playSpec(low, at)
+	end
 	local pick = SoundPick.resolve(Config, spec)
 	local u1, u2 = math.random(), math.random()
 	local vol = if pick then SoundPick.volume(spec, o.volume, u1) else (o.volume or spec.volume)
@@ -369,6 +416,7 @@ function AudioController.voice(userId: number?, line: string)
 		snd.TimePosition = r.start
 	end
 	snd.Volume = 0.8
+	snd.PlaybackSpeed = 0.94 -- (tone pass) a little lower: grown-up voices
 	snd.SoundGroup = group("Voice", group("Effects"))
 	snd.RollOffMaxDistance = A.voice.range
 	snd.Parent = if p ~= player and root then root else holder
