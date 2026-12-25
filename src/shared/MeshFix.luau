@@ -128,12 +128,52 @@ function MeshFix.of(inst: Instance): CFrame
 	return MeshFix.turn(MeshFix.setOf(inst))
 end
 
+-- The tone pass's grime on a set's baked textures (Config.Grime.sets, nate 2026-12-24): a mesh drawn by its own colour
+-- map takes a dusty tint through SurfaceAppearance.Color, since its part colour never shows. In a pcall: an engine (or
+-- the headless tests) without the property keeps the picture as it was.
+local grimeSets: { [string]: Color3 }? = nil
+local grimeSkip: { string } = {}
+function MeshFix.grime(p: Instance, set: string, src: Instance)
+	local sets = grimeSets
+	if not sets then
+		sets = {}
+		pcall(function()
+			local G = (require :: any)(script.Parent.Parent:WaitForChild("Config"):WaitForChild("Grime"))
+			for name, c in G.sets do
+				(sets :: any)[name] = Color3.fromRGB(c[1], c[2], c[3])
+			end
+			grimeSkip = G.setSkip
+		end)
+		grimeSets = sets
+	end
+	local tint = (sets :: any)[set]
+	if not tint then
+		return
+	end
+	for _, word in grimeSkip do
+		if
+			string.find(src.Name, word, 1, true)
+			or (src.Parent and string.find(src.Parent.Name, word, 1, true))
+		then
+			return
+		end
+	end
+	for _, c in p:GetChildren() do
+		if c:IsA("SurfaceAppearance") then
+			pcall(function()
+				(c :: any).Color = tint
+			end)
+		end
+	end
+end
+
 -- A copy of an imported mesh that remembers its set (MeshFix.of works on it anywhere)
 function MeshFix.clone<T>(src: T & Instance): T
 	local set = MeshFix.setOf(src)
 	local p = (src :: Instance):Clone()
 	if set then
 		p:SetAttribute("MeshSet", set)
+		MeshFix.grime(p, set, src)
 	end
 	return p :: any
 end

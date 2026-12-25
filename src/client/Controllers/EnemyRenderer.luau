@@ -136,6 +136,7 @@ type Body = {
 	fill: Frame,
 	typeId: number,
 	cfg: any,
+	wear: number, -- how worn its uniform is, 0 to 1 by its id (wornTint)
 	metal: Color3,
 	shell: { RobotDamage.Piece },
 	sparks: ParticleEmitter,
@@ -1518,6 +1519,7 @@ local function makeRobot(typeId: number, ident: { [string]: any }?): Body
 		bar = bar,
 		fill = fill,
 		typeId = typeId,
+		wear = 0,
 		cfg = cfg,
 		metal = metal,
 		shell = shell,
@@ -1599,6 +1601,14 @@ local function vary(c: Color3, h: number): Color3
 	return Color3.fromHSV(hue, sat, val)
 end
 
+-- The uniform's dye (Config.NpcLooks.worn): a dusty field wash for its kind, a little darker on some robots by id
+local WORN = Config.NpcLooks.worn
+local function wornTint(body: Body): Color3
+	local c = if body.cfg.fake then WORN.fake else WORN[kindByType[body.typeId]] or WORN.default
+	local k = if body.cfg.fake then 1 else 1 - WORN.vary * body.wear
+	return Color3.fromRGB(c[1] * k, c[2] * k, c[3] * k)
+end
+
 -- A Mimic's disguise for one robot id: a citizen's colours on the 15 body parts (a shirt on the torso and
 -- upper arms, skin on the forearms, hands and head, trousers and darker shoes), or the citizens' own uploaded
 -- shirt and pants tinted like theirs (CitizenRenderer.dress) with skin under them, and a citizen's face
@@ -1664,6 +1674,7 @@ local function assign(body: Body, id: number)
 		return
 	end
 	local h = Rng.hash(id, 3301)
+	body.wear = (h // 5) % 5 / 4
 	local skin = rgb(LOOK.skins[h % #LOOK.skins + 1])
 	local hair = rgb(LOOK.hair[(h // 7) % #LOOK.hair + 1])
 	local iris = rgb(LOOK.irises[(h // 49) % #LOOK.irises + 1])
@@ -1951,7 +1962,7 @@ local function applyFlags(body: Body)
 		if wear == "street" then
 			NpcRig.tintClothes(body.rig, body.streetTint[1], body.streetTint[2])
 		else
-			NpcRig.tintClothes(body.rig, if cold then ICE else Color3.new(1, 1, 1))
+			NpcRig.tintClothes(body.rig, if cold then ICE else wornTint(body))
 		end
 	end
 	if body.light then

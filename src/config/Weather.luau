@@ -36,9 +36,9 @@ return {
 	fade = 25,
 	seed = 7331,
 	kinds = {
-		clear = { weight = 4.5 },
+		clear = { weight = 5.5 },
 		overcast = {
-			weight = 5,
+			weight = 4,
 			air = { Density = 0.36, Haze = 1.8, Color = { 200, 205, 215 }, Glare = 0.05 },
 			clouds = { cover = 0.8, density = 0.75 },
 			grade = { brightness = -0.03, saturation = -0.12, tint = { 238, 242, 250 } },

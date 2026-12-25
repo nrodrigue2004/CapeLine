@@ -1209,7 +1209,12 @@ local function childOf(inst: any, className: string): any
 end
 
 -- (2026-12-25 tone pass) Oswald, the display face: condensed, about 0.36 of its size a letter at the most
-local GLYPH = { [Enum.Font.Oswald] = 0.36, [Enum.Font.Bangers] = 0.46, [Enum.Font.GothamBold] = 0.62, [Enum.Font.GothamBlack] = 0.64 }
+local GLYPH = {
+	[Enum.Font.Oswald] = 0.36,
+	[Enum.Font.Bangers] = 0.46,
+	[Enum.Font.GothamBold] = 0.62,
+	[Enum.Font.GothamBlack] = 0.64,
+}
 local function glyph(font: any): number
 	return GLYPH[font] or 0.56
 end

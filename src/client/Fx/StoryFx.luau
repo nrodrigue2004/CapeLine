@@ -674,8 +674,11 @@ local function playScene(st: any, r: BasePart)
 			shots = planned
 		end
 	end)
+	-- (tone pass, nate 2026-12-24) a fight comes next: the scene cuts to it mid-punch
+	local after = StoryPlan.stage(Config, m.num or 0, (m.step or 0) + 1, m.side or "hero", {})
 	CinemaClient.play({
 		owner = "mission",
+		hard = after ~= nil and StoryPlan.FIGHTS[after.kind] == true and st.comic == nil,
 		key = st,
 		bit = CinemaPlan.sceneBit(Config, m.num or 0, m.step or 0),
 		shots = shots,

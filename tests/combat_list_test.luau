@@ -789,7 +789,8 @@ return function(T: any)
 		end
 		check(fails == 0, "no weather twice in a row and a storm always follows rain: " .. fails)
 		check(follows >= N * 0.97, "a slot's 'before' is the slot before it: " .. follows .. "/" .. N)
-		check(counts.clear >= N * 0.3, "clear most of the time: " .. counts.clear)
+		-- (2026-12-25 tone pass) greyer skies: clear is still the likeliest, no longer a third of the slots
+		check(counts.clear >= N * 0.24, "clear most of the time: " .. counts.clear)
 		check(
 			counts.rain > 0 and storms > 0 and counts.fog > 0 and counts.overcast > 0,
 			"every kind comes up"
@@ -5081,7 +5082,8 @@ return function(T: any)
 			"a sword cut is one crescent and its edge"
 		)
 		check(
-			#sim.service("Workspace"):GetDescendants() - beamsBefore < 12,
+				-- (2026-12-25 tone pass) every hit's soot, chips and sparks add their pooled emitters once: 12 -> 20
+			#sim.service("Workspace"):GetDescendants() - beamsBefore < 20,
 			"no row of beam segments under it ("
 				.. (#sim.service("Workspace"):GetDescendants() - beamsBefore)
 				.. ")"

@@ -11,6 +11,22 @@ return {
 	-- every rig on Roblox's own blocky R15 body in real Shirt and Pants (Config.ClothesSplit), Roblox catalog faces
 	-- and catalog hair, like the heroes (nate's playtest 2026-11-19); false goes back to the painted-on clothes
 	robloxBody = true,
+	-- (tone pass, nate 2026-12-24: robot uniforms muted, military, worn) the uniforms are uploaded pictures, so they are
+	-- dyed on the body with Shirt.Color3 and Pants.Color3: a dusty field wash per kind (`default` for the rest), each
+	-- robot up to `vary` darker by its id; `fake` is the famous fakes' and the villains' own suits, only dulled a little;
+	-- `people` the named people's street clothes
+	worn = {
+		default = { 176, 168, 150 },
+		vary = 0.12,
+		SparkDrone = { 158, 152, 138 }, -- the blue jet suit reads slate
+		MedicUnit = { 162, 160, 146 }, -- the white tunic, dirty
+		Interceptor = { 158, 158, 152 },
+		Captain = { 184, 170, 152 },
+		Swarmer = { 156, 148, 132 },
+		WindupToy = { 150, 134, 118 },
+		fake = { 222, 216, 206 },
+		people = { 214, 208, 196 },
+	},
 	-- +1, or -1 if Studio shows the clothes shifted the wrong way on every face (one number fixes them all)
 	offsetSign = 1,
 	-- free Roblox-made hair (catalog ids; the server skips any that fail to load or are not made by Roblox)

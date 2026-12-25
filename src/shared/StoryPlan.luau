@@ -343,6 +343,9 @@ function StoryPlan.shared(Config: any, num: number, i: number): boolean
 	return m ~= nil and m.hero ~= nil and m.hero[i] ~= nil and rawequal(m.hero[i], m.villain[i])
 end
 
+-- The stages that open on a fight (tone pass: the scene before one cuts to it mid-punch, Fx.StoryFx)
+StoryPlan.FIGHTS = { boss = true, defeat = true, fake = true, twin = true, warframe = true, hold = true }
+
 -- A side's step at stage i with its branch put in place: nil when the side has nothing to do there (a branch
 -- whose pick is "none", or one still waiting on its choice). choices: the deciding player's story picks.
 function StoryPlan.stage(Config: any, num: number, i: number, side: string, choices: { number }): any?

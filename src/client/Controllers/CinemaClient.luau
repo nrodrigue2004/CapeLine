@@ -25,6 +25,7 @@ local Signal = require(Shared:WaitForChild("Util"):WaitForChild("Signal"))
 local CinemaPlan = require(Shared:WaitForChild("CinemaPlan"))
 
 local State = require(script.Parent.Parent.State)
+local AudioController = require(script.Parent.AudioController)
 local CameraController = require(script.Parent.CameraController)
 local QualityController = require(script.Parent.QualityController)
 local CamClear = require(script.Parent.CamClear)
@@ -51,6 +52,7 @@ export type Scene = {
 	-- position and look point each frame), and `free`: the hero is not held still (it moves in the scene)
 	follow: ((dt: number) -> (Vector3, Vector3))?,
 	free: boolean?,
+	hard: boolean?, -- (tone pass, nate 2026-12-24) a fight follows: it cuts to gameplay mid-punch (Cinema.camera.hard)
 	offset: number?, -- (polish pass 5) seconds already in when it starts (a squadmate's side quest step)
 }
 
@@ -102,7 +104,8 @@ function CinemaClient.seen(bit: number?): boolean
 	return localSeen[b] == true or CinemaPlan.seen(State.profile.seen, b)
 end
 
-local function setCamera(on: boolean, free: boolean?)
+-- (tone pass) `hard`: the scene ends on a blow, so the follow camera is there at once instead of easing in
+local function setCamera(on: boolean, free: boolean?, hard: boolean?)
 	local cam = Workspace.CurrentCamera
 	if not cam or on == camOn then
 		return
@@ -125,7 +128,7 @@ local function setCamera(on: boolean, free: boolean?)
 		if hum then
 			cam.CameraSubject = hum
 			-- first-30 polish: ease from the last shot to the follow camera, no snap behind the hero
-			CameraController.blendFrom(last, CCam.blendOut)
+			CameraController.blendFrom(last, if hard then CCam.hard.blend else CCam.blendOut)
 		end
 		if anchored then
 			anchored.Anchored = false
@@ -177,14 +180,28 @@ function CinemaClient.skippable(): boolean
 	return CinemaClient.seen(s.bit) and CinemaClient.time() >= Config.Cinema.skipDelay
 end
 
+-- The blow a hard scene ends on: the hit's own sound, a shake and a push in, and you are playing (Cinema.camera.hard)
+local function hardCut()
+	local H = Config.Cinema.camera.hard
+	AudioController.playSpec(Config.Audio.impact.heavy)
+	AudioController.playSpec(Config.Audio.impact.crunch)
+	CameraController.shake(H.kick[1], H.kick[2])
+	CameraController.punch(H.push)
+end
+
 local function finish(markSeen: boolean, keepCamera: boolean?)
 	local s = CinemaClient.current
 	if not s then
 		return
 	end
 	CinemaClient.current = nil
+	-- played out to its last moment (not skipped, not stopped by a hit): it lands
+	local landed = s.hard == true and s.seconds > 0 and (markSeen or s.beat == true)
 	if not keepCamera then
-		setCamera(false)
+		setCamera(false, nil, landed)
+	end
+	if landed and not keepCamera then
+		hardCut()
 	end
 	if markSeen and s.owner == "client" and s.bit then
 		localSeen[s.bit] = true
@@ -269,6 +286,9 @@ end
 function CinemaClient.stop(owner: string?)
 	local s = CinemaClient.current
 	if s and (owner == nil or s.owner == owner) then
+		if s.beat and CinemaClient.time() < s.seconds - 0.6 then
+			s.hard = nil -- skipped or abandoned: no blow
+		end
 		finish(false)
 	end
 	if waiting and (owner == nil or waiting.scene.owner == owner) then
@@ -285,6 +305,7 @@ function CinemaClient.skip()
 	if s.skip then
 		s.skip()
 	else
+		s.hard = nil
 		finish(true)
 	end
 end
@@ -308,6 +329,7 @@ function CinemaClient.playScene(
 		quiet: boolean?,
 		at: { number }?,
 		t: number?,
+		hard: boolean?,
 		cues: { { at: number, who: string? } }?,
 	}?
 ): (boolean, string?)
@@ -370,6 +392,7 @@ function CinemaClient.playScene(
 		seconds = CinemaPlan.length(def),
 		lines = if opts and opts.quiet then nil else def.lines,
 		comic = def.comic,
+		hard = opts ~= nil and opts.hard == true and not def.comic,
 		offset = opts and opts.t or nil,
 	})
 end
@@ -414,7 +437,40 @@ local function focusOff(dt: number)
 	end
 end
 
+-- (tone pass, nate 2026-12-24) a scene's own grade: colder, harder and darker while its shots play, eased in and out
+local cineGrade: ColorCorrectionEffect? = nil
+local gradeK = 0
+local function gradeStep(on: boolean, dt: number)
+	local G = Config.Cinema.camera.grade
+	local want = if on then 1 else 0
+	if gradeK == want and not (on and not cineGrade) then
+		return
+	end
+	gradeK = if on then math.min(1, gradeK + dt / G.ease) else math.max(0, gradeK - dt / G.ease)
+	local e = cineGrade
+	if gradeK <= 0 then
+		if e then
+			e.Enabled = false
+		end
+		return
+	end
+	if not e then
+		local made = Instance.new("ColorCorrectionEffect")
+		made.Name = "CineGrade"
+		made.Parent = Lighting
+		cineGrade = made
+		e = made
+	end
+	local c = e :: ColorCorrectionEffect
+	c.Enabled = true
+	c.Saturation = G.saturation * gradeK
+	c.Contrast = G.contrast * gradeK
+	c.Brightness = G.brightness * gradeK
+	c.TintColor = Color3.new(1, 1, 1):Lerp(Color3.fromRGB(G.tint[1], G.tint[2], G.tint[3]), gradeK)
+end
+
 local function step(dt: number)
+	gradeStep(CinemaClient.current ~= nil and camOn and #(CinemaClient.current :: Scene).shots > 0, dt)
 	if not (CinemaClient.current and camOn and #(CinemaClient.current :: Scene).shots > 0) then
 		focusOff(dt)
 	end
@@ -455,6 +511,13 @@ local function step(dt: number)
 		local toLook = look - at
 		if toLook.Magnitude > 1 then
 			at += toLook * (D.push * k)
+			-- (tone pass) a hard scene's last beat: the camera lunges at the subject as the blow comes in
+			local H = Config.Cinema.camera.hard
+			local left = s.seconds - t
+			if s.hard and left < H.lunge then
+				local j = 1 - math.max(0, left) / H.lunge
+				at += toLook * (H.reach * j * j)
+			end
 			local tt = os.clock() * D.rate * math.pi * 2
 			local right = toLook.Unit:Cross(Vector3.yAxis)
 			if right.Magnitude > 1e-3 then

@@ -765,6 +765,7 @@ local function showTalk(t: { [string]: any })
 					then at
 					else nil,
 				t = if late > 0 then late else nil,
+				hard = step.kind == "finale" or step.kind == "fight", -- it cuts to the fight mid-punch
 			})
 		end
 		return

@@ -353,40 +353,41 @@ return {
 		colorSets = 6,
 		-- shirt, trousers, skin for each colour set (cartoon tones, PLACEHOLDER ART until the art pass)
 		colors = {
-			{ { 236, 84, 72 }, { 52, 62, 92 }, { 255, 214, 170 } },
-			{ { 70, 150, 230 }, { 70, 64, 60 }, { 198, 140, 96 } },
-			{ { 250, 200, 60 }, { 40, 44, 52 }, { 141, 95, 64 } },
-			{ { 96, 190, 120 }, { 110, 86, 64 }, { 240, 190, 150 } },
-			{ { 186, 110, 220 }, { 60, 70, 80 }, { 92, 62, 44 } },
-			{ { 245, 245, 240 }, { 30, 90, 140 }, { 224, 172, 130 } },
+			-- (tone pass, nate 2026-12-24) people in normal clothes: greys, navy, denim, olive, wine, tan (were toy colours)
+			{ { 120, 52, 48 }, { 42, 48, 64 }, { 255, 214, 170 } },
+			{ { 62, 84, 108 }, { 58, 54, 50 }, { 198, 140, 96 } },
+			{ { 158, 134, 92 }, { 36, 38, 44 }, { 141, 95, 64 } },
+			{ { 82, 94, 70 }, { 84, 70, 54 }, { 240, 190, 150 } },
+			{ { 84, 74, 90 }, { 50, 56, 62 }, { 92, 62, 44 } },
+			{ { 178, 174, 164 }, { 44, 62, 82 }, { 224, 172, 130 } },
 		},
 		-- Roblox look (2026-11-17): once the heroes' classic Shirt and Pants are uploaded (Config.Creator.clothes),
 		-- every citizen wears one shirt and one pants picked from its id, tinted from these colours, with one of
 		-- the shared faces (Config.NpcLooks.faces), so the city's people look like Roblox players, each different
 		clothesTints = {
 			shirts = {
-				{ 236, 84, 72 },
-				{ 70, 150, 230 },
-				{ 250, 200, 60 },
-				{ 96, 190, 120 },
-				{ 186, 110, 220 },
-				{ 245, 245, 240 },
-				{ 40, 44, 52 },
-				{ 240, 140, 60 },
-				{ 90, 200, 210 },
-				{ 230, 120, 170 },
-				{ 120, 130, 140 },
-				{ 150, 60, 60 },
+				{ 126, 54, 48 }, -- brick
+				{ 70, 92, 118 }, -- worn denim
+				{ 164, 140, 96 }, -- khaki
+				{ 84, 98, 72 }, -- olive
+				{ 88, 78, 96 }, -- slate plum
+				{ 186, 182, 172 }, -- off white
+				{ 38, 41, 48 }, -- charcoal
+				{ 140, 90, 54 }, -- rust brown
+				{ 70, 104, 106 }, -- petrol
+				{ 128, 92, 96 }, -- dusty rose
+				{ 104, 110, 116 }, -- grey
+				{ 96, 44, 44 }, -- wine
 			},
 			pants = {
-				{ 52, 62, 92 },
-				{ 70, 64, 60 },
-				{ 40, 44, 52 },
-				{ 110, 86, 64 },
-				{ 60, 70, 80 },
-				{ 30, 90, 140 },
-				{ 200, 190, 160 },
-				{ 90, 100, 70 },
+				{ 44, 52, 72 },
+				{ 58, 54, 50 },
+				{ 34, 37, 44 },
+				{ 88, 72, 56 },
+				{ 52, 58, 66 },
+				{ 46, 66, 88 },
+				{ 146, 138, 118 },
+				{ 72, 78, 58 },
 			},
 		},
 		-- hair colours, picked per citizen from its id (every citizen is on the blocky R15 rig, like heroes)
