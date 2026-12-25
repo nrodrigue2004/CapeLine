@@ -19,7 +19,6 @@ local PowerClash = require(Shared:WaitForChild("PowerClash"))
 local Signal = require(Shared:WaitForChild("Util"):WaitForChild("Signal"))
 
 local BrawlKit = require(script.Parent.BrawlKit)
-local CombatService = require(script.Parent.CombatService)
 local CraterService = require(script.Parent.CraterService)
 local EnemyService = require(script.Parent.EnemyService)
 local FlagService = require(script.Parent.FlagService)

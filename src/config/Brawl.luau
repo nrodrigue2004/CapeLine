@@ -104,15 +104,13 @@ return {
 		window = { reach = 34, carry = 1.35, self = 0.2 },
 	},
 
-	-- 4. Weapon throw: your held weapon flies, sticks in or bounces, and comes back (WEAPON held, or THROW in the phone's MOVES
-	-- wheel). styles by family; `back` is the flight home. While it is out you fight with your fists.
+	-- 4. Weapon throw: your held weapon flies, sticks in or bounces, and comes back (BLOCK held + ATTACK on every device, or
+	-- key 2 again). styles by family; `back` is the flight home. While it is out you hold your power.
 	weapon = {
 		cooldown = 6,
 		stay = 4, -- seconds it stays stuck before it comes back by itself; the prompt calls it sooner
 		speed = 130,
 		back = 170,
-		catch = 5,
-		hold = 0.35, -- seconds the weapon key (2, L3 on a pad) is held to throw
 		backCoeff = 0.6, -- of the throw's hit, on what it passes on the way home
 		styles = {
 			-- pierce: robots it goes through before it stops; bounces: how many more robots it jumps to
@@ -240,7 +238,7 @@ return {
 			},
 			open = { time = 1.05, hitAt = 0.55, name = "TORN APART", radius = 9, coeff = 1.0, struct = 700 },
 		},
-		camera = { fov = 52, dist = 13, height = 3.2, side = 7, slow = 0.35, slowTime = 0.35 },
+		camera = { dist = 13, height = 3.2, side = 7 }, -- yours only; the slow-mo is Config.Cinema.finisher's
 	},
 
 	-- 8. Power clash: two big attacks that meet lock both fighters. Both mash ATTACK (or hold it: the counter fills at the hold
@@ -260,10 +258,9 @@ return {
 		edge = 0.6, -- a dead heat inside this many pushes throws both back
 		win = { damage = 0.18, bossDamage = 0.05, dist = 95, lift = 9, speed = 105, stun = 1.4 },
 		lose = { damage = 0.08, dist = 60, time = 0.55 },
-		heavyFrom = 2.2, -- a hit this heavy (its coefficient) can clash
 	},
 
-	-- 9. Air juggling: a robot you launched can be chased up (tap MOVE or the FOLLOW prompt), every hit keeps it up with less and
+	-- 9. Air juggling: a robot you launched can be chased up (the FOLLOW prompt), every hit keeps it up with less and
 	-- less lift, and the last one (or DOWN, or the SPIKE prompt) drives it into the street with a crater
 	air = {
 		followReach = 60,
@@ -330,7 +327,7 @@ return {
 		throw = { 0.75, 1.35 },
 		impact = { 0.8, 1.3 },
 		wall = { 0.7, 1.7 }, -- the structure damage of a robot or a car you sent into a wall
-		car = { dent = 8, flip = 20, wreck = 35 }, -- levels: under dent a heavy hit only rocks a car, from flip it flies, from wreck it goes through
+		car = { dent = 8, wreck = 35 }, -- levels: under dent a heavy hit only rocks a car, from dent it goes over, from wreck it flies through a wall
 		buildings = { 1, 1, 2, 3 }, -- buildings one super throw can carry a robot through, by quarter of the way to full
 	},
 	entrance = {

@@ -7,7 +7,6 @@ return function(T: any)
 	local EnemySim = require("../src/shared/EnemySim")
 	local EnemyBuffer = require("../src/shared/EnemyBuffer")
 	local LimbRules = require("../src/shared/LimbRules")
-	local LimbSim = require("../src/shared/LimbSim")
 	local RobotDamage = require("../src/shared/RobotDamage")
 	local GetUp = require("../src/shared/GetUp")
 	local B = Config.Brawl
@@ -939,7 +938,7 @@ return function(T: any)
 		end
 		local roblox = require("@lune/roblox")
 		local UiSim = require("./uisim")
-		local V3, CF = roblox.Vector3, roblox.CFrame
+		local CF = roblox.CFrame
 		local sim = UiSim.new(UiSim.load(roblox.deserializePlace(fs.readFile(T.placePath))), {
 			name = "Phone",
 			w = 812,
@@ -1165,22 +1164,19 @@ return function(T: any)
 		local w = last("BrawlAct")
 		check(w ~= nil and w[2] == "wthrow" and w[4] ~= nil, "BLOCK and ATTACK throw the weapon")
 		sim.player:SetAttribute("Brawl", "clash")
-		fire(
-			"BrawlFx",
-			{
-				k = "clash",
-				u = sim.player.UserId,
-				v = 0,
-				e = 1,
-				x = 0,
-				y = 3,
-				z = -4,
-				dx = 0,
-				dz = -1,
-				gap = 9,
-				t = 3,
-			}
-		)
+		fire("BrawlFx", {
+			k = "clash",
+			u = sim.player.UserId,
+			v = 0,
+			e = 1,
+			x = 0,
+			y = 3,
+			z = -4,
+			dx = 0,
+			dz = -1,
+			gap = 9,
+			t = 3,
+		})
 		press("Basic", true)
 		check(last("ClashPush") ~= nil and last("ClashPush")[2] == 0, "a press pushes")
 		frame(12)
@@ -1256,4 +1252,7 @@ return function(T: any)
 		end
 		check(Config.Presets.low.ragdolls < Config.Presets.high.ragdolls, "fewer on a phone")
 	end)
+
+	-- the server's half (its own file)
+	require("./overhaul_fight_server_test")(T)
 end
