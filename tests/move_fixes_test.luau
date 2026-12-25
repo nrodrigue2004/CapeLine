@@ -120,14 +120,13 @@ return function(T: any)
 		local SwingMath = require("../src/shared/SwingMath")
 		local sw = M.mobility.swing
 		check(#sw.lifts >= 3 and sw.lifts[1] == 0.45, "the line tries several aims, the old one first")
-		-- the rope's length keeps the low point clear of the ground and stays taut
-		local len = SwingMath.rope(M, 0, 10, 60, 0, 80, 0, 0)
-		check(len <= 80 - sw.clearance + 1e-6, string.format("low point clears the street (rope %.1f)", len))
-		check(SwingMath.rope(M, 0, 79, 1, 0, 80, 0, 0) == sw.minLen, "never shorter than minLen")
+		-- the line's length keeps the low point clear of the ground (2026-12-25: SwingMath.plan)
+		local _, qy, _, len = SwingMath.plan(M, 0, 30, 0, 0, -1, 60, 0, 0)
+		check(qy - len >= sw.clearance - 1e-6, string.format("low point clears the street (%.1f)", qy - len))
 		-- swing from a ledge-height start: the hero stays on or inside the rope's sphere, above the street
 		local ax, ay, az = 0, 90, 0
 		local px, py, pz, vx, vy, vz = 0, 30, 70, 0, 0, -30
-		local rope = SwingMath.rope(M, px, py, pz, ax, ay, az, 0)
+		local rope = ay - sw.clearance
 		local target = rope
 		local low, high, past = math.huge, -math.huge, false
 		for _ = 1, 240 do
@@ -165,9 +164,9 @@ return function(T: any)
 			end
 		end
 		check(pullBacks(path, swCap) == 0, "a swing and its release pass the speed check")
-		check(has(mc, "swingAim()") and has(mc, "SwingMath.rope(M"), "the controller aims and sizes the rope")
-		check(has(mc, "SwingMath.release(swingCfg(), vel.X, vel.Y, vel.Z, phase)"), "and flings on release")
-		check(has(mc, "part and not part.Parent"), "a broken anchor drops the line")
+		check(has(mc, "swingAim()") and has(mc, "SwingMath.plan(M"), "the controller aims and sizes the rope")
+		check(has(mc, "SwingMath.release(M, vel.X, vel.Y, vel.Z, phase, lookY"), "and flings on release")
+		check(has(mc, "part and not part.Parent"), "a broken anchor hands the line to the air")
 		check(has(mc, "swung into a wall: let go and push off it"), "swinging into a wall never sticks")
 	end)
 

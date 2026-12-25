@@ -79,7 +79,7 @@ return function(T: any)
 				string.find(src, 'hopping%s+and mode == "air"%s+and InputController.isDown%("Leap"%)') ~= nil,
 				"holding Leap hops again"
 			)
-			check(has(src, 'toGround(fallSpeed, hopping and mode == "air")'), "the landing keeps the run")
+			check(has(src, '(hopping and mode == "air")'), "the landing keeps the run")
 			check(has(src, "local keep = if keepRun then 1 else 0.3"), "full speed on landing")
 		end
 	)

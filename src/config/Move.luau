@@ -757,7 +757,7 @@ return {
 			-- just seems so much worse than everything else"; "should we add wall crawling?"): crawl on any wall or
 			-- ceiling, flips that dodge attacks, the best air control and the fastest climb, on top of the double and
 			-- triple jump, the glide and the wall runs
-			text = "Free run: springs, triple jumps, wall crawls and flips",
+			text = "Crawl walls, free run, triple jump, flips",
 			jump = 55, -- each air jump's upward speed
 			jumpForward = 35,
 			-- air jumps by hero level (nate 2026-11-23: "i thought i get 5 jumps at level 5 but im not"; MoveMath.airJumps):
@@ -914,12 +914,19 @@ return {
 			},
 			-- the line pull (Boost mid-swing: Shift, LT, or on a phone a quick flick of the MOVE thumb): a hard pull for
 			-- `speed` studs/s along the swing, or aimed up past `look` for `up` studs/s of height; it costs `stamina`
-			-- and may go again after `cooldown` s; `surge` of it stays on top of the swing's own top speed for a while
-			yank = { speed = 26, up = 40, look = 0.38, stamina = 12, cooldown = 1.2, surge = 0.35 },
+			-- and may go again after `cooldown` s; `surge` of it stays on top of the swing's own top speed for a while, and the
+			-- line comes in to `take` of its length
+			yank = {
+				speed = 26,
+				up = 40,
+				look = 0.38,
+				stamina = 12,
+				cooldown = 1.2,
+				surge = 0.35,
+				take = 0.8,
+			},
 			steer = 40, -- studs/s^2 of sideways air control (the stick across the swing)
-			reel = 40, -- studs/s the rope shortens toward its target (off the street)
-			taut = 0.97, -- share of the gap the rope starts at (taut at once)
-			plane = 0.25, -- share of the anchor's sideways offset the swing keeps (SwingMath.pivot: it swings along the travel)
+			reel = 40, -- studs/s the line comes in after a pull (yank.take)
 			catchSlack = 1, -- a line slacker than this coming in catches (the fall's speed kept along the swing)
 			catchKeep = 0.8, -- share of that fall kept on along the swing
 			topGap = 2, -- swung up within this of the anchor's height: lets go on its own
@@ -962,6 +969,8 @@ return {
 			minLen = 12,
 			clearance = 6,
 			groundPop = 25,
+			bump = 18, -- studs/s up off a wall it swung into
+			align = 35, -- degrees a second the swing's way turns to the stick (more with the travel momentum: travel.align)
 			-- letting go (SwingMath.release): three grades by the arc's phase (SwingMath.phase): a perfect one (the
 			-- `perfect` window: the line turns gold, ticks and buzzes), a good one (`sweet`) and any other. Each keeps
 			-- `boost` x the speed, thrown at a pitch the look picks (`pitch`: looking down `low` degrees, ahead `level`,
@@ -971,6 +980,7 @@ return {
 				boost = { 0.94, 1.05, 1.12 },
 				up = { 30, 52, 80 },
 				lift = 0.6,
+				held = { 0.15, 0.5 }, -- a badly timed one launches nothing under 0.15 s on the line, all of it from 0.5 s
 				forward = 8,
 				sweet = { 0.22, 0.92 },
 				perfect = { 0.4, 0.72 },
@@ -1000,6 +1010,7 @@ return {
 				release = 270,
 				drive = 170,
 				steer = 95,
+				align = 85,
 				reel = 150,
 				zip = 215,
 				pop = { up = 95, forward = 185 },

@@ -8,8 +8,6 @@
 --   (and its travel), scored for a good swing (ahead, above, not too near or far), then snapped up to the
 --   building's roof edge or corner when that is close above the hit. Only real geometry is ever hit (the
 --   cast callback is a raycast); nil means the air takes the line (skyAnchor).
--- * pivot: the point the hero swings under (in the plane of its travel; the line is drawn to the anchor).
--- * rope: the line's length (taut at once, its low point clear of the street under it).
 -- * step: one pendulum step: the swing's own gravity pulls the hero through the arc (speed builds at the
 --   bottom), the rope only pulls (a slack line lets the hero fall until it catches, and a catch turns most of
 --   the fall into speed along the swing), the stick pumps forward and steers sideways, the rope reels in
@@ -320,52 +318,6 @@ function SwingMath.skyAnchor(
 		len
 end
 
--- The swing's pivot for a line to (ax, ay, az): the hero swings in the plane of its travel (dx, dz), under a
--- point at the anchor's height and as far ahead as the anchor is, keeping only `plane` of the anchor's sideways
--- offset (a line to a building at the street's side swings the hero along the street, swaying a little toward
--- it, never across into the wall). The line is still drawn to the real anchor.
-function SwingMath.pivot(
-	cfg: any,
-	px: number,
-	pz: number,
-	ax: number,
-	ay: number,
-	az: number,
-	dx: number,
-	dz: number
-): (number, number, number)
-	local l = len2(dx, dz)
-	if l < 1e-3 then
-		return ax, ay, az
-	end
-	local ux, uz = dx / l, dz / l
-	local ox, oz = ax - px, az - pz
-	local fwd = math.max(0, ox * ux + oz * uz)
-	local sx, sz = ox - ux * (ox * ux + oz * uz), oz - uz * (ox * ux + oz * uz)
-	local k = cfg.mobility.swing.plane
-	return px + ux * fwd + sx * k, ay, pz + uz * fwd + sz * k
-end
-
--- The rope's length for a line from the hero to the anchor: the gap (so it is taut at once), never so long
--- that the low point under the anchor scrapes the ground at groundY (nil: none found), never under minLen
-function SwingMath.rope(
-	cfg: any,
-	px: number,
-	py: number,
-	pz: number,
-	ax: number,
-	ay: number,
-	az: number,
-	groundY: number?
-): number
-	local m = cfg.mobility.swing
-	local len = len3(ax - px, ay - py, az - pz) * m.taut
-	if groundY then
-		len = math.min(len, ay - groundY - m.clearance)
-	end
-	return math.max(m.minLen, len)
-end
-
 -- One pendulum step. (px..pz, vx..vz): the hero; (ax..az): the anchor; len: the rope now; target: the
 -- length it reels toward (only ever shorter); (sx, sz): the stick, flat in world space (length up to 1).
 -- Returns the new position, velocity and rope length.
@@ -411,6 +363,16 @@ function SwingMath.step(
 		vz += sz * m.pump * dt
 	end
 	if guide then
+		-- the way itself turns toward the stick, so a chain goes where the player steers instead of drifting
+		local wl, now = len2(sx, sz), len2(vx, vz)
+		if wl > 0.3 and now > 1 then
+			local diff = math.atan2(sz, sx) - math.atan2(vz, vx)
+			diff = (diff + math.pi) % (2 * math.pi) - math.pi
+			local most = math.rad(m.align) * dt
+			local turn = math.clamp(diff, -most, most)
+			local c, s = math.cos(turn), math.sin(turn)
+			vx, vz = vx * c - vz * s, vx * s + vz * c
+		end
 		-- the rework: the line pulls along the swing itself (drive), so a chain keeps its speed up the far side; and
 		-- coming in, it turns the hero onto the arc keeping its speed (no slack free fall, no jerk as it catches)
 		local sp = len3(vx, vy, vz)
@@ -466,7 +428,8 @@ function SwingMath.step(
 end
 
 -- Where on the arc the hero is: -1 high behind the bottom (coming down), 0 at the bottom, +1 level with the
--- anchor ahead (going up). rising: vy > 0
+-- anchor ahead (going up). rising: vy > 0. vx, vz (optional): with them, a hero still coming up to the point under the
+-- anchor is before the bottom even while rising (a line fired on the way up), so letting go at once is never "timed"
 function SwingMath.phase(
 	px: number,
 	py: number,
@@ -474,7 +437,9 @@ function SwingMath.phase(
 	ax: number,
 	ay: number,
 	az: number,
-	vy: number
+	vy: number,
+	vx: number?,
+	vz: number?
 ): number
 	local dx, dy, dz = px - ax, py - ay, pz - az
 	local d = len3(dx, dy, dz)
@@ -483,6 +448,9 @@ function SwingMath.phase(
 	end
 	local theta = math.acos(math.clamp(-dy / d, -1, 1)) -- 0 straight down, pi/2 level with the anchor
 	local p = math.clamp(theta / (math.pi / 2), 0, 1)
+	if vx and vz and dx * vx + dz * (vz :: number) < 0 then
+		return -p
+	end
 	return if vy > 0 then p else -p
 end
 
@@ -532,7 +500,8 @@ end
 -- Letting go: the swing's speed (a little more for a well timed one) thrown on along the way at the look's pitch,
 -- plus the launch up. Never more than release.cap in all. Returns the velocity, whether it was a sweet release (the
 -- bigger whoosh) and its grade (1 any, 2 good, 3 perfect). (nate 2026-12-25: a timed one goes well above the
--- rooftops, a badly timed one still gives some height.)
+-- rooftops, a badly timed one still gives some height.) held: seconds the line was out (a badly timed one shorter than
+-- release.held gives less, down to nothing).
 function SwingMath.release(
 	cfg: any,
 	vx: number,
@@ -540,21 +509,30 @@ function SwingMath.release(
 	vz: number,
 	phase: number,
 	lookY: number?,
-	high: number?
+	high: number?,
+	held: number?
 ): (number, number, number, boolean, number)
 	local r = cfg.mobility.swing.release
 	local grade = SwingMath.grade(cfg, phase)
+	local ox, oy, oz = vx, vy, vz
+	-- a line let go almost as it was fired gives no launch (tapping the button fast is no way up)
+	local worth = if grade >= 2
+		then 1
+		else math.clamp(((held or 9) - r.held[1]) / (r.held[2] - r.held[1]), 0, 1)
 	local speed = len3(vx, vy, vz) * r.boost[grade]
 	local fl = len2(vx, vz)
 	local natural = math.deg(math.atan2(vy, fl))
 	local pitch = math.rad(SwingMath.launchPitch(cfg, lookY or 0, grade, natural, high))
 	local up = r.up[grade] * r.lift * (1 - r.pitch.quiet * (high or 0))
 	if fl < 1e-3 then
-		return 0, math.min(math.max(vy, 0) * r.boost[grade] + up, r.cap), 0, grade >= 2, grade
+		return 0, math.min(math.max(vy, 0) * r.boost[grade] + up * worth, r.cap), 0, grade >= 2, grade
 	end
 	local flat = speed * math.cos(pitch) + r.forward
 	local y = speed * math.sin(pitch) + up
 	vx, vy, vz = vx / fl * flat, y, vz / fl * flat
+	if worth < 1 then
+		vx, vy, vz = ox + (vx - ox) * worth, oy + (vy - oy) * worth, oz + (vz - oz) * worth
+	end
 	local total = len3(vx, vy, vz)
 	if total > r.cap then
 		local k = r.cap / total

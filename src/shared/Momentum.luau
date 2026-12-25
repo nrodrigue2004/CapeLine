@@ -196,6 +196,7 @@ BUILD.swing = function(cfg, out, at)
 	o.cap = at(m.cap, T.cap)
 	o.drive = at(m.drive, T.drive)
 	o.steer = at(m.steer, T.steer)
+	o.align = at(m.align, T.align)
 	o.reel = at(m.reel, T.reel)
 	o.zip = at(m.zip, T.zip)
 	o.release.cap = at(m.release.cap, T.release)
@@ -227,6 +228,11 @@ function Momentum.config(cfg: any, pick: string?, level: number): any
 	end
 	local k = level / cfg.momentum.steps
 	local out = branch(cfg, BRANCH[pick :: string])
+	-- everyone: a landing roll at travel speed keeps it (Config.Move.feel.roll)
+	out.feel = table.clone(cfg.feel)
+	out.feel.roll = table.clone(cfg.feel.roll)
+	out.feel.roll.max += (cfg.mobility[pick :: string].travel.top - cfg.feel.roll.max) * k
+	out.feel.roll.keep += (1 - cfg.feel.roll.keep) * k
 	build(cfg, out, function(a: number, b: number): number
 		return a + (b - a) * k
 	end)
@@ -237,6 +243,16 @@ end
 -- The pick's copy at full travel speed
 function Momentum.full(cfg: any, pick: string?): any
 	return Momentum.config(cfg, pick, if cfg.momentum then cfg.momentum.steps else 0)
+end
+
+-- A fight in the air (a long fall, a fling, a glide): the flat speed comes down with the hero's own numbers. cfg: the
+-- copy it moves at now (it falls to the control one over fightFade), cap: that copy's speed cap (MoveMath.speedCap).
+function Momentum.fightDrag(vx: number, vz: number, cap: number): (number, number)
+	local flat = math.sqrt(vx * vx + vz * vz)
+	if flat <= cap or flat < 1e-6 then
+		return vx, vz
+	end
+	return vx / flat * cap, vz / flat * cap
 end
 
 ---------------------------------------------------------------------------

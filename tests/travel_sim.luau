@@ -8,7 +8,16 @@ local MoveRanks = require("../src/shared/MoveRanks")
 local ClimbMath = require("../src/shared/ClimbMath")
 local Momentum = require("../src/shared/Momentum")
 
-export type Sample = { t: number, x: number, y: number, z: number, speed: number, mode: string, k: number }
+export type Sample = {
+	t: number,
+	x: number,
+	y: number,
+	z: number,
+	speed: number,
+	flat: number,
+	mode: string,
+	k: number,
+}
 export type Result = {
 	path: { Sample },
 	time: number?, -- when it got there (nil: not inside `most` s)
@@ -215,7 +224,7 @@ return function(Config: any, o: any): Result
 					true,
 					st.surge
 				)
-				local ph = SwingMath.phase(nx, ny, nz, qx, qy, qz, vy)
+				local ph = SwingMath.phase(nx, ny, nz, qx, qy, qz, vy, vx, vz)
 				if o.pull and not pulled and nth % o.pull == 0 and ph > -0.2 then
 					pulled = true
 					local add
@@ -241,6 +250,9 @@ return function(Config: any, o: any): Result
 				end
 			end
 		end
+		if fight and o.pick ~= "flight" and o.pick ~= "speed" then
+			vx, vz = Momentum.fightDrag(vx, vz, MoveMath.speedCap(cfg, { [o.pick] = true }, true))
+		end
 		if mode ~= "swing" then
 			px, py, pz = px + vx * DT, py + vy * DT, pz + vz * DT
 		end
@@ -252,7 +264,10 @@ return function(Config: any, o: any): Result
 		speed = len3(vx, vy, vz)
 		out.top = math.max(out.top, speed)
 		out.high = math.max(out.high, py)
-		table.insert(out.path, { t = t, x = px, y = py, z = pz, speed = speed, mode = mode, k = st.k })
+		table.insert(
+			out.path,
+			{ t = t, x = px, y = py, z = pz, speed = speed, flat = len2(vx, vz), mode = mode, k = st.k }
+		)
 		if (o.climb and py >= o.climb) or (o.goal and pz - o.start[3] >= o.goal) then
 			out.time = t
 			break

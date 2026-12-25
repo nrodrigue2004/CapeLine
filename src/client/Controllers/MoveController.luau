@@ -203,7 +203,7 @@ local wallLeft = -math.huge -- when the hero last left a wall (wall.regrab)
 local spentWall: Vector3? = nil -- a wall run that ran out: that wall is not grabbed again before a landing or a kick
 local hopping = false -- in a Super-speed running jump (keeps the run's speed; holding Leap hops again)
 local swingAnchor: Vector3? = nil
-local swingPivot = Vector3.zero -- the point the hero swings under (SwingMath.pivot: in the plane of its travel)
+local swingPivot = Vector3.zero -- the point the hero swings under (SwingMath.plan)
 local swingLen = 0
 local swingTarget = 0 -- the length the rope reels toward (its low point clear of the street)
 local swingPart: BasePart? = nil -- what the line hangs from (a broken building piece drops the line)
@@ -315,6 +315,8 @@ local fs = {
 	high = 0,
 	highAt = -math.huge,
 	holdSwing = false,
+	capFor = nil :: any, -- the copy of Config.Move that `cap` (its speed cap) was read from (Momentum.fightDrag)
+	cap = 0,
 	sling = false, -- the zip now ends over a roof edge: its pop is the slingshot
 }
 -- the feel moves' functions (below, before the frame step)
@@ -383,7 +385,7 @@ function feel.setTravel(level: number)
 	FLIGHT_UP.flight.boost = math.max(M.flight.boost, M.mobility.flight.up.boost)
 end
 MoveController.retune = retune
-MoveController.travel = TravelSpeed -- k (0 control speeds .. 1 full travel speed), surge, fight, Topped
+MoveController.momentum = TravelSpeed -- k (0 control speeds .. 1 full travel speed), surge, fight, Topped
 -- one frame of the travel momentum: M follows it
 function feel.travelStep(dt: number)
 	local mode = MoveController.mode
@@ -1092,18 +1094,14 @@ local function swingAim(): (Vector3?, Vector3, boolean, boolean, Vector3, number
 		not SwingMath.inCity(Config.City.districts, p.X, p.Z)
 	)
 	if a and sky and sky.sky and SwingMath.takes(M, p.Y, a.y, qy) then
-		-- a building by the way: it holds the line, the hero swings under the same pivot, leaning a little to its side
-		local sx, _, sz = SwingMath.pivot(M, p.X, p.Z, a.x, a.y, a.z, way.X, way.Z)
-		local side = Vector3.new(sx - p.X, 0, sz - p.Z)
-		side -= way * side:Dot(way)
-		local lean = if side.Magnitude > 10 then side.Unit * 10 else side
-		local pivot = Vector3.new(qx, qy, qz) + lean
+		-- a building by the way: it holds the line, the hero swings under the same pivot over the street's middle
+		-- (the line leans to the building's side; the hero is never carried into its wall)
 		return Vector3.new(a.x, a.y, a.z),
 			Vector3.new(a.nx, a.ny, a.nz),
 			a.edge,
 			false,
-			pivot,
-			(pivot - p).Magnitude
+			Vector3.new(qx, qy, qz),
+			SwingMath.len3(qx - p.X, qy - p.Y, qz - p.Z)
 	elseif sky then
 		local at = Vector3.new(sky.x, sky.y, sky.z)
 		return at, Vector3.new(sky.nx, sky.ny, sky.nz), false, sky.sky == true, at, skyLen
@@ -1165,16 +1163,19 @@ local function releaseSwing(now: number)
 	local phase = 0
 	if a and root then
 		local p = root.Position
-		phase = SwingMath.phase(p.X, p.Y, p.Z, a.X, a.Y, a.Z, vel.Y)
+		phase = SwingMath.phase(p.X, p.Y, p.Z, a.X, a.Y, a.Z, vel.Y, vel.X, vel.Z)
 	end
+	local out = now - MoveController.swingPose.shotAt
 	dropLine()
 	local lookY = Workspace.CurrentCamera.CFrame.LookVector.Y
 	local vx, vy, vz, sweet, grade =
-		SwingMath.release(M, vel.X, vel.Y, vel.Z, phase, lookY, feel.swingHigh(now))
+		SwingMath.release(M, vel.X, vel.Y, vel.Z, phase, lookY, feel.swingHigh(now), out)
 	vel = Vector3.new(vx, vy, vz)
 	airSince = now
 	releasedAt = now
-	TravelSpeed.trick(M.mobility.swing.travel.chain[grade])
+	if grade >= 2 or out >= M.mobility.swing.release.held[2] then
+		TravelSpeed.trick(M.mobility.swing.travel.chain[grade])
+	end
 	MoveController.swingPose.sweet = sweet
 	setMode("air")
 	MoveController.SwingReleased:Fire(vel, sweet, grade)
@@ -1196,7 +1197,7 @@ function feel.pullLine(now: number, up: boolean?): boolean
 	vel = Vector3.new(vx, vy, vz)
 	TravelSpeed.addSurge(fs.trained, add)
 	-- the pull takes some line in, so the arc tightens under the hero
-	swingLen = math.max(M.mobility.swing.minLen, swingLen * 0.94)
+	swingTarget = math.max(M.mobility.swing.minLen, swingLen * Y.take)
 	MoveController.SwingPulled:Fire(root.Position, vel, lookY >= Y.look)
 	return true
 end
@@ -3534,7 +3535,7 @@ step = function(dt: number)
 			local n = Vector3.new(bump.Normal.X, 0, bump.Normal.Z)
 			wallNormal = if n.Magnitude > 1e-3 then n.Unit else -ahead.Unit
 			local along = ahead - wallNormal * ahead:Dot(wallNormal)
-			jumpOff(M.mobility.swing.release.up, 15)
+			jumpOff(M.mobility.swing.bump, 15)
 			vel += along * (0.8 + 0.2 * TravelSpeed.k)
 			releasedAt = now
 		elseif not anchor or not InputController.isDown("Fly") or held() then
@@ -3574,7 +3575,8 @@ step = function(dt: number)
 			-- the body goes to the rope's point (the physics step drifts off it); the swing keeps its own velocity
 			local drive = (Vector3.new(nx, ny, nz) - pos) / math.max(dt, 1e-3)
 			swingDrive = if drive.Magnitude > sw.cap then drive.Unit * sw.cap else drive
-			local phase = SwingMath.phase(pos.X, pos.Y, pos.Z, anchor.X, anchor.Y, anchor.Z, vel.Y)
+			local phase =
+				SwingMath.phase(pos.X, pos.Y, pos.Z, anchor.X, anchor.Y, anchor.Z, vel.Y, vel.X, vel.Z)
 			MoveController.swingPose.phase = phase
 			MoveController.swingPose.grade = SwingMath.grade(M, phase)
 			if SwingMath.atTop(M, pos.Y, anchor.Y, vel.Y, phase) then
@@ -3658,6 +3660,17 @@ step = function(dt: number)
 			setMode(dashReturn)
 			mode = dashReturn
 		end
+	end
+
+	-- (the mobility rework, 2026-12-25) a fight that starts in mid-air: the flat speed eases down with the hero's own
+	-- numbers (the server's cap closes behind it), a fling or a long fall never carries the travel speed into it
+	if TravelSpeed.fight and (mode == "air" or mode == "glide" or mode == "swing" or mode == "wallrun") then
+		if fs.capFor ~= M then
+			fs.capFor = M
+			fs.cap = MoveMath.speedCap(M, { [mobility()] = true }, true)
+		end
+		local fx, fz = Momentum.fightDrag(vel.X, vel.Z, fs.cap)
+		vel = Vector3.new(fx, vel.Y, fz)
 	end
 
 	-- ceiling for every air mode

@@ -321,90 +321,79 @@ return function(T: any)
 		check(has(proj, '"EnableMouseLockOption": false'), "Roblox's Shift Lock stays off, so Shift is free")
 	end)
 
-	test(
-		"Climb: swing anywhere: trees and rocks by the wide fan, else a weaker sky line, the city best",
-		function()
-			local sw = M.mobility.swing
-			-- one lone tree 40 ahead and off to the side, a low rock: the main fan misses, the wide one catches
-			local boxes = { { x = 21, z = -36, sx = 6, sz = 6, base = 0, top = 22 } }
-			local cast = SwingMath.boxCast(boxes, 0)
+	test("Climb: swing anywhere: trees and rocks by the wide fan, else the air at full strength", function()
+		local sw = M.mobility.swing
+		-- one lone tree 40 ahead and off to the side, a low rock: the main fan misses, the wide one catches
+		local boxes = { { x = 21, z = -36, sx = 6, sz = 6, base = 0, top = 22 } }
+		local cast = SwingMath.boxCast(boxes, 0)
+		check(
+			SwingMath.findAnchor(M, 0, 8, 0, 0, 0, -1, 0, 0, sw.range, cast) == nil,
+			"in the city the main fan alone (no low near catch)"
+		)
+		local a = SwingMath.findAnchor(M, 0, 8, 0, 0, 0, -1, 0, 0, sw.range, cast, true)
+		check(a ~= nil and not (a :: any).sky, "a tree off to the side holds a line")
+		-- nothing at all: no anchor, the sky line hangs ahead and above
+		local none = SwingMath.boxCast({}, 0)
+		check(
+			SwingMath.findAnchor(M, 0, 8, 0, 0, 0, -1, 0, 0, sw.range, none, true) == nil,
+			"open fields: no real anchor"
+		)
+		local d = Config.City.districts.Downtown
+		check(
+			SwingMath.inCity(Config.City.districts, (d.minX + d.maxX) / 2, (d.minZ + d.maxZ) / 2),
+			"Downtown is city"
+		)
+		check(not SwingMath.inCity(Config.City.districts, 5000, 5000), "the outskirts are not")
+		-- (nate 2026-12-25: "the line needs to grab the air sometimes") the air holds the line at the swing's own
+		-- planned pivot, as strong as a building
+		local qx, qy, qz = SwingMath.plan(M, 0, 60, 0, 0, -1, 60, 0, 0)
+		local sky, skyLen = SwingMath.skyAnchor(M, 0, 60, 0, qx, qy, qz, none)
+		check(sky ~= nil and (sky :: any).sky == true, "the air holds a line")
+		if sky then
+			check(sky.y > 60 + 20 and sky.z < -20, "it hangs ahead and above")
 			check(
-				SwingMath.findAnchor(M, 0, 8, 0, 0, 0, -1, 0, 0, sw.range, cast) == nil,
-				"in the city the main fan alone (no low near catch)"
-			)
-			local a = SwingMath.findAnchor(M, 0, 8, 0, 0, 0, -1, 0, 0, sw.range, cast, true)
-			check(a ~= nil and not (a :: any).sky, "a tree off to the side holds a line")
-			-- nothing at all: no anchor, the sky line hangs ahead and above
-			local none = SwingMath.boxCast({}, 0)
-			check(
-				SwingMath.findAnchor(M, 0, 8, 0, 0, 0, -1, 0, 0, sw.range, none, true) == nil,
-				"open fields: no real anchor"
-			)
-			local d = Config.City.districts.Downtown
-			check(
-				SwingMath.inCity(Config.City.districts, (d.minX + d.maxX) / 2, (d.minZ + d.maxZ) / 2),
-				"Downtown is city"
-			)
-			check(not SwingMath.inCity(Config.City.districts, 5000, 5000), "the outskirts are not")
-			local sky = SwingMath.skyAnchor(M, 0, 8, 0, 0, -1, 0, 0, none)
-			check(sky ~= nil and (sky :: any).sky == true, "the sky line fires")
-			if sky then
-				check(sky.y > 8 + 20 and sky.z < -20, "it hangs ahead and above")
-			end
-			-- under a roof (a tunnel, a pocket): no sky line through it
-			local roof = SwingMath.boxCast({ { x = 0, z = 0, sx = 200, sz = 200, base = 20, top = 24 } }, 0)
-			check(SwingMath.skyAnchor(M, 0, 8, 0, 0, -1, 0, 0, roof) == nil, "never through a ceiling")
-			local weak = SwingMath.skyConfig(M)
-			check(
-				weak.mobility.swing.maxSpeed < sw.maxSpeed and weak.mobility.swing.pump < sw.pump,
-				"the sky is weaker"
-			)
-			check(weak.mobility.swing.release.cap < sw.release.cap, "and lets go slower")
-			check(
-				SwingMath.skyConfig(M) == weak and M.mobility.swing.maxSpeed == sw.maxSpeed,
-				"cached, base untouched"
-			)
-			-- a sky swing (line after line) on the sky numbers, 10 Hz through MoveCheck
-			local px, py, pz, vx, vy, vz = 0, 60, 0, 0, 0, -40
-			local t, path = 0, { { px, py, pz, 0 } }
-			local nextS = 0.1
-			for _ = 1, 6 do
-				local an = SwingMath.skyAnchor(M, px, py, pz, 0, -1, vx, vz, none) :: any
-				local len = SwingMath.rope(weak, px, py, pz, an.x, an.y, an.z, 0)
-				for _ = 1, 60 do
-					px, py, pz, vx, vy, vz, len = SwingMath.step(
-						weak,
-						px,
-						py,
-						pz,
-						vx,
-						vy,
-						vz,
-						an.x,
-						an.y,
-						an.z,
-						len,
-						len,
-						0,
-						-1,
-						1 / 60
-					)
-					t += 1 / 60
-					if t >= nextS then
-						nextS += 0.1
-						table.insert(path, { px, py, pz, t })
-					end
-				end
-				vx, vy, vz = SwingMath.release(weak, vx, vy, vz, 0.5)
-			end
-			check(guard(M, "swing", path) == 0, "sky swinging is never pulled back")
-			local mc = fs.readFile("src/client/Controllers/MoveController.luau")
-			check(
-				has(mc, "SwingMath.skyAnchor(") and has(mc, "SwingMath.skyConfig("),
-				"the device falls back to the sky"
+				math.abs(skyLen - len3(qx, qy - 60, qz)) < 1e-6 and sky.x == qx and sky.y == qy,
+				"at the pivot itself: the same swing a building gives"
 			)
 		end
-	)
+		-- under a roof (a tunnel, a pocket): no sky line through it
+		local roof = SwingMath.boxCast({ { x = 0, z = 0, sx = 200, sz = 200, base = 20, top = 24 } }, 0)
+		check(SwingMath.skyAnchor(M, 0, 8, 0, 0, 58, -40, roof) == nil, "never through a ceiling")
+		-- a high roof (a station hall, under a bridge): the line holds on it, a shorter swing
+		local hall = SwingMath.boxCast({ { x = 0, z = 0, sx = 200, sz = 200, base = 44, top = 50 } }, 0)
+		local under, short = SwingMath.skyAnchor(M, 0, 8, 0, 0, 78, -40, hall)
+		check(
+			under ~= nil and not (under :: any).sky and under.y <= 44.01 and short < 50,
+			"under a high roof it holds on the roof"
+		)
+		-- a sky swing (line after line) on the sky numbers, 10 Hz through MoveCheck
+		local px, py, pz, vx, vy, vz = 0, 60, 0, 0, 0, -40
+		local t, path = 0, { { px, py, pz, 0 } }
+		local nextS = 0.1
+		for _ = 1, 6 do
+			local ax, ay, az = SwingMath.plan(M, px, py, pz, vx, vz, len3(vx, vy, vz), 0, 0)
+			local an, l = SwingMath.skyAnchor(M, px, py, pz, ax, ay, az, none)
+			local len = l
+			check(an ~= nil, "the next line holds")
+			an = an :: any
+			for _ = 1, 60 do
+				px, py, pz, vx, vy, vz, len =
+					SwingMath.step(M, px, py, pz, vx, vy, vz, an.x, an.y, an.z, len, len, 0, -1, 1 / 60, true)
+				t += 1 / 60
+				if t >= nextS then
+					nextS += 0.1
+					table.insert(path, { px, py, pz, t })
+				end
+			end
+			vx, vy, vz = SwingMath.release(M, vx, vy, vz, 0.5)
+		end
+		check(guard(M, "swing", path) == 0, "sky swinging is never pulled back")
+		local mc = fs.readFile("src/client/Controllers/MoveController.luau")
+		check(
+			has(mc, "SwingMath.skyAnchor(") and has(mc, "SwingMath.takes("),
+			"the device grabs the air where no building stands"
+		)
+	end)
 
 	test("Climb: the runtime path: modes, clips, remotes, server hooks and the built place", function()
 		for _, m in ClimbAnim.MODES do

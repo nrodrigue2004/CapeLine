@@ -472,11 +472,12 @@ return function(T: any)
 		)
 		check(wk.speed >= Config.Combat.impact.ram.minSpeed, "fast enough for the server's ram check")
 		check(MoveActs.bowl(wk, wk.bowl) and not MoveActs.bowl(wk, 40), "a fast release bowls robots")
-		check(MV.skyHook.cooldown > 0, "Sky Hook: a full line from the sky, now and then")
+		-- (2026-12-25) every air line is full strength now: Sky Hook hauls the hero straight up instead
 		check(
-			has("src/client/Controllers/MoveController.luau", 'if anchor and sky and canUse("skyHook") then'),
-			"on the device"
+			MV.skyHook.cooldown > 0 and MV.skyHook.up >= 150 and MV.skyHook.least < MV.skyHook.up,
+			"Sky Hook: up over the towers, now and then"
 		)
+		check(has("src/client/Controllers/MoveController.luau", 'not canUse("skyHook")'), "on the device")
 	end)
 
 	test("Mobility moves: the server checks every move and PvP knocks follow compression", function()
@@ -485,7 +486,7 @@ return function(T: any)
 		for _, id in MoveActs.ids(M) do
 			local server = string.find(src, "ACTS." .. id .. " = function", 1, true) ~= nil
 				or string.find(src, 'hasMove(hero, "' .. id .. '")', 1, true) ~= nil
-			local device = id == "skyHook" or id == "moonJump" or id == "kickChain" -- the device's own feel
+			local device = id == "moonJump" or id == "kickChain" -- the device's own feel
 			check(server or device, id .. " is handled")
 		end
 		check(has(path, "HeroService.hasMove(hero, id)"), "only for a hero who picked it")

@@ -114,14 +114,16 @@ return function(T: any)
 		check(math.abs(l2 - (80 - sw.reel * 0.1)) < 1e-6, "the rope reels in at `reel`")
 		local _, _, _, _, _, _, l3 = SwingMath.step(M, 0, 10, 0, 0, 0, 0, 0, 90, 0, 61, 60, 0, 0, 0.5)
 		check(l3 == 60, "and stops at its target")
-		-- the rope: taut at once, its low point clear of the street, never under minLen
-		local rope = SwingMath.rope(M, 0, 10, 60, 0, 80, 0, 0)
-		check(rope <= 80 - sw.clearance + 1e-6, "the low point clears the street")
-		check(
-			SwingMath.rope(M, 0, 40, 20, 0, 60, 0, nil) <= math.sqrt(800) * sw.taut + 1e-6,
-			"never longer than the gap"
-		)
-		check(SwingMath.rope(M, 0, 79, 1, 0, 80, 0, 0) == sw.minLen, "never shorter than minLen")
+		-- (2026-12-25, SwingMath.plan) the line is as long as the gap to its pivot, its low point clear of the street
+		for _, h in { 9, 20, 60, 200 } do
+			local _, qy, qz, l = SwingMath.plan(M, 0, h, 0, 0, -1, 90, 0, 0)
+			check(math.abs(l - len3(0, qy - h, qz)) < 1e-6, "taut at once")
+			check(
+				qy - l >= math.min(sw.clearance, h - sw.pivot.low) - 1e-6,
+				string.format("from %d up the low point clears the street (%.1f)", h, qy - l)
+			)
+			check(l >= sw.minLen, "never shorter than minLen")
+		end
 	end)
 
 	test("Swing: the arc phase, the release fling and the zip stay inside the cap", function()
@@ -206,9 +208,9 @@ return function(T: any)
 		local s = SwingMath.findAnchor(M, 0, 3, 0, 0, 0.2, -1, 0, -40, sw.range, SwingMath.boxCast(side, 0))
 		check(s ~= nil and s.x >= 24.9, "a side building catches the line")
 		if s then
-			local qx, qy, qz = SwingMath.pivot(M, 0, 0, s.x, s.y, s.z, 0, -40)
+			local qx, qy, qz = SwingMath.plan(M, 0, 3, 0, 0, -40, 40, 0, 0)
 			check(
-				math.abs(qx) <= s.x * sw.plane + 1e-6 and qy == s.y and qz < 0,
+				qx == 0 and qz < 0 and SwingMath.takes(M, 3, s.y, qy),
 				"the pivot sits over the street ahead"
 			)
 		end
@@ -309,16 +311,19 @@ return function(T: any)
 			has(mc, "SwingMath.findAnchor(") and has(mc, "look.X,\n\t\tlook.Y,"),
 			"the line aims with SwingMath"
 		)
-		check(has(mc, "SwingMath.pivot(M,"), "and swings in the plane of travel")
+		check(has(mc, "SwingMath.plan(M,"), "and swings in the plane of travel")
 		check(has(mc, "SwingMath.step("), "the pendulum is SwingMath's")
-		check(has(mc, "SwingMath.release(swingCfg(), vel.X, vel.Y, vel.Z, phase)"), "letting go flings")
+		check(
+			has(mc, "SwingMath.release(M, vel.X, vel.Y, vel.Z, phase, lookY, feel.swingHigh(now))"),
+			"letting go flings"
+		)
 		check(
 			has(mc, "SwingMath.zipPlan(M,") and has(mc, "zipLine() -- up the line"),
 			"Leap while swinging zips up the line"
 		)
 		check(has(mc, "SwingMath.zipPop(M, zipDir.X, zipDir.Z)"), "and pops off the top")
 		check(has(mc, "and startSwing(false)"), "holding Fly catches the next line")
-		check(has(mc, "part and not part.Parent"), "a broken anchor drops the line")
+		check(has(mc, "part and not part.Parent"), "a broken anchor hands the line to the air") -- (nate 2026-12-25)
 		check(has(mc, "swung into a wall: let go and push off it"), "swinging into a wall never sticks")
 		check(has(mc, "MoveController.SwingMissed:Fire"), "no anchor: the miss cue, no swing")
 		check(has(mc, 'out.leap = "ZIP"'), "the touch and HUD labels show ZIP while swinging")
@@ -347,7 +352,10 @@ return function(T: any)
 			has(cam, "SWING.fov * swingK") and has(cam, "CameraController.motion.push"),
 			"FOV with speed, by Camera motion"
 		)
-		check(has(cam, "SWING.pull * swingK"), "and the pull-back")
+		check(
+			has(cam, "(SWING.pull + (SWING.travel - SWING.pull) * TravelSpeed.k) * swingK"),
+			"and the pull-back"
+		) -- (2026-12-25) farther with the chain
 		local mfx = fs.readFile("src/client/Fx/MoveFx.luau")
 		check(has(mfx, "or swingFast"), "wind lines at swing speed")
 		local mg = fs.readFile("src/server/Services/MoveGuard.luau")

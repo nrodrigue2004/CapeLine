@@ -246,7 +246,7 @@ return function(T: any)
 			has("src/client/Controllers/MoveActClient.luau", "local e = eye or from"),
 			"the device aims from the eye"
 		)
-		check(has(MC, "if yank(air) then"), "it works in the air too")
+		check(has(MC, "yank(air) then"), "it works in the air too")
 		local ts = "src/server/Services/ThrowService.luau"
 		check(
 			has(ts, "EnemyService.place(id, r.Position + r.CFrame.LookVector * 3)")

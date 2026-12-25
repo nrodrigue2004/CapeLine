@@ -69,18 +69,29 @@ return function(
 	end
 
 	local function attach(t: number): boolean
-		local a = SwingMath.findAnchor(Config.Move, px, py, pz, lx, ly, lz, vx, vz, range, cast)
+		-- (the mobility rework, 2026-12-25) the pivot planned for the speed and the aim; a building that stands high
+		-- enough by the way holds the line, else the air at that pivot (MoveController.swingAim)
+		local fl = math.sqrt(vx * vx + vz * vz)
+		local tx, tz = if fl > 10 then vx else lx, if fl > 10 then vz else lz
+		local high = SwingMath.highness(Config.Move, py - groundY, ly)
+		local qx, qy, qz =
+			SwingMath.plan(Config.Move, px, py, pz, tx, tz, SwingMath.len3(vx, vy, vz), ly, groundY, high)
+		local a: any = SwingMath.findAnchor(Config.Move, px, py, pz, lx, ly, lz, vx, vz, range, cast)
+		if not a or not SwingMath.takes(Config.Move, py, a.y, qy) then
+			a = SwingMath.skyAnchor(Config.Move, px, py, pz, qx, qy, qz, cast)
+			if a then
+				qx, qy, qz = a.x, a.y, a.z
+			end
+		end
 		if not a then
 			missedAt = t
 			out.misses += 1
 			return false
 		end
 		edge = a.edge
-		local fl = math.sqrt(vx * vx + vz * vz)
-		local tx, tz = if fl > 10 then vx else lx, if fl > 10 then vz else lz
-		ax, ay, az = SwingMath.pivot(Config.Move, px, pz, a.x, a.y, a.z, tx, tz)
-		len = SwingMath.rope(Config.Move, px, py, pz, ax, ay, az, nil)
-		target = SwingMath.rope(Config.Move, px, py, pz, ax, ay, az, groundY)
+		ax, ay, az = qx, qy, qz
+		len = SwingMath.len3(ax - px, ay - py, az - pz)
+		target = len
 		if mode == "ground" then
 			vy = sw.groundPop
 		end
@@ -104,7 +115,15 @@ return function(
 	local function release(t: number)
 		local phase = SwingMath.phase(px, py, pz, ax, ay, az, vy)
 		local sweet
-		vx, vy, vz, sweet = SwingMath.release(Config.Move, vx, vy, vz, phase)
+		vx, vy, vz, sweet = SwingMath.release(
+			Config.Move,
+			vx,
+			vy,
+			vz,
+			phase,
+			ly,
+			SwingMath.highness(Config.Move, py - groundY, ly)
+		)
 		mode = "air"
 		releasedAt = t
 		cur.t1 = t
@@ -143,11 +162,11 @@ return function(
 		elseif mode == "swing" then
 			local nx, ny, nz
 			nx, ny, nz, vx, vy, vz, len =
-				SwingMath.step(Config.Move, px, py, pz, vx, vy, vz, ax, ay, az, len, target, wx, wz, dt)
+				SwingMath.step(Config.Move, px, py, pz, vx, vy, vz, ax, ay, az, len, target, wx, wz, dt, true)
 			-- the controller drives the body onto the rope's point
 			px, py, pz = nx, ny, nz
 			phase = SwingMath.phase(px, py, pz, ax, ay, az, vy)
-			if SwingMath.atTop(Config.Move, py, ay, vy) or phase >= let then
+			if SwingMath.atTop(Config.Move, py, ay, vy, phase) or phase >= let then
 				release(t)
 			end
 		else
@@ -173,14 +192,14 @@ return function(
 				px = b.x + (b.sx / 2 + 1.01) * (if px > b.x then 1 else -1)
 				vx = (if px > b.x then 1 else -1) * 15
 				vz *= 0.8
-				vy = sw.release.up
+				vy = sw.release.up[1] * sw.release.lift
 				mode = "air"
 				releasedAt = t
 			else
 				pz = b.z + (b.sz / 2 + 1.01) * (if pz > b.z then 1 else -1)
 				vz = (if pz > b.z then 1 else -1) * 15
 				vx *= 0.8
-				vy = sw.release.up
+				vy = sw.release.up[1] * sw.release.lift
 				mode = "air"
 				releasedAt = t
 			end

@@ -341,7 +341,7 @@ return function(T: any)
 			check(has(CAM, "MoveController.config().flight.cruise"), "on the hero's own cruise")
 			check(not has(CAM, "Config.Move.flight.cruise"), "never the base cruise")
 			check(
-				has(CAM, "SWING.pull * swingK, viewPull"),
+				has(CAM, "math.max(swingWant, viewPull)"),
 				"the pull-back shares the swing's ease and wall check"
 			)
 		end
