@@ -159,8 +159,9 @@ return {
 	-- under it never count (BossSim.knockout). Rustjaw's march is its own clock. NATE TO TUNE
 	stand = { base = 1.8, perHero = 1.2, each = 3 },
 	-- standing in it hurts more every time: a hero hit again within `keep` s takes `step` more of the next hit, up to
-	-- `most` more (BossSim.batter). Dodging one clears nothing; `keep` s without a hit does. NATE TO TUNE
-	batter = { step = 0.32, most = 1.1, keep = 9 },
+	-- `most` more (BossSim.batter). Dodging one clears nothing; `keep` s without a hit does. From level high.from to
+	-- high.full it eases to high.step and high.most: a strong hero's burst used to win by standing still. NATE TO TUNE
+	batter = { step = 0.32, most = 1.1, keep = 9, high = { from = 25, full = 40, step = 0.46, most = 1.7 } },
 	-- openings (nate 2026-11-22: "Make sure other enemies and bosses are fun and satisfying to fight"): each boss's
 	-- signature heavy move leaves it spent for `time` s after it lands: it stops walking and attacking, a hovering
 	-- boss comes down, and every hit deals `mult` times (an OPENING word on every device). Read the telegraph,

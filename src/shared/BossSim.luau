@@ -762,7 +762,14 @@ function BossSim.batter(sim: Sim, heroId: number, amount: number, now: number): 
 		row = { 0, now }
 		all[heroId] = row
 	end
-	local out = amount * (1 + math.min(K.most, row[1] * K.step))
+	local step, most = K.step, K.most
+	local H = K.high
+	if H then
+		local f = math.clamp((sim.level - H.from) / (H.full - H.from), 0, 1)
+		step += (H.step - step) * f
+		most += (H.most - most) * f
+	end
+	local out = amount * (1 + math.min(most, row[1] * step))
 	row[1] += 1
 	row[2] = now
 	return out
