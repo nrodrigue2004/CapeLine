@@ -5,3 +5,4 @@ __pycache__/
 .claude/
 art/export/gear/cache/
 art/thumbs/cells/
+art/export/city/x_*.json

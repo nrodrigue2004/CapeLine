@@ -126,7 +126,10 @@ local AREAS = {
 		},
 	},
 }
-local a = AREAS[area]
+-- any other window (2026-12-25, the 3x map's districts): <area> <spec.json>, the spec { window = [x0, z0, x1, z1],
+-- cams = { name = [[x, y, z], [x, y, z], lens] } } (from, to; Roblox studs)
+local spec = process.args[2]
+local a = if spec then serde.decode("json", fs.readFile(spec)) else AREAS[area]
 assert(a, "unknown area " .. area)
 local w = a.window
 local function inside(x: number, z: number, pad: number): boolean
@@ -165,8 +168,11 @@ add(world.hubBoxes)
 for _, plan in world.tilePlans do
 	add(plan.boxes)
 end
+for _, lm in world.landmarks do
+	add(lm.boxes)
+end
 for _, bb in world.baseBoxes do
-	if bb.kind == "road" and inside(bb.cx, bb.cz, math.max(bb.sx, bb.sz) / 2) then
+	if (bb.kind == "road" or bb.kind == "sand") and inside(bb.cx, bb.cz, math.max(bb.sx, bb.sz) / 2) then
 		table.insert(out.boxes, bb)
 	end
 end
@@ -177,6 +183,17 @@ for _, p in world.props do
 end
 if area == "Docks" then
 	out.water = { b.minX, b.minZ, b.maxX, b.maxZ }
+end
+-- the Bay's Terrain water, and the sea past the map's edge
+out.waters = {}
+for _, r in C.bay.rects do
+	if w[1] < r.maxX and w[3] > r.minX and w[2] < r.maxZ and w[4] > r.minZ then
+		table.insert(out.waters, { r.minX, r.minZ, r.maxX, r.maxZ })
+	end
+end
+local edge = C.mapSize / 2
+if w[4] > edge then
+	table.insert(out.waters, { -edge, edge, edge, edge + 2000 })
 end
 -- what the render needs from Config: palette, prop looks, tinted fronts and tile sizes
 out.palette = C.palette

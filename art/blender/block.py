@@ -189,11 +189,11 @@ for b in DATA["boxes"]:
 
 # grass under everything, and the harbour water
 x0, z0, x1, z1 = DATA["window"]
-g = kit.box("ground", 3000, 3000, 2, at=(0, 0, -1))
+g = kit.box("ground", 12000, 12000, 2, at=(0, 0, -1))
 g.location = rb((x0 + x1) / 2, GY, (z0 + z1) / 2)
 g.data.materials.append(kit.material("grass", PALETTE["grass"], rough=0.9))
-if "water" in DATA:
-    wx0, wz0, wx1, wz1 = DATA["water"]
+for WR in ([DATA["water"]] if "water" in DATA else []) + list(DATA.get("waters") or []):
+    wx0, wz0, wx1, wz1 = WR
     wt = kit.box("water", wx1 - wx0, wz1 - wz0, 0.5, at=(0, 0, 0))
     wt.location = rb((wx0 + wx1) / 2, GY + 0.1, (wz0 + wz1) / 2)  # (Terrain water in the game)
     wt.data.materials.append(kit.material("sea", (56, 120, 168), rough=0.08))
@@ -278,4 +278,5 @@ for view, (frm, to, lens) in DATA["cams"].items():
     cam = kit.camera(rb(*frm), rb(*to), lens=lens)
     cam.data.clip_end = 20000  # a whole skyline from the air (the default 100 cut the towers' feet off)
     suffix = "_night" if NIGHT else ""
-    kit.render(os.path.join(kit.ROOT, "preview", "%s_%s%s.png" % (NAME, view, suffix)))
+    # OUT: another folder for the pictures (nothing outside the repo's own areas is committed)
+    kit.render(os.path.join(os.environ.get("OUT", os.path.join(kit.ROOT, "preview")), "%s_%s%s.png" % (NAME, view, suffix)))
