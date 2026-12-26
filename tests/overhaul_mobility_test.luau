@@ -572,9 +572,8 @@ return function(T: any)
 		local function swinger(r: any)
 			local fly = r.input.isDown("Fly")
 			local mode = r.mc.mode
-			if mode == "swing" and fly and r.mc.swingPose.grade == 3 and r.mc.swingPose.phase > 0.5 then
-				r.input.set("Fly", false)
-			elseif mode == "ground" and fly then
+			local gold = mode == "swing" and r.mc.swingPose.grade == 3 and r.mc.swingPose.phase > 0.5
+			if fly and (gold or mode == "ground") then
 				r.input.set("Fly", false)
 			elseif mode ~= "swing" and not fly and r.mc.velocity.Y <= 0 then
 				r.input.set("Fly", true)
@@ -685,15 +684,13 @@ return function(T: any)
 						r.input.set("Fly", false)
 					end
 					-- MOVE held, the way the Hud does it: let go (and hold again) only to release a swing
-					if hold == "Fly" and r.mc.mode == "swing" and r.mc.swingPose.grade == 3 then
+					local gold = r.mc.mode == "swing" and r.mc.swingPose.grade == 3
+					if hold == "Fly" and (gold or (pick == "swing" and r.mc.mode == "ground")) then
 						r.input.set("Fly", false)
 						hold = nil
 					elseif not hold and (pick ~= "swing" or r.mc.mode == "ground" or r.mc.velocity.Y < 0) then
 						hold = r.mc.travelHold()
 						r.input.set(hold, true)
-					elseif pick == "swing" and hold == "Fly" and r.mc.mode == "ground" then
-						r.input.set("Fly", false)
-						hold = nil
 					end
 					local p = r.pos()
 					table.insert(path, { t = r.t + 1e-4, x = p.X, y = p.Y, z = p.Z })
