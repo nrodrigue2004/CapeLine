@@ -2,6 +2,9 @@
 -- Formulas: every stat and damage formula in the spec (Damage and stats formulas, Stats, Enemies). Pure, so
 -- the server, the client's predicted numbers and the Lune tests all use the same maths.
 
+local DifficultyRules = if script
+	then require(script.Parent.DifficultyRules)
+	else (require :: any)("./DifficultyRules")
 local Formulas = {}
 
 local function cfgOf(config: any): any
@@ -122,7 +125,10 @@ function Formulas.enemyHealth(config: any, kind: string, zoneLevel: number): num
 	local e = config.Enemies[kind]
 	-- (2026-12-25, nate's overhaul doc 3H: "weak robots break in one or two hits in crowds") the rank and file's share
 	local fodder = config.Brawl and config.Brawl.fodder.hp[kind] or 1
-	return math.floor(e.hp * fodder * Formulas.robotScale(config, zoneLevel) + 0.5)
+	-- (2026-12-25) the elites' and the mini villains' share of the difficulty curve (Config.Difficulty)
+	return math.floor(
+		e.hp * fodder * Formulas.robotScale(config, zoneLevel) * DifficultyRules.hp(config, e, zoneLevel) + 0.5
+	)
 end
 
 -- Enemy damage = (20 + 4 x level) x coeff

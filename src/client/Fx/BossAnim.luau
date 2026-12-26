@@ -12,6 +12,9 @@
 -- weight shifts on Rustjaw's steps, a sink into every wind-up and a recoil kick at the strike, hits that bend the
 -- segment they land on (BossAnim.hit), the defeat folding link by link, and breathing the chains follow. Its springs
 -- are budgeted by preset (Config.Cinema.boss.rig: fewer chain links on low).
+-- The giants (2026-12-25): a boss drawn `grow` times its look's size (pivots and moves with it); one with a `hunch` clip
+-- always stands in it; BossAnim.crawl puts it down on one arm (its `crawl` pose and `crawlWalk`); BossAnim.point gives
+-- a spot of its posed body in the world (what a climber holds on to).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
@@ -54,6 +57,9 @@ export type Anim = {
 	preset: string, -- the preset its joint budget is for
 	deadAt: number?, -- when the defeat began (the chains fold from here)
 	lastRoot: CFrame, -- where its feet were drawn last (hits come in world space)
+	grow: number, -- how much bigger than its look's own size it is drawn
+	crawling: boolean, -- down on one arm
+	xf: { [string]: CFrame }, -- each segment's pose now, from its feet
 }
 
 local function v3(t: { number }): Vector3
@@ -62,16 +68,17 @@ end
 
 -- Start animating a built boss model (its Root part is the feet's frame, every other BasePart a piece). Parts with
 -- no Seg attribute ride on the Body (objectives on the body, the War-Frame's shield bubble).
-function BossAnim.attach(id: string, model: Model): Anim?
+function BossAnim.attach(id: string, model: Model, grow: number?): Anim?
 	local set = BossPose.SETS[id]
 	local fit = Config.BossArt[id]
 	local root = model:FindFirstChild("Root") :: BasePart?
 	if not (set and fit and fit.rig and root) then
 		return nil
 	end
+	local g = grow or 1
 	local rig = {}
 	for _, r in fit.rig do
-		table.insert(rig, { name = r.name, parent = r.parent, pivot = v3(r.pivot) })
+		table.insert(rig, { name = r.name, parent = r.parent, pivot = v3(r.pivot) * g })
 	end
 	local a: Anim = {
 		id = id,
@@ -100,7 +107,13 @@ function BossAnim.attach(id: string, model: Model): Anim?
 		preset = QualityController.name,
 		deadAt = nil,
 		lastRoot = root.CFrame,
+		grow = g,
+		crawling = false,
+		xf = {},
 	}
+	if set.clips.hunch then
+		a.holds.hunch = { want = 1, w = 1 }
+	end
 	local function add(p: Instance)
 		if not p:IsA("BasePart") or p == root or a.byPart[p] then
 			return
@@ -130,7 +143,7 @@ function BossAnim.attach(id: string, model: Model): Anim?
 	end
 	local centres: { [string]: { number } } = {}
 	for seg, t in sums do
-		centres[seg] = { t[1] / t[4], t[2] / t[4], t[3] / t[4] }
+		centres[seg] = { t[1] / t[4] / g, t[2] / t[4] / g, t[3] / t[4] / g }
 	end
 	a.joints = BossRig.new(id, fit.rig, centres, RIG[a.preset] or RIG.medium)
 	-- a plate that breaks off (WorldFx moves it out of the model) stops following; a late part (the shield) joins
@@ -187,6 +200,22 @@ function BossAnim.hold(a: Anim, name: string, want: number)
 	h.want = math.clamp(want, 0, 1)
 end
 
+-- Down on one arm for good (or drawn there from the start: `now`, a hero who came late)
+function BossAnim.crawl(a: Anim, now: boolean?)
+	if a.crawling or not a.set.clips.crawl then
+		return
+	end
+	a.crawling = true
+	BossAnim.hold(a, "crawl", if now then 1 else 0)
+	BossAnim.hold(a, "crawl", 1)
+	BossAnim.hold(a, "hunch", 0)
+end
+
+-- A spot of its look (studs from its feet at its own size) riding on segment `seg`, in the world as it is posed now
+function BossAnim.point(a: Anim, seg: string, at: Vector3): Vector3
+	return a.lastRoot * ((a.xf[seg] or a.xf.Root or CFrame.identity) * (at * a.grow))
+end
+
 -- An attack's warning began (Boss.Attack warn from the boss itself): the wind-up runs over the warning
 function BossAnim.attack(a: Anim, attackId: string, warn: number)
 	if a.dead or not a.set.attacks[attackId] then
@@ -213,7 +242,7 @@ function BossAnim.hit(a: Anim, at: Vector3, dir: Vector3, heavy: boolean)
 	if not j or a.dead then
 		return
 	end
-	local p = a.lastRoot:PointToObjectSpace(at)
+	local p = a.lastRoot:PointToObjectSpace(at) / a.grow
 	local d = a.lastRoot:VectorToObjectSpace(dir)
 	BossRig.hit(j, { p.X, p.Y, p.Z }, { d.X, d.Y, d.Z }, if heavy then RIG.heavy else RIG.hit, RIG.hitGap)
 end
@@ -296,7 +325,7 @@ function BossAnim.step(a: Anim, rootCF: CFrame, dt: number, moving: boolean?)
 	local busy = a.attack ~= nil or a.dead
 	local idleW = (if busy then 0.5 else 1) * (1 - a.walkW * 0.5) * (if a.dead then 0 else 1)
 	BossPose.add(pose, BossPose.sample(a.set.clips.idle, a.idleT), idleW * BossPose.idleScale[a.phase])
-	local walk = a.set.clips.walk
+	local walk = if a.crawling then a.set.clips.crawlWalk or a.set.clips.walk else a.set.clips.walk
 	if walk and a.walkW > 0 then
 		BossPose.add(pose, BossPose.sample(walk, a.clock), a.walkW)
 	end
@@ -372,7 +401,8 @@ function BossAnim.step(a: Anim, rootCF: CFrame, dt: number, moving: boolean?)
 	-- the segments, parents first: each turns about its pivot in its parent's frame
 	local xf: { [string]: CFrame } = {}
 	local r = pose.Root
-	xf.Root = if r then CFrame.new(r[4], r[5], r[6]) * angles(r) else CFrame.identity
+	local g = a.grow
+	xf.Root = if r then CFrame.new(r[4] * g, r[5] * g, r[6] * g) * angles(r) else CFrame.identity
 	local spin = a.set.spin
 	for _, seg in a.rig do
 		local v = pose[seg.name]
@@ -384,10 +414,13 @@ function BossAnim.step(a: Anim, rootCF: CFrame, dt: number, moving: boolean?)
 				else nil
 			local vv = v or { 0, 0, 0, 0, 0, 0 }
 			local p = seg.pivot
-			local_ = CFrame.new(p.X + vv[4], p.Y + vv[5], p.Z + vv[6]) * angles(vv, extra) * CFrame.new(-p)
+			local_ = CFrame.new(p.X + vv[4] * g, p.Y + vv[5] * g, p.Z + vv[6] * g)
+				* angles(vv, extra)
+				* CFrame.new(-p)
 		end
 		xf[seg.name] = (xf[seg.parent] or xf.Root) * local_
 	end
+	a.xf = xf
 	local parts, cfs = a.parts, a.cfs
 	table.clear(parts)
 	table.clear(cfs)

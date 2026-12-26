@@ -4282,13 +4282,15 @@ test("Activities: 12 contracts: bounty names, Heroic offers and pay, timers, rep
 end)
 
 test("M6: boss HP scales with heroes and the median level, minus Raid prep (at most 15%)", function()
-	-- (polish pass 20) 5,000 + 82,000 a hero at level 20 (was 60,000 + 4,000; pass 33: 78,000), on the typical hero's damage curve
-	-- (Boss.hp.curve; was 1 + 0.1 x (L - 1))
-	check(BossMath.maxHp(Config, 1, 20, 0) == 75000, "one hero at level 20") -- (polish pass 33: perHero 78,000; 2026-12-16: 70,000)
-	check(BossMath.maxHp(Config, 10, 20, 0) == 705000, "ten heroes")
-	near(BossMath.maxHp(Config, 10, 30, 0), 705000 * 1.813, 1, "level 30 on the damage curve")
-	check(BossMath.maxHp(Config, 10, 20, 2) == 662700, "2 prep clears: -6%")
-	check(BossMath.maxHp(Config, 10, 20, 9) == 599250, "capped at -15%")
+	-- (polish pass 20) so much a hero at level 20 on the typical hero's damage curve (Boss.hp.curve). (2026-12-25, the
+	-- boss overhaul: hp.base 5,000 -> 0, perHero 70,000: harder by dodging and by its parts, not by more health)
+	local H = Config.Boss.hp
+	check(BossMath.maxHp(Config, 1, 20, 0) == H.base + H.perHero, "one hero at level 20")
+	local ten = H.base + H.perHero * 10
+	check(ten == 700000 and BossMath.maxHp(Config, 10, 20, 0) == ten, "ten heroes")
+	near(BossMath.maxHp(Config, 10, 30, 0), ten * 1.813, 1, "level 30 on the damage curve")
+	near(BossMath.maxHp(Config, 10, 20, 2), ten * 0.94, 1, "2 prep clears: -6%")
+	near(BossMath.maxHp(Config, 10, 20, 9), ten * 0.85, 1, "capped at -15%")
 	check(
 		BossMath.phase(Config, 0.9) == 1
 			and BossMath.phase(Config, 0.5) == 2
@@ -4386,9 +4388,16 @@ test(
 		BossSim.step(sim, 6, {})
 		check(sim.state == "fight", "fighting after the landing")
 		local t = BossSim.targets(sim)
-		check(#t == 9, "7 body targets and 2 cannons")
+		-- (2026-12-25: 9 body targets, the core still under its chest plate, and its 4 parts)
+		check(#t == 12, "8 open body targets and 4 parts")
+		check(select(1, BossSim.damage(sim, "body", 1)) == 1, "its body can be hit")
+		local bare = 0
+		for _, x in t do
+			bare += if x.key == "core" then 1 else 0
+		end
+		check(bare == 0, "the chest plate covers the core")
 		check(select(1, BossSim.damage(sim, "body", 1000)) == 1000, "body hit")
-		check(select(1, BossSim.damage(sim, "core", 1000)) == 2000, "the core takes double")
+		check(select(1, BossSim.damage(sim, "kneeL", 1000)) == 2000, "a knee takes double")
 		BossSim.damage(sim, "head", 64000 * 0.34 - 3000 - 10)
 		check(sim.phase == 1, "still phase 1 above 66%")
 		BossSim.damage(sim, "head", 100)
@@ -4420,7 +4429,7 @@ test(
 							hitAir += 1
 						end
 					end
-					check(ev.struct == 45, "stomps hit buildings")
+					check(ev.struct == Config.Boss.bosses.RustjawPrime.attacks[1].r, "stomps hit buildings")
 				end
 			end
 		end
@@ -7156,8 +7165,10 @@ test("Underwater: Leviathan Engine boss, its drop and the save slot", function()
 	check(weak >= 2 and #cfg.objectives.list == 2, "weak points and two torpedo bays")
 	for _, a in cfg.attacks do
 		check(
-			table.find({ "ring", "cone", "circles", "lines", "pull", "homing", "column", "tether" }, a.shape)
-				~= nil,
+			table.find(
+				{ "ring", "cone", "circles", "lines", "pull", "homing", "column", "tether", "wave" },
+				a.shape
+			) ~= nil,
 			a.id .. " shape"
 		)
 	end
@@ -13147,7 +13158,11 @@ test(
 				id .. ": the BREAKING flash names it with its title"
 			)
 			-- the part-built look (until the meshes are imported): the old part budget, real roles, inside the arena
-			local per = #def.objectives.list
+			-- (2026-12-25: a giant's arm cannon and chest plate are its body's own pieces, a lamp each: WorldFx.ownPart)
+			local per = 0
+			for _, o in def.objectives.list do
+				per += if o.fire == false then 0 else 1
+			end
 			local n = #art.parts + #art.objectiveParts * per
 			check(A.partBudget[id] == want.parts, id .. ": the part budget is the old count")
 			check(
@@ -13232,8 +13247,8 @@ test(
 			for _, a in B.bosses.RustjawPrime.attacks do
 				n += if a.react then 0 else 1 -- the counters (2026-11-19) come on top
 			end
-			return n == 4
-		end)() and B.bosses.RustjawPrime.attacks[3].id == "ScrapRain", "Rustjaw's attacks")
+			return n == 9
+		end)() and B.bosses.RustjawPrime.attacks[1].id == "Stomp", "Rustjaw's attacks") -- (2026-12-25: 9 of its own)
 		-- no old look names or placeholder looks left
 		local files = {
 			"src/config/Cinema.luau",
@@ -24212,15 +24227,25 @@ local pass8 = (require :: any)("./polish_pass8_test")({
 }); -- gaps132 (2026-12-19): lifts up the Docks cranes and Crane Tower; ONLY="Gaps132"
 (require :: any)("./gaps132_cranes_test")({ test = test, check = check, Config = Config });
 (require :: any)("./gaps138_cinema_test")({ test = test, check = check, Config = Config }); -- gaps138 cuts
--- the mobility rework (nate 2026-12-25): the travel momentum, the new swing, every pick; ONLY="Overhaul mobility"
-(require :: any)("./overhaul_mobility_test")({
-(require :: any)("./gaps138_cinema_test")({ test = test, check = check, Config = Config }); -- gaps138 cuts -- the interactive fighting pass (2026-12-25, nate's Duet Overhaul Doc 3D, 3E, 3H); ONLY="Overhaul fight"
-(require :: any)("./overhaul_fight_test")({
-	test = test,
-	check = check,
-	Config = Config,
-	placePath = placePath,
-})
+-- the overhaul (nate's Duet Overhaul Doc, 2026-12-25): every tests/overhaul_*_test.luau, one file a part;
+-- ONLY="Overhaul mobility", "Overhaul fight", "Boss overhaul", "Tone"...
+local overhaul = {}
+for _, file in require("@lune/fs").readDir("tests") do
+	local name = string.match(file, "^(overhaul_[%w_]+_test)%.luau$")
+	if name then
+		table.insert(overhaul, name)
+	end
+end
+table.sort(overhaul)
+for _, name in overhaul do
+	(require :: any)("./" .. name)({
+		test = test,
+		check = check,
+		Config = Config,
+		world = world,
+		placePath = placePath,
+	})
+end
 print(string.format("\n%d passed, %d failed", passed, failed))
 if failed > 0 then
 	process.exit(1)

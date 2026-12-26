@@ -42,9 +42,11 @@ type Tele = {
 	update: (f: number, now: number) -> (),
 	parts: { BasePart },
 	done: boolean,
+	attack: string?, -- which of its attacks
 	key: any?, -- whose it is (BossTelegraph.keyOf): a phase break clears that boss's own
 }
 local active: { Tele } = {}
+local drawingAttack: string? = nil
 local drawingKey: any = nil -- the key of the warn being drawn now (add tags its parts with it)
 local folder: Instance? = nil
 
@@ -229,6 +231,7 @@ local function add(t: number, parts: { BasePart }, update: (f: number, now: numb
 		parts = parts,
 		done = false,
 		key = drawingKey,
+		attack = drawingAttack,
 	}
 	update(0, tele.start)
 	table.insert(active, tele)
@@ -358,7 +361,7 @@ local function cone(c: Vector3, r: number, arc: number, yaw: number, t: number)
 	end)
 end
 
-local function line(from: Vector3, dir: Vector3, length: number, width: number, t: number)
+local function line(from: Vector3, dir: Vector3, length: number, width: number, t: number, low: number?)
 	local parts = {}
 	local s = scale()
 	local f0 = Vector3.new(dir.X, 0, dir.Z)
@@ -382,6 +385,19 @@ local function line(from: Vector3, dir: Vector3, length: number, width: number, 
 	for _, sgn in { -1, 1 } do
 		local off = side * (width / 2) * sgn
 		for _, d in dashLine(parts, from + off, from + off + fwd * length, every, 0.9) do
+			table.insert(edge, d)
+		end
+	end
+	if low then
+		-- (2026-12-25) a low sweep: how high it burns, as a see-through slab with a taped top edge: leap or fly over it
+		local slab = part(
+			Vector3.new(width * 0.8, low, length),
+			CFrame.lookAt(from + fwd * length / 2 + UP * low / 2, from + fwd * length + UP * low / 2),
+			WARN
+		)
+		slab.Transparency = 0.86
+		table.insert(parts, slab)
+		for _, d in dashLine(parts, from + UP * low, from + UP * low + fwd * length, every * 1.6, 0.7) do
 			table.insert(edge, d)
 		end
 	end
@@ -576,6 +592,35 @@ local function tether(from: Vector3, at: Vector3, r: number, groundY: number, t:
 	reticle(at, r, groundY, t)
 end
 
+-- The giant robot's hand (2026-12-25): the reticle on whoever it goes for, and four fat fingers over it that close to a
+-- fist as it lands (a step to the side slips it: it follows only part of a move)
+local function grab(at: Vector3, r: number, groundY: number, t: number, track: number?, maxTrack: number?)
+	reticle(at, r, groundY, t, track, maxTrack)
+	local parts = {}
+	local fingers = {}
+	for i = 1, 4 do
+		local p = part(Vector3.new(2.6, 2.6, r * 0.9), CFrame.new(at), WARN)
+		p.Transparency = 0.35
+		table.insert(parts, p)
+		table.insert(fingers, { p = p, a = (i - 0.5) / 4 * math.pi * 2 })
+	end
+	add(t, parts, function(f)
+		local c = at
+		local rt = localRoot()
+		if rt and track and track > 0 then
+			c = BossTelegraph.homed(at, rt.Position, track, maxTrack)
+		end
+		local open = 1 - f * f
+		for _, g in fingers do
+			local out = Vector3.new(math.cos(g.a), 0, math.sin(g.a))
+			local tip = c + out * r * (0.25 + 1.1 * open) + UP * (4 + 26 * open)
+			local root = c + out * r * (0.9 + 0.8 * open) + UP * (r * 0.9 + 26 * open)
+			g.p.CFrame = CFrame.lookAt((tip + root) / 2, tip)
+			g.p.Transparency = 0.5 - 0.35 * f
+		end
+	end)
+end
+
 -- Doctor Drizzle's flood wave (2026-11-22): its whole reach dashed on the grass, and rings of outward chevrons that
 -- run out from under the cloud while it warns (the wave rolls that way: jump it as it comes)
 local function wave(c: Vector3, r: number, from: number, t: number)
@@ -630,11 +675,16 @@ end
 -- boss's look (the pull's motes)
 function BossTelegraph.warn(ev: { [string]: any }, groundY: number, color: Color3?)
 	drawingKey = BossTelegraph.keyOf(ev)
+	drawingAttack = ev.a
 	local t = ev.t or 1
 	local c = Vector3.new(ev.x, groundY, ev.z)
 	local shape = ev.shape
 	if shape == "ring" then
 		ring(c, ev.r, t, true)
+		if ev.rolls then
+			-- (2026-12-25) the ground will roll on from it: how far, and which way (jump it, leap it or fly over it)
+			wave(c, ev.rolls.r, ev.r, t)
+		end
 	elseif shape == "cone" then
 		cone(c, ev.r, ev.arc or 360, ev.yaw or 0, t)
 	elseif shape == "circles" or shape == "zone" then
@@ -648,7 +698,7 @@ function BossTelegraph.warn(ev: { [string]: any }, groundY: number, color: Color
 		cone(c, ev.r, ev.arc or 80, ev.yaw or 0, t)
 	elseif shape == "lines" then
 		for _, d in ev.points or {} do
-			line(c, Vector3.new(d[1], 0, d[2]), ev.length, ev.width, t)
+			line(c, Vector3.new(d[1], 0, d[2]), ev.length, ev.width, t, ev.low)
 		end
 	elseif shape == "pull" then
 		pull(c, ev.r, ev.nova, t, color or WARN)
@@ -656,6 +706,13 @@ function BossTelegraph.warn(ev: { [string]: any }, groundY: number, color: Color
 		for _, p in ev.shots or {} do
 			reticle(Vector3.new(p[1], p[2], p[3]), ev.r or 10, groundY, t, ev.track, ev.maxTrack)
 		end
+	elseif shape == "grab" then
+		for _, p in ev.shots or {} do
+			grab(Vector3.new(p[1], p[2], p[3]), ev.r or 12, groundY, t, ev.track, ev.maxTrack)
+		end
+	elseif shape == "shake" then
+		-- it shakes itself: only heroes hanging on it need to know, and their screen says it (TitanClient's HOLD ON)
+		FxLib.dust(c + UP * 0.4, 40)
 	elseif shape == "column" then
 		column(c, ev.r, ev.lo or 0, ev.hi or 40, t)
 	elseif shape == "tether" then
@@ -734,6 +791,19 @@ function BossTelegraph.keyOf(ev: { [string]: any }): any
 		return ev.id or "story"
 	end
 	return ev.num or "world"
+end
+
+-- (2026-12-25) one attack's warnings go: the part that made it was just torn off (BossSim drops the pending attack)
+function BossTelegraph.drop(key: any, attack: string)
+	for i = #active, 1, -1 do
+		local tele = active[i]
+		if tele.key == key and tele.attack == attack then
+			for _, p in tele.parts do
+				p:Destroy()
+			end
+			table.remove(active, i)
+		end
+	end
 end
 
 -- A phase break wiped the boss's pending attack on the server (BossSim and Shared.FakeBoss both clear it): its

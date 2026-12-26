@@ -71,12 +71,18 @@ return function(T: any)
 					add(id, a.id, a.warn, a.r, run)
 				elseif s == "lines" then
 					add(id, a.id, a.warn, a.width / 2, run)
+					if a.sweep then
+						-- (2026-12-25) a sweeping beam's next lanes warn shorter: out of one's width, or a leap over it
+						add(id, a.id .. " (next lane)", a.sweep.lead, a.width / 2, run)
+					end
 				elseif s == "pull" then
 					add(id, a.id, a.warn, a.nova - STAND, run - B.pull.drag)
 				elseif s == "homing" then
-					add(id, a.id, a.warn, a.r / (1 - a.track), AIR)
-				elseif s == "tether" then
-					add(id, a.id, a.warn, a.r / (1 - a.track), run)
+					add(id, a.id, a.warn, a.r / (1 - (a.track or 0)), AIR) -- (2026-12-25: a vent under a climber has no track)
+				elseif s == "shake" then
+					add(id, a.id, a.warn, 0, run) -- (2026-12-25) hold on: a button, no way to go
+				elseif s == "tether" or s == "grab" then
+					add(id, a.id, a.warn, a.r / (1 - a.track), run) -- (2026-12-25) a grab's hand follows part of the move too
 				elseif s == "column" then
 					add(id, a.id, a.warn, a.r - STAND, AIR)
 				elseif s == "wave" then
@@ -191,6 +197,16 @@ return function(T: any)
 		return most
 	end
 
+	-- (2026-12-25: by its name, not its place in the list)
+	local function warLaser(): any
+		for _, a in B.bosses.NullWarFrame.attacks do
+			if a.id == "ChargeLaser" then
+				return a
+			end
+		end
+		return nil
+	end
+
 	test(
 		"Polish pass 33 #0b: a typical hero survives 3 to 5 big boss hits at levels 15, 30 and 40",
 		function()
@@ -233,8 +249,7 @@ return function(T: any)
 				local worst = hit(L, biggest(false) * enr) / frailest(L - 7)
 				check(worst <= 0.5, string.format("level %d: the worst unmarked hit %.0f%%", L, worst * 100))
 				-- a marked move (a hazard, the War-Frame's laser) enraged on the frailest hero at its level: never a one-shot
-				local marked = hit(L, math.max(biggest(true), B.bosses.NullWarFrame.attacks[5].coeff) * enr)
-					/ frailest(L)
+				local marked = hit(L, math.max(biggest(true), warLaser().coeff) * enr) / frailest(L)
 				check(marked < 0.6, string.format("level %d: the worst marked hit %.0f%%", L, marked * 100))
 				if REPORT then
 					local tough = 0
@@ -255,7 +270,7 @@ return function(T: any)
 					)
 				end
 			end
-			check(B.bosses.NullWarFrame.attacks[5].id == "ChargeLaser", "the War-Frame's laser row")
+			check(warLaser() ~= nil and warLaser().cover, "the War-Frame's laser row")
 		end
 	)
 
@@ -305,18 +320,23 @@ return function(T: any)
 		local open = { id = 1, x = 30, y = 3, z = 0, alive = true }
 		local behind = { id = 2, x = 0, y = 3, z = 30, alive = true }
 		local stomps, sheltered, opened = 0, 0, 0
-		run(sim, { open, behind }, 40, function(ev)
-			if ev.k == "strike" and ev.a == "Stomp" then
-				stomps += 1
-				local ids = hitIds(ev)
-				if ids[1] then
-					opened += 1
-				end
-				if not ids[2] then
-					sheltered += 1
+		run(
+			sim,
+			{ open, behind },
+			120,
+			function(ev) -- (2026-12-25: 40 s; it has more attacks to go through now)
+				if ev.k == "strike" and ev.a == "Stomp" then
+					stomps += 1
+					local ids = hitIds(ev)
+					if ids[1] then
+						opened += 1
+					end
+					if not ids[2] then
+						sheltered += 1
+					end
 				end
 			end
-		end)
+		)
 		check(stomps >= 2, "it stomped (" .. stomps .. ")")
 		check(opened == stomps, "the hero in the open takes every stomp")
 		check(sheltered == stomps, "the hero behind the building takes none")
@@ -560,7 +580,7 @@ return function(T: any)
 		local seen = {}
 		run(sim, { { id = 1, x = 30, y = 3, z = 0, alive = true } }, 30, function(ev)
 			if ev.k == "warn" and ev.src == "boss" then
-				seen[ev.a] = ev.t
+				seen[ev.a] = seen[ev.a] or ev.t -- (2026-12-25: a sweep's next lanes come with their own lead)
 			end
 		end)
 		for _, a in B.bosses.RustjawPrime.attacks do

@@ -161,6 +161,7 @@ local BrawlClient = require(Controllers.BrawlClient) -- 2026-12-25: finishers, c
 local RagdollClient = require(Controllers.RagdollClient) -- 2026-12-25: a beaten hero falls like a body
 local BrawlFx = require(Fx.BrawlFx) -- 2026-12-25: how the interactive fighting looks
 local RideClient = require(Controllers.RideClient) -- EL 879: car and tram surfing, carrying a squadmate
+local TitanClient = require(Controllers.TitanClient) -- 2026-12-25: climbing the giants, tearing them apart, the finish
 local TrialClient = require(Controllers.TrialClient) -- EL 879: the mobility time trials (inits Ui.TrialHud)
 local LinkClient = require(Controllers.LinkClient) -- Everything Left 356, 357: other servers and joins
 local JoinHud = require(Ui.JoinHud) -- Everything Left 357: the confirm card, boss alert and teleport cover
@@ -381,6 +382,7 @@ SettingsMenu.init()
 LinkClient.init()
 SquadHud.init()
 RideClient.init() -- after ThrowClient, StealthClient and SquadClient: it wraps ThrowClient.catchTaken
+TitanClient.init() -- after RideClient (it wraps MoveController.rideInput) and WorldFx
 BrawlClient.init() -- 2026-12-25: after ThrowClient, StealthClient, RideClient and SquadClient: it wraps their B, blocked and ride input
 BrawlFx.init() -- after EnemyRenderer, HeroAnimator and FinisherFx
 RagdollClient.init() -- after HeroAnimator and MoveController

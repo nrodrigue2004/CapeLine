@@ -8956,6 +8956,13 @@ return {
 	-- it untouchable `breakFor` s while its voice shouts (the step's `shouts`) and `drones` come in. `arena`: how far
 	-- from the step's boss point a lane may carry it. `hurt` is a fraction of the hero's max health. Its own sidestep is
 	-- off (no blinking away mid-combo). Moves and names are DRAFT (Claude's, nate to approve).
+	-- (2026-12-25) what follows a scripted boss's move from phase 2 on, at levels the difficulty curve reaches
+	-- (Shared.FakeBoss.after): the lane it charged breaks open along its length, and in phase 3 the ground bursts under
+	-- the hero after a ring. warn: seconds to get out; hurt: a share of the hero's health
+	bossAfter = {
+		wake = { id = "FloorBreak", count = 4, r = 7, warn = 1.15, hurt = 0.07, short = 12 },
+		echo = { id = "GroundBurst", count = 4, spread = 12, r = 6, warn = 1.2, hurt = 0.07 },
+	},
 	bossScripts = {
 		-- Act 1's fights (2026-11-23, Everything Left 884; nate: "these boss fights aren't hitting"): the famous fakes
 		-- and the Act 1 bosses on move lists too (Shared.FakeBoss.build), slower to read than Act 2's for new heroes

@@ -44,6 +44,7 @@ export type Attack = {
 	hurt: number, -- a strike's damage as a fraction of the hero's max health
 	dash: { number }?, -- lines: where Skylance ends its dash { x, z }
 	open: number?, -- after it lands, Skylance is open this long (stuck or dizzy; hits deal `exposed` times)
+	after: boolean?, -- it follows another move (FakeBoss.after): nothing follows it
 	steal: number?, -- Act 3: a hero it hits loses one skill for this long (Crane steals it)
 }
 
@@ -57,6 +58,9 @@ export type State = {
 	k: any?, -- the boss script (nil: the prologue's Skylance, Config.Story.opening.boss)
 	form: number, -- Act 3: the stolen power phase 1 is in (K.forms), 0 before the first
 	formAt: number, -- when the next form comes in
+	gapMult: number?,
+	hurtMult: number?,
+	chain: boolean?, -- its moves have an aftermath (FakeBoss.after)
 }
 
 local function B(Config: any, K: any?): any
@@ -86,6 +90,8 @@ function FakeBoss.new(Config: any, now: number, K: any?): State
 		k = K,
 		form = 0,
 		formAt = 0,
+		gapMult = nil, -- (2026-12-25) MissionService: a mission boss at its level waits less (Config.Difficulty.script)
+		hurtMult = nil,
 	}
 end
 
@@ -295,6 +301,57 @@ function FakeBoss.hits(a: Attack, hx: number, hz: number): boolean
 	return false
 end
 
+-- (nate 2026-12-25: the bosses are "super easy") What follows a landed move from phase 2 on, for a boss whose level has
+-- the difficulty curve on it (MissionService sets st.chain; never the prologue): a lane it charged or cracked breaks open
+-- along its length a moment later (Config.Story.bossAfter.wake: come at the stuck boss round it, not back down it), and
+-- in phase 3 the ground bursts under the hero after a ring (echo: running out of it is not the end of it).
+function FakeBoss.after(Config: any, st: State, a: Attack, hx: number, hz: number, u: number): Attack?
+	local F = Config.Story.bossAfter
+	if not st.chain or not F or st.phase < 2 or a.after then
+		return nil
+	end
+	if a.shape == "lines" and a.points and (a.open or 0) > 0 then
+		local W = F.wake
+		local d, len = a.points[1], a.length or 0
+		local pts = {}
+		for k = 1, W.count do
+			-- up to `short` of its end: whoever hits the stuck boss from its sides and behind is out of it
+			local at = math.max(0, len - W.short) * (k - 0.5) / W.count
+			table.insert(pts, { a.x + d[1] * at, a.z + d[2] * at })
+		end
+		return {
+			id = W.id,
+			shape = "circles",
+			warn = W.warn,
+			r = W.r,
+			x = pts[1][1],
+			z = pts[1][2],
+			points = pts,
+			hurt = W.hurt,
+			after = true,
+		}
+	elseif a.shape == "ring" and st.phase >= 3 then
+		local E = F.echo
+		local pts = { { hx, hz } }
+		for k = 1, E.count - 1 do
+			local ang = (k / math.max(1, E.count - 1) + u) * math.pi * 2
+			table.insert(pts, { hx + math.cos(ang) * E.spread, hz + math.sin(ang) * E.spread })
+		end
+		return {
+			id = E.id,
+			shape = "circles",
+			warn = E.warn,
+			r = E.r,
+			x = hx,
+			z = hz,
+			points = pts,
+			hurt = E.hurt,
+			after = true,
+		}
+	end
+	return nil
+end
+
 -- One server tick. frac: Skylance's health fraction; (bx, bz) Skylance, (hx, hz) the hero. Returns what happens
 -- now, in order: { kind = "break", phase }, { kind = "warn", attack }, { kind = "strike", attack }
 function FakeBoss.step(
@@ -326,6 +383,13 @@ function FakeBoss.step(
 	if pend and now >= pend.at then
 		st.pending = nil
 		table.insert(out, { kind = "strike", attack = pend.attack })
+		-- (2026-12-25) the floor does not stay quiet after it: its lane breaks open, or the ground under you does
+		local after = FakeBoss.after(Config, st, pend.attack, hx, hz, u)
+		if after then
+			st.pending = { at = now + after.warn, attack = after }
+			st.nextAt = math.max(st.nextAt, now + after.warn + 0.4)
+			table.insert(out, { kind = "warn", attack = after })
+		end
 	end
 	-- Act 3: phase 1 swaps its stolen power every `every` s (a "form" event names the new one)
 	local F = st.k and st.k.forms
@@ -342,7 +406,7 @@ function FakeBoss.step(
 			then FakeBoss.build(st.k, list[(st.turn - 1) % #list + 1], st.phase, bx, bz, hx, hz, u)
 			else FakeBoss.attack(Config, st.phase, st.turn, bx, bz, hx, hz, u, st.k)
 		st.pending = { at = now + a.warn, attack = a }
-		st.nextAt = now + a.warn + (a.open or 0) + B(Config, st.k).gap[st.phase]
+		st.nextAt = now + a.warn + (a.open or 0) + B(Config, st.k).gap[st.phase] * (st.gapMult or 1)
 		table.insert(out, { kind = "warn", attack = a })
 	end
 	return out

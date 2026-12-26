@@ -626,7 +626,8 @@ end
 
 local bossNear = false -- fix-hud: the bar showed last time (BossRange.hudNear's margin to leave)
 
-local OBJ_NAME = { cannon = "cannons", generator = "generators", formation = "nodes", rod = "rods" }
+local OBJ_NAME =
+	{ part = "parts", cannon = "cannons", generator = "generators", formation = "nodes", rod = "rods" }
 
 local function refreshBoss()
 	local s = WorldClient.boss
@@ -674,9 +675,33 @@ local function refreshBoss()
 		end
 		-- (polish pass 20) each boss's own objectives: the Swarm Queen's relay nodes and Doctor Drizzle's lightning rods
 		-- read "generators" (anything not a cannon did)
-		local objName = OBJ_NAME[def.objectives.kind] or "generators"
+		-- (2026-12-25: a boss's own word for them first: hatches, vanes, vents)
+		local objName = def.objectives.word or OBJ_NAME[def.objectives.kind] or "generators"
+		-- the giant robot's march: how far it still is from the block it will wreck (reaching it loses the fight)
+		local march = if type(s.march) == "number" and type(s.block) == "string" then s.march else nil
 		if s.state == 2 then
 			bossText.Text = "IT'S LANDING!"
+		elseif s.core then
+			bossText.Text = if s.inside then "SOMEBODY IS INSIDE" else "ITS CORE IS OPEN: GET IN"
+		elseif march then
+			bossText.Text = if bossCompact
+				then string.format(
+					"%d%%   phase %d   %d to go",
+					math.ceil(math.clamp(share, 0, 1) * 100),
+					s.phase or 1,
+					march
+				)
+				else string.format(
+					"%s / %s   phase %d%s   %d studs from %s   %d %s on",
+					Kit.comma(s.hp or 0),
+					Kit.comma(s.max or 0),
+					s.phase or 1,
+					if s.enraged then "  ENRAGED: GET CLOSE" else "",
+					march,
+					s.block,
+					standing,
+					objName
+				)
 		elseif bossCompact then
 			bossText.Text = string.format(
 				"%d%%   phase %d   %s",
@@ -703,6 +728,15 @@ local function refreshBoss()
 		local tooDeep = def.below ~= nil and pos ~= nil and s.y ~= nil and pos.Y < s.y - def.below
 		if tooDeep and s.state ~= 2 then
 			bossMine.Text = if bossCompact then "TOO DEEP: SWIM UP" else "TOO DEEP: swim up to hit it"
+		elseif
+			type(s.stand) == "number"
+			and s.stand <= Config.Titan.standWarn
+			and s.state == 3
+			and not s.core
+		then
+			-- (2026-12-25) the knockouts it still needs to win (Config.Boss.stand)
+			bossMine.Text =
+				string.format("%d KNOCKOUT%s LEFT: DODGE", s.stand, if s.stand == 1 then "" else "S")
 		elseif m.tier ~= "" then
 			bossMine.Text =
 				string.format("YOU: %s   #%d of %d", TIER_NAME[m.tier] or m.tier, m.rank, m.heroes)
@@ -757,7 +791,7 @@ local function showResultNow(r: { [string]: any })
 			string.format(
 				"%s %s",
 				string.upper(if def then def.name else "Boss"),
-				if r.defeated then "DEFEATED!" else "RETREATED"
+				if r.defeated then "DEFEATED" elseif r.reached or r.beaten then "WON" else "RETREATED"
 			),
 			if r.defeated then Kit.color.gold else Kit.color.paper,
 			30,
@@ -803,7 +837,15 @@ local function showResultNow(r: { [string]: any })
 		table.insert(lines, { "MVP: " .. table.concat(r.mvps, ", "), Kit.color.muted, 15 })
 	end
 	if not r.defeated then
-		table.insert(lines, { "It got away: a small Credits consolation only", Kit.color.muted, 15 })
+		table.insert(lines, {
+			-- (2026-12-25) how it was lost: it got to its block, or too many heroes went down
+			if type(r.reached) == "string"
+				then string.format("It reached %s and wrecked it: small pay only", r.reached)
+				elseif r.beaten then "Too many knockouts: dodge the marks, small pay only"
+				else "It got away: a small Credits consolation only",
+			Kit.color.muted,
+			15,
+		})
 	end
 	-- an MVP's tier row is gold and stamped bigger
 	if r.defeated and r.tier == "mvp" then
@@ -897,7 +939,7 @@ local function showResult(r: { [string]: any })
 		return string.format(
 			"%s %s  %s",
 			string.upper(if def then def.name else "Boss"),
-			if r.defeated then "DEFEATED!" else "RETREATED",
+			if r.defeated then "DEFEATED" elseif r.reached or r.beaten then "WON" else "RETREATED",
 			Kit.payLine(r.credits or 0, r.renown or 0, 1)
 		)
 	end)

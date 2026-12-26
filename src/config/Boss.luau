@@ -16,6 +16,10 @@
 --   (the cannons or the generators). Tiers: Participant at 10% of the median, Contributor top 50%, MVP
 --   top 3; anyone who took part below that gets the 25% floor.
 -- * 8 minutes, then it retreats: no rewards except a 25% Credits consolation for Participants and up.
+-- (boss overhaul, 2026-12-25) adds: `wave` on a ring (the ground rolls out after it), `sweep` on lines (lane after lane
+-- across a hero), `low` and `up` on lines (leap over them), `cut` (buildings are no cover), `drift` on zones (they hunt),
+-- `leap` with `leapR` in the normal rotation (at most that far from its landing spot), `atZones`, grab (with `toss`),
+-- shake and vent (climbers), and per part `takes` (the attack that goes with it), `cover`, `fell`, `fallAt`.
 -- Attack shapes: ring (around the boss; `up` how high it reaches, 12 by default), cone (in front), circles (at heroes),
 -- lines (at heroes), pull, and the counters (2026-11-19): homing (3D shots at airborne heroes), column (a cylinder by its
 -- body from lo to hi up), tether (a homing shot that yanks its target in). `react` marks a reactive attack (BossSim).
@@ -36,7 +40,8 @@ return {
 	-- at levels 15, 30 and 40 (6 to 7 to down one: no weight); now 20-22% (about 5, enraged about 4), on pass 23's
 	-- health curve at every level (tests/polish_pass33_test.luau #0b prints the table). 25-27% (15 + 8 x L) kept a lone
 	-- hero Downed 28-38% of a solo fight in pass 20's sim and pushed it past its 150 s. NATE TO TUNE
-	scale = { hpPerLevel = 0.1, dmgBase = 12, dmgPerLevel = 6.5 },
+	-- (boss overhaul 2026-12-25, nate: "Game is slightly too easy") 12 + 6.5 x L -> 13 + 6.8 x L: a big hit 21-23%
+	scale = { hpPerLevel = 0.1, dmgBase = 13, dmgPerLevel = 6.8 },
 	-- (polish pass 33) the phone rule for every boss move (Config.Enemies.telegraph: 0.45 s to see and press, then out
 	-- at a run of 20, a swim of 24 at the Leviathan, Config.Move.air.max 28 for a counter only an airborne hero draws):
 	-- `stand` is where a melee hero stands, flat studs from its middle (Rustjaw's legs stand at 14). Every warning is
@@ -93,10 +98,11 @@ return {
 	-- before anyone got there). The band, pinned by tests/polish_pass20_test.luau #0 over BossSim with the balance
 	-- sim's typical builds: solo 90-150 s at its level, 2 to 30 heroes 60-120 s.
 	hp = {
-		base = 5000, -- was 60,000
+		base = 0, -- was 60,000, then 5,000 (2026-12-25: a lone hero dodges more now)
 		-- was 4,000; (polish pass 33) 82,000 -> 78,000: its heavier hits keep a lone hero Downed longer (16% of a solo fight
 		-- to 27-30% in the band's sim), so a little less health keeps pass 20's solo band. NATE TO TUNE
-		perHero = 70000, -- 78,000 -> 70,000 (2026-12-16): the Awakening at 250 fills less in a fight, so solo ran 151-158 s
+		perHero = 70000, -- 70,000 kept (boss overhaul 2026-12-25: heavier hits and more to dodge; the bands hold)
+		-- (was 78,000 -> 70,000 (2026-12-16): the Awakening at 250 fills less in a fight, so solo ran 151-158 s)
 		atLevel = 20,
 		range = 600,
 		-- its health at a level against level 20's: the typical hero's damage a second there (balance_sim's builds and
@@ -147,6 +153,15 @@ return {
 	-- 35s spent up to 38% of Rustjaw's fight Downed (one hit took 61% of its health); with the cap 13% (a hit at most 30%).
 	newHero = { gap = 8, maxHit = 0.3 },
 	weakMult = 2,
+	-- (boss overhaul, nate 2026-12-25: "it's super easy"; an idle or button-mashing hero must lose) the heroes a boss puts
+	-- down count against the whole fight: base + perHero for every hero fighting it; when they are used up it wins and
+	-- leaves (the bar says how many are left). Each hero uses up at most `each` in a crowd, heroes newHero.gap levels
+	-- under it never count (BossSim.knockout). Rustjaw's march is its own clock. NATE TO TUNE
+	stand = { base = 1.8, perHero = 1.2, each = 3 },
+	-- standing in it hurts more every time: a hero hit again within `keep` s takes `step` more of the next hit, up to
+	-- `most` more (BossSim.batter). Dodging one clears nothing; `keep` s without a hit does. From level high.from to
+	-- high.full it eases to high.step and high.most: a strong hero's burst used to win by standing still. NATE TO TUNE
+	batter = { step = 0.32, most = 1.1, keep = 9, high = { from = 25, full = 40, step = 0.46, most = 1.7 } },
 	-- openings (nate 2026-11-22: "Make sure other enemies and bosses are fun and satisfying to fight"): each boss's
 	-- signature heavy move leaves it spent for `time` s after it lands: it stops walking and attacking, a hovering
 	-- boss comes down, and every hit deals `mult` times (an OPENING word on every device). Read the telegraph,
@@ -162,6 +177,7 @@ return {
 			DroneFist = true, -- the Swarm Queen's drone fist punches into the street
 			GroundSlam = true, -- the magma titan
 			BoulderLeap = true,
+			CoreFlare = true, -- Rustjaw Prime's open core gutters after its flare
 			ChargeLaser = true, -- the War-Frame overheats
 			Cloudburst = true, -- Doctor Drizzle dumps his whole tank: the cloud sags and the umbrella folds
 		},
@@ -191,36 +207,94 @@ return {
 		shiny = 1 / 20,
 	},
 	bosses = {
+		-- Rustjaw Prime, the giant robot (nate 2026-12-25: "The design and attacks are poop and it's super easy"; his
+		-- approved redesign, notes/Duet Overhaul Doc.md 3I; replaces the plaza fight of 2026-11-19):
+		-- * it lands at the far end of a named district and marches through the city to Downtown (march; the path is made
+		--   from the map by name, Shared.TitanMarch), stepping on cars and smashing the buildings in its way; if it gets
+		--   there it wins: the block there is wrecked and the pay is the consolation;
+		-- * it can be climbed (Config.Titan.giants, Shared.TitanParts) and its four parts (objectives.list) torn off, each
+		--   ending one attack for good (`takes`): the arm cannon the CutterBeam, the shoulder launchers the ScrapRain and
+		--   their shells, the chest plate the FurnaceBlast (and it uncovers the core). The arm cannon can be fired back;
+		-- * phase 1 march and stomp, phase 2 faster and angrier, phase 3 it falls and crawls on one arm with the core
+		--   open (crawl); at 0 health the core stands open for a hero to go in and blow it up (finish).
+		-- Numbers in the target and part offsets are the look's own studs (Config.BossArt); BossSim, WorldFx and the climb
+		-- all draw it `grow` times as big. NATE TO TUNE
 		RustjawPrime = {
 			num = 1,
 			name = "Rustjaw Prime",
 			rogues = 1, -- Rogues File page bit
-			arena = "plaza",
+			arena = "march",
 			arenaRadius = 220,
-			height = 110,
-			speed = 6, -- walks toward the crowd
-			turn = 50, -- degrees per second
+			grow = 1.4,
+			height = 154,
+			speed = 6, -- walks toward the crowd (only without a path: the tests, the Test Lab's HQ)
+			turn = 60, -- degrees per second
+			march = {
+				from = { "OldTown", "Docks", "Uptown" }, -- the districts it may land at the far side of, by name
+				prefer = 2, -- it picks among the first this many (streets full of things to break); the rest only if none works
+				to = "Downtown",
+				length = { 620, 1150 }, -- studs its path may be (cut or taken further out to fit)
+				maxFrom = 1150, -- studs from the Downtown plaza it may land (schedule.firstNear: a new hero's first boss)
+				time = 235, -- seconds the whole path takes if nobody stops it
+				swing = 0.52, -- the share of its time it really walks (the rest it stands swinging)
+				speed = { 4, 11 }, -- studs a second at least and at most
+				pace = { 1, 1.3, 0.6 }, -- by phase: angrier and faster, then crawling
+				near = 26, -- close enough to a point of its path to go on to the next
+				face = 1.4, -- seconds before a swing that it turns to the heroes
+				cell = 24, -- the path's grid, studs
+				wreck = { hits = 9, r = 26, dmg = 2600, spread = 70, gap = 0.35 }, -- the block it wrecks if it gets there
+			},
+			-- where its spots are as it stands hunched (Shared.BossPose's hunch bends its look's rest pose)
+			stance = {
+				targets = {
+					body = { 0, 67, -6 },
+					head = { 0, 95, -17 },
+					core = { 0, 64, -26 },
+					kneeL = { -14, 27, -11 },
+					kneeR = { 14, 27, -10 },
+				},
+				parts = {
+					launcherL = { -26, 88, -11 },
+					launcherR = { 26, 88, -11 },
+					armCannon = { 39, 40, -14 },
+					chestPlate = { 0, 63, -27 },
+				},
+			},
+			crawl = {
+				phase = 3,
+				height = 74,
+				speed = 4,
+				-- the same spots once it is down (Shared.BossPose's crawl): the legs drag behind it
+				targets = {
+					body = { 0, 25, -14 },
+					head = { 0, 46, -37 },
+					core = { 0, 14, -31 },
+				},
+				parts = { launcherL = { -26, 42, -28 }, launcherR = { 26, 42, -28 } },
+			},
+			finish = { window = 12, inside = 7 }, -- seconds the core stands open, and the diver has inside it
 			-- buildings (nate's playtest 2026-11-19, "Boss is stuck between building"): its footprint smashes every
 			-- building it walks into (a blast of dmg at `at` up, every `every` s a building, within the collapse
 			-- caps; slowed to `slow` while it plows), pinned ones push it round, and after unstick.after seconds
 			-- going nowhere it leaps (Leap, telegraphed) to open ground near its crowd
-			bodyR = 14, -- its feet's footprint (the legs stand at +-14): it fits a 30-stud street, so it walks the streets
-			-- and smashes what it walks into rather than everything it passes
-			smash = { every = 0.5, dmg = 2400, slow = 0.6, reach = 1, at = 8 },
+			bodyR = 16,
+			smash = { every = 0.5, dmg = 2400, slow = 0.7, reach = 3, at = 14 },
 			unstick = { after = 4 },
 			chase = { beyond = 120, mult = 2 }, -- a crowd further than 120 studs: it charges at twice its walk
 			-- counters (nate's playtest 2026-11-19: every boss threatens every mobility and range; BossSim): close = within
 			-- meleeR (flat) and not above its top; airborne = more than `air` up and not close; a hero further than
 			-- kiteRange (or above its top) for kiteAfter seconds draws the gap closer; nobody close for enrage.after
-			-- seconds: gaps x enrage.gap, hits x enrage.dmg until someone comes in
+			-- seconds: gaps x enrage.gap, hits x enrage.dmg until someone comes in; somebody hanging on it for climbAfter
+			-- seconds draws its shake and its vents
 			counters = {
 				meleeR = 60,
 				air = 14,
 				kiteRange = 120,
 				kiteAfter = 10,
+				climbAfter = 4,
 				enrage = { after = 25, gap = 0.7, dmg = 1.25 },
 			},
-			gap = { 3.6, 3.1, 2.6 }, -- seconds between attacks in each phase
+			gap = { 3.2, 2.7, 2.4 }, -- seconds between attacks in each phase
 			-- body parts that take hits (offsets from the feet, in the boss's facing frame)
 			targets = {
 				{ id = "body", at = { 0, 70, 0 }, r = 22 },
@@ -230,32 +304,108 @@ return {
 				{ id = "core", at = { 0, 72, -20 }, r = 6, weak = true },
 				{ id = "kneeL", at = { -14, 30, -8 }, r = 5, weak = true },
 				{ id = "kneeR", at = { 14, 30, -8 }, r = 5, weak = true },
+				-- its feet, in reach of a fist on the street
+				{ id = "footL", at = { -14, 5, -3 }, r = 8 },
+				{ id = "footR", at = { 14, 5, -3 }, r = 8 },
 			},
-			-- objectives: shoulder junk launchers that shell the crowd until broken
+			-- its parts: each has its own health and comes off by hits or by hand (Config.Titan.rip)
 			objectives = {
-				kind = "cannon",
-				hits = 40, -- HP in hits of Power at the zone level
-				list = { { at = { -26, 92, 0 } }, { at = { 26, 92, 0 } } },
-				fire = { every = 5, r = 8, warn = 1.4, coeff = 1.0 },
+				kind = "part",
+				hits = 12, -- HP in hits of Power at the zone level
+				list = {
+					{
+						id = "launcherL",
+						name = "LEFT LAUNCHER",
+						at = { -26, 92, 0 },
+						r = 6,
+						takes = "ScrapRain",
+						fell = 1.6,
+					},
+					{
+						id = "launcherR",
+						name = "RIGHT LAUNCHER",
+						at = { 26, 92, 0 },
+						r = 6,
+						takes = "ScrapRain",
+						fell = 1.6,
+					},
+					{
+						id = "armCannon",
+						name = "ARM CANNON",
+						at = { 34, 42, -4 },
+						r = 9,
+						hits = 22,
+						takes = "CutterBeam",
+						fell = 2.6,
+						fallAt = 3,
+						fire = false,
+					},
+					{
+						id = "chestPlate",
+						name = "CHEST PLATE",
+						at = { 0, 72, -21 },
+						r = 9,
+						hits = 26,
+						takes = "FurnaceBlast",
+						cover = "core",
+						fell = 2.6,
+						fallAt = 3,
+						fire = false,
+					},
+				},
+				fire = { every = 5.5, r = 8, warn = 1.4, coeff = 1.0 }, -- the launchers' shells
 			},
 			attacks = {
+				-- the stomp: out from under the foot, then the street rolls away from it: jump it, leap it or fly over it
 				{
 					id = "Stomp",
 					shape = "ring",
-					r = 45,
-					warn = 1.75, -- (polish pass 33) was 1.6: 25 studs out from its legs
+					r = 42,
+					warn = 1.75,
 					coeff = 2.0,
 					struct = true,
-					phases = { 1, 2, 3 },
+					wave = { r = 125, speed = 52, width = 10, up = 8, coeff = 1.2, push = 26 },
+					phases = { 1, 2 },
 				},
 				{
 					id = "Swipe",
 					shape = "cone",
-					r = 60,
-					arc = 100,
-					warn = 1.3, -- (polish pass 33) was 1.2
-					coeff = 1.6,
+					r = 74,
+					arc = 110,
+					warn = 1.4,
+					coeff = 1.7,
+					phases = { 1, 2 },
+				},
+				-- its hand closes on the nearest hero: a step to the side slips it; caught, they are thrown across the city
+				-- and steer again before they land (toss.free: the share of the flight that is not theirs)
+				{
+					id = "Grab",
+					shape = "grab",
+					r = 12,
+					reach = 80,
+					high = 60,
+					track = 0.5,
+					maxTrack = 16,
+					warn = 1.75,
+					coeff = 1.0,
+					toss = { dist = 240, up = 95, time = 2.6, free = 0.6 },
 					phases = { 1, 2, 3 },
+				},
+				-- the arm cannon's beam sweeps the street and cuts the buildings on it: hiding does not help, moving does
+				{
+					id = "CutterBeam",
+					shape = "lines",
+					width = 16,
+					length = 280,
+					count = 1,
+					low = true,
+					up = 16,
+					cut = true,
+					sweep = { n = 4, step = 13, gap = 0.3, lead = 1 },
+					warn = 1.6,
+					coeff = 1.9,
+					phases = { 1, 2 },
+					hazard = true,
 				},
 				{
 					id = "ScrapRain",
@@ -264,7 +414,38 @@ return {
 					count = 8,
 					warn = 1.8,
 					coeff = 1.4,
-					phases = { 2 },
+					phases = { 2, 3 },
+					hazard = true,
+				},
+				-- the furnace behind the chest plate vents all over whoever stands in front of it: get beside or behind it
+				{
+					id = "FurnaceBlast",
+					shape = "cone",
+					r = 95,
+					arc = 70,
+					warn = 1.6,
+					coeff = 2.0,
+					phases = { 1, 2 },
+				},
+				-- crawling: the good arm comes down, the open core flares, the headlights burn
+				{
+					id = "CrawlSlam",
+					shape = "ring",
+					r = 44,
+					warn = 1.8,
+					coeff = 2.0,
+					struct = true,
+					wave = { r = 110, speed = 56, width = 10, up = 8, coeff = 1.2, push = 26 },
+					phases = { 3 },
+				},
+				{
+					id = "CoreFlare",
+					shape = "ring",
+					r = 62,
+					up = 46,
+					warn = 2.7,
+					coeff = 2.1,
+					phases = { 3 },
 					hazard = true,
 				},
 				{
@@ -273,10 +454,9 @@ return {
 					width = 10,
 					length = 220,
 					count = 3,
-					warn = 1.2,
+					warn = 1.3,
 					coeff = 1.8,
 					phases = { 3 },
-					hazard = true,
 				},
 				-- counters (react): homing shots at airborne heroes away from it (they follow 60% of a move, at most 40
 				-- studs: keep moving to shake them), a column swat at heroes hovering by its body (knocked down), and
@@ -298,26 +478,48 @@ return {
 					id = "Swat",
 					shape = "column",
 					react = "hover",
-					r = 55,
-					lo = 24,
-					hi = 150,
+					r = 58,
+					lo = 30,
+					hi = 190,
 					drop = 30,
-					warn = 1.75, -- (polish pass 33) was 1.2: 35 studs out of the column in the air
+					warn = 1.9,
 					coeff = 1.8,
 					cooldown = 7,
-					phases = { 1, 2, 3 },
+					phases = { 1, 2 },
 				},
 				{
 					id = "Leap", -- lands on the kiter's spot (open ground); also the last-resort unstick
 					shape = "ring",
 					react = "kite",
 					leap = true,
-					r = 36,
+					r = 38,
 					up = 40, -- the landing's shockwave reaches low fliers
-					warn = 2.3, -- (polish pass 33) was 1.8: 36 studs out from under the landing
+					warn = 2.4,
 					coeff = 1.8,
 					struct = true,
 					cooldown = 12,
+					phases = { 1, 2 },
+				},
+				-- somebody hanging on it: it shakes itself (hold on, or be flung off) or vents steam where they hang (move)
+				{
+					id = "Shake",
+					shape = "shake",
+					react = "climb",
+					warn = 1.5,
+					dur = 1.7,
+					coeff = 0.5,
+					cooldown = 11,
+					phases = { 1, 2, 3 },
+				},
+				{
+					id = "SteamVent",
+					shape = "homing",
+					react = "vent",
+					r = 13,
+					count = 4,
+					warn = 1.5,
+					coeff = 1.0,
+					cooldown = 8,
 					phases = { 1, 2, 3 },
 				},
 			},
@@ -329,6 +531,7 @@ return {
 			arena = "OldQuarry",
 			arenaRadius = 160,
 			height = 70,
+			hpMult = 0.94, -- (2026-12-25) it moves now: a little less to chew through
 			speed = 0, -- stays in its pit and turns
 			turn = 60,
 			-- counters (nate's playtest 2026-11-19: every boss threatens every mobility and range; BossSim): close = within
@@ -378,12 +581,16 @@ return {
 					phases = { 1, 2, 3 },
 				},
 				{
+					-- (2026-12-25) its throat light sweeps the pit, low: leap it, fly over it or outrun it
 					id = "LumenBeam",
 					shape = "lines",
-					width = 12,
-					length = 200,
-					count = 2,
-					warn = 1.4,
+					width = 13,
+					length = 210,
+					count = 1,
+					low = true,
+					up = 16,
+					sweep = { n = 5, step = 11, gap = 0.26, lead = 1 },
+					warn = 1.5,
 					coeff = 1.8,
 					phases = { 2 },
 					hazard = true,
@@ -397,6 +604,38 @@ return {
 					coeff = 2.2,
 					phases = { 3 },
 					hazard = true,
+				},
+				-- (boss overhaul, 2026-12-25) it no longer sits and turns: its tail cracks the pit floor (a wave to jump),
+				-- from phase 2 it hunts (it pounces across the pit) and its roar brings the quarry's walls down
+				{
+					id = "TailQuake",
+					shape = "ring",
+					r = 40,
+					warn = 1.8,
+					coeff = 1.6,
+					wave = { r = 150, speed = 48, width = 10, up = 8, coeff = 1.2, push = 24 },
+					phases = { 1, 3 },
+				},
+				{
+					id = "Pounce",
+					shape = "ring",
+					leap = true,
+					leapR = 95,
+					r = 34,
+					up = 26,
+					warn = 2.3,
+					coeff = 1.8,
+					phases = { 2, 3 },
+				},
+				{
+					id = "Rockslide",
+					shape = "circles",
+					r = 12,
+					count = 7,
+					warn = 1.8,
+					coeff = 1.4,
+					crater = 8,
+					phases = { 2, 3 },
 				},
 				-- counters (react): homing shots at airborne heroes away from it (they follow 60% of a move, at most 40
 				-- studs: keep moving to shake them), a column swat at heroes hovering by its body (knocked down), and
@@ -455,6 +694,7 @@ return {
 			-- Trench under it is 240 deep and its caches sit on the floor. 60 is past its hull's keel (14 under) and a
 			-- dive's reach, so the fight round the hull is unchanged
 			below = 60,
+			waveDive = 6, -- its tide rolls over a hero this far under the surface: dive, or be up out of the water
 			-- counters (nate's playtest 2026-11-19: every boss threatens every mobility and range; BossSim): close = within
 			-- meleeR (flat) and not above its top; airborne = more than `air` up and not close; a hero further than
 			-- kiteRange (or above its top) for kiteAfter seconds draws the gap closer; nobody close for enrage.after
@@ -480,8 +720,25 @@ return {
 			-- tide-turbine heart
 			objectives = {
 				kind = "cannon",
-				hits = 36,
-				list = { { at = { -14, 16, 12 } }, { at = { 14, 16, 12 } } },
+				hits = 26,
+				word = "hatches",
+				-- (2026-12-25) both torn open or broken: no more torpedo volleys
+				list = {
+					{
+						id = "hatchL",
+						name = "LEFT HATCH",
+						at = { -14, 16, 12 },
+						takes = "TorpedoVolley",
+						fell = 1.4,
+					},
+					{
+						id = "hatchR",
+						name = "RIGHT HATCH",
+						at = { 14, 16, 12 },
+						takes = "TorpedoVolley",
+						fell = 1.4,
+					},
+				},
 				fire = { every = 5, r = 10, warn = 1.5, coeff = 1.1 },
 			},
 			attacks = {
@@ -521,6 +778,46 @@ return {
 					coeff = 2.0,
 					phases = { 3 },
 					hazard = true,
+				},
+				-- (boss overhaul, 2026-12-25) the sea is its arena: a tide rolls out (dive under it or get above it), from
+				-- phase 2 it goes under and comes up beneath somebody else, and its boiler beam sweeps the water
+				{
+					id = "TideWave",
+					shape = "wave",
+					r = 190,
+					from = 18,
+					speed = 44,
+					width = 12,
+					up = 9,
+					push = 30,
+					warn = 1.9,
+					coeff = 1.5,
+					phases = { 1, 3 },
+				},
+				{
+					id = "Submerge",
+					shape = "ring",
+					leap = true,
+					under = true,
+					leapR = 130,
+					r = 46,
+					up = 30,
+					warn = 2.6,
+					coeff = 1.9,
+					phases = { 2, 3 },
+				},
+				{
+					id = "BoilerBeam",
+					shape = "lines",
+					width = 14,
+					length = 230,
+					count = 1,
+					low = true,
+					up = 18,
+					sweep = { n = 5, step = 11, gap = 0.28, lead = 1 },
+					warn = 1.6,
+					coeff = 1.7,
+					phases = { 3 },
 				},
 				-- counters (react): homing shots at airborne heroes away from it (they follow 60% of a move, at most 40
 				-- studs: keep moving to shake them), a column swat at heroes hovering by its body (knocked down), and
@@ -582,6 +879,7 @@ return {
 			arena = "beacon", -- over the Beacon Tower's plaza (WorldMap.bossArena)
 			arenaRadius = 200,
 			height = 74,
+			hpMult = 0.85, -- (2026-12-25) it dives on them now: a lone hero spends more of its fight getting clear
 			speed = 0, -- it hovers in place and turns to the crowd
 			turn = 40,
 			-- it hovers `high` up (its fan's bottom); every `every` s, and at each phase, it comes down to `low` for
@@ -610,9 +908,33 @@ return {
 			-- objectives: three storm vanes (shoulders and back) that call bolts down on the crowd until broken
 			objectives = {
 				kind = "cannon",
-				hits = 30,
+				hits = 20,
 				-- the vanes' lamps (their collars stand 8.4 lower, on the shoulder pads and the back)
-				list = { { at = { -22, 57.6, 8 } }, { at = { 22, 57.6, 8 } }, { at = { 0, 51.6, 22 } } },
+				word = "vanes",
+				-- (2026-12-25) all three down: no more lightning storms, only its winds
+				list = {
+					{
+						id = "vaneL",
+						name = "LEFT VANE",
+						at = { -22, 57.6, 8 },
+						takes = "Lightning",
+						fell = 1.2,
+					},
+					{
+						id = "vaneR",
+						name = "RIGHT VANE",
+						at = { 22, 57.6, 8 },
+						takes = "Lightning",
+						fell = 1.2,
+					},
+					{
+						id = "vaneB",
+						name = "BACK VANE",
+						at = { 0, 51.6, 22 },
+						takes = "Lightning",
+						fell = 1.2,
+					},
+				},
 				fire = { every = 5.5, r = 9, warn = 1.5, coeff = 1.0, tall = true },
 			},
 			attacks = {
@@ -636,6 +958,7 @@ return {
 					push = 60,
 					warn = 1.4,
 					coeff = 0.5,
+					air = true, -- only while somebody is up there to blow away (2026-12-25: a wasted turn on the ground)
 					phases = { 1, 2, 3 },
 				},
 				{
@@ -663,6 +986,36 @@ return {
 					phases = { 3 },
 					hazard = true,
 				},
+				-- (boss overhaul, 2026-12-25) twisters that hunt along the streets round the tower, and from phase 2 the whole
+				-- machine drops out of the sky onto somebody: get clear, then it is down where everyone reaches it
+				{
+					id = "Twister",
+					shape = "zone",
+					r = 15,
+					count = 2,
+					lo = -4,
+					hi = 70,
+					dur = 9,
+					tick = 0.8,
+					drift = 13,
+					warn = 1.7,
+					coeff = 0.28,
+					phases = { 1, 3 },
+				},
+				{
+					id = "StormDive",
+					shape = "ring",
+					leap = true,
+					leapR = 90,
+					r = 38,
+					up = 34,
+					lower = 5,
+					warn = 2.5,
+					coeff = 1.9,
+					struct = true,
+					wave = { r = 110, speed = 50, width = 10, up = 8, coeff = 0.7, push = 26 },
+					phases = { 2, 3 },
+				},
 				-- counters (react): ball lightning that homes on fliers, a thunderhead round its body, a vortex that
 				-- yanks a kiter in
 				{
@@ -670,12 +1023,12 @@ return {
 					shape = "homing",
 					react = "air",
 					r = 10,
-					count = 3,
+					count = 4,
 					track = 0.6,
 					maxTrack = 40,
 					warn = 1.6,
-					coeff = 1.3,
-					cooldown = 6,
+					coeff = 1.7,
+					cooldown = 5,
 					phases = { 1, 2, 3 },
 				},
 				{
@@ -787,11 +1140,15 @@ return {
 					phases = { 2, 3 },
 				},
 				{
+					-- (2026-12-25) the wall swings across the yard like a gate: leap it or keep ahead of it
 					id = "DroneWall",
 					shape = "lines",
-					width = 26,
+					width = 24,
 					length = 200,
 					count = 1,
+					low = true,
+					up = 24,
+					sweep = { n = 4, step = 15, gap = 0.34, lead = 1.1 },
 					warn = 1.8,
 					coeff = 1.6,
 					phases = { 2 },
@@ -804,8 +1161,35 @@ return {
 					warn = 2.25, -- (polish pass 33) was 1.7: 35 studs out from its feet
 					coeff = 2.0,
 					struct = true,
+					wave = { r = 130, speed = 52, width = 10, up = 8, coeff = 1.1, push = 26 },
 					phases = { 3 },
 					hazard = true,
+				},
+				-- (boss overhaul, 2026-12-25) the drones lift the yard's own containers and let go, and from phase 2 a cloud
+				-- of them hunts whoever stands still
+				{
+					id = "ContainerDrop",
+					shape = "circles",
+					r = 13,
+					count = 3,
+					warn = 1.9,
+					coeff = 1.7,
+					crater = 8,
+					phases = { 1, 2 },
+				},
+				{
+					id = "SwarmCloud",
+					shape = "zone",
+					r = 15,
+					count = 2,
+					lo = -4,
+					hi = 40,
+					dur = 8,
+					tick = 0.8,
+					drift = 14,
+					warn = 1.7,
+					coeff = 0.35,
+					phases = { 2, 3 },
 				},
 				-- counters (react): stinger drones that home on fliers, the hive crushing in round its body, a drone
 				-- chain that yanks a kiter in
@@ -890,9 +1274,38 @@ return {
 			-- objectives: magma vents round the pit that heal it while they stand
 			objectives = {
 				kind = "generator",
-				hits = 28,
-				list = { { ring = 60 }, { ring = 180 }, { ring = 300 } },
-				heal = 0.003,
+				hits = 20, -- 28 -> 20 (2026-12-25: five of them now)
+				word = "vents",
+				-- (2026-12-25) and the two magma craters on its shoulders that it tears its rocks from: climb up and rip
+				-- them out and it throws no more
+				list = {
+					{ ring = 60 },
+					{ ring = 180 },
+					{ ring = 300 },
+					{
+						id = "craterL",
+						name = "LEFT CRATER",
+						at = { -26, 84, 3 },
+						r = 7,
+						foot = 8,
+						hits = 9,
+						takes = "RockThrow",
+						fell = 2,
+						heal = false,
+					},
+					{
+						id = "craterR",
+						name = "RIGHT CRATER",
+						at = { 26, 84, 3 },
+						r = 7,
+						foot = 8,
+						hits = 9,
+						takes = "RockThrow",
+						fell = 2,
+						heal = false,
+					},
+				},
+				heal = 0.002,
 			},
 			attacks = {
 				{
@@ -903,6 +1316,7 @@ return {
 					coeff = 2.0,
 					struct = true,
 					crater = 18,
+					wave = { r = 125, speed = 50, width = 10, up = 8, coeff = 1.1, push = 26 }, -- the pit floor rolls: jump
 					phases = { 1, 2, 3 },
 				},
 				{
@@ -933,6 +1347,7 @@ return {
 					hi = 8,
 					dur = 9,
 					tick = 1,
+					drift = 3, -- it creeps after you
 					warn = 1.8,
 					coeff = 0.35,
 					phases = { 2 },
@@ -949,6 +1364,19 @@ return {
 					crater = 26,
 					phases = { 3 },
 					hazard = true,
+				},
+				-- (boss overhaul, 2026-12-25) it splits the pit floor open in long cracks of fire: between them or over them
+				{
+					id = "Fissure",
+					shape = "lines",
+					width = 14,
+					length = 170,
+					count = 3,
+					low = true,
+					up = 12,
+					warn = 1.6,
+					coeff = 1.6,
+					phases = { 2, 3 },
 				},
 				-- counters (react): lava bombs that home on fliers, a magma geyser round its body, a boulder leap onto a
 				-- kiter (also its unstick)
@@ -1046,7 +1474,7 @@ return {
 			-- objectives: his lightning rods on the lawn (ring: degrees round the arena) that zap bolts at the crowd
 			objectives = {
 				kind = "rod",
-				hits = 26,
+				hits = 18,
 				list = { { ring = 30 }, { ring = 150 }, { ring = 270 } },
 				fire = { every = 6, r = 9, warn = 1.5, coeff = 0.9, tall = true },
 			},
@@ -1123,6 +1551,31 @@ return {
 					coeff = 1.6,
 					phases = { 3 },
 					hazard = true,
+				},
+				-- (boss overhaul, 2026-12-25) the fire hose sweeps the lawn (leap it or outrun it), and in phase 2 his rods put
+				-- the current through the puddles already lying there: get out of the water
+				{
+					id = "HoseSweep",
+					shape = "lines",
+					width = 12,
+					length = 150,
+					count = 1,
+					low = true,
+					up = 14,
+					sweep = { n = 5, step = 12, gap = 0.26, lead = 1 },
+					warn = 1.5,
+					coeff = 1.4,
+					phases = { 1, 3 },
+				},
+				{
+					id = "LivePuddles",
+					shape = "circles",
+					atZones = true,
+					r = 22,
+					count = 3,
+					warn = 1.7,
+					coeff = 1.7,
+					phases = { 2 },
 				},
 				-- counters (react): hailballs that home on fliers, the sprinklers whirling round its body, a fire hose that
 				-- lassos a kiter and reels them in
@@ -1226,7 +1679,27 @@ return {
 					coeff = 1.5,
 					phases = { 1, 2 },
 				},
-				{ id = "Stomp", shape = "ring", r = 40, warn = 1.5, coeff = 1.8, phases = { 2, 3 } },
+				{
+					id = "Stomp",
+					shape = "ring",
+					r = 40,
+					warn = 1.5,
+					coeff = 1.8,
+					wave = { r = 110, speed = 52, width = 9, up = 8, coeff = 1.0, push = 22 },
+					phases = { 2, 3 },
+				},
+				-- (boss overhaul, 2026-12-25) it comes at you behind its tower shield instead of waiting in the middle
+				{
+					id = "ShieldCharge",
+					shape = "ring",
+					leap = true,
+					leapR = 100,
+					glide = true, -- along the floor, not in an arc
+					r = 28,
+					warn = 1.9,
+					coeff = 1.6,
+					phases = { 1, 2 },
+				},
 				{
 					id = "FloorFire",
 					shape = "cone",

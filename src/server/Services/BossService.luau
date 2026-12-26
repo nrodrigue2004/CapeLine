@@ -18,6 +18,11 @@
 --   (BuildingState.boxesNear) so it smashes through buildings (BossSim smash events -> BuildingService.smash, inside
 --   the collapse caps) and slides round pinned ones; tether hits yank the hero in and column swats knock it down
 --   (strikeHero, shared with the War-Frame in MissionService).
+-- * The giant robot (nate 2026-12-25): before each of its landings a new march is planned through the city by name
+--   (Shared.TitanMarch over the live buildings); it lands at its start and walks it (BossSim.march). If it gets to the
+--   end (breach) the block there is wrecked and it leaves: the consolation only, and the next boss comes as always.
+--   TitanService hangs on here: climbInfo (who climbs it, who holds on), extra (what its packet adds), Began and Event.
+-- * Knockouts (Config.Boss.stand): heroes it puts down count against the fight (DeathService.Downed); used up, it wins.
 -- * bosses-3 (2026-11-20): six bosses take turns (BossMath.nextInOrder). The Storm Colossus hovers by the Beacon Tower
 --   (its lightning rods plus pads on the nearest roofs ride heroes up: lift events -> HeroKnock up), gusts push heroes
 --   away, storm clouds and lava pools tick (tick events); the Quarry Titan's slams and rocks dig craters
@@ -38,6 +43,7 @@ local Signal = require(Shared:WaitForChild("Util"):WaitForChild("Signal"))
 local Rng = require(Shared:WaitForChild("Rng"))
 local BossMath = require(Shared:WaitForChild("BossMath"))
 local BossSim = require(Shared:WaitForChild("BossSim"))
+local TitanMarch = require(Shared:WaitForChild("TitanMarch"))
 local GearMath = require(Shared:WaitForChild("GearMath"))
 local ZoneLevel = require(Shared:WaitForChild("ZoneLevel"))
 local Progress = require(Shared:WaitForChild("Progress"))
@@ -71,6 +77,11 @@ BossService.Joined = Signal.new() -- (hero, bossId, heroes in the fight) a hero'
 -- lore step 7 (the news): a boss landed in the city; a fight ended (defeated or not, the top hero's id)
 BossService.Arrived = Signal.new() -- (bossId)
 BossService.Ended = Signal.new() -- (bossId, defeated, topHeroId?)
+-- the giants (TitanService): a fight began; every event of its sim; who climbs it and holds on; more for its packet
+BossService.Began = Signal.new() -- (fight)
+BossService.Event = Signal.new() -- (fight, event)
+BossService.climbInfo = nil :: ((heroId: number) -> (boolean, boolean))?
+BossService.extra = nil :: ((fight: any, packet: { [string]: any }) -> ())?
 
 local B = Config.Boss
 local SCHED = B.schedule
@@ -87,6 +98,9 @@ type Fight = {
 	fighters: { [number]: boolean }, -- heroes sent Boss.Contribution
 	over: boolean,
 	lastBy: number?, -- lore step 7: the hero whose hit landed last (a phase's or the fight's finisher)
+	plan: TitanMarch.Plan?, -- its march through the city
+	reached: string?, -- the block it got to
+	beaten: boolean?, -- it won: every knockout used up
 }
 
 local phase = "waiting" -- waiting, fight, result
@@ -97,6 +111,7 @@ local turn = 0 -- which boss is next (index into B.order)
 local prepCleared = 0
 local fight: Fight? = nil
 local arenas: { [string]: Vector3 } = {}
+local marches: { [string]: TitanMarch.Plan } = {} -- the next march of each boss that has one
 local rng = Rng.new(Rng.hash(os.time(), 53))
 
 -- Boss packets go to everyone in the city; heroes in a mission pocket get their own boss (MissionService)
@@ -142,6 +157,37 @@ local function findArenas()
 		local ax, ay, az = WorldMap.bossArena(Config, world, id)
 		if ax and ay and az then
 			arenas[id] = Vector3.new(ax, ay, az)
+		end
+	end
+end
+
+-- A new march for every boss that walks one, over the city as it stands (at boot and after each fight, never while one
+-- of them is announced: its landing is on the map by then)
+local function planMarches()
+	local world = CityBuilder.world
+	local book = BuildingService.book
+	if not world or not book then
+		return
+	end
+	for _, id in B.order do
+		local def = B.bosses[id]
+		if def.march then
+			local ok, plan = pcall(function()
+				local map = TitanMarch.mapOf(Config, world, function(x: number, z: number, r: number)
+					return BuildingState.boxesNear(book, x, z, r)
+				end, function(x: number, z: number)
+					return WorldMap.heightAt(world, x, z)
+				end)
+				local bt = world.downtown.beacon
+				return TitanMarch.plan(map, def.march, def.bodyR, bt.x, bt.z, rng)
+			end)
+			if ok and plan then
+				marches[id] = plan
+				local a = plan.points[1]
+				arenas[id] = Vector3.new(a[1], plan.y, a[2])
+			elseif not ok then
+				warn("[BossService] march for " .. id .. " failed: " .. tostring(plan))
+			end
 		end
 	end
 end
@@ -220,6 +266,14 @@ function BossService.linkTargets(
 					then
 						return 0, false
 					end
+					if
+						heroId
+						and BossService.climbInfo
+						and string.sub(key, 1, 3) == "obj"
+						and BossService.climbInfo(heroId)
+					then
+						amount *= Config.Titan.climb.hits -- hanging on beside it: they hit it harder
+					end
 					local bossDealt, objDealt, broke = BossSim.damage(sim, key, amount)
 					onHit(heroId, bossDealt, objDealt, broke)
 					return bossDealt + objDealt, broke ~= nil
@@ -262,8 +316,21 @@ function BossService.strikeHero(hero: any, ev: any, sim: BossSim.Sim): boolean
 		return false
 	end
 	local pos = HeroService.position(hero)
-	if not pos or not (ev.yank or ev.drop or ev.push) then
+	if not pos or not (ev.yank or ev.drop or ev.push or ev.toss) then
 		return false
+	end
+	if ev.toss then
+		-- in its hand, then thrown across the city: the arc is theirs to steer again from `free` of the way on
+		local T = ev.toss
+		local move = BossService.tossDir(sim, pos, T)
+		MoveGuard.grant(hero, T.dist + T.up * 2 + 60)
+		hero.dodgeUntil = math.max(hero.dodgeUntil or 0, os.clock() + T.time) -- nothing hits them while they fly
+		Net.fire(
+			"TitanToss",
+			hero.player,
+			{ x = move.X, z = move.Z, up = T.up, time = T.time, free = T.free }
+		)
+		return true
 	end
 	local flat = Vector3.new(sim.x - pos.X, 0, sim.z - pos.Z)
 	if ev.yank then
@@ -338,8 +405,17 @@ local function begin()
 	local sim = BossSim.new(Config, bossId, at.X, at.Y, at.Z, maxHp, level, now, rng)
 	sim.crowd = near
 	sim.prep = prepCleared
+	sim.finishOn = sim.cfg.finish ~= nil
+	local plan = marches[bossId]
+	if plan then
+		sim.route = plan.points
+		sim.routeAt = math.min(2, #plan.points)
+		sim.marchLeft = plan.length
+		sim.marchSpeed = TitanMarch.speed(sim.cfg.march, plan.length)
+	end
 	local book = BuildingService.book
-	if book and sim.cfg.speed > 0 then
+	-- (2026-12-25) every boss: the ones that leap in their rotation never land in a building
+	if book then
 		sim.blocks = function(x: number, z: number, r: number)
 			return BuildingState.boxesNear(book, x, z, r)
 		end
@@ -374,6 +450,7 @@ local function begin()
 		level = level,
 		fighters = {},
 		over = false,
+		plan = plan,
 	}
 	fight = f
 	phase = "fight"
@@ -382,6 +459,7 @@ local function begin()
 	CitizenService.danger(at.X, at.Z, f.sim.cfg.arenaRadius + 60, SCHED.lifespan + SCHED.landing)
 	toWorld("BossAttack", { k = "land", num = f.sim.cfg.num, x = at.X, y = at.Y, z = at.Z, alt = sim.alt })
 	BossService.Arrived:Fire(bossId)
+	BossService.Began:Fire(f)
 end
 
 local function nameOf(heroId: number): string
@@ -502,6 +580,8 @@ local function rewardHero(
 		mvps = mvps,
 		bounty = bounty or nil,
 		mythic = mythic or nil,
+		reached = f.reached, -- the giant robot got to Downtown: the block it wrecked
+		beaten = f.beaten or nil, -- the knockouts ran out
 	})
 	local l = f.ledger[heroId]
 	local score = if l then math.floor(l.damage + l.support + l.objectives) else 0
@@ -583,10 +663,20 @@ local function heroList(f: Fight, now: number): { BossSim.Hero }
 			-- marks: passers-by are never aimed at or leapt onto while others fight it)
 			local l = f.ledger[h.id]
 			local fights = l ~= nil and l.last ~= nil and now - l.last <= active
-			table.insert(
-				out,
-				{ id = h.id, x = p.X, y = p.Y, z = p.Z, alive = h.alive and not h.traveling, fights = fights }
-			)
+			local climb, grip = false, false
+			if BossService.climbInfo then
+				climb, grip = BossService.climbInfo(h.id)
+			end
+			table.insert(out, {
+				id = h.id,
+				x = p.X,
+				y = p.Y,
+				z = p.Z,
+				alive = h.alive and not h.traveling,
+				fights = fights or climb,
+				climb = climb,
+				grip = grip,
+			})
 		end
 	end
 	return out
@@ -628,17 +718,72 @@ local function absorbed(f: Fight, hero: any, capped: number, taken: number)
 	f.fighters[hero.id] = true
 end
 
+-- The block the giant robot reached: blast after blast round the spot, inside the collapse caps like any hit (the repair
+-- drones mend it like any other), so the city shows it lost and nothing is stuck
+local function wreckBlock(f: Fight, x: number, z: number)
+	local W = f.sim.cfg.march.wreck
+	local y = f.sim.y
+	task.spawn(function()
+		for i = 1, W.hits do
+			local a = i * 2.4
+			local r = W.spread * math.sqrt(i / W.hits)
+			local at = Vector3.new(x + math.cos(a) * r, y + 6 + (i % 3) * 14, z + math.sin(a) * r)
+			BuildingService.hit(at, W.r, W.dmg, 1)
+			VehicleService.hit(at, W.r)
+			task.wait(W.gap)
+		end
+	end)
+end
+
+-- Where a hero in its hand is thrown: away from the march and over the lowest roofs (the point where they get their body
+-- back must be in open air). Returns the flat move
+function BossService.tossDir(sim: BossSim.Sim, from: Vector3, toss: any): Vector3
+	local away = Vector3.new(from.X - sim.x, 0, from.Z - sim.z)
+	local base = if away.Magnitude > 0.1 then math.atan2(away.Z, away.X) else 0
+	local best, bestTop = nil, math.huge
+	for k = 0, 7 do
+		local a = base + (if k % 2 == 0 then 1 else -1) * math.ceil(k / 2) * 0.55
+		local dir = Vector3.new(math.cos(a), 0, math.sin(a))
+		local worst = 0
+		if sim.walls then
+			for i = 1, 6 do
+				local p = from + dir * toss.dist * toss.free * i / 6
+				for _, b in sim.walls(p.X, p.Z, 6) do
+					if math.abs(p.X - b.x) <= b.sx / 2 + 5 and math.abs(p.Z - b.z) <= b.sz / 2 + 5 then
+						worst = math.max(worst, b.top - from.Y)
+					end
+				end
+			end
+		end
+		if worst < toss.up * 0.55 then
+			return dir * toss.dist
+		elseif worst < bestTop then
+			best, bestTop = dir, worst
+		end
+	end
+	return (best or Vector3.xAxis) * toss.dist
+end
+
 local function handleEvents(f: Fight)
 	for _, ev in BossSim.drain(f.sim) do
+		BossService.Event:Fire(f, ev)
 		if ev.k == "strike" then
 			for _, hit in ev.hits do
 				local hero = HeroService.byId(hit[1])
 				if hero then
 					local capped = newHeroHit(f, hero, hit[2])
 					local close = hero.alive and frontline(f, hero)
+					if ev.toss then
+						-- the throw itself never finishes anyone: it leaves them the ride and the landing
+						capped =
+							math.min(capped, math.max(0, (hero.health or 0) - (hero.maxHealth or 0) * 0.12))
+					end
 					local taken = HeroService.damage(hero, capped, { boss = true })
 					if close then
 						absorbed(f, hero, capped, taken or 0)
+					end
+					if BossService.climbInfo and BossService.climbInfo(hero.id) then
+						continue -- a vent burst under a climber: it burns, only the shake throws them off
 					end
 					if BossService.strikeHero(hero, ev, f.sim) then
 						continue
@@ -665,7 +810,11 @@ local function handleEvents(f: Fight)
 			if W then
 				for _, w in ImpactRules.bossWreck(W, ev) do
 					local at = Vector3.new(w[1], w[2], w[3])
-					BuildingService.hit(at, w[4], W.dmg, 2)
+					-- (2026-12-25) the arm cannon's beam cuts: twice the damage and up the wall, so cover comes down
+					BuildingService.hit(at, w[4], W.dmg * (if ev.cut then 2.2 else 1), 2)
+					if ev.cut then
+						BuildingService.hit(at + Vector3.new(0, 22, 0), w[4], W.dmg, 2)
+					end
 					VehicleService.hit(at, w[4])
 				end
 			end
@@ -730,6 +879,18 @@ local function handleEvents(f: Fight)
 					end
 				end
 			end
+		end
+		if ev.k == "shaken" then
+			continue -- (TitanService flings whoever was not holding on)
+		end
+		if ev.k == "breach" then
+			f.reached = if f.plan then f.plan.block else ""
+			ev.block = f.reached
+			wreckBlock(f, ev.x, ev.z)
+			finish(f, false)
+		end
+		if ev.k == "retreat" and ev.beaten then
+			f.beaten = true
 		end
 		if ev.k == "smash" then
 			-- it walked into a building: knock its pieces out where the body meets it (the diffs show the hole)
@@ -847,7 +1008,7 @@ local function statePacket(now: number): { [string]: any }
 		table.insert(objectives, if ob.alive then math.ceil(ob.hp / ob.maxHp * 100) else 0)
 	end
 	local code = STATE[s.state] or STATE.fight
-	return {
+	local out: { [string]: any } = {
 		state = code,
 		num = s.cfg.num,
 		x = s.x,
@@ -881,6 +1042,18 @@ local function statePacket(now: number): { [string]: any }
 		brolly = if BossSim.umbrellaUp(s) then true else nil,
 		lifts = BossService.liftList(s),
 	}
+	-- the giants (2026-12-25): the march's studs left and the block at its end, crawling, its core open; the knockouts left
+	if s.route and f.plan and s.state ~= "dead" then
+		out.march = math.ceil(s.marchLeft or 0)
+		out.block = f.plan.block
+	end
+	out.crawl = if s.crawling then true else nil
+	out.core = if s.state == "core" then true else nil
+	out.stand = if s.state == "fight" then BossSim.standLeft(s) else nil
+	if BossService.extra then
+		BossService.extra(f, out)
+	end
+	return out
 end
 
 -- (polish pass 15) the city's boss state now, as every device in the city gets it (MissionService sends it to a member
@@ -1031,6 +1204,40 @@ end
 -- Public
 ---------------------------------------------------------------------------
 
+-- The fight on now (TitanService), nil when none is or it is over
+function BossService.live(): any?
+	local f = fight
+	return if f and not f.over then f else nil
+end
+
+-- A hero's work on the fight that is not a plain hit (a part torn off, the cannon fired back, the core broken)
+function BossService.credit(f: any, heroId: number, damage: number, objective: number)
+	if f.over then
+		return
+	end
+	local l = ledgerOf(f, heroId)
+	l.damage += damage
+	l.objectives += objective
+	l.last = os.clock()
+	f.fighters[heroId] = true
+	f.lastBy = heroId
+end
+
+-- A hero went down (DeathService.Downed): near the fight it counts against the knockouts left
+function BossService.wentDown(hero: any)
+	local f = fight
+	if
+		f
+		and not f.over
+		and f.sim.state == "fight"
+		and hero.player
+		and f.ledger[hero.id]
+		and inArena(f, hero)
+	then
+		BossSim.knockout(f.sim, hero.id, HeroService.statLevel(hero))
+	end
+end
+
 -- Studio: land the next boss in a few seconds (skips the wait and the banner)
 function BossService.startNow()
 	if phase == "waiting" then
@@ -1140,6 +1347,7 @@ end
 
 function BossService.init()
 	findArenas()
+	task.defer(planMarches) -- (the buildings' book is up once every service's init has run)
 	-- (polish pass 44) the open Deep's sea robots (Config.Deep.ambient) stay out of a live world boss's arena: the
 	-- Leviathan Engine's fight over the Trench is its own
 	local arenaRow = { { x = 0, z = 0, r = 0 } }
@@ -1232,6 +1440,7 @@ function BossService.init()
 		elseif phase == "result" and now >= resultUntil then
 			phase = "waiting"
 			fight = nil
+			planMarches()
 			startAt = now + BossMath.nextDelay(Config, rng)
 			-- anyone here who has still never fought one keeps the 6-minute promise (polish pass 25: once out of the
 			-- prologue; a hero still in it is promised when it ends)

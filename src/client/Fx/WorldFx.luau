@@ -52,6 +52,7 @@ local CameraController = require(script.Parent.Parent.Controllers.CameraControll
 local CombatFx = require(script.Parent.CombatFx)
 local BossAnim = require(script.Parent.BossAnim)
 local BossTelegraph = require(script.Parent.BossTelegraph)
+local TitanFx = require(script.Parent.TitanFx) -- (2026-12-25) the giants' dressing, torn-off parts and their cannon
 local EventFx = require(script.Parent.EventFx)
 local FxLib = require(script.Parent.FxLib)
 local State = require(script.Parent.Parent.State)
@@ -69,6 +70,7 @@ local WARN = Color3.fromRGB(255, 70, 60)
 local SCRAP = Color3.fromRGB(150, 110, 80)
 local STEEL = Color3.fromRGB(90, 96, 108)
 local ART = Config.BossArt
+local ART4 = Config.BossArt4 or {} -- (2026-12-25) the redesigned giant robot: used only once nate imported every mesh of it
 local LUMEN = Color3.fromRGB(ART.LumenMaw.theme[1], ART.LumenMaw.theme[2], ART.LumenMaw.theme[3]) -- the Maw's light
 
 type Shown = {
@@ -102,11 +104,26 @@ type Shown = {
 	lastHp: number?,
 	chunkAt: number?,
 	flashAt: number,
+	fit: { [string]: any }?, -- its art row (Config.BossArt, or BossArt4 once imported)
+	grow: number, -- how much bigger than its look's own size it is drawn
+	crawling: boolean, -- down on one arm (Boss.State crawl)
+	seen: boolean?, -- a Boss.State has been drawn on it (changes after that are played, not just set)
+	torn: { [number]: boolean }, -- its parts that came off (objective index)
+	core: boolean, -- its core stands open (Boss.State core)
 	lastMax: number?, -- (polish pass 20) the max its last Boss.State had (its health follows the crowd)
 }
 local shown: Shown? = nil
 -- bosses-3: lingering zones (storm clouds, lava pools) and the Titan's rocks in the air
-local zones: { { parts: { BasePart }, untilT: number } } = {}
+type Zone = {
+	parts: { BasePart },
+	untilT: number,
+	a: string?, -- which attack made it
+	of: { number }?, -- which of its points each part belongs to
+	at: { Vector3 }?, -- where each point is drawn, and where Boss.Attack drift says it is now
+	want: { Vector3 }?,
+	spin: number?, -- a twister's turning
+}
+local zones: { Zone } = {}
 local rocks: { { part: BasePart, from: Vector3, to: Vector3, start: number, dur: number } } = {}
 -- Doctor Drizzle's flood waves rolling out (a ring of water segments, eased out to their reach)
 local waves: {
@@ -121,6 +138,7 @@ local waves: {
 		width: number,
 		up: number,
 		nextSplash: number,
+		puff: Color3?, -- what its crest throws up (water, or grit off the street)
 	}
 } =
 	{}
@@ -241,8 +259,7 @@ end
 
 -- Every imported mesh of one boss by piece name ("<Boss>_<Piece>"), or nil while any is missing (then the boss
 -- keeps its plain parts)
-local function bossMeshes(id: string): { [string]: MeshPart }?
-	local fit = ART[id]
+local function meshesOf(id: string, fit: { [string]: any }?): { [string]: MeshPart }?
 	local art = ReplicatedStorage:FindFirstChild("Art")
 	local lib = art and art:FindFirstChild(if fit and fit.set then fit.set else "Bosses")
 	if not (fit and lib) then
@@ -259,6 +276,35 @@ local function bossMeshes(id: string): { [string]: MeshPart }?
 		end
 	end
 	return out
+end
+
+-- ...and the art row they belong to: the redesigned set first (all of its meshes or none), else the shipped one
+local function bossMeshes(id: string): ({ [string]: MeshPart }?, { [string]: any }?)
+	local new = meshesOf(id, ART4[id])
+	if new then
+		return new, ART4[id]
+	end
+	return meshesOf(id, ART[id]), ART[id]
+end
+
+-- The big parts of a giant (its arm cannon, its chest plate) are its own body's pieces: only a lamp marks them here
+local function ownPart(id: string, row: { [string]: any }): boolean
+	return row.fire == false and Config.TitanLook[id] ~= nil
+end
+local function partLamp(m: Model, row: { [string]: any }, seg: string?): BasePart
+	local p = part(
+		m,
+		Vector3.one * 5,
+		CFrame.new(row.at[1], row.at[2], row.at[3] - 5),
+		rgb(ART.objectiveColor),
+		Enum.Material.Neon,
+		Enum.PartType.Ball
+	)
+	p.Name = "ObjectiveGlow"
+	p:SetAttribute("Role", "objectiveGlow")
+	p:SetAttribute("Seg", seg or "Body")
+	p:SetAttribute("TitanPart", row.id)
+	return p
 end
 
 -- One placed copy of an imported piece: textured roles keep their SurfaceAppearance, lit roles are plain Neon
@@ -305,7 +351,7 @@ local function objectiveAt(
 	m: Model
 ): (CFrame, Instance)
 	if row.at then
-		return CFrame.new(row.at[1], row.at[2], row.at[3]), m
+		return CFrame.new(row.at[1], row.at[2] - (row.foot or 0), row.at[3]), m
 	end
 	local a = math.rad(row.ring)
 	local r = def.arenaRadius * 0.75
@@ -318,18 +364,29 @@ local function meshBoss(
 	m: Model,
 	id: string,
 	meshes: { [string]: MeshPart },
-	s: { [string]: any }
+	s: { [string]: any },
+	fit: { [string]: any }
 ): { BasePart }
-	local fit = ART[id]
 	local def = B.bosses[id]
 	for name, row in fit.pieces do
-		meshPiece(meshes[name], name, row, CFrame.new(), m)
+		local p = meshPiece(meshes[name], name, row, CFrame.new(), m)
+		if row.part then
+			p:SetAttribute("TitanPart", row.part) -- (it comes off with that part of the fight)
+		end
 	end
 	local glows = {}
 	for _, row in def.objectives.list do
 		local at, parent = objectiveAt(def, row, s, m)
+		local seg = TitanFx.segOf(id, row.id)
+		if ownPart(id, row) then
+			table.insert(glows, partLamp(m, row, seg))
+			continue
+		end
 		for name, prow in fit.objective do
 			local p = meshPiece(meshes[name], name, prow, at, parent)
+			if row.takes then
+				p:SetAttribute("TitanPart", row.id)
+			end
 			if prow.role == "objectiveGlow" then
 				p.Name = "ObjectiveGlow"
 				p.Color = rgb(ART.objectiveColor)
@@ -388,8 +445,15 @@ local function partBoss(m: Model, id: string, s: { [string]: any }): { BasePart 
 	local glows = {}
 	for _, orow in def.objectives.list do
 		local at, parent = objectiveAt(def, orow, s, m)
+		if ownPart(id, orow) then
+			table.insert(glows, partLamp(m, orow, TitanFx.segOf(id, orow.id)))
+			continue
+		end
 		for _, row in fit.objectiveParts do
 			local p = lookPart(fit, row, at, parent)
+			if orow.takes then
+				p:SetAttribute("TitanPart", orow.id)
+			end
 			if row.role == "objectiveGlow" then
 				p.Name = "ObjectiveGlow"
 				table.insert(glows, p)
@@ -417,8 +481,8 @@ end
 local function showPhase(sh: Shown, phase: number)
 	local animate = sh.phase > 0
 	sh.phase = phase
-	local fit = ART[sh.id]
-	local glow = rgb(fit.glow[math.clamp(phase, 1, #fit.glow)])
+	local fit = sh.fit or ART[sh.id]
+	local glow = TitanFx.glow(sh.id, phase) or rgb(fit.glow[math.clamp(phase, 1, #fit.glow)])
 	for _, p in sh.model:GetChildren() do
 		if not p:IsA("BasePart") then
 			continue
@@ -451,16 +515,21 @@ local function build(id: string, s: { [string]: any }): Shown
 	root.Name = "Root"
 	m.PrimaryPart = root
 	local objectives = {}
-	local meshes = bossMeshes(id)
+	local meshes, fit = bossMeshes(id)
 	local weak = {}
+	local g = B.bosses[id].grow or 1
 	local parts = not meshes and ART[id] ~= nil and ART[id].parts ~= nil
 	if meshes then
-		objectives = meshBoss(m, id, meshes, s)
+		objectives = meshBoss(m, id, meshes, s, fit :: any)
 	elseif parts then
 		objectives = partBoss(m, id, s)
 	else
 		objectives = warframe(m)
 	end
+	if fit ~= ART4[id] or not fit then
+		TitanFx.dress(m, id) -- the shipped meshes (or parts) under their new look
+	end
+	TitanFx.grow(m, g)
 	for _, p in m:GetChildren() do
 		if p:GetAttribute("Role") == "weak" then
 			table.insert(weak, p :: BasePart)
@@ -468,7 +537,12 @@ local function build(id: string, s: { [string]: any }): Shown
 	end
 	m.Parent = folder
 	return {
-		anim = BossAnim.attach(id, m),
+		anim = BossAnim.attach(id, m, g),
+		fit = fit,
+		grow = g,
+		crawling = false,
+		torn = {},
+		core = false,
 		id = id,
 		model = m,
 		objectives = objectives,
@@ -776,6 +850,24 @@ local function onState()
 		CombatFx.burst(bubble.Position, State.hero.fxStyle)
 		bubble:Destroy()
 	end
+	-- (2026-12-25) the giants: parts that came off leave its body (with a fall if we saw it), and down on one arm it stays
+	local list = B.bosses[s.id].objectives.list
+	for i, row in list do
+		local up = (s.objectives or {})[i]
+		if row.takes and up ~= nil and up <= 0 and not sh.torn[i] then
+			sh.torn[i] = true
+			local stay = if Config.Titan.cannon.part == row.id then 0.3 else 5
+			TitanFx.tear(sh.model, row.id, sh.model:GetPivot().Position, s.y, sh.seen == true, stay)
+		end
+	end
+	if s.crawl and not sh.crawling then
+		sh.crawling = true
+		if sh.anim then
+			BossAnim.crawl(sh.anim, sh.seen ~= true)
+		end
+	end
+	sh.core = s.core == true
+	sh.seen = true
 	for i, glow in sh.objectives do
 		local up = (s.objectives or {})[i]
 		if up ~= nil and up <= 0 and glow.Material == Enum.Material.Neon then
@@ -840,12 +932,21 @@ local function lookFx(sh: Shown)
 	if fx and (sh.state == 2 or sh.state == 3) then
 		local pivot = sh.model:GetPivot()
 		local now = os.clock()
+		if sh.anim and Config.TitanLook[sh.id] and not farFromFight(pivot.Position.X, pivot.Position.Z) then
+			local anim = sh.anim
+			TitanFx.breathe(sh.id, sh.phase, function(seg: string, at: Vector3): Vector3
+				return BossAnim.point(anim, seg, at)
+			end)
+		end
 		-- (polish pass 20) its sparks, streaks and bolts only where they can be seen
 		if now >= sh.nextFx and not farFromFight(pivot.Position.X, pivot.Position.Z) then
 			sh.nextFx = now + fx.every
 			local glow = rgb(fit.glow[math.clamp(sh.phase, 1, #fit.glow)])
 			local at = fx.at[math.random(1, #fx.at)]
-			local pos = pivot * Vector3.new(at[1], at[2], at[3])
+			local pos = pivot * (Vector3.new(at[1], at[2], at[3]) * sh.grow)
+			if sh.anim and sh.grow ~= 1 then
+				pos = BossAnim.point(sh.anim, "Body", Vector3.new(at[1], at[2], at[3]))
+			end
 			if fx.kind == "sparks" then
 				FxLib.emit("spark", rgb(fit.theme), pos, 5, pivot:VectorToWorldSpace(Vector3.new(0, 0.6, -1)))
 			elseif fx.kind == "tide" then
@@ -929,10 +1030,33 @@ end
 local dying: { { sh: Shown, cf: CFrame, ground: number?, vy: number? } } = {}
 
 -- bosses-3: lingering zones fade out at their end; the Titan's rocks fly their arcs
-local function zoneStep()
+local function zoneStep(dt: number)
 	local now = os.clock()
 	for i = #zones, 1, -1 do
 		local zn = zones[i]
+		if zn.want and zn.at and zn.of then
+			-- (2026-12-25) it wanders: eased to where the server last said it is
+			local k = math.min(1, dt * 4)
+			local shift = {}
+			for j, want in zn.want do
+				local was = zn.at[j]
+				if was then
+					shift[j] = (want - was) * k
+					zn.at[j] = was + shift[j]
+				end
+			end
+			for j, p in zn.parts do
+				local d = shift[zn.of[j]]
+				if d then
+					p.CFrame += d
+				end
+			end
+		end
+		if zn.spin then
+			for j, p in zn.parts do
+				p.CFrame *= CFrame.Angles(dt * zn.spin * (1 + (j % 3) * 0.4), 0, 0)
+			end
+		end
 		if now >= zn.untilT then
 			for _, p in zn.parts do
 				TweenService:Create(p, TweenInfo.new(0.6), { Transparency = 1 }):Play()
@@ -975,8 +1099,8 @@ local function zoneStep()
 				w.nextSplash = now + 0.12
 				local a = math.random() * math.pi * 2
 				FxLib.emit(
-					"spatter",
-					Color3.fromRGB(200, 235, 255),
+					if w.puff then "dust" else "spatter",
+					w.puff or Color3.fromRGB(200, 235, 255),
 					w.centre + Vector3.new(math.cos(a) * front, h, math.sin(a) * front),
 					4,
 					Vector3.new(math.cos(a), 1, math.sin(a))
@@ -998,7 +1122,8 @@ local function zoneStep()
 end
 
 local function frame(dt: number)
-	zoneStep()
+	zoneStep(dt)
+	TitanFx.step(dt, WorldClient.boss)
 	for _, d in dying do
 		if d.ground and d.cf.Position.Y > d.ground then
 			-- (polish pass 4) a boss that falls while it hovers (the Storm Colossus, Doctor Drizzle, a leap's top) drops
@@ -1035,6 +1160,7 @@ local function frame(dt: number)
 		sh.x = lp.fx + (lp.toX - lp.fx) * g
 		sh.z = lp.fz + (lp.toZ - lp.fz) * g
 		sh.tx, sh.tz = sh.x, sh.z
+		-- (2026-12-25) an arc through the air, a rush along the floor (the War-Frame's charge), or under the water
 		hop = math.sin(g * math.pi) * lp.height
 		if f >= 1 then
 			sh.tx, sh.tz = lp.toX, lp.toZ
@@ -1097,6 +1223,67 @@ end
 local pullUntil, pullAt, pullR = 0, Vector3.zero, 0
 local pullUp = math.huge -- (polish pass 33) the nova's reach above its feet (the boss's height): no drag over it
 
+-- How tall the drawn boss stands now (down on one arm it is low)
+local function heightOf(sh: Shown): number
+	local def = B.bosses[sh.id]
+	return if sh.crawling and def.crawl then def.crawl.height else def.height
+end
+
+-- An attack's row in Config.Boss (its wave, how it leaps)
+local function rowOf(ev: { [string]: any }): { [string]: any }?
+	local def = B.bosses[WorldClient.bossByNum[ev.num or 0] or (shown and shown.id) or ""]
+	for _, a in (if def then def.attacks else {}) :: any do
+		if a.id == ev.a then
+			return a
+		end
+	end
+	return nil
+end
+
+-- The ground (or the water) rolls out from a hit: a ring from `from` to `r` studs at `speed`, `up` high (jump it). water:
+-- a glassy swell with foam; else grit and glow in the boss's colour
+local function rollWave(ev: { [string]: any }, w0: { [string]: any }, water: boolean, color: Color3)
+	local q = QualityController.name
+	local n = if q == "low" then 16 elseif q == "medium" then 24 else 32
+	local w = {
+		parts = {},
+		foam = {},
+		centre = Vector3.new(ev.x, ev.y, ev.z),
+		from = w0.from or 14,
+		r = w0.r or 150,
+		speed = math.max(w0.speed or 45, 1),
+		start = os.clock(),
+		width = w0.width or 10,
+		up = w0.up or 8,
+		nextSplash = 0,
+		puff = if water then nil else Color3.fromRGB(150, 134, 116),
+	}
+	for _ = 1, n do
+		local p = part(
+			folder,
+			Vector3.one,
+			CFrame.new(w.centre),
+			if water then Color3.fromRGB(70, 150, 230) else Color3.fromRGB(96, 88, 82),
+			if water then Enum.Material.Glass else Enum.Material.Slate
+		)
+		p.CastShadow = false
+		table.insert(w.parts, p)
+		if q ~= "low" then
+			local f = part(
+				folder,
+				Vector3.one,
+				CFrame.new(w.centre),
+				if water then Color3.fromRGB(240, 250, 255) else color,
+				if water then nil else Enum.Material.Neon
+			)
+			f.CastShadow = false
+			table.insert(w.foam, f)
+		end
+	end
+	table.insert(waves, w)
+end
+local WATERY = { LeviathanEngine = true, DoctorDrizzle = true }
+
 -- The boss's look colour (the pull's motes, the strike's shockwave), the attack's red otherwise
 local function lookColor(num: number?): Color3
 	local id = WorldClient.bossByNum[num or 0] or (shown and shown.id)
@@ -1108,6 +1295,10 @@ local function warn(ev: { [string]: any })
 	local t = ev.t or 1
 	local c = ground(ev.x, ev.y, ev.z)
 	local far = farFromFight(ev.x, ev.z)
+	local row = rowOf(ev)
+	if row and row.wave and ev.shape == "ring" then
+		ev.rolls = row.wave -- (2026-12-25) the telegraph shows how far the ground will roll
+	end
 	if not far then
 		BossTelegraph.warn(ev, ev.y, lookColor(ev.num))
 	end
@@ -1135,7 +1326,10 @@ local function warn(ev: { [string]: any })
 			fz = lsh.z,
 			toX = ev.x,
 			toZ = ev.z,
-			height = B.bosses[lsh.id].height * 0.6,
+			height = if row and row.glide
+				then 0
+				elseif row and row.under then -B.bosses[lsh.id].height * 1.1
+				else B.bosses[lsh.id].height * 0.6,
 		}
 	end
 	-- bosses-3: the Titan's rocks arc over during the warning; the swarm's formation flies out to where it lands
@@ -1269,10 +1463,42 @@ local function strike(ev: { [string]: any })
 		local lava = (ev.lo or 0) <= 0
 		local wet = ev.a == "PuddleSlick" -- Doctor Drizzle's puddle slicks: blue water on the grass, splashing
 		local parts: { BasePart } = {}
+		local of: { number } = {}
+		local at0: { Vector3 } = {}
 		for i, p in ev.points or {} do
+			at0[i] = Vector3.new(p[1], 0, p[2])
+			for k = #of + 1, #parts do
+				of[k] = i - 1
+			end
 			-- (polish pass 33) a pool on the roof or terrace the hero stood on (ev.floors), else on its ground
 			local fy = (ev.floors and ev.floors[i]) or ev.y
-			if wet then
+			if ev.a == "Twister" or ev.a == "SwarmCloud" then
+				-- (2026-12-25) a funnel of storm (or of stinger drones) that comes after you: stacked turning rings
+				local storm = ev.a == "Twister"
+				local tall = math.min(ev.hi or 50, 60)
+				local n = if QualityController.name == "low" then 4 else 7
+				for j = 1, n do
+					local u = (j - 1) / (n - 1)
+					local rr = ev.r * (if storm then 0.35 + 0.85 * u else 0.8 + 0.3 * math.sin(u * math.pi))
+					local d = part(
+						folder,
+						Vector3.new(tall / n * 0.7, rr * 2, rr * 2),
+						CFrame.new(
+							p[1] + math.sin(j * 1.7) * 1.6,
+							fy + tall * (u * 0.9 + 0.05),
+							p[2] + math.cos(j * 1.7) * 1.6
+						) * CFrame.Angles(0, 0, math.rad(90 + (j % 3 - 1) * 5)),
+						if storm
+							then Color3.fromRGB(120, 134, 160)
+							elseif j % 2 == 0 then Color3.fromRGB(60, 54, 40)
+							else Color3.fromRGB(226, 178, 50),
+						if storm then Enum.Material.SmoothPlastic else Enum.Material.DiamondPlate,
+						Enum.PartType.Cylinder
+					)
+					d.Transparency = if storm then 0.62 else 0.55
+					table.insert(parts, d)
+				end
+			elseif wet then
 				local pool = part(
 					folder,
 					Vector3.new(0.4, ev.r * 2, ev.r * 2),
@@ -1348,7 +1574,17 @@ local function strike(ev: { [string]: any })
 		for _, pp in parts do
 			pp.CastShadow = false
 		end
-		table.insert(zones, { parts = parts, untilT = os.clock() + (ev.dur or 8) })
+		for k = #of + 1, #parts do
+			of[k] = #at0
+		end
+		table.insert(zones, {
+			parts = parts,
+			untilT = os.clock() + (ev.dur or 8),
+			a = ev.a,
+			of = of,
+			at = at0,
+			spin = if ev.a == "Twister" then 5 elseif ev.a == "SwarmCloud" then 3 else nil,
+		})
 	elseif ev.shape == "lines" then
 		local width = (B.bosses[WorldClient.bossByNum[ev.num] or ""] or { attacks = {} }).attacks
 		local w, len = 10, 200
@@ -1358,9 +1594,27 @@ local function strike(ev: { [string]: any })
 			end
 		end
 		local s = shown
-		local fromY = if s then s.y + s.alt + B.bosses[s.id].height * 0.8 else ev.y + 60
+		local fromY = if s then s.y + s.alt + heightOf(s) * 0.8 else ev.y + 60
 		for _, d in ev.points or {} do
 			local dir = Vector3.new(d[1], 0, d[2])
+			if ev.low then
+				-- (2026-12-25) a low sweep: from where it is made (the arm cannon's mouth, a maw) down to the street and along it
+				local h = Vector3.new(0, math.min(ev.low * 0.5, 7), 0)
+				local mouth = Vector3.new(ev.x, fromY, ev.z)
+				if s and s.anim and ev.a == "CutterBeam" then
+					mouth = BossAnim.point(s.anim, "ForeR", Vector3.new(34, 19, -2))
+				end
+				local touch = c + dir * math.min(w * 1.5, len * 0.1) + h
+				CombatFx.line(mouth, touch, w * 0.5, style, lookColor(ev.num), false)
+				CombatFx.line(touch, c + dir * len + h, w * 0.7, style, lookColor(ev.num), true)
+				for k = 1, 4 do
+					FxLib.emit("spark", lookColor(ev.num), c + dir * len * k / 4.5, 4, Vector3.new(0, 1, 0))
+				end
+				if ev.cut then
+					AudioController.play("heatBeamStart", mouth, { volume = 0.9, pitch = 0.7 })
+				end
+				continue
+			end
 			CombatFx.line(
 				Vector3.new(ev.x, fromY, ev.z),
 				c + dir * len,
@@ -1375,8 +1629,7 @@ local function strike(ev: { [string]: any })
 	elseif ev.shape == "homing" or ev.shape == "tether" then
 		-- the counters' shots (2026-11-19): from high on the boss to where each one caught up
 		local s = shown
-		local from =
-			Vector3.new(ev.x, (if s then s.y + s.alt + B.bosses[s.id].height * 0.75 else ev.y + 40), ev.z)
+		local from = Vector3.new(ev.x, (if s then s.y + s.alt + heightOf(s) * 0.75 else ev.y + 40), ev.z)
 		for _, p in ev.points or {} do
 			local to = Vector3.new(p[1], p[2], p[3])
 			CombatFx.bolt(from, to, style, lookColor(ev.num))
@@ -1386,38 +1639,30 @@ local function strike(ev: { [string]: any })
 		CombatFx.nova(c + Vector3.new(0, ((ev.lo or 0) + (ev.hi or 0)) / 2, 0), ev.r, style, WARN, true)
 	elseif ev.shape == "wave" then
 		-- Doctor Drizzle's flood wave: a ring of water rolls out over the lawn from under the cloud
-		local q = QualityController.name
-		local n = if q == "low" then 16 elseif q == "medium" then 24 else 32
-		local w = {
-			parts = {},
-			foam = {},
-			centre = Vector3.new(ev.x, ev.y, ev.z),
-			from = ev.from or 14,
-			r = ev.r or 150,
-			speed = math.max(ev.speed or 45, 1),
-			start = os.clock(),
-			width = ev.width or 10,
-			up = ev.up or 8,
-			nextSplash = 0,
-		}
-		for _ = 1, n do
-			local p = part(
-				folder,
-				Vector3.one,
-				CFrame.new(w.centre),
-				Color3.fromRGB(70, 150, 230),
-				Enum.Material.Glass
-			)
-			p.CastShadow = false
-			table.insert(w.parts, p)
-			if q ~= "low" then
-				local f = part(folder, Vector3.one, CFrame.new(w.centre), Color3.fromRGB(240, 250, 255))
-				f.CastShadow = false
-				table.insert(w.foam, f)
-			end
-		end
-		table.insert(waves, w)
+		rollWave(ev, ev, true, lookColor(ev.num))
 		AudioController.play("bossPhase", c, { volume = 0.6, pitch = 1.6 })
+	end
+	if ev.wave then
+		-- (2026-12-25) a stomp, a slam, a dive: the ground rolls away from it
+		rollWave(ev, ev.wave, WATERY[WorldClient.bossByNum[ev.num or 0] or ""] == true, lookColor(ev.num))
+		AudioController.play("superLand", c, { volume = 0.8, pitch = 0.6 })
+	end
+	if ev.a == "FurnaceBlast" and sh then
+		-- the furnace behind the chest plate vents all over the street in front of it
+		local yaw = sh.yaw
+		for k = -2, 2 do
+			local a = yaw + k * 0.24
+			local dir = Vector3.new(-math.sin(a), 0, -math.cos(a))
+			FxLib.emit("flame", WARN, c + dir * ev.r * 0.35 + Vector3.new(0, 5, 0), 6, dir, 8)
+			FxLib.emit(
+				"smoke",
+				Color3.fromRGB(50, 44, 42),
+				c + dir * ev.r * 0.7 + Vector3.new(0, 4, 0),
+				3,
+				dir,
+				8
+			)
+		end
 	end
 	if ev.a == "Cloudburst" then
 		-- the whole tank comes down at once: a curtain of rain under the cloud and a big splash on the lawn
@@ -1575,8 +1820,8 @@ local function bigMoment(ev: { [string]: any })
 	local s = shown
 	local style = State.hero.fxStyle
 	-- the calls below only where the fight's bar shows; the body's stagger, roar and the arena's shockwave still play
-	local hears = (ev.k ~= "phase" and ev.k ~= "enrage" and ev.k ~= "lower" and ev.k ~= "exposed")
-		or hearsFight(ev)
+	local quiet = ev.k == "land" or ev.k == "mvp" or ev.k == "shield" or ev.k == "dead" or ev.k == "retreat"
+	local hears = quiet or ev.k == "plink" or ev.k == "lift" or hearsFight(ev)
 	if ev.k == "land" then
 		task.delay(B.schedule.landing * 0.8, function()
 			local at = Vector3.new(ev.x, ev.y, ev.z)
@@ -1663,8 +1908,31 @@ local function bigMoment(ev: { [string]: any })
 		if s.y and row.cf.Position.Y > s.y + 1 then
 			row.ground = s.y -- (polish pass 4) it comes down to its feet's ground as it falls
 		end
+		if ev.core then
+			-- (2026-12-25) blown up from the inside: fire out of its chest and its back, everything still on it flies off
+			local mid = pivot.Position + Vector3.new(0, heightOf(s) * 0.4, 0)
+			CombatFx.boom(mid, 60)
+			FxLib.shock(Vector3.new(mid.X, s.y + 0.6, mid.Z), 120, lookColor(ev.num))
+			for k = 1, 5 do
+				local a = k / 5 * math.pi * 2
+				local at = mid + Vector3.new(math.cos(a) * 22, k * 4 - 8, math.sin(a) * 22)
+				task.delay(k * 0.12, function()
+					CombatFx.boom(at, 22)
+				end)
+			end
+			for k, prow in B.bosses[s.id].objectives.list do
+				if prow.takes and not s.torn[k] then
+					s.torn[k] = true
+					TitanFx.tear(s.model, prow.id, pivot.Position, s.y, true)
+				end
+			end
+			if near(mid, 500) then
+				CameraController.shake(1.4, 2)
+			end
+		end
 		if s.anim then
-			BossAnim.play(s.anim, "defeat")
+			-- (already down on one arm it only slumps)
+			BossAnim.play(s.anim, "defeat", 0, if s.crawling then 0.35 else 1)
 			table.insert(dying, row)
 			hold = 2.6
 		end
@@ -1715,6 +1983,91 @@ local function bigMoment(ev: { [string]: any })
 		elseif hears then
 			CombatFx.banner("THE SWARM RE-FORMS!", WARN, style)
 		end
+	elseif ev.k == "objective" and s then
+		-- (2026-12-25) one of its parts broke or was torn off: what it was, who did it, and what it can no longer do
+		local row = B.bosses[s.id].objectives.list[ev.idx or 0]
+		if row and row.name and hears then
+			local who = if type(ev.u) == "number" then Players:GetPlayerByUserId(ev.u) else nil
+			local hn = who and who:GetAttribute("HeroName")
+			local text = string.format("%s %s", row.name, if ev.rip then "TORN OFF" else "BROKEN OFF")
+			if ev.rip and type(hn) == "string" and hn ~= "" then
+				text = string.format("%s TEARS OFF THE %s", string.upper(hn), row.name)
+			end
+			CombatFx.banner(text, Color3.fromRGB(255, 200, 60), style)
+			local lost = ev.takes and Config.Titan.lost[ev.takes]
+			if lost then
+				CombatFx.say(
+					s.model:GetPivot().Position + Vector3.new(0, heightOf(s) * 0.8, 0),
+					lost,
+					Color3.fromRGB(150, 230, 255),
+					true
+				)
+			end
+		end
+		if row and row.takes and s.anim and (ev.open or 0) > 0 then
+			BossAnim.play(s.anim, "stagger")
+			if near(s.model:GetPivot().Position, 400) then
+				CameraController.shake(0.7, 1.4)
+			end
+		end
+	elseif ev.k == "core" and s then
+		-- its health is gone but the furnace still burns: somebody has to go in
+		if hears then
+			CombatFx.banner("ITS CORE IS OPEN: DIVE IN", Color3.fromRGB(255, 200, 60), style)
+			Juice.fire(
+				"bossPhase",
+				s.model:GetPivot().Position,
+				{ mine = near(s.model:GetPivot().Position, 500) }
+			)
+		end
+		if s.anim then
+			BossAnim.play(s.anim, "stagger")
+		end
+	elseif ev.k == "dive" and hears then
+		local who = Players:GetPlayerByUserId(tonumber(ev.id) or 0)
+		local hn = who and who:GetAttribute("HeroName")
+		CombatFx.banner(
+			if type(hn) == "string" and hn ~= ""
+				then string.upper(hn) .. " IS INSIDE"
+				else "SOMEBODY IS INSIDE",
+			Color3.fromRGB(255, 160, 60),
+			style
+		)
+	elseif ev.k == "breach" then
+		if hears then
+			local block = WorldClient.boss.block
+			CombatFx.banner(
+				if type(block) == "string"
+					then "IT REACHED " .. string.upper(block)
+					else "IT REACHED DOWNTOWN",
+				WARN,
+				style
+			)
+		end
+		if s and s.anim then
+			BossAnim.play(s.anim, "enrage")
+		end
+		-- it stands there wrecking the block, then it is off (the server ended the fight with this)
+		task.delay(3.5, function()
+			if shown and shown == s then
+				shown.state = 5
+			end
+		end)
+		task.delay(9, function()
+			if shown and shown == s then
+				remove()
+			end
+		end)
+	elseif ev.k == "stand" and hears then
+		-- a hero went down: how many more the city can take before it wins (Config.Boss.stand)
+		local left = ev.left or 0
+		if left <= Config.Titan.standWarn and left > 0 then
+			CombatFx.banner(
+				string.format("%d KNOCKOUT%s LEFT: DODGE", left, if left == 1 then "" else "S"),
+				WARN,
+				style
+			)
+		end
 	elseif ev.k == "plink" and s then
 		-- Doctor Drizzle's umbrella: a hit bounced off the canopy (a word now and then, only near the fight)
 		local top = s.model:GetPivot() * Vector3.new(0, 52, 0)
@@ -1734,7 +2087,11 @@ local function bigMoment(ev: { [string]: any })
 		FxLib.emit("spark", glow, at + Vector3.new(0, 4, 0), 10, Vector3.new(0, 1, 0))
 	elseif ev.k == "retreat" then
 		if nearEnd(ev) then -- (Lane B, after polish pass 33) only where the fight's bar showed
-			CombatFx.banner("IT GOT AWAY!", Color3.fromRGB(200, 200, 210), style)
+			CombatFx.banner(
+				if ev.beaten then "IT BEAT YOU BACK" else "IT GOT AWAY",
+				Color3.fromRGB(200, 200, 210),
+				style
+			)
 		end
 		task.delay(5, function()
 			if shown and shown.state == 5 then
@@ -1751,6 +2108,22 @@ local function onAttack(ev: { [string]: any })
 	if ev.k == "phase" or ev.k == "dead" then
 		-- (polish pass) the server dropped the boss's pending attack at the break (or it fell): so does the floor
 		BossTelegraph.clear(BossTelegraph.keyOf(ev))
+	end
+	if ev.k == "objective" and ev.drop then
+		BossTelegraph.drop(BossTelegraph.keyOf(ev), ev.drop) -- the part that was making it is gone: so is its mark
+	end
+	if ev.k == "drift" then
+		for _, zn in zones do
+			if zn.a == ev.a and zn.at and #zn.at == #(ev.points or {}) then
+				local want = {}
+				for i, p in ev.points do
+					want[i] = Vector3.new(p[1], 0, p[2])
+				end
+				zn.want = want
+				break
+			end
+		end
+		return
 	end
 	if ev.k == "warn" then
 		warn(ev)
@@ -1795,9 +2168,36 @@ function WorldFx.bossFocus(): (Vector3?, number)
 	if not sh or not sh.model.Parent or not (sh.state == 2 or sh.state == 3) then
 		return nil, 0
 	end
-	local def = B.bosses[sh.id]
-	local h = if def then def.height else 20
+	local h = heightOf(sh)
 	return sh.model:GetPivot().Position + Vector3.new(0, h * 0.5, 0), h
+end
+
+-- The giant on this device for its climbers (Controllers.TitanClient): which boss, its anim (BossAnim.point), whether it
+-- can be climbed now and how it stands; nil when none is drawn
+function WorldFx.titan(): { id: string, anim: BossAnim.Anim, crawling: boolean, fighting: boolean, core: boolean }?
+	local sh = shown
+	if not sh or not sh.anim or not Config.Titan.giants[sh.id] or not sh.model.Parent then
+		return nil
+	end
+	return {
+		id = sh.id,
+		anim = sh.anim,
+		crawling = sh.crawling,
+		fighting = sh.state == 3 and not sh.core,
+		core = sh.core,
+	}
+end
+
+-- Out of sight while this hero is inside it (its core chamber stands where its chest is), and back
+function WorldFx.hideBoss(on: boolean)
+	local sh = shown
+	if sh then
+		for _, p in sh.model:GetDescendants() do
+			if p:IsA("BasePart") then
+				p.LocalTransparencyModifier = if on then 1 else 0
+			end
+		end
+	end
 end
 
 -- The drawn world boss (or the War-Frame) for the boss fights' cinema (Fx.BossFightFx, EL 884): its model and height,
@@ -1831,6 +2231,7 @@ function WorldFx.init()
 	end)
 	WorldClient.BossAttack:Connect(onAttack)
 	BossTelegraph.init(folder)
+	TitanFx.init(folder)
 	EventFx.init(folder)
 	RunService.RenderStepped:Connect(FrameProf.wrap("WorldFx", function(dt)
 		frame(dt)

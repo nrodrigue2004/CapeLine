@@ -405,6 +405,20 @@ local Remotes: { [string]: RemoteDef } = {
 	CarryAsk = { dir = "C2S", schema = { n(1, 2 ^ 52) }, rate = 1, burst = 3 },
 	CarryAnswer = { dir = "C2S", schema = { n(0, 1) }, rate = 2, burst = 3 },
 	CarryDrop = { dir = "C2S", schema = {}, rate = 4, burst = 4 },
+	-- climbing the giants (2026-12-25; TitanService, Shared.TitanParts): took hold (1) or let go (0) of the boss's body;
+	-- holding on tight against its shake (1 / 0); tearing off the part (its objective index) in reach, one pull at a time;
+	-- the torn-off cannon: pick it up (1), put it down (0); fire it at a point; into its open core; a blow at a rod inside
+	TitanClimb = { dir = "C2S", schema = { n(0, 1) }, rate = 4, burst = 4 },
+	TitanGrip = { dir = "C2S", schema = { n(0, 1) }, rate = 6, burst = 6 },
+	TitanRip = { dir = "C2S", schema = { n(1, 8) }, rate = 3, burst = 4 },
+	TitanGun = { dir = "C2S", schema = { n(0, 1) }, rate = 3, burst = 3 },
+	TitanFire = { dir = "C2S", schema = { V3 }, rate = 2, burst = 2 },
+	TitanDive = { dir = "C2S", schema = {}, rate = 3, burst = 3 },
+	TitanBlow = { dir = "C2S", schema = {}, rate = 8, burst = 8 },
+	TitanToss = { dir = "S2C" }, -- { x, z, up, time, free }: in its hand and thrown; the arc is yours again from `free` on
+	TitanOff = { dir = "S2C" }, -- { why = "shake" or "gone", x, y, z, up, time }: off its body now
+	TitanInside = { dir = "S2C" }, -- { on, rods, left, t }: inside its core; { on = false, x, y, z, up, time } blown out
+	TitanShot = { dir = "S2C" }, -- { from, to, hit, u }: the torn-off cannon fired (everyone near draws it)
 	CarryAsked = { dir = "S2C" }, -- { from = user id, name, life }: the card
 	RideNote = { dir = "S2C" }, -- { key = a Config line key, name? }: why a ride or carry could not start or ended
 	-- the mobility time trials (EL 879; TrialService, Shared.TrialMath): START on a course's pad (its board order),

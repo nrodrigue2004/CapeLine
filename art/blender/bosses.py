@@ -243,6 +243,8 @@ class Boss:
         self.debris = None  # the colour of the bits that fly off (plates, the defeat)
         self.fx = None  # the look's own effect round it: {kind, every, at = [(x, up, z)], ...} in Roblox axes
         self.parts = None  # the part-built look until the meshes are imported (fallback rows, Roblox axes)
+        self.extra = {}  # pieces of their own that ride one segment whole: name -> segment (set 4's chest plate, arm cannon)
+        self.part_of = {}  # piece -> the part of the fight it comes off with (Config.Boss objectives id)
         self.segs = {}  # piece -> its rig segment ("Body" for the main one)
         self.seg_of = None  # (piece name, centre in Blender axes) -> rig segment; None keeps one segment
         self.rig = []  # [(segment, parent, pivot in Blender axes)], parents first; "Root" is the boss's feet
@@ -265,13 +267,13 @@ class Boss:
             # in game, Shared.BossPose); the objective's pieces stay whole
             groups = {}
             for o in subs:
-                seg = "Body"
+                seg = self.extra.get(name, "Body")
                 if self.seg_of and name in ROLE:
                     kit.apply_all(o)
                     seg = o.get("seg") or self.seg_of(name, centre_of(o))  # (a sub-shape may name its own)
                 groups.setdefault(seg, []).append(o)
             for seg, objs in groups.items():
-                key = name if seg == "Body" else "%s_%s" % (seg, name)
+                key = name if seg == "Body" or name in self.extra else "%s_%s" % (seg, name)
                 full = "%s_%s" % (self.id, key)
                 ob = kit.join(full, objs, shade=False)
                 kit.shade_auto(ob, 35)
@@ -1233,7 +1235,8 @@ BUILDERS = {"RustjawPrime": rustjaw, "LumenMaw": maw, "LeviathanEngine": leviath
 # Quarry Titan; DRAFT names and looks until nate OKs them) into Bosses2.fbx and src/config/BossArt2.luau
 # --set 3 (Everything Left 250, 2026-11-22): Doctor Drizzle from bosses3.py into Bosses3.fbx and src/config/BossArt3.luau
 SETN = sys.argv[sys.argv.index("--set") + 1] if "--set" in sys.argv else "1"
-SET2 = SETN in ("2", "3")  # a later set: its own FBX, config file and Art folder ("Bosses" + SETN)
+# --set 4 (nate 2026-12-25): the giant robot redesigned, from bosses4.py into Bosses4.fbx and src/config/BossArt4.luau
+SET2 = SETN in ("2", "3", "4")  # a later set: its own FBX, config file and Art folder ("Bosses" + SETN)
 LINEUP = {"RustjawPrime": -150, "LumenMaw": -30, "NullWarFrame": 65, "LeviathanEngine": 160}
 if SET2:
     import importlib  # noqa: E402
@@ -1243,6 +1246,8 @@ if SET2:
     bosses2.bind(sys.modules[__name__])
     BUILDERS = bosses2.BUILDERS
     RIGS = dict(RIGS, **bosses2.RIGS)
+    if SETN == "4":
+        RIGS["RustjawPrime"] = (bosses2.titan_seg, RUST_RIG)
     ANCHORS.update(bosses2.ANCHORS)
     LINEUP = bosses2.LINEUP
 for bid, fn in BUILDERS.items():
@@ -1367,6 +1372,7 @@ if QUICK:
                 mats.append(kit.material("%s_%s" % (bid, m.name), rgb, metal=mt, rough=r))
             for i, m in enumerate(mats):
                 o.data.materials[i] = m
+TEXN = "4" if SETN == "4" else ""  # the redesign keeps its boss's name, so its texture files need their own
 for bid, bb in (() if QUICK else BOSSES.items()):
     objs = bb.textured()
     # UVs: one atlas for this boss's textured pieces
@@ -1437,10 +1443,10 @@ for bid, bb in (() if QUICK else BOSSES.items()):
         metal[m] = mt * (1 - ink[m] * 0.5)
     col[..., 3] = 1
     col[region < 0, :3] = 0.08
-    color_img = save(bid + "_Color", col, False)
-    normal_img = save(bid + "_Normal", N, True)
-    rough_img = save(bid + "_Roughness", rough, True)
-    metal_img = save(bid + "_Metalness", metal, True)
+    color_img = save(bid + TEXN + "_Color", col, False)
+    normal_img = save(bid + TEXN + "_Normal", N, True)
+    rough_img = save(bid + TEXN + "_Roughness", rough, True)
+    metal_img = save(bid + TEXN + "_Metalness", metal, True)
 
     # the export material: one PBR material on this boss's textured pieces (one SurfaceAppearance)
     mat = bpy.data.materials.new(bid)
@@ -1524,8 +1530,9 @@ if ONLY is None and not QUICK:
             if role in ("objective", "objectiveGlow", "drone"):
                 continue
             lo, hi = bounds(bb.pieces[name])
-            rows.append("\t\t\t%s = { role = \"%s\", size = %s, offset = %s, seg = \"%s\" }, -- %d tris"
-                        % (name, role, size3(lo, hi), v3((lo + hi) / 2), bb.segs.get(name, "Body"), counts[name]))
+            part = ", part = \"%s\"" % bb.part_of[name] if name in bb.part_of else ""
+            rows.append("\t\t\t%s = { role = \"%s\", size = %s, offset = %s, seg = \"%s\"%s }, -- %d tris"
+                        % (name, role, size3(lo, hi), v3((lo + hi) / 2), bb.segs.get(name, "Body"), part, counts[name]))
         rows.append("\t\t},")
         rows.append("\t\t-- the rig (Shared.BossPose poses it): each segment turns about its pivot (x, up, z from the feet),")
         rows.append("\t\t-- parents first; Root is the feet. The objectives on the body ride on the Body segment")
@@ -1561,7 +1568,8 @@ if ONLY is None and not QUICK:
             rows.append("\t\tdrone = { Drone = { role = \"drone\", size = %s, offset = %s } }," % (size3(lo, hi), v3((lo + hi) / 2)))
         if SET2:
             rows.append("\t\tset = \"Bosses%s\", -- imported as ReplicatedStorage.Art.Bosses%s" % (SETN, SETN))
-            rows.append("\t\tdraft = true, -- the name and look are DRAFTS until nate OKs them (Config.Boss draft)")
+            if SETN != "4":
+                rows.append("\t\tdraft = true, -- the name and look are DRAFTS until nate OKs them (Config.Boss draft)")
         rows.append("\t\t-- where each weak point's lamp sits (from the feet): inside its Config.Boss hit sphere")
         rows.append("\t\tweak = {")
         for tid in sorted(bb.weak):
@@ -1569,6 +1577,13 @@ if ONLY is None and not QUICK:
         rows.append("\t\t},")
         rows.append("\t},")
     head = [
+        "-- GENERATED by art/blender/bosses.py --set 4: do not edit by hand. NOT merged into Config.BossArt: Fx.WorldFx",
+        "-- draws the giant robot from it only once every mesh of art/export/Bosses4.fbx is in ReplicatedStorage.Art.Bosses4",
+        "-- (nate's import); until then the shipped Rustjaw meshes wear Config.TitanLook. The redesign (nate 2026-12-25): a",
+        "-- dark, rusted, hunched junk titan with a molten core (art/blender/bosses4.py). Same rows, rig and pivots as",
+        "-- BossArt's RustjawPrime; part: the piece comes off with that part of the fight (Config.Boss objectives).",
+        "return {",
+    ] if SETN == "4" else [
         "-- GENERATED by art/blender/bosses.py --set 3: do not edit by hand. Merged into Config.BossArt at boot (init).",
         "-- The third world boss set (Everything Left 250, 2026-11-22): Doctor Drizzle, the spec's Update 1 boss",
         "-- (art/blender/bosses3.py). DRAFT name and look until nate OKs it. Same rows as BossArt; set: its Art folder.",
@@ -1766,7 +1781,7 @@ if "--preview" in sys.argv:
             generators(bb, (sep, 0, 0), -30, phase_mats(bb, 1))
         hero((0, 30, 0))
         camera((0, d, ch), (0, 0, h), 32)
-        kit.render(os.path.join(kit.ROOT, "preview", "boss_%s.png" % bid))
+        kit.render(os.path.join(kit.ROOT, "preview", "boss_%s%s.png" % (bid, TEXN)))
         clear()
     # the part-built look (what the game draws until the meshes are imported), phase 1, the same view as above
     T = Matrix(((1, 0, 0), (0, 0, -1), (0, 1, 0)))  # Roblox (x, up, z) to Blender (x, front, up)
@@ -1819,7 +1834,7 @@ if "--preview" in sys.argv:
                         fallback_part(row, base @ Matrix.Translation(rb(anchor)), mats)
         hero((0, 30, 0))
         camera((0, d, ch), (0, 0, h), 32)
-        kit.render(os.path.join(kit.ROOT, "preview", "boss_%s_parts.png" % bid))
+        kit.render(os.path.join(kit.ROOT, "preview", "boss_%s%s_parts.png" % (bid, TEXN)))
         clear()
     if ONLY is None:
         # the lineup: all four in scale, phase 1, three-quarter view, with a hero for scale

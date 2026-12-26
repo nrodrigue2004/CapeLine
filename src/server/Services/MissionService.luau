@@ -56,6 +56,7 @@ local MapSites = require(Shared:WaitForChild("MapSites"))
 local SetPieceKit = require(Shared:WaitForChild("SetPieceKit"))
 local StoryArtKit = require(Shared:WaitForChild("StoryArtKit"))
 local BossSim = require(Shared:WaitForChild("BossSim"))
+local DifficultyRules = require(Shared:WaitForChild("DifficultyRules"))
 local BossMath = require(Shared:WaitForChild("BossMath"))
 local FakeRules = require(Shared:WaitForChild("FakeRules"))
 local FakeBoss = require(Shared:WaitForChild("FakeBoss"))
@@ -783,6 +784,8 @@ local function robots(run: Run, track: Track)
 			local K = st.script and S.bossScripts[st.script]
 			if K then
 				track.fb = FakeBoss.new(Config, os.clock(), K)
+				track.fb.gapMult, track.fb.hurtMult = DifficultyRules.script(Config, run.foeLevel)
+				track.fb.chain = DifficultyRules.share(Config, run.foeLevel) > 0
 				EnemyService.holdDash(track.bossId, true) -- no sidestepping away mid-combo
 			end
 			-- Act 3: a boss in its own look, name and title (Config.Story.dress: the gatekeepers' Mk II, Crane)
@@ -1415,6 +1418,8 @@ local function startStep(run: Run, track: Track)
 			local K = st.script and S.bossScripts[st.script]
 			if K then
 				track.fb = FakeBoss.new(Config, os.clock(), K)
+				track.fb.gapMult, track.fb.hurtMult = DifficultyRules.script(Config, run.foeLevel)
+				track.fb.chain = DifficultyRules.share(Config, run.foeLevel) > 0
 				EnemyService.holdDash(track.fakeId, true)
 			end
 			bossIntro(run, track, track.fakeId)
@@ -1667,6 +1672,16 @@ local function tickWarframe(run: Run, track: Track, now: number)
 					BossService.strikeHero(hero, ev, sim) -- the counters: a tether yanks, a swat knocks down
 				end
 			end
+		elseif ev.k == "tick" then
+			-- (2026-12-25) his stomp rolls the floor out in a wave: jump it, or be hurt and swept on by it
+			for _, hit in ev.hits do
+				local hero = HeroService.byId(hit[1])
+				if hero then
+					HeroService.damage(hero, hit[2], { boss = true })
+					BossService.strikeHero(hero, ev, sim)
+				end
+			end
+			continue
 		elseif ev.k == "summon" then
 			squad(run, track, ev.kind, ev.n, Vector3.new(sim.x, sim.y + 4, sim.z), 40, true)
 		elseif ev.k == "dead" then
@@ -2023,7 +2038,11 @@ local function scriptTick(run: Run, track: Track, now: number)
 						and FakeBoss.hits(a, p.X, p.Z)
 						and MissionRules.strikeReaches(floorY, p.Y, S.bossHitHeight)
 					then
-						HeroService.damage(h, (h.maxHealth or 0) * a.hurt, { boss = true, story = true })
+						HeroService.damage(
+							h,
+							(h.maxHealth or 0) * a.hurt * (fb.hurtMult or 1),
+							{ boss = true, story = true }
+						)
 						if a.steal then
 							stealSkill(h, a.steal)
 						end
