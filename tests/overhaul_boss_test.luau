@@ -1459,4 +1459,324 @@ return function(T: any)
 			D.on = true
 		end
 	)
+
+	-- The real BossService (its march planned on the real city), every service round it stood in: a fight from the
+	-- landing to the block it reaches, and one it wins by knockouts
+	test(
+		"Boss overhaul: the live service lands the march, sends it, counts knockouts and loses the block",
+		function()
+			local luau = require("@lune/luau")
+			local function boot(pickIndex: number): any
+				local W: any = { now = 5000, sent = {}, hits = 0, deferred = {}, heroes = {} }
+				local function quiet(): any
+					return setmetatable({}, {
+						__index = function()
+							return function() end
+						end,
+					})
+				end
+				local beat
+				local players = {}
+				local stubs: { [string]: any } = {
+					Net = {
+						fire = function(name, p, d)
+							table.insert(W.sent, { name = name, to = p, d = d })
+						end,
+						fireAll = function() end,
+					},
+					FrameProf = {
+						wrap = function(_, f)
+							return f
+						end,
+					},
+					CityBuilder = {
+						world = world,
+						seed = function()
+							return 202647
+						end,
+					},
+					BuildingService = {
+						book = BuildingState.new(Config.Destruction, world.buildings),
+						hit = function()
+							W.hits += 1
+						end,
+						street = function() end,
+						smash = function(id, at, dmg, r)
+							W.smashed = (W.smashed or 0) + 1
+							BuildingState.blast(Config.Destruction, W.book, id, at.X, at.Y, at.Z, r, dmg, W.now)
+						end,
+					},
+					EnemyService = {
+						target = function(id)
+							return W.targets and W.targets[id]
+						end,
+						addTarget = function(t)
+							W.targets = W.targets or {}
+							table.insert(W.targets, t)
+							return #W.targets
+						end,
+						removeTarget = function(id)
+							W.targets[id] = nil
+						end,
+						soloKey = function()
+							return nil
+						end,
+					},
+					HeroService = {
+						all = function()
+							return W.heroes
+						end,
+						get = function(p)
+							return p.hero
+						end,
+						byId = function(id)
+							for _, h in W.heroes do
+								if h.id == id then
+									return h
+								end
+							end
+							return nil
+						end,
+						position = function(h)
+							return h.pos
+						end,
+						statLevel = function(h)
+							return h.level
+						end,
+						damage = function(h, n)
+							h.health -= n
+							return n
+						end,
+						cc = function() end,
+						Supported = quiet(),
+					},
+					DataService = {
+						get = function()
+							return nil
+						end,
+						Loaded = quiet(),
+					},
+					IncidentService = { Cleared = quiet(), Rescued = quiet(), prep = false },
+				EconomyService = {
+					friendsHere = function()
+						return {}
+					end,
+				},
+				}
+				W.book = stubs.BuildingService.book
+				local node: any
+				node = setmetatable({}, {
+					__index = function(_, k)
+						if k == "WaitForChild" then
+							return function(_, name)
+								return if name == "Shared" or name == "Util" then node else { name = name }
+							end
+						end
+						return { name = k }
+					end,
+				})
+				local real: { [string]: any } = {}
+				for _, n in
+					{
+						"SendGate",
+						"Rng",
+						"BossMath",
+						"BossSim",
+						"TitanMarch",
+						"GearMath",
+						"ZoneLevel",
+						"Progress",
+						"ProfileSchema",
+						"IncidentSpots",
+						"WorldMap",
+						"BuildingState",
+						"ImpactRules",
+					}
+				do
+					real[n] = (require :: any)("../src/shared/" .. n)
+				end
+				real.Signal = {
+					new = function()
+						local list = {}
+						return {
+							Connect = function(_, f)
+								table.insert(list, f)
+							end,
+							Fire = function(_, ...)
+								for _, f in list do
+									f(...)
+								end
+							end,
+						}
+					end,
+				}
+				local env = {
+					game = {
+						GetService = function(_, name)
+							if name == "RunService" then
+								return {
+									Heartbeat = {
+										Connect = function(_, f)
+											beat = f
+										end,
+									},
+								}
+							elseif name == "Players" then
+								return {
+									GetPlayers = function()
+										return players
+									end,
+									PlayerRemoving = quiet(),
+								}
+							end
+							return node
+						end,
+					},
+					script = { Parent = node },
+					require = function(x)
+						return if x.name == "Config" then Config else stubs[x.name] or real[x.name] or quiet()
+					end,
+					os = {
+						clock = function()
+							return W.now
+						end,
+						time = os.time,
+					},
+					task = {
+						defer = function(f)
+							table.insert(W.deferred, f)
+						end,
+						spawn = function(f)
+							f()
+						end,
+						delay = function() end,
+						wait = function() end,
+					},
+					warn = function(m)
+						W.warned = m
+					end,
+					Vector3 = V3,
+					CFrame = CF,
+					typeof = typeof,
+				}
+				W.svc = luau.load(
+					fs.readFile("src/server/Services/BossService.luau"),
+					{ debugName = "BossService", environment = env }
+				)()
+				W.svc.init()
+				for _, f in W.deferred do
+					f()
+				end
+				function W.hero(id: number, x: number, y: number, z: number): any
+					local p: any = {
+						UserId = id,
+						Parent = true,
+						DisplayName = "Hero",
+						GetAttribute = function()
+							return nil
+						end,
+					}
+					local h = {
+						id = id,
+						player = p,
+						pos = V3.new(x, y, z),
+						alive = true,
+						loaded = true,
+						health = 1e6,
+						maxHealth = 1e6,
+						level = 20,
+					}
+					p.hero = h
+					table.insert(players, p)
+					table.insert(W.heroes, h)
+					return h
+				end
+				function W.run(seconds: number, each: (() -> ())?)
+					for _ = 1, math.floor(seconds / 0.1 + 0.5) do
+						W.now += 0.1
+						if each then
+							each()
+						end
+						beat(0.11)
+					end
+				end
+				function W.last(name: string, k: string?): any
+					for i = #W.sent, 1, -1 do
+						local x = W.sent[i]
+						if x.name == name and (k == nil or x.d.k == k) then
+							return x.d
+						end
+					end
+					return nil
+				end
+				W.svc.startPick(pickIndex)
+				return W
+			end
+			local index = table.find(B.order, "RustjawPrime") :: number
+			local W = boot(index)
+			local h = W.hero(1, 0, 3, 0)
+			W.run(10)
+			local f = W.svc.live()
+			check(W.warned == nil, "no warning: " .. tostring(W.warned))
+			check(f ~= nil and f.plan ~= nil and f.sim.route ~= nil, "it lands at the start of its march")
+			local st = W.last("BossState")
+			check(
+				st.march ~= nil and st.block == f.plan.block,
+				"the packet says how far from which block: " .. tostring(st.block)
+			)
+			check(st.stand ~= nil and st.stand >= 2, "and the knockouts left")
+			local first = st.march
+			W.run(60, function()
+				h.pos = V3.new(f.sim.x + 60, f.sim.y + 3, f.sim.z)
+			end)
+			st = W.last("BossState")
+			check(st.march < first - 100, string.format("it marches (%d to %d studs)", first, st.march))
+			check(
+				W.last("BossAttack", "warn") ~= nil and W.last("BossAttack", "strike") ~= nil,
+				"and fights on the way"
+			)
+			check(W.warned == nil, "no warning: " .. tostring(W.warned))
+			W.run(330, function()
+				h.pos = V3.new(f.sim.x + 60, f.sim.y + 3, f.sim.z)
+			end)
+			local b = W.last("BossAttack", "breach")
+			check(b ~= nil and b.block == f.plan.block, "nobody stops it: it reaches the block")
+			check(W.hits > 8 and W.svc.live() == nil, "wrecks it, and the fight is over")
+			check((W.smashed or 0) > 0, "and it smashed its way through the city: " .. tostring(W.smashed))
+			W.run(60)
+			check(W.svc.status() == "waiting", "the next boss comes as always")
+			-- too many knockouts: it wins
+			W = boot(index)
+			h = W.hero(1, 0, 3, 0)
+			W.run(10)
+			f = W.svc.live()
+			h.pos = V3.new(f.sim.x + 30, f.sim.y + 3, f.sim.z)
+			W.svc.credit(f, 1, 100, 0)
+			for _ = 1, 40 do
+				W.svc.wentDown(h)
+			end
+			W.run(0.5)
+			local r = W.last("BossAttack", "retreat")
+			check(r ~= nil and r.beaten == true and W.svc.live() == nil, "too many knockouts and it wins")
+			-- every other boss goes through the same service
+			for i, id in B.order do
+				if id ~= "RustjawPrime" then
+					W = boot(i)
+					h = W.hero(1, 0, 3, 0)
+					W.run(10)
+					f = W.svc.live()
+					check(f ~= nil and f.id == id, id .. " lands")
+					if f then
+						W.run(40, function()
+							h.pos = V3.new(f.sim.x + 30, f.sim.y + 3, f.sim.z)
+						end)
+						check(
+							W.last("BossAttack", "strike") ~= nil and W.warned == nil,
+							id .. " fights: " .. tostring(W.warned)
+						)
+					end
+				end
+			end
+		end
+	)
 end

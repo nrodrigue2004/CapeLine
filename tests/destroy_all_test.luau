@@ -673,8 +673,14 @@ return function(T: any)
 		local src = fs.readFile("src/server/Services/BossService.luau")
 		check(
 			string.find(src, "ImpactRules.bossWreck(W, ev)", 1, true) ~= nil
-				and string.find(src, "BuildingService.hit(at, w[4], W.dmg, 2)", 1, true) ~= nil
+				and string.find(
+					src,
+					"BuildingService.hit(at, w[4], W.dmg * (if ev.cut then 2.2 else 1), 2)",
+					1,
+					true
+				) ~= nil
 				and string.find(src, "VehicleService.hit(at, w[4])", 1, true) ~= nil,
+			-- (2026-12-25: a cutting beam hits twice as hard)
 			"BossService hits each spot through BuildingService and flips the cars there"
 		)
 		check(

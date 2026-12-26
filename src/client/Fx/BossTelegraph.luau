@@ -674,7 +674,8 @@ end
 -- A Boss.Attack warn: draw its telegraph for its warning time. struct: a slam that cracks the ground; color: the
 -- boss's look (the pull's motes)
 function BossTelegraph.warn(ev: { [string]: any }, groundY: number, color: Color3?)
-	drawingKey, drawingAttack = BossTelegraph.keyOf(ev), ev.a
+	drawingKey = BossTelegraph.keyOf(ev)
+	drawingAttack = ev.a
 	local t = ev.t or 1
 	local c = Vector3.new(ev.x, groundY, ev.z)
 	local shape = ev.shape

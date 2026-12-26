@@ -7152,8 +7152,10 @@ test("Underwater: Leviathan Engine boss, its drop and the save slot", function()
 	check(weak >= 2 and #cfg.objectives.list == 2, "weak points and two torpedo bays")
 	for _, a in cfg.attacks do
 		check(
-			table.find({ "ring", "cone", "circles", "lines", "pull", "homing", "column", "tether" }, a.shape)
-				~= nil,
+			table.find(
+				{ "ring", "cone", "circles", "lines", "pull", "homing", "column", "tether", "wave" },
+				a.shape
+			) ~= nil,
 			a.id .. " shape"
 		)
 	end
