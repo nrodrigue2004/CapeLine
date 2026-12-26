@@ -1989,9 +1989,9 @@ local function bigMoment(ev: { [string]: any })
 		if row and row.name and hears then
 			local who = if type(ev.u) == "number" then Players:GetPlayerByUserId(ev.u) else nil
 			local hn = who and who:GetAttribute("HeroName")
-			local text = string.format("%s %s", row.name, if ev.rip then "TORN OFF!" else "BROKEN OFF!")
+			local text = string.format("%s %s", row.name, if ev.rip then "TORN OFF" else "BROKEN OFF")
 			if ev.rip and type(hn) == "string" and hn ~= "" then
-				text = string.format("%s TEARS OFF THE %s!", string.upper(hn), row.name)
+				text = string.format("%s TEARS OFF THE %s", string.upper(hn), row.name)
 			end
 			CombatFx.banner(text, Color3.fromRGB(255, 200, 60), style)
 			local lost = ev.takes and Config.Titan.lost[ev.takes]
@@ -2013,7 +2013,7 @@ local function bigMoment(ev: { [string]: any })
 	elseif ev.k == "core" and s then
 		-- its health is gone but the furnace still burns: somebody has to go in
 		if hears then
-			CombatFx.banner("ITS CORE IS OPEN! DIVE IN!", Color3.fromRGB(255, 200, 60), style)
+			CombatFx.banner("ITS CORE IS OPEN: DIVE IN", Color3.fromRGB(255, 200, 60), style)
 			Juice.fire(
 				"bossPhase",
 				s.model:GetPivot().Position,
@@ -2028,8 +2028,8 @@ local function bigMoment(ev: { [string]: any })
 		local hn = who and who:GetAttribute("HeroName")
 		CombatFx.banner(
 			if type(hn) == "string" and hn ~= ""
-				then string.upper(hn) .. " IS INSIDE!"
-				else "SOMEBODY IS INSIDE!",
+				then string.upper(hn) .. " IS INSIDE"
+				else "SOMEBODY IS INSIDE",
 			Color3.fromRGB(255, 160, 60),
 			style
 		)
@@ -2038,8 +2038,8 @@ local function bigMoment(ev: { [string]: any })
 			local block = WorldClient.boss.block
 			CombatFx.banner(
 				if type(block) == "string"
-					then "IT REACHED " .. string.upper(block) .. "!"
-					else "IT REACHED DOWNTOWN!",
+					then "IT REACHED " .. string.upper(block)
+					else "IT REACHED DOWNTOWN",
 				WARN,
 				style
 			)
@@ -2063,7 +2063,7 @@ local function bigMoment(ev: { [string]: any })
 		local left = ev.left or 0
 		if left <= Config.Titan.standWarn and left > 0 then
 			CombatFx.banner(
-				string.format("%d KNOCKOUT%s LEFT! DODGE!", left, if left == 1 then "" else "S"),
+				string.format("%d KNOCKOUT%s LEFT: DODGE", left, if left == 1 then "" else "S"),
 				WARN,
 				style
 			)
@@ -2088,7 +2088,7 @@ local function bigMoment(ev: { [string]: any })
 	elseif ev.k == "retreat" then
 		if nearEnd(ev) then -- (Lane B, after polish pass 33) only where the fight's bar showed
 			CombatFx.banner(
-				if ev.beaten then "IT BEAT YOU BACK!" else "IT GOT AWAY!",
+				if ev.beaten then "IT BEAT YOU BACK" else "IT GOT AWAY",
 				Color3.fromRGB(200, 200, 210),
 				style
 			)

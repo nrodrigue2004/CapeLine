@@ -79,12 +79,10 @@ return function(T: any)
 					add(id, a.id, a.warn, a.nova - STAND, run - B.pull.drag)
 				elseif s == "homing" then
 					add(id, a.id, a.warn, a.r / (1 - (a.track or 0)), AIR) -- (2026-12-25: a vent under a climber has no track)
-				elseif s == "grab" then
-					add(id, a.id, a.warn, a.r / (1 - a.track), run) -- (2026-12-25) its hand follows part of the move
 				elseif s == "shake" then
 					add(id, a.id, a.warn, 0, run) -- (2026-12-25) hold on: a button, no way to go
-				elseif s == "tether" then
-					add(id, a.id, a.warn, a.r / (1 - a.track), run)
+				elseif s == "tether" or s == "grab" then
+					add(id, a.id, a.warn, a.r / (1 - a.track), run) -- (2026-12-25) a grab's hand follows part of the move too
 				elseif s == "column" then
 					add(id, a.id, a.warn, a.r - STAND, AIR)
 				elseif s == "wave" then

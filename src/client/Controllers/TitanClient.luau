@@ -432,7 +432,7 @@ local function partStep(dt: number)
 		show(
 			nil,
 			over,
-			string.format("HIT IT LOOSE! %d%%", math.max(1, math.ceil(hp - TT.rip.loose * 100))),
+			string.format("HIT IT LOOSE: %d%%", math.max(1, math.ceil(hp - TT.rip.loose * 100))),
 			nil,
 			false
 		)
@@ -462,8 +462,8 @@ local function partStep(dt: number)
 		"rip",
 		over,
 		if InputController.device == "touch"
-			then "HOLD: TEAR IT OFF!"
-			else "HOLD" .. key("Catch") .. " TEAR IT OFF!",
+			then "HOLD: TEAR IT OFF"
+			else "HOLD" .. key("Catch") .. " TEAR IT OFF",
 		o.pull
 	)
 end
@@ -475,7 +475,7 @@ local function insideStep(dt: number)
 	local rod = i.room.rods[i.rod]
 	if rod then
 		local at = (i.at * CFrame.Angles(0, rod.a, 0) * CFrame.new(0, 6, -10)).Position
-		show(nil, at + UP * 4, "SMASH IT!" .. key("Basic"), 1 - f, false)
+		show(nil, at + UP * 4, "SMASH IT" .. key("Basic"), 1 - f, false)
 	else
 		show(nil, nil, "")
 	end
@@ -518,7 +518,7 @@ local function step(dt: number)
 			if d <= 17 then
 				dive() -- flew or leapt straight in
 			end
-			show("dive", at + UP * 6, "DIVE IN!" .. key("Catch"))
+			show("dive", at + UP * 6, "DIVE IN" .. key("Catch"))
 		else
 			show(nil, nil, "")
 		end
@@ -592,7 +592,7 @@ local function onToss(d: any)
 	end
 	local r = root()
 	if r then
-		CombatFx.say(r.Position + UP * 4, "THROWN!", Color3.fromRGB(255, 120, 70), true)
+		CombatFx.say(r.Position + UP * 4, "THROWN", Color3.fromRGB(255, 120, 70), true)
 		AudioController.play("whoosh", r.Position, { volume = 1, pitch = 0.6 })
 		CameraController.shake(0.4, 1)
 	end
@@ -610,7 +610,7 @@ local function onOff(d: any)
 	local time = d.time or 0.8
 	MoveController.unfollow(Vector3.new((d.x or 0) / time, (d.y or 40) / time * 1.6, (d.z or 0) / time))
 	if d.why == "shake" then
-		CombatFx.say(r.Position + UP * 4, "SHAKEN OFF!", Color3.fromRGB(255, 120, 70), true)
+		CombatFx.say(r.Position + UP * 4, "SHAKEN OFF", Color3.fromRGB(255, 120, 70), true)
 		CameraController.shake(0.4, 1)
 	end
 end
@@ -657,7 +657,7 @@ local function onInside(d: any)
 		inside = { room = room, at = room.at, rod = 1, blowAt = 0, from = os.clock(), t = d.t or 7 }
 		WorldFx.hideBoss(true)
 		MoveController.follow(insideFollow, "surf")
-		CombatFx.banner("SMASH THE RODS!", GOLD, State.hero.fxStyle)
+		CombatFx.banner("SMASH THE RODS", GOLD, State.hero.fxStyle)
 		AudioController.play("sub", at, { volume = 1 })
 	else
 		local was = inside ~= nil
@@ -757,11 +757,7 @@ function TitanClient.init()
 		return inside ~= nil
 			or player:GetAttribute("TitanGun") ~= nil
 			-- (a pad's X is Skill 1 too: while it tears, picks the cannon up or dives in, it casts nothing)
-			or (
-				InputController.device == "gamepad"
-				and gui.Enabled
-				and (promptDo == "rip" or promptDo == "gun" or promptDo == "dive")
-			)
+			or (InputController.device == "gamepad" and gui.Enabled and (promptDo == "rip" or promptDo == "gun" or promptDo == "dive"))
 			or (blocked ~= nil and blocked())
 	end
 	InputController.Pressed:Connect(function(action: string)
@@ -803,12 +799,12 @@ function TitanClient.init()
 	WorldClient.BossAttack:Connect(function(ev: any)
 		if ev.k == "warn" and ev.shape == "shake" and on then
 			shakeUntil = os.clock() + (ev.t or 1.5) + (ev.dur or 1.7)
-			CombatFx.banner("HOLD ON!" .. key("Down"), Color3.fromRGB(255, 90, 60), State.hero.fxStyle)
+			CombatFx.banner("HOLD ON" .. key("Down"), Color3.fromRGB(255, 90, 60), State.hero.fxStyle)
 			AudioController.play("braceWarn", nil, { volume = 1 })
 		elseif ev.k == "warn" and ev.a == "SteamVent" and on then
 			local r = root()
 			if r then
-				CombatFx.say(r.Position + UP * 4, "STEAM! CLIMB AWAY!", Color3.fromRGB(255, 240, 200), true)
+				CombatFx.say(r.Position + UP * 4, "STEAM. CLIMB AWAY", Color3.fromRGB(255, 240, 200), true)
 			end
 		elseif ev.k == "dive" then
 			insideBy = tonumber(ev.id)

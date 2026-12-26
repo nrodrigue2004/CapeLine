@@ -682,7 +682,7 @@ local function refreshBoss()
 		if s.state == 2 then
 			bossText.Text = "IT'S LANDING!"
 		elseif s.core then
-			bossText.Text = if s.inside then "SOMEBODY IS INSIDE!" else "ITS CORE IS OPEN: GET IN!"
+			bossText.Text = if s.inside then "SOMEBODY IS INSIDE" else "ITS CORE IS OPEN: GET IN"
 		elseif march then
 			bossText.Text = if bossCompact
 				then string.format(
@@ -736,7 +736,7 @@ local function refreshBoss()
 		then
 			-- (2026-12-25) the knockouts it still needs to win (Config.Boss.stand)
 			bossMine.Text =
-				string.format("%d KNOCKOUT%s LEFT: DODGE!", s.stand, if s.stand == 1 then "" else "S")
+				string.format("%d KNOCKOUT%s LEFT: DODGE", s.stand, if s.stand == 1 then "" else "S")
 		elseif m.tier ~= "" then
 			bossMine.Text =
 				string.format("YOU: %s   #%d of %d", TIER_NAME[m.tier] or m.tier, m.rank, m.heroes)
@@ -791,7 +791,7 @@ local function showResultNow(r: { [string]: any })
 			string.format(
 				"%s %s",
 				string.upper(if def then def.name else "Boss"),
-				if r.defeated then "DEFEATED!" elseif r.reached or r.beaten then "WON" else "RETREATED"
+				if r.defeated then "DEFEATED" elseif r.reached or r.beaten then "WON" else "RETREATED"
 			),
 			if r.defeated then Kit.color.gold else Kit.color.paper,
 			30,
@@ -939,7 +939,7 @@ local function showResult(r: { [string]: any })
 		return string.format(
 			"%s %s  %s",
 			string.upper(if def then def.name else "Boss"),
-			if r.defeated then "DEFEATED!" elseif r.reached or r.beaten then "WON" else "RETREATED",
+			if r.defeated then "DEFEATED" elseif r.reached or r.beaten then "WON" else "RETREATED",
 			Kit.payLine(r.credits or 0, r.renown or 0, 1)
 		)
 	end)
