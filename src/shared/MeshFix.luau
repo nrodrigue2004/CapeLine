@@ -36,6 +36,8 @@ for _, set in
 		"Bosses",
 		"Bosses2",
 		"Bosses3", -- Doctor Drizzle (bosses3.py), 10 of 21 differ as drawn and all match rotY180, the rest are symmetric (2026-11-22)
+		"Bosses4", -- the redesigned giant robot (bosses4.py; 2026-12-25), not imported yet: every Open Cloud import so far came
+		-- in turned this way (check it with art/upload/meshcheck.py once it is in)
 		"Bramblebeast",
 		"Capes",
 		"Coats",

@@ -400,6 +400,11 @@ return function(T: any)
 			-- (gaps126) retaken after the hero duels' squad brain (Shared.SquadSim: sidesteps, cover, led aim), which
 			-- changes what robots do on purpose; the budget check below still holds the tick's cost
 			local want = { [7] = { 406818233, 864 }, [11] = { 1025364533, 779 } }
+			-- (2026-12-25) measured with the difficulty curve off (Config.Difficulty): with it on, robots attack sooner on
+			-- purpose; tests/overhaul_boss_test.luau checks the curve itself
+			local D = (T.Config or require("../src/config")).Difficulty
+			local was = D.on
+			D.on = false
 			local worst = 0
 			for seed, w in want do
 				local sum, events, ms = scene(seed, 10)
@@ -409,6 +414,7 @@ return function(T: any)
 				)
 				worst = math.max(worst, ms)
 			end
+			D.on = was
 			report("90 robots and 30 heroes: %.3f ms a 60 Hz step", worst)
 			check(worst < 1.5, string.format("%.3f ms a step (pass 6's budget 1.5 ms)", worst))
 			check(

@@ -117,6 +117,7 @@ def place(at, yaw, scale, phase, look, pose, gone=()):
     if look:
         for part in gone:
             hidden.update(look.get("gone", {}).get(part, []))
+    hidden.update(n for n, part in getattr(bb, "part_of", {}).items() if part in gone)
     objs = data["objectives"]
     for name, ob in bb.pieces.items():
         role = bb.roles[name]
@@ -185,7 +186,9 @@ def street():
 for o in bb.pieces.values():
     o.hide_render = True
 kit.studio(res=(1500, 1000), samples=40)
-look = data["look"]
+NEW = "4" in extra  # python titan_preview.py <rows> <out> --set 4: the redesigned meshes as they are, no dressing
+look = None if NEW else data["look"]
+NAME = "robot_new" if NEW else "robot"
 G = data["grow"]
 
 
@@ -206,12 +209,12 @@ def scene(phase, pose, lk, scale, yaw=-28, gone=()):
 
 ONLYS = os.environ.get("SHOTS", "before,after,after_back,torn,crawl").split(",")
 if "before" in ONLYS:
-    shot("robot_before", scene(1, {}, None, 1), (30, 270, 60), (0, 0, 78), 30)
+    shot(NAME + "_before", scene(1, {}, None, 1), (30, 270, 60), (0, 0, 78), 30)
 if "after" in ONLYS:
-    shot("robot_after", scene(1, data["poses"]["hunch"], look, G), (30, 270, 60), (0, 0, 78), 30)
+    shot(NAME + "_after", scene(1, data["poses"]["hunch"], look, G), (30, 270, 60), (0, 0, 78), 30)
 if "after_back" in ONLYS:
-    shot("robot_after_back", scene(2, data["poses"]["hunch"], look, G, 150), (30, 270, 60), (0, 0, 78), 30)
+    shot(NAME + "_after_back", scene(2, data["poses"]["hunch"], look, G, 150), (30, 270, 60), (0, 0, 78), 30)
 if "torn" in ONLYS:
-    shot("robot_torn", scene(2, data["poses"]["beam"], look, G, -20, ("chestPlate", "launcherL")), (30, 270, 60), (0, 0, 78), 30)
+    shot(NAME + "_torn", scene(2, data["poses"]["beam"], look, G, -20, ("chestPlate", "launcherL")), (30, 270, 60), (0, 0, 78), 30)
 if "crawl" in ONLYS:
-    shot("robot_crawl", scene(3, data["poses"]["crawl"], look, G, -35, ("chestPlate", "armCannon", "launcherL")), (30, 230, 46), (0, 0, 34), 30)
+    shot(NAME + "_crawl", scene(3, data["poses"]["crawl"], look, G, -35, ("chestPlate", "armCannon", "launcherL")), (30, 230, 46), (0, 0, 34), 30)

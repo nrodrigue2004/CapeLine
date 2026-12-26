@@ -57,6 +57,8 @@ export type State = {
 	k: any?, -- the boss script (nil: the prologue's Skylance, Config.Story.opening.boss)
 	form: number, -- Act 3: the stolen power phase 1 is in (K.forms), 0 before the first
 	formAt: number, -- when the next form comes in
+	gapMult: number?,
+	hurtMult: number?,
 }
 
 local function B(Config: any, K: any?): any
@@ -86,6 +88,8 @@ function FakeBoss.new(Config: any, now: number, K: any?): State
 		k = K,
 		form = 0,
 		formAt = 0,
+		gapMult = nil, -- (2026-12-25) MissionService: a mission boss at its level waits less (Config.Difficulty.script)
+		hurtMult = nil,
 	}
 end
 
@@ -342,7 +346,7 @@ function FakeBoss.step(
 			then FakeBoss.build(st.k, list[(st.turn - 1) % #list + 1], st.phase, bx, bz, hx, hz, u)
 			else FakeBoss.attack(Config, st.phase, st.turn, bx, bz, hx, hz, u, st.k)
 		st.pending = { at = now + a.warn, attack = a }
-		st.nextAt = now + a.warn + (a.open or 0) + B(Config, st.k).gap[st.phase]
+		st.nextAt = now + a.warn + (a.open or 0) + B(Config, st.k).gap[st.phase] * (st.gapMult or 1)
 		table.insert(out, { kind = "warn", attack = a })
 	end
 	return out

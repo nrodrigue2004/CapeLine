@@ -1284,4 +1284,179 @@ return function(T: any)
 			)
 		end
 	end)
+
+	---------------------------------------------------------------------------
+	-- The redesigned robot's meshes, and the difficulty curve
+	---------------------------------------------------------------------------
+	test(
+		"Boss overhaul: the redesigned meshes fit the same rig and hit spots, and are used only when all are in",
+		function()
+			local old, new = Config.BossArt.RustjawPrime, Config.BossArt4.RustjawPrime
+			check(
+				new ~= nil and new.triangles <= 16000,
+				"within the budget: " .. tostring(new and new.triangles)
+			)
+			check(
+				Config.BossArt.RustjawPrime.set == nil,
+				"it does not replace the shipped meshes in Config.BossArt"
+			)
+			check(#new.rig == #old.rig, "the same rig")
+			for i, r in old.rig do
+				local q = new.rig[i]
+				check(q.name == r.name and q.parent == r.parent, r.name .. " hangs where it did")
+				for k = 1, 3 do
+					check(math.abs(q.pivot[k] - r.pivot[k]) < 0.01, r.name .. " turns about the same pivot")
+				end
+			end
+			for _, t in B.bosses.RustjawPrime.targets do
+				if t.weak then
+					local w = new.weak[t.id]
+					check(
+						w ~= nil
+							and math.sqrt(
+									(w[1] - t.at[1]) ^ 2 + (w[2] - t.at[2]) ^ 2 + (w[3] - t.at[3]) ^ 2
+								)
+								<= t.r,
+						t.id .. "'s lamp burns inside its hit spot"
+					)
+				end
+			end
+			local comes = {}
+			for _, row in new.pieces do
+				comes[row.part or ""] = true
+			end
+			check(
+				comes.armCannon and comes.chestPlate,
+				"its cannon and its chest plate are pieces of their own"
+			)
+			if not placePath then
+				return
+			end
+			local UiSim = require("./uisim")
+			local C = client()
+			local art = C.sim.service("ReplicatedStorage"):FindFirstChild("Art")
+			check(
+				art:FindFirstChild("Bosses4") == nil,
+				"not imported yet: the shipped meshes stand in (checked above)"
+			)
+			local set = UiSim.newInstance("Folder")
+			set.Name = "Bosses4"
+			local all = {}
+			for _, group in { new.pieces, new.objective } do
+				for name in group do
+					local p = UiSim.newInstance("MeshPart")
+					p.Name = "RustjawPrime_" .. name
+					p.CFrame = CF.new()
+					table.insert(all, p)
+					p.Parent = set
+				end
+			end
+			set.Parent = art
+			local function pieces(): (number, number)
+				local sh = C.fx._build("RustjawPrime", { x = 0, y = 0, z = 0, yaw = 0, state = 3 })
+				local dress, hull = 0, 0
+				for _, p in sh.model:GetChildren() do
+					dress += if p.Name == "Dress" then 1 else 0
+					hull += if p.Name == "ChestPlate" or p.Name == "ArmCannon" then 1 else 0
+				end
+				return dress, hull
+			end
+			local dress, hull = pieces()
+			check(dress == 0 and hull == 2, "all of it in: the new meshes, no dressing over them")
+			all[1].Parent = nil
+			dress, hull = pieces()
+			check(dress > 40 and hull == 0, "one missing: all of the shipped look")
+			check(#C.sim.errors == 0, "no errors: " .. (C.sim.errors[1] or ""))
+		end
+	)
+
+	test(
+		"Boss overhaul: the difficulty curve starts after the first levels and never touches ordinary robots",
+		function()
+			local DifficultyRules = require("../src/shared/DifficultyRules")
+			local EnemyVariety = require("../src/shared/EnemyVariety")
+			local Formulas = require("../src/shared/Formulas")
+			local D = Config.Difficulty
+			local E = Config.Enemies
+			for level = 1, 3 do
+				check(
+					DifficultyRules.share(Config, level) == 0,
+					"level " .. level .. " is as welcoming as it was"
+				)
+				for _, kind in E.order do
+					check(
+						DifficultyRules.of(Config, E[kind], level) == nil,
+						kind .. " unchanged at " .. level
+					)
+				end
+				local g, h = DifficultyRules.script(Config, level)
+				check(g == 1 and h == 1, "nor the first missions' bosses")
+			end
+			local was = 0
+			for level = 4, 40 do
+				local s = DifficultyRules.share(Config, level)
+				check(s >= was and s <= 1, "it only rises, to 1")
+				was = s
+			end
+			check(was == 1 and DifficultyRules.share(Config, D.full) == 1, "full from level " .. D.full)
+			-- grunts keep their health and their hits (another change makes them fly in one or two): only their pace moves
+			for _, kind in { "SparkDrone", "BurglarBot", "SneakBot", "Swarmer", "WindupToy" } do
+				local m = DifficultyRules.of(Config, E[kind], 30) :: any
+				check(m.hp == 1 and m.dmg == 1 and m.pace > 1, kind .. ": a grunt")
+			end
+			for kind, class in
+				{
+					BruteBot = "special",
+					Sniper = "special",
+					NullSentinel = "elite",
+					Captain = "elite",
+					Bulwark = "boss",
+					CaptainBrine = "boss",
+					EvilTwin = "boss",
+				}
+			do
+				check(DifficultyRules.classOf(Config, E[kind]) == class, kind .. " is " .. class)
+				local m = DifficultyRules.of(Config, E[kind], 30) :: any
+				check(
+					m.dmg > 1 and m.pace > 1 and m.hp >= 1 and m.hp <= 1.25,
+					kind .. " is a bit harder, no sponge"
+				)
+			end
+			check(
+				Formulas.enemyHealth(Config, "NullSentinel", 30)
+					> E.NullSentinel.hp * Formulas.robotScale(Config, 30),
+				"an elite's health is on the curve"
+			)
+			-- a wait set this tick is shortened, one that was there is left alone
+			check(math.abs(DifficultyRules.sooner(1.25, 10, 10, 15) - 14) < 1e-9, "5 s becomes 4")
+			check(DifficultyRules.sooner(1.25, 10, 15, 15) == 15, "an old wait is kept")
+			check(DifficultyRules.sooner(1.25, 10, 5, math.huge) == math.huge, "never is never")
+			-- more mixed squads, from the same rules
+			local function specials(level: number): number
+				local rng, n = Rng.new(5), 0
+				for _ = 1, 400 do
+					for _, row in
+						EnemyVariety.squad(Config, { { kind = "BurglarBot", n = 5 } }, level, function()
+							return rng:next()
+						end)
+					do
+						n += if row.kind ~= "BurglarBot" then row.n else 0
+					end
+				end
+				return n
+			end
+			D.on = false
+			local before = specials(20)
+			D.on = true
+			local after = specials(20)
+			check(after > before * 1.1, string.format("squads are more mixed (%d, %d)", before, after))
+			-- one switch puts the old game back
+			D.on = false
+			check(
+				DifficultyRules.of(Config, E.Captain, 30) == nil and DifficultyRules.share(Config, 40) == 0,
+				"off is off"
+			)
+			D.on = true
+		end
+	)
 end

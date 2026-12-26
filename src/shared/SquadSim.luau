@@ -17,6 +17,9 @@
 -- Bound to EnemySim's helpers (walk, groundClear, lineClear) by SquadSim.bind. Pure: no Roblox instances, so Lune
 -- tests it (tests/squad_test.luau measures idle time, stuck time and the close-range miss rate).
 
+local DifficultyRules = if script
+	then require(script.Parent.DifficultyRules)
+	else (require :: any)("./DifficultyRules")
 local SquadSim = {}
 
 local H: any = nil
@@ -96,7 +99,8 @@ end
 function SquadSim.skill(config: any, level: number): (number, number, number)
 	local A = config.Enemies.brain.aim
 	local f = math.clamp((level - 1) / math.max(A.atLevel - 1, 1), 0, 1)
-	return A.react[1] + (A.react[2] - A.react[1]) * f,
+	local quick = DifficultyRules.brain(config, level) -- (2026-12-25, Config.Difficulty)
+	return (A.react[1] + (A.react[2] - A.react[1]) * f) * quick,
 		A.lead[1] + (A.lead[2] - A.lead[1]) * f,
 		A.spread[1] + (A.spread[2] - A.spread[1]) * f
 end
@@ -239,7 +243,7 @@ function SquadSim.hurt(sim: any, e: any, dealt: number, fromX: number?, fromZ: n
 	if e.sqHurt >= C.hurt and e.ai ~= "flyer" then
 		e.sqReactReady = now + C.every
 		e.sqWantCover = true
-	elseif sim.rngNext() < R.dodge then
+	elseif sim.rngNext() < R.dodge * select(2, DifficultyRules.brain(sim.config, e.level)) then
 		e.sqReactReady = now + R.every
 		local s = if sim.rngNext() < 0.5 then 1 else -1
 		e.sqDodge = { side = s, untilT = now + R.dodgeTime, fx = fromX, fz = fromZ }
@@ -382,7 +386,7 @@ local function flankStep(sim: any, e: any, h: any, speed: number, dt: number)
 	local dx, dz = e.x - h.x, e.z - h.z
 	local l = math.max(math.sqrt(dx * dx + dz * dz), 0.1)
 	local ux, uz = -dz / l * s, dx / l * s
-	local step = F.speed * speed * dt * 2
+	local step = F.speed * speed * dt * 2 * DifficultyRules.flank(sim.config, e.level) -- (2026-12-25)
 	if H.groundClear(sim, e, ux, uz, step) then
 		e.x += ux * step
 		e.z += uz * step

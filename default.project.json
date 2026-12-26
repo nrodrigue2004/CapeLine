@@ -26,6 +26,7 @@
         "Bosses": { "$path": "art/models/Bosses.rbxm" },
         "Bosses2": { "$path": "art/models/Bosses2.rbxm" },
         "Bosses3": { "$path": "art/models/Bosses3.rbxm" },
+        "Bosses4": { "$path": { "optional": "art/models/Bosses4.rbxm" } },
         "Bramblebeast": { "$path": "art/models/Bramblebeast.rbxm" },
         "Capes": { "$path": "art/models/Capes.rbxm" },
         "Coats": { "$path": "art/models/Coats.rbxm" },

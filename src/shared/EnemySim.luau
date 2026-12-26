@@ -57,6 +57,9 @@ local HitFeel = if script then require(script.Parent.HitFeel) else (require :: a
 -- the smart hero-fighter brain for enemy heroes (2026-12-18; Config.Duel): a robot with e.duel fights through it
 local DuelSim = if script then require(script.Parent.DuelSim) else (require :: any)("./DuelSim")
 local SquadSim = if script then require(script.Parent.SquadSim) else (require :: any)("./SquadSim")
+local DifficultyRules = if script
+	then require(script.Parent.DifficultyRules)
+	else (require :: any)("./DifficultyRules")
 local EnemySim = {}
 
 EnemySim.PATROL, EnemySim.CHASE, EnemySim.ATTACK, EnemySim.FLEE, EnemySim.DEAD = 1, 2, 3, 4, 5
@@ -171,6 +174,7 @@ export type Enemy = {
 	plantUntil: number?, -- planted after a throw until then (it does not back away)
 	exposedUntil: number?, -- an opening: hits deal exposedMult until then
 	exposedMult: number?,
+	hard: DifficultyRules.Mult?, -- (2026-12-25) its share of the difficulty curve at its level (Config.Difficulty)
 	dmgMult: number?, -- the opening's drones: 0 never attacks back, 0.35 a weak one
 	hitLife: number?, -- the opening's drones: any hit takes this share of its health (2 hits, 4 hits)
 	tag: number?, -- the incident, contract site or event that spawned it
@@ -668,6 +672,7 @@ local function spawnWith(
 		lookZ = nil,
 		lookUntil = 0,
 		alertAt = 0,
+		hard = DifficultyRules.of(sim.config, cfg, lvl),
 	}
 	table.insert(sim.enemies, e)
 	sim.byId[e.id] = e
@@ -1542,7 +1547,7 @@ end
 -- config is its path's style, not Config.Enemies.EvilTwin's)
 local function shotDamage(sim: Sim, e: Enemy): number
 	local s = sim.config.Enemies.scale
-	return (s.dmgBase + s.dmgPerLevel * e.level) * e.cfg.coeff
+	return (s.dmgBase + s.dmgPerLevel * e.level) * e.cfg.coeff * (if e.hard then e.hard.dmg else 1)
 end
 
 -- Fire a shot from the enemy toward a point (or along a direction for the sentry)
@@ -1627,6 +1632,7 @@ local function melee(sim: Sim, e: Enemy, h: Hero, coeff: number, cc: { [string]:
 	local damage = (sim.config.Enemies.scale.dmgBase + sim.config.Enemies.scale.dmgPerLevel * e.level)
 		* coeff
 		* (e.dmgMult or 1)
+		* (if e.hard then e.hard.dmg else 1)
 		* (rallied(sim, e))
 	table.insert(sim.events, {
 		k = "hit",
@@ -4384,7 +4390,16 @@ function EnemySim.step(sim: Sim, now: number, heroes: { Hero }, maxTicks: number
 				if e.solo then
 					seen = if soloOf then soloOf[e.solo] or NOBODY else NOBODY
 				end
+				-- (2026-12-25) a harder robot's next attack comes sooner (Config.Difficulty pace): whatever wait its brain
+				-- set this tick, shortened
+				local hard = e.hard
+				local b0, s0, m0 = e.nextBurst, e.nextSpecial, e.nextMelee
 				think(sim, e, seen, edt)
+				if hard and hard.pace ~= 1 then
+					e.nextBurst = DifficultyRules.sooner(hard.pace, now, b0, e.nextBurst)
+					e.nextSpecial = DifficultyRules.sooner(hard.pace, now, s0, e.nextSpecial)
+					e.nextMelee = DifficultyRules.sooner(hard.pace, now, m0, e.nextMelee)
+				end
 				separate(sim, e)
 				keepMedium(sim, e, px, py, pz, wasWet)
 				if e.duel then

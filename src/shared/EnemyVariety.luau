@@ -7,6 +7,9 @@
 -- whose switch is off (Config.Enemies.<Kind>.on = false) is never swapped in. Pure: Lune tests it.
 -- Story missions and the opening keep their set robots (they do not come through here).
 
+local DifficultyRules = if script
+	then require(script.Parent.DifficultyRules)
+	else (require :: any)("./DifficultyRules")
 local EnemyVariety = {}
 
 export type Row = { kind: string, n: number }
@@ -42,6 +45,7 @@ function EnemyVariety.squad(config: any, list: { Row }, level: number, rand: () 
 	for _, row in list do
 		total += row.n
 	end
+	local more = DifficultyRules.variety(config, level) -- (2026-12-25) more special types as heroes level (Config.Difficulty)
 	local counts: { [string]: number } = {}
 	local out: { Row } = {}
 	local function add(kind: string, n: number)
@@ -62,7 +66,7 @@ function EnemyVariety.squad(config: any, list: { Row }, level: number, rand: () 
 					and (counts[sw.kind] or 0) < sw.max
 					and enabled(config, sw.kind)
 					and table.find(sw.from, row.kind) ~= nil
-					and rand() < sw.chance
+					and rand() < sw.chance * more
 				then
 					kind = sw.kind
 					counts[sw.kind] = (counts[sw.kind] or 0) + 1

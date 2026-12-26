@@ -56,6 +56,7 @@ local MapSites = require(Shared:WaitForChild("MapSites"))
 local SetPieceKit = require(Shared:WaitForChild("SetPieceKit"))
 local StoryArtKit = require(Shared:WaitForChild("StoryArtKit"))
 local BossSim = require(Shared:WaitForChild("BossSim"))
+local DifficultyRules = require(Shared:WaitForChild("DifficultyRules"))
 local BossMath = require(Shared:WaitForChild("BossMath"))
 local FakeRules = require(Shared:WaitForChild("FakeRules"))
 local FakeBoss = require(Shared:WaitForChild("FakeBoss"))
@@ -783,6 +784,7 @@ local function robots(run: Run, track: Track)
 			local K = st.script and S.bossScripts[st.script]
 			if K then
 				track.fb = FakeBoss.new(Config, os.clock(), K)
+				track.fb.gapMult, track.fb.hurtMult = DifficultyRules.script(Config, run.foeLevel)
 				EnemyService.holdDash(track.bossId, true) -- no sidestepping away mid-combo
 			end
 			-- Act 3: a boss in its own look, name and title (Config.Story.dress: the gatekeepers' Mk II, Crane)
@@ -1415,6 +1417,7 @@ local function startStep(run: Run, track: Track)
 			local K = st.script and S.bossScripts[st.script]
 			if K then
 				track.fb = FakeBoss.new(Config, os.clock(), K)
+				track.fb.gapMult, track.fb.hurtMult = DifficultyRules.script(Config, run.foeLevel)
 				EnemyService.holdDash(track.fakeId, true)
 			end
 			bossIntro(run, track, track.fakeId)
@@ -2033,7 +2036,11 @@ local function scriptTick(run: Run, track: Track, now: number)
 						and FakeBoss.hits(a, p.X, p.Z)
 						and MissionRules.strikeReaches(floorY, p.Y, S.bossHitHeight)
 					then
-						HeroService.damage(h, (h.maxHealth or 0) * a.hurt, { boss = true, story = true })
+						HeroService.damage(
+							h,
+							(h.maxHealth or 0) * a.hurt * (fb.hurtMult or 1),
+							{ boss = true, story = true }
+						)
 						if a.steal then
 							stealSkill(h, a.steal)
 						end
