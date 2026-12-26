@@ -55,7 +55,7 @@ local function portal(
 		K.part(Vector3.new(0.25, 0.5, 0.5), cf * CFrame.new(0.05, 0, 0), color, Enum.PartType.Cylinder)
 	rim.Material = Enum.Material.Neon
 	rim.Transparency = 0.2
-	local grow = TweenInfo.new(0.25, Enum.EasingStyle.Back)
+	local grow = TweenInfo.new(0.25, Enum.EasingStyle.Quint)
 	TweenService:Create(hole, grow, { Size = Vector3.new(0.15, d, d) }):Play()
 	TweenService:Create(rim, grow, { Size = Vector3.new(0.25, d * 1.12, d * 1.12) }):Play()
 	-- a star inside that turns the whole time, and stardust shed every half second
@@ -109,7 +109,7 @@ local function pocket(
 	)
 	rim.Material = Enum.Material.Neon
 	rim.Transparency = 0.4
-	TweenService:Create(orb, TweenInfo.new(0.15, Enum.EasingStyle.Back), { Size = Vector3.one * 5.5 }):Play()
+	TweenService:Create(orb, TweenInfo.new(0.15, Enum.EasingStyle.Quint), { Size = Vector3.one * 5.5 }):Play()
 	-- the tear it left in the street closes behind it
 	K.disc(at - Vector3.new(0, 2, 0), UP, 3, accent, 0.5, 0.15)
 	local start = os.clock()

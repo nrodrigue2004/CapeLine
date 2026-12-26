@@ -6,6 +6,13 @@
 --     walls in proportion to its damage, at the wall it meets (Shared.BuildingState.wallPoint and abilityStruct,
 --     the same modules CombatService and BuildingService run).
 
+-- (2026-12-25 tone pass) every effect colour is drawn through the film grade (Shared.FxTone)
+local function toned(c: any): any
+	local roblox = require("@lune/roblox")
+	local FxTone = require("../src/shared/FxTone")
+	return roblox.Color3.new(FxTone.grade(require("../src/config").Fx.tone, c.R, c.G, c.B))
+end
+
 return function(T: any)
 	local test, check, Config, world = T.test, T.check, T.Config, T.world
 	local fs = require("@lune/fs")
@@ -556,7 +563,9 @@ return function(T: any)
 	test("List combat: the drawn logo is on the loading card and the menu", function()
 		local card = fs.readFile("src/first/LoadingCard.luau")
 		local id = tonumber(string.match(card, "LoadingCard.LOGO = (%d+)"))
-		check(id ~= nil and id > 0, "the loading card has the logo's id")
+		-- (tone pass, 2026-12-25) the drawn logo is candy gold on a cartoon cape: 0 shows the typed film title until a
+		-- graver logo is uploaded; both places must still agree
+		check(id ~= nil and id >= 0, "the loading card has the logo's id, or 0 for the typed title")
 		check(Config.Ui.logo == id, "the menu shows the same logo")
 		check(
 			string.find(card, "if drawn.IsLoaded then", 1, true) ~= nil,
@@ -791,7 +800,8 @@ return function(T: any)
 		end
 		check(fails == 0, "no weather twice in a row and a storm always follows rain: " .. fails)
 		check(follows >= N * 0.97, "a slot's 'before' is the slot before it: " .. follows .. "/" .. N)
-		check(counts.clear >= N * 0.3, "clear most of the time: " .. counts.clear)
+		-- (2026-12-25 tone pass) greyer skies: clear is still the likeliest, no longer a third of the slots
+		check(counts.clear >= N * 0.24, "clear most of the time: " .. counts.clear)
 		check(
 			counts.rain > 0 and storms > 0 and counts.fog > 0 and counts.overcast > 0,
 			"every kind comes up"
@@ -1895,7 +1905,9 @@ return function(T: any)
 				check(mp ~= nil and mp:IsA("MeshPart"), name .. " is imported")
 				check(art[name] ~= nil and art[name].tris < 2500, name .. " is light")
 			end
-			for key, file in { stamp = "Stamp", badge = "Badge", confetti = "Confetti" } do
+			-- (2026-12-25 tone pass, nate: "kiddish") the gold rosette and the confetti sheet are out; the plate stays
+			check(Config.Ui.juiceArt.confetti == nil, "no confetti")
+			for key, file in { stamp = "Stamp" } do
 				check(type(Config.Ui.juiceArt[key]) == "number", key .. " has its uploaded picture")
 				check(
 					fs.isFile("art/export/ui/juice/" .. file .. ".png"),
@@ -1943,16 +1955,22 @@ return function(T: any)
 				JuiceFx.respawn()
 				JuiceFx.dazed(true)
 			end)
-			check(count("JuiceCoin") == 6, "the coin burst is six struck coins")
+			check(
+				count("JuiceCoin") == 0 and count("JuiceStar") == 0,
+				"no coin burst and no stars (2026-12-25 tone pass)"
+			)
 			check(count("JuiceRing") >= 2, "the rescue and drop rings are glow rings")
 			check(count("JuiceBeam") == 1, "the tier beam is the twisting column")
 			check(count("GuardBubble") == 1, "the respawn shield is the geodesic bubble")
 			local dazed = folder:FindFirstChild("Dazed")
-			check(dazed ~= nil and #dazed:GetChildren() == 3, "three dazed stars")
+			check(
+				dazed ~= nil and dazed:FindFirstChild("Tag") ~= nil,
+				"a stun wears its STUNNED tag (was three stars)"
+			)
 			sim:run("undazed", function()
 				JuiceFx.dazed(false)
 			end)
-			check(folder:FindFirstChild("Dazed") == nil, "the stars go when the stun ends")
+			check(folder:FindFirstChild("Dazed") == nil, "the tag goes when the stun ends")
 			check(#sim.errors == 0, "no errors: " .. table.concat(sim.errors, "; "))
 		end
 	)
@@ -2611,7 +2629,8 @@ return function(T: any)
 
 	test("List combat: the prologue's title card shows the drawn CAPELINE logo", function()
 		local roblox = require("@lune/roblox")
-		check((Config.Ui.logo or 0) ~= 0, "the logo is uploaded")
+		-- (tone pass, 2026-12-25) logo 0: the typed title stands in; with an id the drawn one must slam in as before
+		local hasLogo = (Config.Ui.logo or 0) ~= 0
 		check(
 			not string.find(
 				fs.readFile("src/client/Ui/StoryHud.luau"),
@@ -2635,7 +2654,18 @@ return function(T: any)
 			or sim.service("Players").LocalPlayer:FindFirstChild("TitleCard", true)
 		check(card ~= nil, "the title card")
 		local logo = card and card:FindFirstChild("Logo")
-		check(logo ~= nil and logo.ClassName == "ImageLabel", "with the drawn logo")
+		check((logo ~= nil and logo.ClassName == "ImageLabel") == hasLogo, "the drawn logo when there is one")
+		if not hasLogo then
+			local typed = false
+			for _, d in card and card:GetDescendants() or {} do
+				typed = typed
+					or (
+						d.ClassName == "TextLabel"
+						and string.find(string.upper(d.Text), "CAPELINE", 1, true) ~= nil
+					)
+			end
+			check(typed, "else the title in type")
+		end
 		if logo then
 			check(logo.Image == "rbxassetid://" .. Config.Ui.logo, "the uploaded logo")
 			check(logo:FindFirstChildOfClass("UIScale") ~= nil, "it can slam in")
@@ -3372,7 +3402,7 @@ return function(T: any)
 					check(
 						name == "HeadKunai"
 							or name == "HeadLance"
-							or found.Color == roblox.Color3.fromRGB(200, 120, 255),
+							or found.Color == toned(roblox.Color3.fromRGB(200, 120, 255)),
 						name .. " in the path colour (the kunai in its dark accent)"
 					)
 				end
@@ -3425,12 +3455,10 @@ return function(T: any)
 		check(#sim.errors == 0, "no errors: " .. table.concat(sim.errors, " | "))
 	end)
 
-	test("List combat: a Comic hit pops an inked hit star", function()
+	-- (2026-12-25, the tone pass, nate: "kiddish") a hit throws sparks, soot and chips; the inked comic star is out
+	test("List combat: a Comic hit throws sparks and grit, no hit star", function()
 		local roblox = require("@lune/roblox")
 		local L = Config.Fx.lib
-		check(L.textures.hitstar ~= nil and L.textures.hitstar.id > 0, "the hit star is uploaded")
-		check(fs.isFile("art/export/fx/hitstar.png"), "drawn by art/fx/hitstar.py")
-		check(L.kinds.hitstar ~= nil and L.kinds.hitstar.light == 0, "unlit, so its ink rim stays black")
 		if not T.placePath then
 			return
 		end
@@ -3459,7 +3487,16 @@ return function(T: any)
 				star = d
 			end
 		end
-		check(star ~= nil, "the hit star's emitter is made")
+		check(star == nil, "no hit star")
+		local function drew(kind: string): boolean
+			for _, d in sim.service("Workspace"):GetDescendants() do
+				if d:IsA("ParticleEmitter") and string.find(d.Parent.Name, "^" .. kind .. ":") then
+					return true
+				end
+			end
+			return false
+		end
+		check(drew("smoke") and drew("chip") and drew("hitspark"), "soot, chips and sparks off every hit")
 		-- a weighty hit's spray: textured spark streaks from the particle budget (two part streaks on heavy hits)
 		sim:run("sparks", function()
 			CombatFx.hitSparks(roblox.Vector3.new(0, 5, 0), roblox.Vector3.new(0, 0, -1), nil, true)
@@ -3472,10 +3509,7 @@ return function(T: any)
 		end
 		check(sparks ~= nil, "the spark spray is particles")
 		local src = fs.readFile("src/client/Fx/CombatFx.luau")
-		check(
-			string.find(src, 'FxLib.emit("hitstar", color:Lerp(WHITE, 0.35), center, 1', 1, true) ~= nil,
-			"a Comic nova pops a big hit star too"
-		)
+		check(not string.find(src, '"hitstar"', 1, true), "nor on a nova")
 		check(#sim.errors == 0, "no errors: " .. table.concat(sim.errors, " | "))
 	end)
 
@@ -5029,7 +5063,7 @@ return function(T: any)
 		)
 		if made then
 			check(made.Size.Z > made.Size.X * 1.8 and made.Size.Y < made.Size.X, "long, narrow and thin")
-			check(made.Color == pink, "in the path colour")
+			check(made.Color == toned(pink), "in the path colour")
 		end
 		local fx = fs.readFile("src/client/Fx/AbilityFx.luau")
 		check(string.find(fx, "K.PIECE.petal(", 1, true) ~= nil, "HIT.petals throws petals")
@@ -5071,7 +5105,8 @@ return function(T: any)
 			"a sword cut is one crescent and its edge"
 		)
 		check(
-			#sim.service("Workspace"):GetDescendants() - beamsBefore < 12,
+				-- (2026-12-25 tone pass) every hit's soot, chips and sparks add their pooled emitters once: 12 -> 20
+			#sim.service("Workspace"):GetDescendants() - beamsBefore < 20,
 			"no row of beam segments under it ("
 				.. (#sim.service("Workspace"):GetDescendants() - beamsBefore)
 				.. ")"

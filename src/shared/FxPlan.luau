@@ -192,7 +192,12 @@ end
 -- and a size factor (a crit or a super draws more). Kinds are sorted so the plan is the same every time.
 function FxPlan.plan(L: any, element: string, moment: string, share: number, scale: number?): { Emit }
 	local e = L.elements[element] or L.elements.energy
-	local list = e[moment] or {}
+	local own = e[moment] or {}
+	-- the grit layer (Config.Fx.lib.grit): dust, chips and soot on top of the element's own, the higher count wins
+	local list: { [string]: number } = table.clone(own)
+	for kind, n in (L.grit and L.grit[moment]) or {} do
+		list[kind] = math.max(list[kind] or 0, n)
+	end
 	local out: { Emit } = {}
 	local kinds = {}
 	for kind in list do

@@ -25,8 +25,8 @@ local PhaseClient = require(script.Parent.Parent.Controllers.PhaseClient)
 
 local RageFx = {}
 
-local RED = Color3.fromRGB(255, 70, 40)
-local ORANGE = Color3.fromRGB(255, 150, 40)
+local RED = Color3.fromRGB(203, 77, 56)
+local ORANGE = Color3.fromRGB(214, 143, 68)
 local SCALE = { low = 0.35, medium = 0.7, high = 1 }
 local RANGE = 160 -- studs from the camera: heroes further away draw no heat
 
@@ -146,7 +146,7 @@ local function mine(value: any, was: any)
 	end
 	local root = rootOf(Players.LocalPlayer.Character)
 	Juice.fire("rageFull", root and root.Position, { mine = true })
-	JuiceFx.stamp("RAGE!", RED, "+" .. math.floor(Config.Gear.perks.Rage.bonus * 100 + 0.5) .. "% damage")
+	JuiceFx.stamp("RAGE", RED, "+" .. math.floor(Config.Gear.perks.Rage.bonus * 100 + 0.5) .. "% damage")
 	if not CameraController.reduceMotion then
 		CameraController.punch(0.03)
 	end

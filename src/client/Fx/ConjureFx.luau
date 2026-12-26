@@ -36,7 +36,7 @@ local CJ = Config.Fx.conjure
 local CN = Config.Fx.constructs
 local UP = Vector3.new(0, 1, 0)
 local WHITE = Color3.new(1, 1, 1)
-local MIRROR = Color3.fromRGB(210, 225, 255)
+local MIRROR = Color3.fromRGB(197, 207, 227)
 -- each path's particle for its conjures
 local MOTE = { Gunslinger = "photon", Gadgeteer = "hardlight", Shadow = "glitter", Blade = "spark" }
 
@@ -395,7 +395,7 @@ local function dome(center: Vector3, radius: number, dur: number, color: Color3,
 		panel.Transparency = 1
 		TweenService:Create(
 			panel,
-			TweenInfo.new(0.12, Enum.EasingStyle.Back, Enum.EasingDirection.Out, 0, false, t * 0.2),
+			TweenInfo.new(0.12, Enum.EasingStyle.Quint, Enum.EasingDirection.Out, 0, false, t * 0.2),
 			{ Transparency = 0.25 }
 		):Play()
 		K.fade(panel, 0.3, { Size = panel.Size * 0.5 }, dur)
@@ -421,7 +421,7 @@ local function cardTrap(center: Vector3, radius: number, dur: number, color: Col
 		card.Transparency = 1
 		TweenService:Create(
 			card,
-			TweenInfo.new(0.15, Enum.EasingStyle.Back, Enum.EasingDirection.Out, 0, false, i * 0.02),
+			TweenInfo.new(0.15, Enum.EasingStyle.Quint, Enum.EasingDirection.Out, 0, false, i * 0.02),
 			{ Transparency = 0.15 }
 		):Play()
 		local pip = K.part(Vector3.new(0.5, 0.5, 0.1), card.CFrame, accent)
@@ -465,7 +465,7 @@ local function mirrorHall(
 		glass.Transparency = 1
 		TweenService:Create(
 			glass,
-			TweenInfo.new(0.25, Enum.EasingStyle.Back, Enum.EasingDirection.Out, 0, false, i * 0.03),
+			TweenInfo.new(0.25, Enum.EasingStyle.Quint, Enum.EasingDirection.Out, 0, false, i * 0.03),
 			{ Transparency = 0.2 }
 		):Play()
 		K.fade(glass, 0.15, nil, dur)

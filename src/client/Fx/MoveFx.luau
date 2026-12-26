@@ -202,7 +202,7 @@ local function dodgeWord(pos: Vector3)
 	anchor.CFrame = CFrame.new(pos)
 	anchor.Parent = folder
 	local gui = Instance.new("BillboardGui")
-	gui.Size = UDim2.fromOffset(150, 54)
+	gui.Size = UDim2.fromOffset(110, 32)
 	gui.AlwaysOnTop = true
 	gui.LightInfluence = 0
 	gui.Adornee = anchor
@@ -211,10 +211,10 @@ local function dodgeWord(pos: Vector3)
 	label.Size = UDim2.fromScale(1, 1)
 	label.Text = Config.Move.mobility.acrobat.flip.word
 	label.TextScaled = true
-	label.Font = Enum.Font.Bangers
-	label.TextColor3 = Color3.fromRGB(120, 255, 200)
+	label.Font = Enum.Font.Oswald
+	label.TextColor3 = Color3.fromRGB(206, 212, 218)
 	label.TextStrokeTransparency = 0
-	label.Rotation = (math.random() - 0.5) * 14
+	label.Rotation = 0
 	label.Parent = gui
 	gui.Parent = anchor
 	TweenService:Create(anchor, TweenInfo.new(0.7, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
@@ -304,7 +304,7 @@ function MoveFx.init()
 		-- on the water: a pale water ring, never the dust colour or a crack (polish pass 26)
 		ring(
 			g + Vector3.new(0, 0.2, 0),
-			if wet then Color3.fromRGB(210, 236, 250) else Color3.fromRGB(200, 196, 186),
+			if wet then Color3.fromRGB(198, 216, 225) else Color3.fromRGB(200, 196, 186),
 			math.clamp(fallSpeed / 3, 8, 26)
 		)
 		if fallSpeed >= F.crack.minFall and not wet then
@@ -376,7 +376,7 @@ function MoveFx.init()
 			elseif g and frac < 1 and now >= nextCharge then
 				nextCharge = now + F.charge.every
 				local s = F.charge.size
-				ring(g + Vector3.new(0, 0.2, 0), Color3.fromRGB(255, 236, 170), s[1] + (s[2] - s[1]) * frac)
+				ring(g + Vector3.new(0, 0.2, 0), Color3.fromRGB(230, 217, 172), s[1] + (s[2] - s[1]) * frac)
 			end
 		else
 			chargeFull = false

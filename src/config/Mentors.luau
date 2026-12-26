@@ -146,9 +146,9 @@ return {
 			pick = "Hey, {hero}. Help people first. The robots can wait a second.",
 			firstBlock = "Nice block, kid. Hold it, then hit back when they are open.",
 			firstNemesis = "A robot that hunts just you. Do not worry, it gets weaker every time it runs.",
-			firstTaskForce = "A whole task force! Take your squad for snacks.",
-			level = "Level {level}! Look at you, {hero}.",
-			ally = "Room for one more? Let's go, {hero}!",
+			firstTaskForce = "A whole task force. Tell your squad they earned the night off.",
+			level = "Level {level}. Look at you, {hero}.",
+			ally = "Room for one more? Let's go, {hero}.",
 			questDone = "That glow is yours now, {hero}. Keep it lit.",
 		},
 		TheMargrave = {
@@ -162,12 +162,12 @@ return {
 		},
 		TheVelvetPaw = {
 			pick = "Oh, {hero}. Stay quick and stay curious.",
-			firstBlock = "Ooh, a block. Now dodge the next one. It looks cooler.",
-			firstNemesis = "Someone has a fan. Lead it on a chase, {hero}.",
+			firstBlock = "A block. Good. Now try not being there at all.",
+			firstNemesis = "Something out there is hunting you. Lead it somewhere useful, {hero}.",
 			firstTaskForce = "A whole job, done. I am almost impressed.",
 			level = "Level {level}. Faster every day, {hero}.",
 			ally = "Did someone say big robot? Count me in.",
-			questDone = "Sparks, for my favourite. Do not get caught.",
+			questDone = "You earned that glow. Do not get caught wearing it.",
 		},
 	},
 	partNames = { "Part 1", "Part 2", "Part 3", "Part 4" }, -- the fallback when a mentor has no `parts` of its own

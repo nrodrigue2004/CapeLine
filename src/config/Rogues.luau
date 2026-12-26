@@ -42,7 +42,7 @@ return {
 			kind = "SparkDrone",
 			bit = 16,
 			where = "Patrols the whole city",
-			blurb = "A jet-boot trooper that rains three-shot bursts from above. Close in fast!",
+			blurb = "A jet-boot trooper that rains three-shot bursts from above. Close in fast.",
 		},
 		{
 			kind = "BurglarBot",
@@ -72,7 +72,7 @@ return {
 			kind = "NullSentinel",
 			bit = 21,
 			where = "Robot camps and missions",
-			blurb = "Guards the front with a big shield. Hit it from the side!",
+			blurb = "Guards the front with a big shield. Hit it from the side.",
 		},
 		{
 			kind = "Diver",
@@ -96,7 +96,7 @@ return {
 			kind = "ShieldBearer",
 			bit = 25,
 			where = "Street fights",
-			blurb = "A riot shield wall that covers the robots behind it. Go round!",
+			blurb = "A riot shield wall that covers the robots behind it. Go round.",
 		},
 		{
 			kind = "Captain",
@@ -108,7 +108,7 @@ return {
 			kind = "Sniper",
 			bit = 27,
 			where = "Street fights",
-			blurb = "A red laser marks its target. Move once it locks!",
+			blurb = "A red laser marks its target. Move once it locks.",
 		},
 		{
 			kind = "Bomber",
@@ -132,7 +132,7 @@ return {
 			kind = "Mimic",
 			bit = 31,
 			where = "Hiding in the crowd",
-			blurb = "Strolls like a citizen until a hero gets close. Then it springs!",
+			blurb = "Strolls like a citizen until a hero gets close. Then it springs.",
 		},
 		{
 			kind = "Interceptor",
@@ -149,14 +149,14 @@ return {
 		{
 			kind = "WindupToy",
 			bit = 34,
-			where = "Wind-Up Lane, in the Suburbs",
-			blurb = "Knee-high clockwork that marches up, hops in and nips your ankles.",
+			where = "Clockwork, in the Suburbs",
+			blurb = "Clockwork soldiers. They march up, close in and cut at your legs.",
 		},
 		{
 			kind = "SaltDog",
 			bit = 35,
 			where = "The Salt Dogs, on the Coast",
-			blurb = "A robot pirate of the Salt Dogs crew. All swagger, all bolts.",
+			blurb = "An old diving robot refitted to board ships. It does not take prisoners.",
 		},
 	},
 	-- the famous fakes and the evil twin (Config.Enemies kinds with `fake`); a title from fake.title, or `title`
@@ -185,7 +185,7 @@ return {
 			-- the Your double event card's title (Config.Cinema.nameCard.events.YourDouble)
 			title = "A FAKE WEARING YOUR FACE",
 			where = "The story, and a rare city event",
-			blurb = "Wears your look and fights with your powers. How rude!",
+			blurb = "Wears your look and fights with your powers. It wants the rest too.",
 		},
 	},
 	-- each side quest chain's finale villain (the last step's foe; phase 2 = its encore), by Config.SideQuests id
@@ -195,7 +195,7 @@ return {
 			bit = 64,
 			chain = "HeroAcademy",
 			phase = 1,
-			blurb = "Runs a free hero school with a very secret basement. Class dismissed!",
+			blurb = "Ran a free hero school with a basement nobody came back from the same.",
 		},
 		{
 			id = "Redline",
@@ -209,21 +209,21 @@ return {
 			bit = 66,
 			chain = "GalaHeist",
 			phase = 2,
-			blurb = "Plans the city's biggest heists and never misses a curtain call.",
+			blurb = "Plans the city's biggest heists and has never once been seen leaving.",
 		},
 		{
 			id = "Toymaker",
 			bit = 67,
 			chain = "WindUpLane",
 			phase = 1,
-			blurb = "An old inventor with a clockwork army and one very big toy.",
+			blurb = "An old engineer who runs a clockwork army on one boy's fear.",
 		},
 		{
 			id = "Bramblebeast",
 			bit = 68,
 			chain = "HarvestKing",
 			phase = 1,
-			blurb = "The King's crop beast: pumpkin head, bramble crown, terrible manners.",
+			blurb = "The King's crop beast: vine, thorn and a field's worth of hunger.",
 		},
 		{
 			id = "HarvestKing",
@@ -237,7 +237,7 @@ return {
 			bit = 70,
 			chain = "SaltDogs",
 			phase = 1,
-			blurb = "Captain of the robot pirates, in a powered diving rig. Yo ho, no!",
+			blurb = "Captain of the robot raiders, in a powered diving rig. He keeps what drowns.",
 		},
 		{
 			id = "Pitboss",
@@ -265,7 +265,7 @@ return {
 			bit = 74,
 			chain = "FindingLark",
 			phase = 1,
-			blurb = "Nets Spark kids for the Pound. Tonight the catcher got caught.",
+			blurb = "Netted Spark kids for the Pound. Tonight the catcher got caught.",
 		},
 		{
 			id = "Scorch",
@@ -286,7 +286,7 @@ return {
 			bit = 77,
 			chain = "AshgroveTest",
 			phase = 1,
-			blurb = "Ashgrove Labs' director. No Spark of his own, so he tries to take one.",
+			blurb = "Ashgrove Labs' director. No Spark of his own, so he takes other people's.",
 		},
 		{
 			id = "Voidhound",
@@ -336,7 +336,7 @@ return {
 			bit = 84,
 			chain = "FanMail",
 			phase = 1,
-			blurb = "Your fan club's vice president, in a home-made copy of a hero suit.",
+			blurb = "One of your own support group. He staged attacks so he could be you.",
 		},
 		{
 			id = "Wrecker",
@@ -350,7 +350,7 @@ return {
 			bit = 86,
 			chain = "Showstopper",
 			phase = 1,
-			blurb = "The city's most glamorous villain. Really a Vigil agent in sequins.",
+			blurb = "The city's most watched villain. Really a Vigil agent, six months undercover.",
 		},
 		{
 			id = "Bellman",
@@ -378,7 +378,7 @@ return {
 			bit = 91,
 			chain = "PerfectStreet",
 			phase = 1,
-			blurb = "The residents' president who locks up untidy neighbours to win Best Street.",
+			blurb = "The residents' president who locks up her neighbours to win Best Street.",
 		},
 		{
 			id = "Beachcomber",
@@ -469,7 +469,7 @@ return {
 			bit = 104,
 			chain = "BigDig",
 			phase = 1,
-			blurb = "A fossil professor whose dino bots scare off a dig to steal its T-rex.",
+			blurb = "A fossil professor whose machines clear a dig so she can sell its T-rex.",
 		},
 		{
 			id = "Angler",
@@ -539,7 +539,7 @@ return {
 			bit = 114,
 			chain = "WhaleSong",
 			phase = 1,
-			blurb = "A water park boss whose robot sub fakes sea monsters to net a whale calf.",
+			blurb = "A marine park owner whose robot sub empties the bay to net a whale calf.",
 		},
 		{
 			id = "Critic",
@@ -637,7 +637,7 @@ return {
 			bit = 136,
 			chain = "GlassSub",
 			phase = 1,
-			blurb = "A sacked sub engineer who sabotages kids' tours to hunt sunken gold.",
+			blurb = "A sacked sub engineer who cracks a tour boat's glass to hunt sunken gold.",
 		},
 		{
 			id = "Mohair",
@@ -651,7 +651,7 @@ return {
 			bit = 138,
 			chain = "TruckRally",
 			phase = 1,
-			blurb = "A derby boss who wrecks a monster truck rally to take the quarry.",
+			blurb = "A derby boss who wrecks a truck rally to take the quarry floor.",
 		},
 		{
 			id = "Slush",
@@ -727,7 +727,7 @@ return {
 			gold = 9,
 			colors = { { 150, 90, 50 }, { 90, 90, 100 }, { 255, 140, 40 } },
 			where = "World boss: Downtown",
-			blurb = "A walking junkyard of wrecked cars. Hit the glowing weak points!",
+			blurb = "A walking junkyard of wrecked cars. Hit the glowing weak points.",
 		},
 		{
 			boss = "LumenMaw",
@@ -752,7 +752,7 @@ return {
 			gold = 12,
 			colors = { { 36, 60, 116 }, { 250, 196, 40 }, { 150, 230, 255 } },
 			where = "World boss: over the plaza",
-			blurb = "A weather machine gone rogue. Ride the lightning rods up!",
+			blurb = "A weather machine gone rogue. Ride the lightning rods up.",
 		},
 		{
 			boss = "SwarmQueen",
@@ -760,7 +760,7 @@ return {
 			gold = 13,
 			colors = { { 54, 58, 72 }, { 250, 196, 40 }, { 255, 170, 60 } },
 			where = "World boss: the Docks",
-			blurb = "A cloud of drones round one hive core. Break its formations!",
+			blurb = "A cloud of drones round one hive core. Break its formations.",
 		},
 		{
 			boss = "QuarryTitan",
@@ -768,7 +768,7 @@ return {
 			gold = 14,
 			colors = { { 98, 80, 74 }, { 156, 126, 100 }, { 255, 130, 40 } },
 			where = "World boss: the Old Quarry",
-			blurb = "A grumpy magma golem of quarry boulders. Mind the lava!",
+			blurb = "A magma golem of quarry boulders. Mind the lava.",
 		},
 		-- Doctor Drizzle (2026-11-22; DRAFT name until nate OKs it)
 		{
@@ -777,7 +777,7 @@ return {
 			gold = 15,
 			colors = { { 150, 162, 186 }, { 236, 70, 70 }, { 110, 200, 255 } },
 			where = "World boss: Brightwood Park",
-			blurb = "A mad weather scientist in a rain-cloud machine. Jump the flood!",
+			blurb = "A rogue weather scientist in a storm machine. Jump the flood.",
 		},
 	},
 	-- a gold page: the boss beaten in a fight at this level or higher (BossService's fight level, the Heroic

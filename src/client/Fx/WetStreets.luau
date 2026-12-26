@@ -148,7 +148,8 @@ function WetStreets.step(rain: number, cam: Vector3, preset: string, dt: number)
 	if not (Wc and W.on) then
 		return
 	end
-	local wet = WeatherPlan.wetness(W, WetStreets.wet, rain, dt)
+	-- never fully dry (tone pass, Config.Weather.wet.base): the rain soaks from there and the sun dries back to it
+	local wet = math.max(WeatherPlan.wetness(W, WetStreets.wet, rain, dt), Wc.base or 0)
 	WetStreets.wet = wet
 	if wet <= 0 and shown <= 0 then
 		return

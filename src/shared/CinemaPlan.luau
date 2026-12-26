@@ -146,6 +146,9 @@ function CinemaPlan.beat(Config: any, b: BeatInput): { Shot }
 	local hx, hy, hz = b.hero[1], b.hero[2], b.hero[3]
 	local f = b.focus or { hx, hy - 3, hz }
 	local fx, fy, fz = f[1], f[2], f[3]
+	-- (tone pass) cameras sit low now, so a subject below the hero's ground (a city under the reef) must not pull the
+	-- lens through the floor: heights count from the higher of the two
+	local gy = math.max(fy, hy - 3)
 	-- the flat way from the hero to the focus, and its right
 	local dx, dz = fx - hx, fz - hz
 	local d = math.sqrt(dx * dx + dz * dz)
@@ -210,12 +213,12 @@ function CinemaPlan.beat(Config: any, b: BeatInput): { Shot }
 				ease = "out",
 				from = {
 					fx - dx * W.dist + rx * W.dist * 0.35 * flip,
-					fy + W.up,
+					gy + W.up,
 					fz - dz * W.dist + rz * W.dist * 0.35 * flip,
 				},
 				to = {
 					fx - dx * W.endDist + rx * 6 * flip,
-					fy + W.endUp,
+					gy + W.endUp,
 					fz - dz * W.endDist + rz * 6 * flip,
 				},
 				at = { fx, fy + W.lookUp, fz },
@@ -297,7 +300,7 @@ function CinemaPlan.beat(Config: any, b: BeatInput): { Shot }
 						t1 = t1,
 						center = { fx, fy, fz },
 						radius = Or.radius,
-						height = Or.height,
+						height = Or.height + gy - fy,
 						lift = Or.lift,
 						yaw0 = yaw0,
 						yaw1 = yaw0 + Or.turn * flip,
@@ -308,10 +311,10 @@ function CinemaPlan.beat(Config: any, b: BeatInput): { Shot }
 						kind = "dolly",
 						t0 = t0,
 						t1 = t1,
-						from = { fx + rx * W.dist * flip, fy + W.up * 0.7, fz + rz * W.dist * flip },
+						from = { fx + rx * W.dist * flip, gy + W.up * 0.7, fz + rz * W.dist * flip },
 						to = {
 							fx + rx * W.endDist * flip - dx * 10,
-							fy + W.endUp,
+							gy + W.endUp,
 							fz + rz * W.endDist * flip - dz * 10,
 						},
 						at = { fx, fy + W.lookUp, fz },

@@ -40,7 +40,7 @@ local function row(i: number, r: any)
 		Size = UDim2.new(1, -(T * 3 + 24), 0, 24),
 		Position = UDim2.fromOffset(10, 4),
 		TextXAlignment = Enum.TextXAlignment.Left,
-		TextColor3 = if r.side == "hero" then Color3.fromRGB(40, 110, 220) else Color3.fromRGB(170, 40, 50),
+		TextColor3 = if r.side == "hero" then Color3.fromRGB(54, 97, 164) else Color3.fromRGB(127, 48, 54),
 		maxText = 22,
 	})
 	name.Parent = f

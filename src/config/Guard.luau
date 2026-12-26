@@ -70,7 +70,7 @@ return {
 	stateRadius = 160, -- robot block starts and ends go to players this close
 	wordGap = 0.4, -- the comic words pop at most this often per hero
 	-- the comic words (fixed text, no free text)
-	words = { block = "BLOCKED", perfect = "PERFECT!", shatter = "SHATTER!", cut = "CUT OFF!" },
+	words = { block = "BLOCKED", perfect = "PERFECT", shatter = "SHATTER", cut = "CUT OFF" },
 	colors = {
 		block = { 150, 200, 255 },
 		perfect = { 255, 235, 120 },

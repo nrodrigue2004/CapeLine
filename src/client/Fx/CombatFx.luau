@@ -1,7 +1,7 @@
 -- CombatFx: every combat effect, in two looks (nate, 2026-11-16: superhero and anime). A hero's fxStyle
 -- decides how its powers look to everyone:
---   Comic  bold flat colours with a white core, shockwave rings, star bursts, sound words ("KRAK!"),
---          chunky numbers
+--   Comic  bold shapes with a hot core, shockwave rings, dust, chips and soot off every hit, chunky numbers
+--          (tone pass, nate 2026-12-24: no star bursts and no sound words; every colour goes through FxLib.grade)
 --   Anime  thin bright lines with afterimages, crescent slashes, impact flashes with radial speed lines, an
 --          impact frame on crits and supers, sharp numbers
 -- One function per ability shape (bolt, chain, dash, cone, arc, nova, line, field, beam, throw, leap,
@@ -90,7 +90,7 @@ function CombatFx.colorOf(set: string?, userId: number?): Color3
 		if typeof(tint) == "number" and TINTS[tint] then
 			local row = Config.Shop.tints[tint]
 			if row.rainbow then
-				return Color3.fromHSV((os.clock() * 0.4) % 1, 0.75, 1)
+				return Color3.fromHSV((os.clock() * 0.25) % 1, 0.6, 1)
 			end
 			return TINTS[tint]
 		end
@@ -106,7 +106,7 @@ local function part(size: Vector3, cf: CFrame, color: Color3, shape: Enum.PartTy
 	p.CanTouch = false
 	p.CastShadow = false
 	p.Material = Enum.Material.Neon
-	p.Color = color
+	p.Color = FxLib.grade(color)
 	p.Size = size
 	if shape then
 		p.Shape = shape
@@ -134,7 +134,7 @@ local function powerMesh(name: string, size: Vector3, color: Color3, alpha: numb
 	if not mp then
 		return nil
 	end
-	mp.Color = color
+	mp.Color = FxLib.grade(color)
 	mp.Material = Enum.Material.Neon
 	mp.Transparency = alpha or 0
 	mp.Parent = folder
@@ -205,9 +205,9 @@ local function stripBeam(
 	b.TextureLength = tile
 	b.TextureSpeed = speed
 	b.LightEmission = 1
-	b.Brightness = 2
+	b.Brightness = 1.5
 	b.Segments = 1
-	b.Color = ColorSequence.new(color)
+	b.Color = ColorSequence.new(FxLib.grade(color))
 	b.Transparency = NumberSequence.new(0)
 	b.Texture = "rbxassetid://" .. texture
 	b.Parent = terrain
@@ -262,9 +262,9 @@ local function ring(center: Vector3, radius: number, color: Color3, time: number
 		local h = math.max(0.35, (thick or 0.3) * 1.6)
 		local mp = PowerMeshes.part("ShockRing", Vector3.new(2, h, 2))
 		if mp then
-			mp.Color = color
+			mp.Color = FxLib.grade(color)
 			mp.Material = Enum.Material.Neon
-			mp.Transparency = 0.15
+			mp.Transparency = 0.15 + F.tone.neon
 			mp.CFrame = CFrame.new(center + Vector3.new(0, h / 2, 0)) * MeshFix.turn("Powers")
 			mp.Parent = folder
 			fade(mp, time, { Size = Vector3.new(radius * 2, h * 0.5, radius * 2) })
@@ -303,10 +303,10 @@ function CombatFx.banner(text: string, color: Color3, style: string)
 	if not b then
 		return
 	end
-	b.Text = text
-	b.TextColor3 = color
-	b.Font = if style == "Anime" then Enum.Font.GothamBlack else Enum.Font.Bangers
-	b.Rotation = if style == "Anime" then -4 else 3
+	b.Text = string.gsub(text, "!+$", "") -- (tone pass) the banner does not shout, and sits level
+	b.TextColor3 = FxLib.grade(color)
+	b.Font = if style == "Anime" then Enum.Font.GothamBlack else Enum.Font.Oswald
+	b.Rotation = 0
 	b.TextTransparency = 0
 	b.TextStrokeTransparency = 0
 	-- hero-hall (nate 2026-11-21: "the big words on the screen in the yellow font are too big"): about half
@@ -314,7 +314,11 @@ function CombatFx.banner(text: string, color: Color3, style: string)
 	local BN = Config.Ui.banner
 	b.Size = UDim2.fromScale(BN.from[1], BN.from[2])
 	TweenService
-		:Create(b, TweenInfo.new(0.25, Enum.EasingStyle.Back), { Size = UDim2.fromScale(BN.to[1], BN.to[2]) })
+		:Create(
+			b,
+			TweenInfo.new(0.16, Enum.EasingStyle.Quint),
+			{ Size = UDim2.fromScale(BN.to[1], BN.to[2]) }
+		)
 		:Play()
 	TweenService:Create(
 		b,
@@ -366,8 +370,16 @@ local function floatText(
 	Debris:AddItem(anchor, life + 0.1)
 end
 
--- Comic sound word
+-- A big hit's grit where the comic sound word used to pop (tone pass, nate 2026-12-24: no KRAK! and POW!; the words
+-- come back only with Config.Fx.tone.words): sparks thrown up, chips of the street and a puff of soot
+local GRIT_HOT = Color3.fromRGB(255, 190, 120)
 function CombatFx.word(pos: Vector3, set: string?, color: Color3, big: boolean?)
+	if not F.tone.words then
+		FxLib.emit("hitspark", GRIT_HOT, pos, if big then 14 else 6, Vector3.new(0, 1, 0))
+		FxLib.emit("chip", rgb(F.tone.soot.chip), pos, if big then 8 else 3, Vector3.new(0, 1, 0))
+		FxLib.emit("smoke", rgb(F.tone.soot.smoke), pos, if big then 3 else 1)
+		return
+	end
 	local look = FxPlan.weaponLook(set)
 	local wl = look and F.weaponLooks.looks[look]
 	local list = (wl and wl.words) or F.words[set or "Volt"] or (look and F.words.Weapon) or F.words.Volt
@@ -377,26 +389,26 @@ function CombatFx.word(pos: Vector3, set: string?, color: Color3, big: boolean?)
 		text,
 		color,
 		Color3.new(0, 0, 0),
-		Enum.Font.Bangers,
+		Enum.Font.Oswald,
 		if big then 2.2 else 1.4,
 		0.7,
 		2.5,
-		(math.random() - 0.5) * 24
+		0
 	)
 end
 
--- A comic word of your own over a point (first-30: Fx.KoFx's knockout words), big or small
+-- A call over a point that tells you something (OPENING, HIT THE TANK), big or small: level, plain letters
 function CombatFx.say(pos: Vector3, text: string, color: Color3, big: boolean?)
 	floatText(
 		pos + Vector3.new(0, 3, 0),
-		text,
-		color,
+		(string.gsub(text, "!+$", "")),
+		FxLib.grade(color),
 		Color3.new(0, 0, 0),
-		Enum.Font.Bangers,
-		if big then 2.6 else 1.6,
+		Enum.Font.Oswald,
+		if big then 2.2 else 1.5,
 		0.9,
-		3,
-		(math.random() - 0.5) * 16
+		2,
+		0
 	)
 end
 
@@ -654,7 +666,7 @@ local function rootRow(from: Vector3, to: Vector3, width: number, style: string,
 		local delay = t * 0.25
 		TweenService:Create(
 			root,
-			TweenInfo.new(0.14, Enum.EasingStyle.Back, Enum.EasingDirection.Out, 0, false, delay),
+			TweenInfo.new(0.14, Enum.EasingStyle.Quint, Enum.EasingDirection.Out, 0, false, delay),
 			{ Size = Vector3.new(width * 0.22, width * 0.22, h), CFrame = lean * CFrame.new(0, 0, -h / 2) }
 		):Play()
 		fade(root, 0.35, { CFrame = lean * CFrame.new(0, 0, h * 0.2) }, delay + 0.7)
@@ -819,7 +831,7 @@ function CombatFx.cone(
 			local m = Config.PowerArt.Shock[name]
 			local mp = PowerMeshes.part(name, Vector3.new(wide * 0.3, wide * 0.3, range * 0.3))
 			if mp then
-				mp.Color = if name == "ConeFan" then color else WHITE
+				mp.Color = if name == "ConeFan" then FxLib.grade(color) else WHITE
 				mp.Material = Enum.Material.Neon
 				mp.Transparency = m.alpha or 0
 				local off = function(k: number): CFrame
@@ -960,11 +972,14 @@ function CombatFx.nova(
 	else
 		ring(floor, radius, color, 0.35, 0.6)
 		ring(floor, radius * 0.6, WHITE, 0.25, 0.3)
+		-- the pressure front: a thin bent-air shell, not a glowing bubble, then the street coming up with it (tone pass,
+		-- nate 2026-12-24: was a solid colour dome and an inked comic star)
 		local dome = part(Vector3.one * 2, CFrame.new(center), color, Enum.PartType.Ball)
-		dome.Transparency = 0.4
-		fade(dome, 0.3, { Size = Vector3.one * radius * 1.6 })
-		-- the comic burst: a big inked hit star over the dome (Config.Fx.lib hitstar, 2026-11-20; was 4 white bars)
-		FxLib.emit("hitstar", color:Lerp(WHITE, 0.35), center, 1, nil, radius * (if big then 1.3 else 1))
+		dome.Material = Enum.Material.ForceField
+		dome.Transparency = 0.35
+		fade(dome, 0.25, { Size = Vector3.one * radius * 1.7 })
+		FxLib.dust(floor, radius * 0.7)
+		FxLib.emit("hitspark", GRIT_HOT, center, if big then 18 else 8, Vector3.yAxis)
 		if big then
 			flashScreen(color, 0.15, 0.3)
 		end
@@ -1085,7 +1100,7 @@ function CombatFx.field(
 		color,
 		Enum.PartType.Cylinder
 	)
-	disc.Transparency = if style == "Anime" then 0.75 else 0.55
+	disc.Transparency = if style == "Anime" then 0.75 else 0.68
 	disc.Material = if style == "Anime" then Enum.Material.Neon else Enum.Material.SmoothPlastic
 	local shell: Part? = nil
 	if dome then
@@ -1968,9 +1983,8 @@ function CombatFx.buffPop(pos: Vector3, style: string, color: Color3)
 		speedLines(pos, 0.8, color, 6)
 	else
 		ring(pos - Vector3.new(0, 2.5, 0), 6, color, 0.4, 0.4)
-		local p = part(Vector3.one * 3, CFrame.new(pos), color, Enum.PartType.Ball)
-		p.Transparency = 0.5
-		fade(p, 0.35, { Size = Vector3.one * 8 })
+		FxLib.dust(pos - Vector3.new(0, 2.5, 0), 5)
+		FxLib.emit("ember", color, pos, 8)
 	end
 end
 
@@ -1985,7 +1999,7 @@ function CombatFx.awaken(pos: Vector3, style: string, color: Color3, mine: boole
 	pillar.Transparency = 0.3
 	fade(pillar, 0.6, { Size = Vector3.new(0.5, 80, 0.5) })
 	if mine then
-		CombatFx.banner(if style == "Anime" then "AWAKENED" else "AWAKENED!", AWAKEN, style)
+		CombatFx.banner("AWAKENED", AWAKEN, style)
 	end
 end
 
@@ -2001,7 +2015,7 @@ function CombatFx.combo(
 	CombatFx.nova(center, radius, style, color, true, look)
 	CombatFx.nova(center + Vector3.new(0, 3, 0), radius * 0.6, style, WHITE, false, look)
 	if mine then
-		CombatFx.banner(string.upper(name) .. "!", color, style)
+		CombatFx.banner(string.upper(name), color, style)
 	end
 end
 
@@ -2868,30 +2882,23 @@ MARK.ink = function(pos, style, color, accent, s) -- Shadow: ink blots splatter,
 	)
 	fade(line, 0.2, { Size = Vector3.new(7 * s, 0.05, 0.05) })
 end
-MARK.pow = function(pos, style, color, accent, s) -- Titan: a comic star burst, or a shock cone with lines
+MARK.pow = function(pos, style, color, accent, s) -- Titan: a hard white crack of light, the air punched out in a ring
+	-- and the street coming off (tone pass, nate 2026-12-24: was a comic star burst); Anime keeps its shock cone
+	disc(
+		pos,
+		(Workspace.CurrentCamera and (Workspace.CurrentCamera.CFrame.Position - pos)) or UP,
+		4 * s,
+		if anime(style) then WHITE else color:Lerp(WHITE, 0.4),
+		0.2,
+		0.1
+	)
 	if anime(style) then
-		disc(
-			pos,
-			(Workspace.CurrentCamera and (Workspace.CurrentCamera.CFrame.Position - pos)) or UP,
-			4 * s,
-			WHITE,
-			0.2,
-			0.1
-		)
 		speedLines(pos, 1.2 * s, color, 8)
 	else
-		local cf = facing(pos)
-		for k = 0, 7 do
-			local spike = part(
-				Vector3.new(0.9 * s, 0.25, 0.25),
-				cf * CFrame.Angles(0, 0, math.rad(45 * k)) * CFrame.new(1.4 * s, 0, 0),
-				if k % 2 == 0 then accent else color
-			)
-			fade(spike, 0.22, { Size = Vector3.new(2.6 * s, 0.1, 0.1) })
+		bits(pos, "rock", 5, 0.5 * s, 26, rgb(F.tone.soot.rock), style, 0.9)
+		for _ = 1, 3 do
+			beam(pos, pos + randomUnit() * 3.2 * s, 0.14, accent, 0.1)
 		end
-		local mid = PIECE.ball(1.5 * s, accent)
-		mid.CFrame = CFrame.new(pos)
-		fade(mid, 0.15, { Size = Vector3.one * 3 * s })
 	end
 end
 MARK.kiring = function(pos, _style, color, accent, s) -- Martial: a ki ring bursts flat, glints
@@ -2899,7 +2906,7 @@ MARK.kiring = function(pos, _style, color, accent, s) -- Martial: a ki ring burs
 	local n = if cam then cam.CFrame.Position - pos else UP
 	disc(pos, n, 4 * s, accent, 0.22, 0.2)
 	disc(pos, n, 2.6 * s, color, 0.3, 0.4)
-	FxLib.emit("star", accent, pos, 2)
+	FxLib.emit("spark", accent, pos, 2)
 end
 MARK.clang = function(pos, style, color, accent, s) -- Juggernaut: a white clang flash and hot metal bits
 	local flash = PIECE.ball(1.6 * s, WHITE)
@@ -3092,38 +3099,25 @@ MARK.inkspike = function(pos, style, color, accent, s) -- Dark: a shadow spike j
 	FxLib.emit("voidmote", accent, g + Vector3.new(0, 0.5, 0), 2, UP)
 end
 
-MARK.chomp = function(pos, style, color, accent, s) -- Morph: a pair of cartoon jaws snaps shut on the hit, a puff
+MARK.chomp = function(pos, style, color, accent, s) -- Morph: a bite: two rows of long dark fangs rake shut across the hit
+	-- and tear off it (tone pass: were cartoon jaws with round white teeth)
 	local cf = facing(pos)
-	local w = 2.6 * s
 	for side = -1, 1, 2 do
-		-- each jaw: a lip bar and three triangle teeth; it opens wide, then claps to the middle
-		local open = cf * CFrame.new(0, side * 1.4 * s, 0)
-		local shut = cf * CFrame.new(0, side * 0.25 * s, 0)
-		local lip = part(Vector3.new(w, 0.35 * s, 0.4), open, color)
-		lip.Material = Enum.Material.SmoothPlastic
-		TweenService
-			:Create(
-				lip,
-				TweenInfo.new(0.07, Enum.EasingStyle.Back, Enum.EasingDirection.In),
-				{ CFrame = shut }
+		for k = -2, 2 do
+			local off = CFrame.new(k * 0.55 * s, side * 1.5 * s, 0)
+			local fang = part(
+				Vector3.new(0.18 * s, (1.1 - math.abs(k) * 0.15) * s, 0.18),
+				cf * off,
+				if anime(style) then WHITE else Color3.fromRGB(186, 178, 160)
 			)
-			:Play()
-		fade(lip, 0.2, nil, 0.16)
-		for k = -1, 1 do
-			local tooth = part(
-				Vector3.new(0.35 * s, 0.5 * s, 0.25),
-				open * CFrame.new(k * 0.8 * s, -side * 0.35 * s, 0) * CFrame.Angles(0, 0, math.rad(45)),
-				if anime(style) then WHITE else Color3.fromRGB(250, 248, 235)
-			)
-			TweenService:Create(tooth, TweenInfo.new(0.07, Enum.EasingStyle.Back, Enum.EasingDirection.In), {
-				CFrame = shut
-					* CFrame.new(k * 0.8 * s, -side * 0.35 * s, 0)
-					* CFrame.Angles(0, 0, math.rad(45)),
+			fang.Material = Enum.Material.Slate
+			TweenService:Create(fang, TweenInfo.new(0.07, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+				CFrame = cf * CFrame.new(k * 0.5 * s, side * 0.3 * s, 0),
 			}):Play()
-			fade(tooth, 0.2, nil, 0.16)
+			fade(fang, 0.15, nil, 0.14)
 		end
 	end
-	FxLib.emit("puff", accent, pos, 2)
+	FxLib.emit("hitspark", accent, pos, 5)
 	FxLib.emit("fur", color, pos, 2)
 end
 
@@ -3474,7 +3468,7 @@ CAST.shrink = function(o, feet, _d, style, color, accent) -- Size Shrink: rings 
 		local pop = PIECE.glow(0.6, accent)
 		pop.CFrame = CFrame.new(feet + Vector3.new(0, 0.4, 0))
 		fade(pop, 0.2, { Size = Vector3.one * 2.4 })
-		FxLib.emit("star", accent, feet + Vector3.new(0, 0.4, 0), 3)
+		FxLib.emit("spark", accent, feet + Vector3.new(0, 0.4, 0), 3)
 	end)
 	FxLib.emit("implode", color, o, 1)
 end
@@ -3515,7 +3509,7 @@ CAST.bloom = function(_o, feet, _d, style, color, accent) -- six petals unfold f
 		local open = CFrame.lookAt(at, at + Vector3.new(math.cos(a), 0.35, math.sin(a)))
 			* CFrame.new(0, 0, -0.8)
 		pl.CFrame = shut
-		TweenService:Create(pl, TweenInfo.new(0.22, Enum.EasingStyle.Back), { CFrame = open }):Play()
+		TweenService:Create(pl, TweenInfo.new(0.22, Enum.EasingStyle.Quint), { CFrame = open }):Play()
 		fade(pl, 0.3, nil, 0.4)
 	end
 	local heart = PIECE.glow(0.9, Color3.fromRGB(255, 225, 110))
@@ -3531,7 +3525,7 @@ CAST.sprout = function(_o, feet, _d, style, color, _accent) -- Sprout Brood: see
 		local at = feet + Vector3.new(math.cos(a) * 2, 0, math.sin(a) * 2)
 		local stem = part(Vector3.new(0.25, 0.1, 0.25), CFrame.new(at), NATURE_VINE:Lerp(color, 0.3))
 		stem.Material = Enum.Material.Grass
-		TweenService:Create(stem, TweenInfo.new(0.18, Enum.EasingStyle.Back), {
+		TweenService:Create(stem, TweenInfo.new(0.18, Enum.EasingStyle.Quint), {
 			Size = Vector3.new(0.25, 1.4, 0.25),
 			CFrame = CFrame.new(at + Vector3.new(0, 0.7, 0)),
 		}):Play()
@@ -3568,7 +3562,7 @@ CAST.bark = function(o, _feet, _d, style, color, _accent) -- Heartwood Bloom: ba
 		local at = o + Vector3.new(0, (i % 3 - 1) * 1.2, 0)
 		local plate = part(Vector3.new(1.4, 1.6, 0.3), CFrame.lookAt(at + out * 4, at), NATURE_BARK)
 		plate.Material = Enum.Material.Wood
-		TweenService:Create(plate, TweenInfo.new(0.2, Enum.EasingStyle.Back), {
+		TweenService:Create(plate, TweenInfo.new(0.2, Enum.EasingStyle.Quint), {
 			CFrame = CFrame.lookAt(at + out * 1.3, at),
 		}):Play()
 		fade(plate, 0.35, nil, 0.35)
@@ -3597,7 +3591,7 @@ CAST.freeze = function(o, _feet, d, style, color, accent) -- Frozen Moment: a st
 				col
 			)
 			bar.CFrame = bar.CFrame * CFrame.new(0, 0.9, 0)
-			TweenService:Create(bar, TweenInfo.new(0.08, Enum.EasingStyle.Back), {
+			TweenService:Create(bar, TweenInfo.new(0.08, Enum.EasingStyle.Quint), {
 				CFrame = corner * CFrame.Angles(0, 0, math.rad(45 + 90 * j)) * CFrame.new(0, 0.45, 0),
 			}):Play()
 			fade(bar, 0.25, nil, 0.35)
@@ -3666,7 +3660,7 @@ CAST.portal = function(o, _feet, d, style, color, accent) -- Space: a small port
 	)
 	inner.Transparency = 0.05
 	TweenService
-		:Create(inner, TweenInfo.new(0.12, Enum.EasingStyle.Back), { Size = Vector3.new(0.1, 2.6, 2.6) })
+		:Create(inner, TweenInfo.new(0.12, Enum.EasingStyle.Quint), { Size = Vector3.new(0.1, 2.6, 2.6) })
 		:Play()
 	fade(inner, 0.2, { Size = Vector3.new(0.1, 0.2, 0.2) }, 0.25)
 	disc(at, d, 1.5, if anime(style) then WHITE else color, 0.35, 0.12)
@@ -3677,7 +3671,7 @@ CAST.pocket = function(o, _feet, d, style, color, accent) -- Pocket Dimension: a
 	local orb = part(Vector3.one * 0.4, CFrame.new(at), SPACE_VOID, Enum.PartType.Ball)
 	orb.Material = Enum.Material.Glass
 	orb.Transparency = 0.1
-	TweenService:Create(orb, TweenInfo.new(0.2, Enum.EasingStyle.Back), { Size = Vector3.one * 1.8 }):Play()
+	TweenService:Create(orb, TweenInfo.new(0.2, Enum.EasingStyle.Quint), { Size = Vector3.one * 1.8 }):Play()
 	fade(orb, 0.2, { Size = Vector3.one * 0.2 }, 0.35)
 	for i = 1, FxLib.pieces(3) do
 		local st = PIECE.star(0.6, if anime(style) and i == 1 then WHITE else accent)
@@ -3754,7 +3748,7 @@ CAST.legion = function(o, feet, d, _style, color, accent) -- Umbral Legion: a po
 		local a = i / 4 * math.pi * 2 + 0.4
 		local at = feet + Vector3.new(math.cos(a) * 1.6, 0, math.sin(a) * 1.6)
 		local hand = inkPart(Vector3.new(0.5, 0.3, 0.3), CFrame.new(at))
-		TweenService:Create(hand, TweenInfo.new(0.2, Enum.EasingStyle.Back), {
+		TweenService:Create(hand, TweenInfo.new(0.2, Enum.EasingStyle.Quint), {
 			Size = Vector3.new(0.5, 1.8, 0.35),
 			CFrame = CFrame.new(at + Vector3.new(0, 0.9, 0)) * CFrame.Angles(math.rad(-25), a, 0),
 		}):Play()
@@ -3831,7 +3825,7 @@ CAST.shift = function(o, feet, _d, style, color, accent)
 			Enum.PartType.Ball
 		)
 		puff.Material = Enum.Material.SmoothPlastic
-		TweenService:Create(puff, TweenInfo.new(0.12, Enum.EasingStyle.Back), { Size = Vector3.one * 2 })
+		TweenService:Create(puff, TweenInfo.new(0.12, Enum.EasingStyle.Quint), { Size = Vector3.one * 2 })
 			:Play()
 		fade(puff, 0.22, { Size = Vector3.one * 0.3 }, 0.12)
 	end
@@ -3857,7 +3851,7 @@ CAST.halo = function(o, _feet, _d, _style, color, accent) -- Light: a halo shine
 	)
 	h.Transparency = 0.1
 	fade(h, 0.5, { Size = Vector3.new(0.05, 3.4, 3.4) })
-	FxLib.emit("star", color, top, 1)
+	FxLib.emit("spark", color, top, 1)
 end
 
 ---------------------------------------------------------------------------
@@ -4199,7 +4193,7 @@ local function groundRing(
 		p.Size = Vector3.new(full.X, full.Y, 0.2)
 		local look = CFrame.lookAt(at, at + UP + out * (tilt or 0.3))
 		p.CFrame = look
-		TweenService:Create(p, TweenInfo.new(0.15, Enum.EasingStyle.Back), {
+		TweenService:Create(p, TweenInfo.new(0.15, Enum.EasingStyle.Quint), {
 			Size = Vector3.new(full.X, full.Y, height),
 			CFrame = look * CFrame.new(0, 0, -height / 2),
 		}):Play()
@@ -4276,7 +4270,7 @@ SUPER.overgrowth = function(x) -- Earth Overgrowth: vines burst up across the zo
 				stem.Color, stem.Material = vine, Enum.Material.Grass
 				stem.CFrame = CFrame.new(at) * tilt * turn
 				stem.Parent = folder
-				TweenService:Create(stem, TweenInfo.new(0.3, Enum.EasingStyle.Back), {
+				TweenService:Create(stem, TweenInfo.new(0.3, Enum.EasingStyle.Quint), {
 					Size = Vector3.new(art.VineStem.size[1], h, art.VineStem.size[3]),
 					CFrame = CFrame.new(at) * tilt * CFrame.new(0, h / 2, 0) * turn,
 				}):Play()
@@ -4289,7 +4283,7 @@ SUPER.overgrowth = function(x) -- Earth Overgrowth: vines burst up across the zo
 				bloom.Parent = folder
 				TweenService:Create(
 					bloom,
-					TweenInfo.new(0.12, Enum.EasingStyle.Back, Enum.EasingDirection.Out, 0, false, 0.28),
+					TweenInfo.new(0.12, Enum.EasingStyle.Quint, Enum.EasingDirection.Out, 0, false, 0.28),
 					{ Transparency = 0 }
 				):Play()
 				fade(bloom, 0.4, nil, 1.6)
@@ -4304,7 +4298,7 @@ SUPER.overgrowth = function(x) -- Earth Overgrowth: vines burst up across the zo
 		)
 		v.Material = Enum.Material.Grass
 		v.Size = Vector3.new(0.5, 1.2, 1.2)
-		TweenService:Create(v, TweenInfo.new(0.3, Enum.EasingStyle.Back), {
+		TweenService:Create(v, TweenInfo.new(0.3, Enum.EasingStyle.Quint), {
 			Size = Vector3.new(h, 1.2, 1.2),
 			CFrame = CFrame.new(at) * tilt * CFrame.new(0, h / 2, 0) * CFrame.Angles(0, 0, math.rad(90)),
 		}):Play()
@@ -4462,7 +4456,7 @@ SUPER.mechdrop = function(x) -- Gadgeteer Mech Suit: hex plates fly in and lock 
 		plate.CFrame = CFrame.lookAt(from, at)
 		TweenService:Create(
 			plate,
-			TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.In, 0, false, i * 0.03),
+			TweenInfo.new(0.35, Enum.EasingStyle.Quint, Enum.EasingDirection.In, 0, false, i * 0.03),
 			{
 				CFrame = CFrame.lookAt(at + (from - at).Unit * 2, at),
 				Size = Vector3.new(1.4, 0.2, 1.4),
@@ -4479,7 +4473,7 @@ SUPER.eclipse = function(x) -- Shadow Eclipse: a black sun with a burning rim, t
 	local sky = x.c + Vector3.new(0, 22, 0)
 	local cf = facing(sky)
 	local rimCol = if anime(x.style) then WHITE else x.color
-	local pop = TweenInfo.new(0.3, Enum.EasingStyle.Back)
+	local pop = TweenInfo.new(0.3, Enum.EasingStyle.Quint)
 	if PowerMeshes.ready("Sun") then
 		-- (list-combat 2026-11-20) the Blender sun turned dark: Sunfall's corona of flame spikes burning in the
 		-- path's colour round a black core, slowly turning (Art.Powers Sun; was a flat neon disc and a ball)
@@ -4552,7 +4546,7 @@ SUPER.railbreaker = function(x) -- Marksman Railbreaker: a giant hard-light rail
 		coil.Transparency = 1
 		TweenService:Create(
 			coil,
-			TweenInfo.new(0.1, Enum.EasingStyle.Back, Enum.EasingDirection.Out, 0, false, 0.5 - i * 0.07),
+			TweenInfo.new(0.1, Enum.EasingStyle.Quint, Enum.EasingDirection.Out, 0, false, 0.5 - i * 0.07),
 			{ Transparency = 0.2 }
 		):Play()
 		fade(coil, 0.3, { Size = Vector3.new(0.1, 3.4, 3.4) }, 1.1)
@@ -4602,7 +4596,7 @@ SUPER.lightforge = function(x) -- Engineer Lightforge Mech: hard-light panels fl
 		plate.CFrame = CFrame.lookAt(from, at)
 		TweenService:Create(
 			plate,
-			TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.In, 0, false, i * 0.03),
+			TweenInfo.new(0.35, Enum.EasingStyle.Quint, Enum.EasingDirection.In, 0, false, i * 0.03),
 			{ CFrame = CFrame.lookAt(at + (from - at).Unit * 2.4, at), Size = Vector3.new(1.4, 0.15, 1.4) }
 		):Play()
 		fade(plate, 0.15, nil, 0.4 + i * 0.03)
@@ -4658,7 +4652,7 @@ SUPER.meteor = function(x) -- Titan Meteor Leap: the landing craters, stones fly
 			local mp, m = pc[1], pc[2]
 			local off = Vector3.new(m.offset[1], m.offset[2], m.offset[3]) * k
 			mp.CFrame = CFrame.new(floor - Vector3.new(0, 0.6, 0)) * spin * CFrame.new(off) * turnP
-			TweenService:Create(mp, TweenInfo.new(0.15, Enum.EasingStyle.Back), {
+			TweenService:Create(mp, TweenInfo.new(0.15, Enum.EasingStyle.Quint), {
 				Size = Vector3.new(m.size[1], m.size[2], m.size[3]) * k,
 				CFrame = CFrame.new(floor) * spin * CFrame.new(off) * turnP,
 			}):Play()
@@ -4838,7 +4832,7 @@ SUPER.elderwood = function(x) -- Nature Elderwood Rising: a colossal tree erupts
 	)
 	trunk.Material = Enum.Material.Wood
 	TweenService
-		:Create(trunk, TweenInfo.new(0.5, Enum.EasingStyle.Back, Enum.EasingDirection.Out, 0, false, 0.1), {
+		:Create(trunk, TweenInfo.new(0.5, Enum.EasingStyle.Quint, Enum.EasingDirection.Out, 0, false, 0.1), {
 			Size = Vector3.new(h, 7, 7),
 			CFrame = CFrame.new(base) * twist * CFrame.new(0, h / 2, 0) * CFrame.Angles(0, 0, math.rad(90)),
 		})
@@ -4854,7 +4848,7 @@ SUPER.elderwood = function(x) -- Nature Elderwood Rising: a colossal tree erupts
 		TweenService
 			:Create(
 				crown,
-				TweenInfo.new(0.4, Enum.EasingStyle.Back, Enum.EasingDirection.Out, 0, false, 0.45),
+				TweenInfo.new(0.4, Enum.EasingStyle.Quint, Enum.EasingDirection.Out, 0, false, 0.45),
 				{
 					Size = Vector3.one * (16 + k * 2),
 				}
@@ -4985,7 +4979,7 @@ local function eqBar(
 	local bar = part(Vector3.new(w, 0.1, w * 0.5), cf, color)
 	TweenService:Create(
 		bar,
-		TweenInfo.new(0.08, Enum.EasingStyle.Back, Enum.EasingDirection.Out, 0, false, delay or 0),
+		TweenInfo.new(0.08, Enum.EasingStyle.Quint, Enum.EasingDirection.Out, 0, false, delay or 0),
 		{ Size = Vector3.new(w, h, w * 0.5), CFrame = cf * CFrame.new(0, h / 2, 0) }
 	):Play()
 	fade(bar, 0.15, { Size = Vector3.new(w, 0.1, w * 0.5), CFrame = cf }, (delay or 0) + hold)
@@ -5186,7 +5180,7 @@ CAST.speakerdome = function(o, _feet, _d, style, color, accent) -- Sonic Shield:
 		part(Vector3.one * 2, CFrame.new(o), if anime(style) then WHITE else color, Enum.PartType.Ball)
 	dome.Material = Enum.Material.ForceField
 	dome.Transparency = 0.2
-	TweenService:Create(dome, TweenInfo.new(0.2, Enum.EasingStyle.Back), { Size = Vector3.one * 9 }):Play()
+	TweenService:Create(dome, TweenInfo.new(0.2, Enum.EasingStyle.Quint), { Size = Vector3.one * 9 }):Play()
 	fade(dome, 0.3, nil, 0.35)
 	for k = 0, 1 do
 		task.delay(k * 0.1, function()
@@ -5279,7 +5273,7 @@ SUPER.bassquake = function(x) -- Sound Bassquake: a speaker stack slams down, th
 					0.02 * i
 				)
 			end
-			bits(floor + Vector3.new(0, 4, 0), "note", 4, 2.4, 22, x.accent, x.style, 0.8, nil, 0.7)
+			bits(floor + Vector3.new(0, 4, 0), "rock", 4, 2.4, 22, x.accent, x.style, 0.8, nil, 0.7)
 			FxLib.emit("ripple", x.accent, floor + Vector3.new(0, 2, 0), 3)
 		end)
 	end
@@ -5297,9 +5291,9 @@ end
 -- path's pop-art magenta and its comic yellow, halftone print dots. PLACEHOLDER ART: part-built until the VFX pass.
 ---------------------------------------------------------------------------
 local REAL_INK = Color3.fromRGB(22, 18, 26)
-local REAL_PAPER = Color3.fromRGB(252, 248, 236)
-local REAL_CARD = Color3.fromRGB(196, 150, 96)
-local REAL_CYAN = Color3.fromRGB(40, 220, 255)
+local REAL_PAPER = Color3.fromRGB(150, 144, 138) -- (tone pass) ash, not white comic paper
+local REAL_CARD = Color3.fromRGB(92, 82, 74)
+local REAL_CYAN = Color3.fromRGB(96, 160, 176)
 local REAL = F.reality
 
 -- a printed part (paper, card, ink): SmoothPlastic, so it reads as print and never glows
@@ -5337,7 +5331,7 @@ local function panelFrame(cf: CFrame, w: number, h: number, thick: number, inner
 		local p = printPart(Vector3.new(0.05, 0.05, thick), cf, REAL_INK)
 		TweenService:Create(
 			p,
-			TweenInfo.new(0.08, Enum.EasingStyle.Back, Enum.EasingDirection.Out, 0, false, i * 0.015),
+			TweenInfo.new(0.08, Enum.EasingStyle.Quint, Enum.EasingDirection.Out, 0, false, i * 0.015),
 			{ Size = size, CFrame = cf * off }
 		):Play()
 		fade(p, 0.2, nil, hold)
@@ -5379,7 +5373,7 @@ local function halftoneDots(
 	end
 end
 
--- a jagged comic starburst (POW) facing `look`: long and short spikes in yellow over an ink one a little bigger
+-- a jagged break in the air facing `look`: long and short splinters in the colour over black ones a little bigger
 local function starburst(at: Vector3, look: Vector3, r: number, color: Color3, spikes: number, life: number)
 	local cf = CFrame.lookAt(at, at + look)
 	for i = 1, spikes do
@@ -5390,7 +5384,7 @@ local function starburst(at: Vector3, look: Vector3, r: number, color: Color3, s
 		local fill = printPart(Vector3.new(r * 0.22, len, 0.08), arm, color)
 		for _, p in { ink, fill } do
 			p.Size *= Vector3.new(0.3, 0.3, 1)
-			TweenService:Create(p, TweenInfo.new(0.06, Enum.EasingStyle.Back), {
+			TweenService:Create(p, TweenInfo.new(0.06, Enum.EasingStyle.Quint), {
 				Size = p.Size * Vector3.new(1 / 0.3, 1 / 0.3, 1),
 			}):Play()
 			fade(p, life * 0.6, nil, life * 0.4)
@@ -5429,12 +5423,12 @@ HEAD.panelshot = function(from, to, style, color, accent, s) -- Reality: a comic
 	end
 end
 
-MARK.halftone = function(pos, style, color, accent, s) -- Reality: a comic starburst pops in a spray of print dots
+MARK.halftone = function(pos, style, color, accent, s) -- Reality: the air splinters like glass and throws black flecks
 	local look = facing(pos).LookVector
 	starburst(pos, look, 1.6 * s, if anime(style) then WHITE else accent, 2 * FxLib.pieces(4, s), 0.3)
 	halftoneDots(pos - look * 0.2, look, 2.6 * s, color, FxLib.pieces(6, s), 0.35)
 	FxLib.emit("halftone", color, pos, 3)
-	FxLib.emit("hitstar", accent, pos, 1)
+	FxLib.emit("chip", REAL_INK, pos, 4)
 end
 
 CAST.pagepanel = function(o, _feet, d, style, color, accent) -- Reality: a comic panel's ink frame snaps round the hero
@@ -5445,26 +5439,27 @@ CAST.pagepanel = function(o, _feet, d, style, color, accent) -- Reality: a comic
 	halftoneDots(o + f * 0.7 + Vector3.new(0, 2.4, 0), f, 1.4, color, FxLib.pieces(4), 0.3)
 end
 
-CAST.duckbox = function(o, _feet, d, style, color, accent) -- Rubber Reality: a toy box pops a rubber duck out of it
+CAST.duckbox = function(o, _feet, d, _style, color, accent) -- Petrify: a slab of street tears loose, hangs over the hand
+	-- and splits (tone pass: was a toy box with a rubber duck)
 	local hand = o + d * 1.4 + Vector3.new(0, 1.2, 0)
-	local box = printPart(Vector3.new(1.4, 1.1, 1.4), CFrame.new(hand), color)
-	inkOutline(box)
-	local lid = printPart(Vector3.new(1.5, 0.15, 1.5), CFrame.new(hand + Vector3.new(0, 0.6, 0)), accent)
-	TweenService:Create(lid, TweenInfo.new(0.12, Enum.EasingStyle.Back), {
-		CFrame = CFrame.new(hand + Vector3.new(0, 0.9, -0.6)) * CFrame.Angles(math.rad(-110), 0, 0),
-	}):Play()
-	local duck =
-		printPart(Vector3.one * 0.9, CFrame.new(hand), Color3.fromRGB(255, 215, 40), Enum.PartType.Ball)
-	TweenService:Create(duck, TweenInfo.new(0.25, Enum.EasingStyle.Back), {
-		CFrame = CFrame.new(hand + Vector3.new(0, 2.6, 0)),
-	}):Play()
-	for _, p in { box, lid, duck } do
-		fade(p, 0.25, nil, 0.4)
+	for side = -1, 1, 2 do
+		local slab = printPart(
+			Vector3.new(0.9, 1.3, 1.1),
+			CFrame.new(hand - Vector3.new(0, 3, 0)) * CFrame.new(side * 0.46, 0, 0),
+			Color3.fromRGB(92, 90, 88)
+		)
+		slab.Material = Enum.Material.Slate
+		TweenService:Create(slab, TweenInfo.new(0.14, Enum.EasingStyle.Quad), {
+			CFrame = CFrame.new(hand + Vector3.new(0, 1, 0)) * CFrame.new(side * 0.46, 0, 0),
+		}):Play()
+		fade(slab, 0.2, {
+			CFrame = CFrame.new(hand + Vector3.new(side * 1.6, 0.6, 0)) * CFrame.Angles(0, 0, -side * 0.9),
+		}, 0.22)
 	end
-	if anime(style) then
-		disc(hand + Vector3.new(0, 1, 0), UP, 1.6, WHITE, 0.25, 0.08)
-	end
-	FxLib.emit("halftone", accent, hand + Vector3.new(0, 1.5, 0), 3, UP)
+	local seam =
+		part(Vector3.new(0.1, 1.3, 1), CFrame.new(hand + Vector3.new(0, 1, 0)), accent:Lerp(color, 0.6))
+	fade(seam, 0.25, nil, 0.14)
+	FxLib.dust(hand - Vector3.new(0, 3, 0), 3)
 end
 
 CAST.gravbox = function(o, _feet, d, style, color, accent) -- Flip Panel: a little panel turns upside down in the hands
@@ -5482,7 +5477,7 @@ CAST.gravbox = function(o, _feet, d, style, color, accent) -- Flip Panel: a litt
 	local flipped = cf * CFrame.Angles(0, 0, math.pi)
 	for _, p in { panel, arrow, tip } do
 		local rel = cf:ToObjectSpace(p.CFrame)
-		TweenService:Create(p, TweenInfo.new(0.22, Enum.EasingStyle.Back), { CFrame = flipped * rel }):Play()
+		TweenService:Create(p, TweenInfo.new(0.22, Enum.EasingStyle.Quint), { CFrame = flipped * rel }):Play()
 		fade(p, 0.2, nil, 0.4)
 	end
 	disc(at, flatLook(d), 2.2, color, 0.3, 0.08)
@@ -5557,7 +5552,7 @@ CAST.cutout = function(o, feet, d, _style, _color, accent) -- What-If Double: a 
 	local base = feet + right * 2
 	local flap = printPart(Vector3.new(1.6, 0.08, 3.2), CFrame.new(base + Vector3.new(0, 0.05, 0)), REAL_CARD)
 	inkOutline(flap)
-	TweenService:Create(flap, TweenInfo.new(0.22, Enum.EasingStyle.Back), {
+	TweenService:Create(flap, TweenInfo.new(0.22, Enum.EasingStyle.Quint), {
 		CFrame = CFrame.lookAt(base + Vector3.new(0, 1.6, 0), base + Vector3.new(0, 1.6, 0) + flatLook(d))
 			* CFrame.Angles(math.rad(90), 0, 0),
 	}):Play()
@@ -5743,7 +5738,7 @@ SUPER.pagetear = function(x) -- Reality Page Tear: the page rips open over the b
 			printPart(Vector3.new(x.r * 2, 0.3, x.r * 0.8), CFrame.new(hinge + f * k * x.r * 0.4), REAL_PAPER)
 		inkOutline(flap, 0.12)
 		flap.Transparency = 0.1
-		TweenService:Create(flap, TweenInfo.new(0.5, Enum.EasingStyle.Back), {
+		TweenService:Create(flap, TweenInfo.new(0.5, Enum.EasingStyle.Quint), {
 			CFrame = CFrame.new(hinge)
 				* CFrame.fromAxisAngle(right, math.rad(70) * k)
 				* CFrame.new(0, 0, k * x.r * 0.4),
@@ -5986,7 +5981,7 @@ CAST.scrapring = function(_o, feet, _d, style, color, accent) -- Scrap Orbit: a 
 		local low = feet + Vector3.new(math.cos(a) * 4, 0.2, math.sin(a) * 4)
 		local high = feet + Vector3.new(math.cos(a + 0.8) * 5, 2.4, math.sin(a + 0.8) * 5)
 		p.CFrame = CFrame.new(low) * CFrame.Angles(0, a, 0)
-		TweenService:Create(p, TweenInfo.new(0.35, Enum.EasingStyle.Back), {
+		TweenService:Create(p, TweenInfo.new(0.35, Enum.EasingStyle.Quint), {
 			CFrame = CFrame.new(high) * CFrame.Angles(a, a * 2, 0.4),
 		}):Play()
 		fade(p, 0.2, nil, 0.4)
@@ -6212,7 +6207,8 @@ CAST.plasmacore = function(o, _feet, d, style, color, accent) -- Energy: a white
 	local at = o + d * 1.3
 	local core =
 		part(Vector3.one * 0.3, CFrame.new(at), if anime(style) then WHITE else accent, Enum.PartType.Ball)
-	TweenService:Create(core, TweenInfo.new(0.18, Enum.EasingStyle.Back), { Size = Vector3.one * 1.1 }):Play()
+	TweenService:Create(core, TweenInfo.new(0.18, Enum.EasingStyle.Quint), { Size = Vector3.one * 1.1 })
+		:Play()
 	fade(core, 0.15, { Size = Vector3.one * 1.6 }, 0.2)
 	local right = d:Cross(UP)
 	right = if right.Magnitude > 1e-3 then right.Unit else Vector3.new(1, 0, 0)
@@ -6245,7 +6241,7 @@ CAST.primeglow = function(o, _feet, d, style, color, accent) -- Primed Pitch: th
 	local hand = o + d * 1.4 + UP * 0.6
 	local ball = part(Vector3.one * 0.8, CFrame.new(hand), color, Enum.PartType.Ball)
 	ball.Material = Enum.Material.ForceField
-	TweenService:Create(ball, TweenInfo.new(0.2, Enum.EasingStyle.Back), { Size = Vector3.one * 1.9 }):Play()
+	TweenService:Create(ball, TweenInfo.new(0.2, Enum.EasingStyle.Quint), { Size = Vector3.one * 1.9 }):Play()
 	fade(ball, 0.15, nil, 0.25)
 	hexRim(CFrame.lookAt(hand, hand + d), 0.8, accent, 0.3)
 	crossBars(CFrame.new(hand), 2.2, 0.08, if anime(style) then WHITE else accent, 0.2, 20)
@@ -6279,7 +6275,7 @@ CAST.hexweave = function(o, _feet, d, style, color, accent) -- Hex Barrier: hex 
 		local sp = spots[k]
 		local cell = PIECE.hexcell(1.9, if k == 1 then accent else color)
 		cell.CFrame = CFrame.new(o + d * 1.2)
-		TweenService:Create(cell, TweenInfo.new(0.14 + k * 0.03, Enum.EasingStyle.Back), {
+		TweenService:Create(cell, TweenInfo.new(0.14 + k * 0.03, Enum.EasingStyle.Quint), {
 			CFrame = cf * CFrame.new(sp[1], sp[2], 0),
 		}):Play()
 		fade(cell, 0.2, nil, 0.35)
@@ -6524,7 +6520,7 @@ CAST.pressurebuild = function(o, _feet, d, style, color, accent) -- Pressure Fro
 		part(Vector3.new(6, 5, 0.15), CFrame.lookAt(at, at + d), if anime(style) then WHITE else color)
 	pane.Material = Enum.Material.ForceField
 	pane.Transparency = 0.35
-	TweenService:Create(pane, TweenInfo.new(0.18, Enum.EasingStyle.Back), { Size = Vector3.new(9, 7, 0.3) })
+	TweenService:Create(pane, TweenInfo.new(0.18, Enum.EasingStyle.Quint), { Size = Vector3.new(9, 7, 0.3) })
 		:Play()
 	fade(pane, 0.15, nil, 0.2)
 	for k = 1, FxLib.pieces(3) do
@@ -6805,7 +6801,7 @@ CAST.armblades = function(o, _feet, d, style, color, accent) -- Blade Arms: both
 		local base = o + right * side * 1.1 + d * 0.4
 		local cf0 = CFrame.lookAt(base, base + d)
 		local blade = MIMI.metal(Vector3.new(0.12, 0.6, 0.3), cf0)
-		TweenService:Create(blade, TweenInfo.new(0.12, Enum.EasingStyle.Back), {
+		TweenService:Create(blade, TweenInfo.new(0.12, Enum.EasingStyle.Quint), {
 			CFrame = cf0 * CFrame.new(0, 0, -1.6),
 			Size = Vector3.new(0.12, 0.7, 3.4),
 		}):Play()
@@ -6835,7 +6831,7 @@ CAST.mirrorrise = function(o, feet, d, style, _color, accent) -- Mirror Double: 
 	pane.Material = Enum.Material.Glass
 	pane.Transparency = 0.2
 	pane.Reflectance = 0.5
-	TweenService:Create(pane, TweenInfo.new(0.2, Enum.EasingStyle.Back), {
+	TweenService:Create(pane, TweenInfo.new(0.2, Enum.EasingStyle.Quint), {
 		Size = Vector3.new(2.2, 5, 0.12),
 		CFrame = cf + UP * 2.5,
 	}):Play()
@@ -6883,7 +6879,7 @@ DASH.pour = function(from, to, style, color, accent) -- Mimic: the hero pours al
 	-- the splash up into the hero's shape at the end
 	task.delay(0.3, function()
 		if wave.Parent then
-			TweenService:Create(wave, TweenInfo.new(0.12, Enum.EasingStyle.Back), {
+			TweenService:Create(wave, TweenInfo.new(0.12, Enum.EasingStyle.Quint), {
 				Size = Vector3.new(2, 5, 2),
 				CFrame = CFrame.new(floorB + UP * 2.5),
 			}):Play()
@@ -6926,7 +6922,7 @@ SUPER.grandmimic = function(x) -- Mimic Grand Mimicry: the street floods in quic
 			MIMI.metal(Vector3.new(1.2, 0.2, 1.2), CFrame.new(at), if an and i % 2 == 0 then WHITE else nil)
 		TweenService:Create(
 			col,
-			TweenInfo.new(0.4, Enum.EasingStyle.Back, Enum.EasingDirection.Out, 0, false, i * 0.04),
+			TweenInfo.new(0.4, Enum.EasingStyle.Quint, Enum.EasingDirection.Out, 0, false, i * 0.04),
 			{
 				Size = Vector3.new(1.2, 8, 1.2),
 				CFrame = CFrame.new(at + UP * 4),
@@ -6965,7 +6961,7 @@ SUPER.blackrift = function(x) -- Space Black Rift: a jagged tear in space over t
 		slab.Transparency = 0.02
 		TweenService:Create(
 			slab,
-			TweenInfo.new(0.3, Enum.EasingStyle.Back),
+			TweenInfo.new(0.3, Enum.EasingStyle.Quint),
 			{ Size = Vector3.new(4.5 + (i % 3), 4.6, 0.3) }
 		):Play()
 		fade(slab, 0.35, { Size = Vector3.new(0.1, 5, 0.1) }, dur)
@@ -6975,7 +6971,7 @@ SUPER.blackrift = function(x) -- Space Black Rift: a jagged tear in space over t
 		edge.Transparency = 0.4
 		TweenService:Create(
 			edge,
-			TweenInfo.new(0.3, Enum.EasingStyle.Back),
+			TweenInfo.new(0.3, Enum.EasingStyle.Quint),
 			{ Size = Vector3.new(5.2 + (i % 3), 4.9, 0.2) }
 		):Play()
 		fade(edge, 0.35, nil, dur)
@@ -7005,10 +7001,10 @@ SUPER.blackrift = function(x) -- Space Black Rift: a jagged tear in space over t
 	-- spins in the middle of it, so the Gravity art lives on inside the rift
 	local heart = (SUPER :: any).singularity
 	heart(x)
-	-- it collapses: a white flash ring, the burst across the block, stars thrown out
+	-- it collapses: a white flash ring, the burst across the block, rubble thrown out
 	task.delay(dur, function()
 		disc(floor + Vector3.new(0, 0.4, 0), UP, x.r * 1.25, WHITE, 0.5, 0.5)
-		bits(base.Position, "star", 10, 2.4, 40, x.accent, x.style, 0.2, nil, 0.8)
+		bits(base.Position, "rock", 10, 2.4, 40, x.accent, x.style, 0.2, nil, 0.8)
 		FxLib.burst(x.c, x.r, "Pulse", x.color, true)
 		FxLib.dust(floor, x.r * 0.7, Color3.fromRGB(150, 140, 125))
 	end)
@@ -7269,7 +7265,7 @@ SUPER.singularity = function(x) -- the black hole at Black Rift's heart (the old
 	local hole = PIECE.ball(1, if meshed then Color3.fromRGB(14, 10, 22) else x.accent)
 	hole.Material = Enum.Material.SmoothPlastic
 	hole.CFrame = CFrame.new(at)
-	TweenService:Create(hole, TweenInfo.new(0.3, Enum.EasingStyle.Back), { Size = Vector3.one * 7 }):Play()
+	TweenService:Create(hole, TweenInfo.new(0.3, Enum.EasingStyle.Quint), { Size = Vector3.one * 7 }):Play()
 	fade(hole, 0.3, { Size = Vector3.one * 0.5 }, 2.2)
 	local B = Config.PowerArt.BlackHole
 	local discP = meshed
@@ -7288,7 +7284,7 @@ SUPER.singularity = function(x) -- the black hole at Black Rift's heart (the old
 	if discP and ringP then
 		local turnP = MeshFix.turn("Powers")
 		local tilt = CFrame.Angles(0.35, 0, 0)
-		local grow = TweenInfo.new(0.35, Enum.EasingStyle.Back)
+		local grow = TweenInfo.new(0.35, Enum.EasingStyle.Quint)
 		TweenService:Create(discP, grow, { Size = discP.Size / 0.6 * 9 }):Play()
 		TweenService:Create(ringP, grow, { Size = ringP.Size / 0.6 * 9 }):Play()
 		local start = os.clock()
@@ -7439,7 +7435,7 @@ SUPER.dawn = function(x) -- Light Dawnburst: a sunrise: a flat flash across the 
 		local out = TweenInfo.new(0.25, Enum.EasingStyle.Quad)
 		local bs, cs = D.DawnBurst.size, D.DawnCrown.size
 		TweenService:Create(burst, out, { Size = Vector3.new(bs[1], bs[2], bs[3]) * k }):Play()
-		TweenService:Create(crown, TweenInfo.new(0.35, Enum.EasingStyle.Back), {
+		TweenService:Create(crown, TweenInfo.new(0.35, Enum.EasingStyle.Quint), {
 			Size = Vector3.new(cs[1] * k, cs[2] * k * 0.6, cs[3] * k),
 			CFrame = CFrame.new(floor + Vector3.new(0, cs[2] * k * 0.3, 0))
 				* CFrame.Angles(0, 0.4, 0)
@@ -7731,7 +7727,7 @@ function CombatFx.superMoment(row: any, style: string, data: CastData, landing: 
 	FxLib.super(c, row.set, color)
 	if mine then
 		local name = string.upper(row.name or row.id)
-		CombatFx.banner(if style == "Anime" then name else name .. "!", color, style)
+		CombatFx.banner(name, color, style)
 		flashScreen(TINT[row.set], 0.35, if style == "Anime" then 0.4 else 0.3)
 	end
 end
@@ -7775,10 +7771,17 @@ function CombatFx.impact(
 			Enum.PartType.Cylinder
 		)
 		fade(r, 0.25, { Size = Vector3.new(0.1, 7 * scale, 7 * scale) })
-		-- the comic hit star (Config.Fx.lib hitstar, 2026-11-20): an inked starburst popping in the hit colour,
-		-- bigger on your own hits and crits, in place of the two crossed white bars (not a flash: it stays with
-		-- Reduce Flashing on)
-		FxLib.emit("hitstar", if crit then CRIT else c, pos, 1, nil, (if mine then 4.5 else 3.2) * scale)
+		-- (tone pass, nate 2026-12-24) sparks and metal chips off the hit, hotter and thicker on your own and on crits,
+		-- where an inked comic star used to pop (not a flash: it stays with Reduce Flashing on)
+		FxLib.emit(
+			"hitspark",
+			if crit then CRIT else GRIT_HOT,
+			pos,
+			math.floor((if mine then 6 else 3) * scale)
+		)
+		if crit then
+			FxLib.emit("chip", rgb(F.tone.soot.chip), pos, if mine then 5 else 2)
+		end
 	end
 end
 
@@ -7836,7 +7839,7 @@ function CombatFx.number(
 		text = if amount > 0 then text .. " BLOCK" else "BLOCK"
 		color = Color3.fromRGB(170, 190, 210)
 	elseif flag == 2 then
-		text = "BREAK! " .. text
+		text = "BREAK " .. text
 		color = Color3.fromRGB(255, 150, 60)
 		size *= 1.3
 	end
@@ -7845,11 +7848,11 @@ function CombatFx.number(
 		text,
 		color,
 		if style == "Anime" then Color3.fromRGB(30, 80, 160) else Color3.new(0, 0, 0),
-		if style == "Anime" then Enum.Font.GothamBlack else Enum.Font.Bangers,
+		if style == "Anime" then Enum.Font.GothamBlack else Enum.Font.Oswald,
 		size,
 		F.numbers.life,
 		F.numbers.rise,
-		if style == "Anime" then -8 else (math.random() - 0.5) * 12
+		if style == "Anime" then -8 else 0
 	)
 end
 
@@ -8564,14 +8567,14 @@ function CombatFx.rally(center: Vector3, radius: number)
 	FxLib.emit("glow", color, center, 1)
 	floatText(
 		center + Vector3.new(0, 4, 0),
-		"RALLY!",
+		"RALLY",
 		color,
-		Color3.fromRGB(70, 40, 0),
-		Enum.Font.Bangers,
-		1.6,
+		Color3.fromRGB(30, 20, 10),
+		Enum.Font.Oswald,
+		1.4,
 		0.9,
-		3,
-		(math.random() - 0.5) * 10
+		2,
+		0
 	)
 end
 
@@ -8841,11 +8844,12 @@ function CombatFx.boom(center: Vector3, radius: number)
 	local floor = groundBelow(center, 10) + Vector3.new(0, 0.3, 0)
 	FxLib.burst(center, radius, "Fire", color, true)
 	FxLib.dust(floor, radius)
-	local ball = part(Vector3.one * 2, CFrame.new(center), color, Enum.PartType.Ball)
-	ball.Transparency = 0.15
-	fade(ball, 0.35, { Size = Vector3.one * radius * 1.6, Color = Color3.fromRGB(90, 40, 20) })
-	local flash = part(Vector3.one * 2, CFrame.new(center), Color3.fromRGB(255, 240, 180), Enum.PartType.Ball)
-	fade(flash, 0.15, { Size = Vector3.one * radius })
+	-- a quick white-hot flash, then fire and black smoke (tone pass: was an orange ball swelling to the full radius)
+	local flash = part(Vector3.one * 2, CFrame.new(center), Color3.fromRGB(255, 236, 200), Enum.PartType.Ball)
+	fade(flash, 0.1, { Size = Vector3.one * radius * 0.8 })
+	FxLib.emit("flame", color, center, 10)
+	FxLib.emit("smoke", rgb(F.tone.soot.smoke), center, 8)
+	FxLib.emit("scorch", SCORCH, floor, 2, UP)
 	ring(floor, radius * 1.1, color, 0.4, 0.6)
 	ring(floor, radius * 1.4, Color3.fromRGB(110, 100, 90), 0.55, 0.9)
 	local n = DebrisBudget.lease(bm.chunks, 1.2)
@@ -8925,13 +8929,14 @@ function CombatFx.burst(pos: Vector3, style: string, metal: Color3?)
 		p.AssemblyAngularVelocity = Vector3.new(math.random(), math.random(), math.random()) * 10
 		fade(p, F.enemyDeath.life)
 	end
+	-- (tone pass) a short hot flash inside the scrap and soot, not a swelling orange ball
 	local pop = part(
-		Vector3.one * 3,
+		Vector3.one * 2,
 		CFrame.new(pos),
-		if style == "Anime" then WHITE else Color3.fromRGB(255, 170, 70),
+		if style == "Anime" then WHITE else Color3.fromRGB(255, 210, 160),
 		Enum.PartType.Ball
 	)
-	fade(pop, 0.3, { Size = Vector3.one * 9 })
+	fade(pop, 0.12, { Size = Vector3.one * 5 })
 	CombatFx.impact(pos, true, style, false)
 end
 

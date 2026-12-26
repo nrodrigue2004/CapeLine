@@ -36,15 +36,15 @@ return {
 	fade = 25,
 	seed = 7331,
 	kinds = {
-		clear = { weight = 6.5 },
+		clear = { weight = 5.5 },
 		overcast = {
-			weight = 3,
+			weight = 4,
 			air = { Density = 0.36, Haze = 1.8, Color = { 200, 205, 215 }, Glare = 0.05 },
 			clouds = { cover = 0.8, density = 0.75 },
 			grade = { brightness = -0.03, saturation = -0.12, tint = { 238, 242, 250 } },
 		},
 		rain = {
-			weight = 3,
+			weight = 3.5,
 			air = {
 				Density = 0.42,
 				Haze = 2.4,
@@ -302,7 +302,10 @@ return {
 	-- `sheen` Reflectance (Future lighting mirrors the sky and the lit windows in them), and shiny puddles lie on the
 	-- road near the camera (`puddles` by preset, Low none; within `range`, a fixed seeded spot per `cell` studs so they
 	-- stay put as you move). Local looks only.
+	-- (tone pass, nate 2026-12-24) `base`: the streets never dry out fully: a damp sheen, darker asphalt and a few small
+	-- puddles (medium and high) even under a clear sky
 	wet = {
+		base = 0.24,
 		soak = 40,
 		dry = 120,
 		darken = 0.35,

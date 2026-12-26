@@ -37,25 +37,25 @@ local player = Players.LocalPlayer
 
 -- each move's colour and its effects set (FxLib elements by set: Config.Fx.lib.setElement)
 local LOOK: { [string]: { set: string, color: Color3 } } = {
-	sonicDive = { set = "Pulse", color = Color3.fromRGB(190, 225, 255) },
-	slipstream = { set = "Pulse", color = Color3.fromRGB(170, 240, 255) },
-	barrelRoll = { set = "Pulse", color = Color3.fromRGB(200, 235, 255) },
-	blazeRam = { set = "Fire", color = Color3.fromRGB(255, 140, 40) },
+	sonicDive = { set = "Pulse", color = Color3.fromRGB(181, 205, 226) },
+	slipstream = { set = "Pulse", color = Color3.fromRGB(168, 217, 227) },
+	barrelRoll = { set = "Pulse", color = Color3.fromRGB(190, 214, 228) },
+	blazeRam = { set = "Fire", color = Color3.fromRGB(214, 134, 64) },
 	tornadoRun = { set = "Earth", color = Color3.fromRGB(215, 205, 185) },
-	afterimage = { set = "Volt", color = Color3.fromRGB(120, 220, 255) },
+	afterimage = { set = "Volt", color = Color3.fromRGB(127, 197, 221) },
 	sonicWake = { set = "Pulse", color = Color3.fromRGB(230, 240, 255) },
-	blink = { set = "Volt", color = Color3.fromRGB(120, 220, 255) },
-	impactLanding = { set = "Earth", color = Color3.fromRGB(190, 170, 140) },
+	blink = { set = "Volt", color = Color3.fromRGB(127, 197, 221) },
+	impactLanding = { set = "Earth", color = Color3.fromRGB(171, 157, 136) },
 	wallCrusher = { set = "Earth", color = Color3.fromRGB(165, 158, 150) },
-	meteorStrike = { set = "Fire", color = Color3.fromRGB(255, 120, 40) },
-	moonJump = { set = "Light", color = Color3.fromRGB(255, 245, 205) },
-	kickChain = { set = "Martial", color = Color3.fromRGB(255, 220, 120) },
-	ceilingDrop = { set = "Shadow", color = Color3.fromRGB(150, 110, 220) },
-	shadowFlip = { set = "Shadow", color = Color3.fromRGB(150, 110, 220) },
-	slingshot = { set = "Martial", color = Color3.fromRGB(255, 220, 120) },
+	meteorStrike = { set = "Fire", color = Color3.fromRGB(212, 117, 61) },
+	moonJump = { set = "Light", color = Color3.fromRGB(232, 225, 197) },
+	kickChain = { set = "Martial", color = Color3.fromRGB(227, 202, 132) },
+	ceilingDrop = { set = "Shadow", color = Color3.fromRGB(135, 107, 184) },
+	shadowFlip = { set = "Shadow", color = Color3.fromRGB(135, 107, 184) },
+	slingshot = { set = "Martial", color = Color3.fromRGB(227, 202, 132) },
 	doubleZip = { set = "Volt", color = Color3.fromRGB(255, 255, 255) },
 	yank = { set = "Pulse", color = Color3.fromRGB(255, 255, 255) },
-	wreckingKick = { set = "Titan", color = Color3.fromRGB(255, 200, 120) },
+	wreckingKick = { set = "Titan", color = Color3.fromRGB(224, 186, 130) },
 	skyHook = { set = "Light", color = Color3.fromRGB(255, 255, 255) },
 }
 -- the moves whose act is (target, start) on this device; MoveActFx sends (start, target - start)
@@ -177,13 +177,13 @@ function MoveActClient.draw(id: string, at: Vector3, dir: Vector3, extra: any, o
 		end
 	elseif id == "moonJump" then
 		FxLib.shock(at - Vector3.new(0, 2.5, 0), 6, c)
-		FxLib.emit("star", c, at, 6)
+		FxLib.emit("spark", c, at, 6)
 		Juice.fire("leap", at, { mine = mine })
 	elseif id == "kickChain" then
 		local n = if type(extra) == "number" then extra else 1
 		FxLib.emit("spark", c, at, 3 + n * 3, dir)
 		if n >= MOVES.kickChain.most then
-			FxLib.emit("star", c, at, 4)
+			FxLib.emit("spark", c, at, 4)
 		end
 	elseif id == "ceilingDrop" then
 		FxLib.trail(at, at + dir, set, c)

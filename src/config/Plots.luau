@@ -56,7 +56,7 @@ return {
 		rowSub = "VIGIL %s   SYNDICATE %s",
 		paid = "Weekly plot reward: +%s Credits  +%s Renown",
 		lastWeek = "Last week's plot reward: +%s Credits  +%s Renown",
-		stageUp = "%s reach stage %d of %s!",
+		stageUp = "%s reach stage %d of %s.",
 	},
 	plots = {
 		{

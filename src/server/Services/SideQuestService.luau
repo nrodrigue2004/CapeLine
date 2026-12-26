@@ -2042,7 +2042,7 @@ local function act(player: Player, what: number, bit: number)
 end
 
 -- A site's sign (lore step 11): a lit frame by the door with the site's fixed name. Since the pocket kit pass
--- (2026-11-19) a comic sign board: a gold board in an ink frame, the name in Bangers with a thick stroke (SignKit).
+-- (2026-11-19) a comic sign board: a gold board in an ink frame, the name in Oswald with a thick stroke (SignKit).
 local function siteSign(name: string, door: any)
 	local m = SiteKit.prop("SiteSign", function(model)
 		-- the posts, frame and lamp wear their Blender meshes (2026-11-22, Everything Left 277: art/blender/

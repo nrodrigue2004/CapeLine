@@ -81,7 +81,7 @@ function QteHud.show(verb: string, act: string, seconds: number, kind: string?)
 	key.BackgroundColor3 = Kit.color.paper
 	bar.Size = UDim2.fromScale(1, 1)
 	prompt.Size = UDim2.fromScale(0.6, 0.6)
-	TweenService:Create(prompt, TweenInfo.new(0.18, Enum.EasingStyle.Back), { Size = UDim2.fromScale(1, 1) })
+	TweenService:Create(prompt, TweenInfo.new(0.18, Enum.EasingStyle.Quint), { Size = UDim2.fromScale(1, 1) })
 		:Play()
 	gui.Enabled = true
 end

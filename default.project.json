@@ -224,7 +224,7 @@
         "Brightness": 2.4,
         "GlobalShadows": true,
         "Technology": "Future",
-        "ShadowSoftness": 0.25,
+        "ShadowSoftness": 0.18,
         "OutdoorAmbient": [0.52, 0.5, 0.56],
         "Ambient": [0.2, 0.2, 0.26],
         "EnvironmentDiffuseScale": 1,
@@ -238,16 +238,16 @@
           "Color": [0.92, 0.78, 0.66],
           "Decay": [0.55, 0.5, 0.7],
           "Glare": 0.2,
-          "Haze": 1.2
+          "Haze": 1.7
         }
       },
       "Bloom": {
         "$className": "BloomEffect",
-        "$properties": { "Intensity": 0.6, "Size": 28, "Threshold": 1.0 }
+        "$properties": { "Intensity": 0.35, "Size": 22, "Threshold": 1.25 }
       },
       "Grade": {
         "$className": "ColorCorrectionEffect",
-        "$properties": { "Saturation": 0.15, "Contrast": 0.12, "Brightness": 0.02, "TintColor": [1.0, 0.985, 0.955] }
+        "$properties": { "Saturation": -0.08, "Contrast": 0.18, "Brightness": 0.01, "TintColor": [1.0, 0.985, 0.955] }
       },
       "SunRays": {
         "$className": "SunRaysEffect",

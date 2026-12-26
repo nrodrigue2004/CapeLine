@@ -548,11 +548,11 @@ return function(T: any)
 			"the bar's own rule"
 		)
 		check(
-			has(W, 'if hears then\n\t\t\t\tCombatFx.banner("ENRAGED! GET IN CLOSE!", WARN, style)'),
+			has(W, 'if hears then\n\t\t\t\tCombatFx.banner("ENRAGED. GET IN CLOSE", WARN, style)'),
 			"ENRAGED is gated"
 		)
 		check(
-			has(W, 'if hears then\n\t\t\tCombatFx.banner(string.format("PHASE %d!", ev.phase)'),
+			has(W, 'if hears then\n\t\t\tCombatFx.banner(string.format("PHASE %d", ev.phase)'),
 			"PHASE is gated"
 		)
 	end)

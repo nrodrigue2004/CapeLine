@@ -243,7 +243,7 @@ return {
 		-- `away` studs from every safehouse pad, beacon, landmark, city district and other chain site. Same seed,
 		-- same shop. Inside it is the "toyshop" pocket (Shared.PocketLayout).
 		ToyShop = {
-			name = "TICK-TOCK TOYS",
+			name = "TOLLIVER CLOCKWORKS",
 			district = "Suburbs",
 			lot = "shop",
 			near = { 1150, 450 }, -- east of the hub, between Eastfield and the Southmoor road
@@ -960,7 +960,7 @@ return {
 		-- Station: a seabed spot picked from Shared.DeepLayout, so it never moves). Its id sorts after every older
 		-- site, so no older pick moves.
 		ZoneZodiacDock = {
-			name = "BUBBLE TOURS SUB DOCK",
+			name = "REEF TOURS SUB DOCK",
 			district = "Underwater",
 			deep = "shelf",
 			near = { 150, 2600 },
@@ -1520,7 +1520,7 @@ return {
 		-- hedges and lawns she turns on you.
 		Primrose = {
 			name = "The President",
-			title = "Queen Of Maple Close",
+			title = "She Keeps The Street Perfect",
 			creature = false,
 			robot = true,
 			path = "Nature",
@@ -1952,8 +1952,8 @@ return {
 		-- "They're Here!", in a silver sequin showman's jacket with an alien-head badge and a flying saucer on the
 		-- back. Over the Interceptor's frame (his saucer rig flies), on the Light path (spotlights and beams).
 		Saucerman = {
-			name = "The Saucerman",
-			title = "Star Of They're Here",
+			name = "The Showrunner",
+			title = "He Staged The Invasion",
 			creature = false,
 			robot = true,
 			path = "Light",
@@ -1987,8 +1987,8 @@ return {
 		-- museum finds to private collectors, in a deep-green safari coat with an amber pendant and crossed pickaxes
 		-- on the back. Over the Grappler's frame (she grabs and won't let go), on the Earth path (rock and quake).
 		FossilQueen = {
-			name = "The Fossil Queen",
-			title = "Queen Of The Dig",
+			name = "The Bone Broker",
+			title = "She Sells What's Buried",
 			creature = false,
 			robot = true,
 			path = "Earth",
@@ -2132,7 +2132,7 @@ return {
 		-- on the back. Over the Grappler's frame (he grabs and won't let go), on the Fire path.
 		Firebug = {
 			name = "The Firebug",
-			title = "Salesman Of Sparks",
+			title = "He Sells The Cure",
 			creature = false,
 			robot = true,
 			path = "Fire",
@@ -2273,7 +2273,7 @@ return {
 		-- green eye holes and a chain of old keys on the back. Over the Grappler's frame, on the Spirit path.
 		HollowGhost = {
 			name = "The Hollow Ghost",
-			title = "Haunter Of Hollow Lane",
+			title = "Something In The Walls",
 			creature = false,
 			robot = true,
 			path = "Spirit",
@@ -2343,8 +2343,8 @@ return {
 		-- Kingdom water park, in a ringmaster's sea-green tailcoat crusted with barnacles, a gold anchor crest and
 		-- a giant net over the back. Over the Anchor's heavy seabed frame, on the Gadgeteer path (his sub's gadgets).
 		Barnacle = {
-			name = "The Barnacle Baron",
-			title = "King Of The Splash Kingdom",
+			name = "The Whaler",
+			title = "Owner Of Kingdom Marine",
 			creature = false,
 			robot = true,
 			path = "Gadgeteer",
@@ -2557,7 +2557,7 @@ return {
 		-- tour jacket with lightning-bolt studs, a VIP pass and dark glasses, and a giant speaker stack on the back.
 		-- Over the Captain's frame (he runs his crew), on the Sound path.
 		Volume = {
-			name = "Maxx Volume",
+			name = "Max Voss",
 			title = "The Promoter",
 			creature = false,
 			robot = true,
@@ -2805,8 +2805,8 @@ return {
 		-- suit jacket with a red ketchup-drip trim, a giant gold burger crest and a flashing OPEN sign on his back.
 		-- Over the Anchor's frame (a heavy who plants and won't budge), on the Earth path.
 		Frank = {
-			name = "Franchise Frank",
-			title = "The Franchise King",
+			name = "Frank Dorsey",
+			title = "The Developer",
 			creature = false,
 			robot = true,
 			path = "Earth",
@@ -2841,8 +2841,8 @@ return {
 		-- rolled in a tube on his back. Over the Anchor's frame (a heavy diver who plants on the seabed), on the
 		-- Magnetism path (he pulls scrap and treasure alike).
 		Bram = {
-			name = "Bilgewater Bram",
-			title = "The Treasure Tinkerer",
+			name = "Blackwater Bram",
+			title = "He Dives Alone",
 			creature = false,
 			robot = true,
 			path = "Magnet",
@@ -2913,7 +2913,7 @@ return {
 		-- medallion, a dented crash helmet painted on the back and checkered racing trousers. Over the Captain's frame
 		-- (a brawler who shouts orders), on the Fire path.
 		Lugnut = {
-			name = "Lugnut Lou",
+			name = "Iron Lou",
 			title = "The Derby Boss",
 			creature = false,
 			robot = true,
@@ -3235,8 +3235,8 @@ return {
 		-- knock-off of a hero's suit with a cape too long for him and a grin for the cameras. The suit and brain are
 		-- Redline's (a fast Fire racer: he does everything for the show), as a machine that sparks apart.
 		Superfan = {
-			name = "The Superfan",
-			title = "Your Number One Fan",
+			name = "The Understudy",
+			title = "He Wants Your Life",
 			creature = false,
 			body = {
 				metal = { 170, 175, 190 },
@@ -3305,7 +3305,7 @@ return {
 		-- headline, really an undercover Vigil agent. A sequinned stage suit, a mask and a short cape. The suit and
 		-- brain are Masque-a-Rade's (a Shadow floater: smoke and mirrors), as a machine that sparks apart.
 		Glitterbomb = {
-			name = "Glitterbomb",
+			name = "Limelight",
 			title = "She Steals The Show",
 			creature = false,
 			body = {
@@ -3451,7 +3451,7 @@ return {
 		-- cape, a top hat and a masquerade mask, in Madame Masque-a-rade's powered suit of mirrors and wires.
 		Morrow = {
 			name = "Morrow the Mirage",
-			title = "The Jealous Illusionist",
+			title = "He Wants What Chose You",
 			creature = false,
 			body = {
 				metal = { 175, 180, 190 },
@@ -3643,7 +3643,7 @@ return {
 		-- afternoon. She knows every kid on the street and has seen the toys walk. She wants the kids safe (the
 		-- Vigil), or a cut of the Toymaker's gold clockwork with her truck as the getaway (the Dread Syndicate).
 		Scoops = {
-			name = "SCOOPS",
+			name = "RAY",
 			anchor = "site",
 			site = "ToyShop",
 			color = { 240, 110, 190 },
@@ -4395,8 +4395,8 @@ return {
 			style = "person",
 			blip = "guideLodestar",
 			none = {
-				hero = "My notebook says you need a few more fights first. Come back soon, okay?",
-				villain = "Mum says not to talk to villains I don't know yet. Come back when you're famous.",
+				hero = "You need a few more fights first. Come back soon. I mean it.",
+				villain = "I don't talk to people I can't look up. Come back when I can.",
 			},
 			portrait = {
 				bg = { 40, 70, 40 },
@@ -4462,7 +4462,7 @@ return {
 		-- The Blue Ribbon's giver (Farmland district chain, 2026-11-23): Granny Odessa Bell, who has kept the
 		-- Farmland seed library in the Old Grange for fifty years: every farm's own seeds, handed down.
 		Odessa = {
-			name = "GRANNY ODESSA",
+			name = "ODESSA",
 			anchor = "site",
 			site = "ZoneGrange",
 			color = { 150, 210, 90 },
@@ -4470,7 +4470,7 @@ return {
 			blip = "guideLodestar",
 			none = {
 				hero = "Come back when you've a few more fights behind you, dear. The seeds will keep.",
-				villain = "Nothing in my seed library for the likes of you yet. Come back when you're famous.",
+				villain = "Nothing in my seed library for the likes of you yet. Come back when you're known.",
 			},
 			portrait = {
 				bg = { 70, 60, 30 },
@@ -4509,7 +4509,7 @@ return {
 			blip = "guideLodestar",
 			none = {
 				hero = "Come back with a few more fights behind you, friend. The trains aren't going anywhere.",
-				villain = "Nothing on my line for you yet. Come back when Downtown hums your tune.",
+				villain = "Nothing on my line for you yet. Come back when Downtown knows your name.",
 			},
 			portrait = {
 				bg = { 50, 30, 60 },
@@ -4688,7 +4688,7 @@ return {
 			style = "person",
 			blip = "guideLodestar",
 			none = {
-				hero = "The ovens aren't ready for heroes yet. Come back when the city knows your name.",
+				hero = "I've got nothing for you yet. Come back when the city knows your name.",
 				villain = "Nothing in my bakery for you yet. Come back when Old Town's heard of you.",
 			},
 			portrait = {
@@ -4751,7 +4751,7 @@ return {
 			},
 		},
 		Bea = {
-			name = "DR. BEA THE VET",
+			name = "DR. BEA",
 			anchor = "site",
 			site = "ZonePetVet",
 			color = { 150, 230, 200 },
@@ -4865,7 +4865,7 @@ return {
 			style = "person",
 			blip = "guideLodestar",
 			none = {
-				hero = "This dig needs a seasoned hero. Come back when the city knows your name!",
+				hero = "This dig needs a seasoned hero. Come back when the city knows your name.",
 				villain = "Nothing here but old rocks and dust. Come back when the quarry's heard of you.",
 			},
 			portrait = {
@@ -4900,7 +4900,7 @@ return {
 			style = "person",
 			blip = "guideLodestar",
 			none = {
-				hero = "The reef needs a hero who can hold their breath a long time. Come back when you're known!",
+				hero = "The reef needs a hero who can hold their breath a long time. Come back when you're known.",
 				villain = "Nothing down here for you yet. Come back when the shelf's heard of you.",
 			},
 			portrait = {
@@ -4935,7 +4935,7 @@ return {
 			style = "person",
 			blip = "guideLodestar",
 			none = {
-				hero = "The gallery needs a hero the city trusts. Come back when they know your name!",
+				hero = "The gallery needs a hero the city trusts. Come back when they know your name.",
 				villain = "Nothing on these walls for you yet. Come back when Uptown has heard of you.",
 			},
 			portrait = {
@@ -4963,14 +4963,14 @@ return {
 			},
 		},
 		Hattie = {
-			name = "HATTIE THE POSTIE",
+			name = "HATTIE THE COURIER",
 			anchor = "site",
 			site = "ZonePostOffice",
 			color = { 70, 120, 220 },
 			style = "person",
 			blip = "guideLodestar",
 			none = {
-				hero = "This round needs a hero Old Town trusts. Come back when they know your name!",
+				hero = "This round needs a hero Old Town trusts. Come back when they know your name.",
 				villain = "No mail for you yet. Come back when the county has heard of you.",
 			},
 			portrait = {
@@ -4998,14 +4998,14 @@ return {
 			},
 		},
 		Dex = {
-			name = "DEX THE FIREFIGHTER",
+			name = "DEX, ENGINE 9",
 			anchor = "site",
 			site = "ZoneFirehouse",
 			color = { 230, 60, 40 },
 			style = "person",
 			blip = "guideLodestar",
 			none = {
-				hero = "This job needs a hero the city trusts. Come back when they know your name!",
+				hero = "This job needs a hero the city trusts. Come back when they know your name.",
 				villain = "Nothing burning for you yet. Come back when Downtown has heard of you.",
 			},
 			portrait = {
@@ -5040,7 +5040,7 @@ return {
 			style = "person",
 			blip = "guideLodestar",
 			none = {
-				hero = "The kite club needs a hero the city knows. Come back when they know your name!",
+				hero = "The club needs a hero the city knows. Come back when they know your name.",
 				villain = "No kites for you yet. Come back when the hill's heard of you.",
 			},
 			portrait = {
@@ -5075,7 +5075,7 @@ return {
 			style = "person",
 			blip = "guideLodestar",
 			none = {
-				hero = "The turtles need a hero the coast knows. Come back when they know your name!",
+				hero = "The turtles need a hero the coast knows. Come back when they know your name.",
 				villain = "Nothing on this beach for you yet. Come back when the coast's heard of you.",
 			},
 			portrait = {
@@ -5110,7 +5110,7 @@ return {
 			style = "person",
 			blip = "guideLodestar",
 			none = {
-				hero = "The fair needs a hero folks trust. Come back when they know your name!",
+				hero = "The fair needs a hero folks trust. Come back when they know your name.",
 				villain = "No rides for you yet. Come back when the farms have heard of you.",
 			},
 			portrait = {
@@ -5138,14 +5138,14 @@ return {
 			},
 		},
 		Wes = {
-			name = "WES THE NEW KID",
+			name = "WES",
 			anchor = "site",
 			site = "ZoneHollowHouse",
 			color = { 120, 200, 255 },
 			style = "person",
 			blip = "guideLodestar",
 			none = {
-				hero = "My house needs a real hero. Come back when everyone knows your name!",
+				hero = "My house needs a real hero. Come back when everyone knows your name.",
 				villain = "Nothing here for you yet. Come back when the Suburbs have heard of you.",
 			},
 			portrait = {
@@ -5173,14 +5173,14 @@ return {
 			},
 		},
 		Ozzie = {
-			name = "OZZIE THE ROCK HOUND",
+			name = "OZZIE THE GEOLOGIST",
 			anchor = "site",
 			site = "ZoneCrystalVein",
 			color = { 120, 230, 220 },
 			style = "person",
 			blip = "guideLodestar",
 			none = {
-				hero = "This vein needs a real hero. Come back when the quarry knows your name!",
+				hero = "This vein needs a real hero. Come back when the quarry knows your name.",
 				villain = "Nothing here for you yet. Come back when the Old Quarry has heard of you.",
 			},
 			portrait = {
@@ -5208,14 +5208,14 @@ return {
 			},
 		},
 		Ana = {
-			name = "DOC ANA, WHALE WATCHER",
+			name = "DOC ANA",
 			anchor = "site",
 			site = "ZoneWhaleBell",
 			color = { 120, 190, 255 },
 			style = "person",
 			blip = "guideLodestar",
 			none = {
-				hero = "The whales need a hero who can swim with them. Come back when the bay knows your name!",
+				hero = "The whales need a hero who can swim with them. Come back when the bay knows your name.",
 				villain = "Nothing down here for you yet. Come back when the shelf's heard of you.",
 			},
 			portrait = {
@@ -5250,7 +5250,7 @@ return {
 			style = "person",
 			blip = "guideLodestar",
 			none = {
-				hero = "The Starlight needs a real hero. Come back when the county knows your name!",
+				hero = "The Starlight needs a real hero. Come back when the county knows your name.",
 				villain = "Nothing showing for you yet. Come back when the county has heard of you.",
 			},
 			portrait = {
@@ -5285,7 +5285,7 @@ return {
 			style = "person",
 			blip = "guideLodestar",
 			none = {
-				hero = "My castle needs a real hero. Come back when the beach knows your name!",
+				hero = "My castle needs a real hero. Come back when the beach knows your name.",
 				villain = "Nothing here for you yet. Come back when the coast has heard of you.",
 			},
 			portrait = {
@@ -5313,14 +5313,14 @@ return {
 			},
 		},
 		Abe = {
-			name = "OLD ABE THE BEEKEEPER",
+			name = "OLD ABE",
 			anchor = "site",
 			site = "ZoneApiary",
 			color = { 250, 200, 60 },
 			style = "person",
 			blip = "guideLodestar",
 			none = {
-				hero = "My bees need a real hero. Come back when the county knows your name!",
+				hero = "My bees need a real hero. Come back when the county knows your name.",
 				villain = "Nothing here for you yet. Come back when Farmland has heard of you.",
 			},
 			portrait = {
@@ -5357,7 +5357,7 @@ return {
 			style = "person",
 			blip = "guideLodestar",
 			none = {
-				hero = "Our club needs a real hero. Come back when the Suburbs know your name!",
+				hero = "Our club needs a real hero. Come back when the Suburbs know your name.",
 				villain = "Nothing here for you yet. Come back when the Suburbs have heard of you.",
 			},
 			portrait = {
@@ -5392,7 +5392,7 @@ return {
 			style = "person",
 			blip = "guideLodestar",
 			none = {
-				hero = "The stars need a real hero. Come back when the hill knows your name!",
+				hero = "The stars need a real hero. Come back when the hill knows your name.",
 				villain = "Nothing up here for you yet. Come back when Radio Hill has heard of you.",
 			},
 			portrait = {
@@ -5427,7 +5427,7 @@ return {
 			style = "person",
 			blip = "guideLodestar",
 			none = {
-				hero = "The show needs a real hero. Come back when the quarry knows your name!",
+				hero = "The show needs a real hero. Come back when the quarry knows your name.",
 				villain = "Nothing here for you yet. Come back when the Old Quarry has heard of you.",
 			},
 			portrait = {
@@ -5462,7 +5462,7 @@ return {
 			style = "person",
 			blip = "guideLodestar",
 			none = {
-				hero = "The farm needs a real hero. Come back when the shelf knows your name!",
+				hero = "The farm needs a real hero. Come back when the shelf knows your name.",
 				villain = "Nothing here for you yet. Come back when the deep has heard of you.",
 			},
 			portrait = {
@@ -5497,7 +5497,7 @@ return {
 			style = "person",
 			blip = "guideLodestar",
 			none = {
-				hero = "The seals need a real hero. Come back when the coast knows your name!",
+				hero = "The seals need a real hero. Come back when the coast knows your name.",
 				villain = "Nothing here for you yet. Come back when the coast has heard of you.",
 			},
 			portrait = {
@@ -5532,7 +5532,7 @@ return {
 			style = "person",
 			blip = "guideLodestar",
 			none = {
-				hero = "The maze needs a real hero. Come back when the farms know your name!",
+				hero = "The maze needs a real hero. Come back when the farms know your name.",
 				villain = "Nothing here for you yet. Come back when the county has heard of you.",
 			},
 			portrait = {
@@ -5567,7 +5567,7 @@ return {
 			style = "person",
 			blip = "guideLodestar",
 			none = {
-				hero = "The parade needs a real hero. Come back when Downtown knows your name!",
+				hero = "The parade needs a real hero. Come back when Downtown knows your name.",
 				villain = "Nothing here for you yet. Come back when Downtown has heard of you.",
 			},
 			portrait = {
@@ -5602,7 +5602,7 @@ return {
 			style = "person",
 			blip = "guideLodestar",
 			none = {
-				hero = "The show needs a real hero. Come back when the county knows your name!",
+				hero = "The show needs a real hero. Come back when the county knows your name.",
 				villain = "Nothing here for you yet. Come back when the county has heard of you.",
 			},
 			portrait = {
@@ -5638,7 +5638,7 @@ return {
 			style = "person",
 			blip = "guideLodestar",
 			none = {
-				hero = "The contest needs a real hero. Come back when the coast knows your name!",
+				hero = "The contest needs a real hero. Come back when the coast knows your name.",
 				villain = "Nothing here for you yet. Come back when the coast has heard of you.",
 			},
 			portrait = {
@@ -5673,7 +5673,7 @@ return {
 			style = "person",
 			blip = "guideLodestar",
 			none = {
-				hero = "The market needs a real hero. Come back when the coast knows your name!",
+				hero = "The market needs a real hero. Come back when the coast knows your name.",
 				villain = "Nothing here for you yet. Come back when the coast has heard of you.",
 			},
 			portrait = {
@@ -5709,7 +5709,7 @@ return {
 			style = "person",
 			blip = "guideLodestar",
 			none = {
-				hero = "My tours need a real hero. Come back when the bay knows your name!",
+				hero = "My tours need a real hero. Come back when the bay knows your name.",
 				villain = "Nothing here for you yet. Come back when the bay has heard of you.",
 			},
 			portrait = {
@@ -5744,7 +5744,7 @@ return {
 			style = "person",
 			blip = "guideLodestar",
 			none = {
-				hero = "My flock needs a real hero. Come back when the county knows your name!",
+				hero = "My flock needs a real hero. Come back when the county knows your name.",
 				villain = "Nothing here for you yet. Come back when the county has heard of you.",
 			},
 			portrait = {
@@ -5779,7 +5779,7 @@ return {
 			style = "person",
 			blip = "guideLodestar",
 			none = {
-				hero = "The rally needs a real hero. Come back when the quarry knows your name!",
+				hero = "The rally needs a real hero. Come back when the quarry knows your name.",
 				villain = "Nothing here for you yet. Come back when the quarry has heard of you.",
 			},
 			portrait = {
@@ -5814,7 +5814,7 @@ return {
 			style = "person",
 			blip = "guideLodestar",
 			none = {
-				hero = "My rink needs a real hero. Come back when the county knows your name!",
+				hero = "My rink needs a real hero. Come back when the county knows your name.",
 				villain = "Nothing here for you yet. Come back when the county has heard of you.",
 			},
 			portrait = {
@@ -5849,7 +5849,7 @@ return {
 			style = "person",
 			blip = "guideLodestar",
 			none = {
-				hero = "My oysters need a real hero. Come back when the bay knows your name!",
+				hero = "My oysters need a real hero. Come back when the bay knows your name.",
 				villain = "Nothing here for you yet. Come back when the bay has heard of you.",
 			},
 			portrait = {
@@ -5884,7 +5884,7 @@ return {
 			style = "person",
 			blip = "guideLodestar",
 			none = {
-				hero = "My ponies need a real hero. Come back when the county knows your name!",
+				hero = "My ponies need a real hero. Come back when the county knows your name.",
 				villain = "Nothing here for you yet. Come back when the county has heard of you.",
 			},
 			portrait = {
@@ -5919,7 +5919,7 @@ return {
 			style = "person",
 			blip = "guideLodestar",
 			none = {
-				hero = "The wall needs a real hero. Come back when the city knows your name!",
+				hero = "The wall needs a real hero. Come back when the city knows your name.",
 				villain = "Nothing here for you yet. Come back when the quarry has heard of you.",
 			},
 			portrait = {
@@ -5954,7 +5954,7 @@ return {
 			style = "person",
 			blip = "guideLodestar",
 			none = {
-				hero = "The carousel needs a real hero. Come back when the city knows your name!",
+				hero = "The carousel needs a real hero. Come back when the city knows your name.",
 				villain = "Nothing here for you yet. Come back when the park has heard of you.",
 			},
 			portrait = {
@@ -5989,7 +5989,7 @@ return {
 			style = "person",
 			blip = "guideLodestar",
 			none = {
-				hero = "The fountain needs a real hero. Come back when the city knows your name!",
+				hero = "The fountain needs a real hero. Come back when the city knows your name.",
 				villain = "Nothing here for you yet. Come back when the park has heard of you.",
 			},
 			portrait = {
@@ -6024,7 +6024,7 @@ return {
 			style = "person",
 			blip = "guideLodestar",
 			none = {
-				hero = "The concert needs a real hero. Come back when the city knows your name!",
+				hero = "The concert needs a real hero. Come back when the city knows your name.",
 				villain = "Nothing here for you yet. Come back when the park has heard of you.",
 			},
 			portrait = {
@@ -6059,7 +6059,7 @@ return {
 			style = "person",
 			blip = "guideLodestar",
 			none = {
-				hero = "The chess club needs a real hero. Come back when the city knows your name!",
+				hero = "The chess club needs a real hero. Come back when the city knows your name.",
 				villain = "Nothing here for you yet. Come back when the park has heard of you.",
 			},
 			portrait = {
@@ -6094,8 +6094,8 @@ return {
 			style = "person",
 			blip = "guideLodestar",
 			none = {
-				hero = "You're new! Do a few more rescues and I'll start your fan club. I'm SO ready.",
-				villain = "Um. This is a hero fan club. Villains have their own. Probably. Bye!",
+				hero = "You're new. Do a few more rescues and I'll have a reason to read your mail.",
+				villain = "I look after hero mail. I don't have anything for you. Please go.",
 			},
 			portrait = {
 				bg = { 90, 40, 80 },
@@ -6132,7 +6132,7 @@ return {
 			style = "person",
 			blip = "guideLodestar",
 			none = {
-				hero = "The light's quiet tonight. Come back when you've seen a bit more of the city, hero.",
+				hero = "The light's quiet tonight. Come back when you've seen a bit more of the city.",
 				villain = "Grandpa said never let a Syndicate type up the light. Sorry. Off you go.",
 			},
 			portrait = {
@@ -6170,7 +6170,7 @@ return {
 			style = "person",
 			blip = "guideInsider",
 			none = {
-				hero = "A hero on my show? Darling, the ratings would never recover. Shoo!",
+				hero = "A hero on my show? Darling, the ratings would never recover. Out.",
 				villain = "Nobody knows your name yet, darling. Make some noise and come back.",
 			},
 			portrait = {
@@ -6214,7 +6214,7 @@ return {
 			relay = true,
 			blip = "radio",
 			none = {
-				text = "BHN 24 weather desk. Skies are calm today. Check back when the wind acts up!",
+				text = "BHN 24 weather desk. Skies are calm today. Check back when the wind acts up.",
 			},
 			portrait = {
 				bg = { 40, 90, 110 },
@@ -6340,11 +6340,11 @@ return {
 			giver = "Gus",
 			site = "Academy",
 			unlock = { story = 2 }, -- after Act 1's Safehouse
-			villain = { name = "HEADMASTER HALO", title = "THE FAKE TEACHER" },
+			villain = { name = "HEADMASTER HALO", title = "THE RECRUITER" },
 			reward = { share = 3, title = "Class Dismissed", style = "CrackedHalo" },
 			-- the Journal page: one line of the story so far, by side
 			blurb = {
-				hero = "Halo Academy trains Spark kids for free. Some come back from class... different.",
+				hero = "Halo Academy trains Spark kids for free. Some of them don't come back the same.",
 				villain = "Halo Academy sits on Spark files, Crane tech and a vault. Help yourself.",
 			},
 			lines = {
@@ -6358,7 +6358,7 @@ return {
 				},
 				done = {
 					hero = "The kids are home and the halls are quiet. Not bad, hero. Not bad at all.",
-					villain = "Vault's empty, Halo's scrap and I got my pay. Pleasure doing crimes with you.",
+					villain = "Vault's empty, Halo's scrap and I got my pay. Good doing business with you.",
 				},
 			},
 			steps = {
@@ -6375,7 +6375,7 @@ return {
 						},
 						{
 							who = "patch",
-							hero = "Headmaster Halo? He's on every cereal box. Free hero school for Spark kids? Too good to be true.",
+							hero = "Headmaster Halo? His face is on every bus in the city. Nobody runs a free school without a reason.",
 							villain = "Free tuition for Spark kids? Nobody gives anything away for free. Find the angle.",
 						},
 					},
@@ -6398,7 +6398,7 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "Those 'recruiters' handing out flyers are robots. Get them on camera. Proof first!",
+							hero = "Those recruiters handing out flyers are robots. Get them on camera. Proof first.",
 							villain = "Those files list every Spark kid in the city. That list is worth a fortune.",
 						},
 					},
@@ -6427,7 +6427,7 @@ return {
 						},
 						{
 							who = "patch",
-							hero = "The honours class is on a bus to the docks. The docks! Get it home!",
+							hero = "That bus isn't going back to school. It's heading for the docks. Bring it home.",
 							villain = "The key's on the run. Catch that bot and the vault is ours.",
 						},
 					},
@@ -6466,8 +6466,8 @@ return {
 								kind = "defeat",
 								room = 1,
 								squads = { { "ShieldBearer", 2 }, { "BurglarBot", 2 } },
-								text = "Clear the hall monitor bots from class",
-								villainText = "Scrap the hall monitor bots",
+								text = "Clear the guard bots from the classrooms",
+								villainText = "Scrap the guard bots in the classrooms",
 							},
 							{
 								kind = "hold",
@@ -6491,7 +6491,7 @@ return {
 								list = "pods",
 								points = 4,
 								hits = 3,
-								text = "Smash the Spark scanners. Free the kids!",
+								text = "Smash the Spark scanners. Get the kids out.",
 								villainText = "Rip the copier cores out of the scanners",
 							},
 							{
@@ -6509,7 +6509,7 @@ return {
 					lines = {
 						{
 							who = "wren",
-							hero = "He measured my Spark with a machine. Then a robot used MY powers! The workshop is under the gym.",
+							hero = "He measured my Spark with a machine. Then a robot used my powers. The workshop is under the gym.",
 							villain = "You're not heroes, are you? Doesn't matter. The workshop's under the gym. Please hurry.",
 						},
 					},
@@ -6527,11 +6527,11 @@ return {
 					lines = {
 						{
 							who = "halo",
-							text = "Attention, students. We have intruders. Detention is now... permanent.",
+							text = "Attention, students. We have intruders. Nobody leaves the building.",
 						},
 						{
 							who = "lodestar",
-							hero = "That workshop copies kids' Sparks. That's Crane's work. I'd bet my cape on it.",
+							hero = "That workshop copies kids' Sparks. That's Crane's work. I'd bet my life on it.",
 							villain = "Copier cores, in your hands. I don't like it. Just keep them away from kids.",
 						},
 					},
@@ -6555,12 +6555,12 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "Uploading the workshop footage. Twenty seconds and every screen in the city sees it!",
+							hero = "Uploading the workshop footage. Twenty seconds and every screen in the city sees it.",
 							villain = "Halo's emptying his tuition safes before he runs. Beat him to them.",
 						},
 						{
 							who = "wren",
-							hero = "Everyone at school is watching the feed. They believe us now!",
+							hero = "Everyone at school is watching the feed. They believe us now.",
 							villain = "Everyone's watching the feed. Nobody's watching the safes. Clever.",
 						},
 					},
@@ -6573,7 +6573,7 @@ return {
 						hpMult = 2,
 						adds = { { "ShieldBearer", 2 }, { "SparkDrone", 2 } },
 						range = { 60, 140 },
-						text = "Crack Headmaster Halo's face. Class dismissed!",
+						text = "Bring down Headmaster Halo",
 						villainText = "Topple Headmaster Halo and take his school",
 					},
 					villain = "same",
@@ -6581,8 +6581,8 @@ return {
 					lines = {
 						{
 							who = "halo",
-							hero = "You think you can teach ME a lesson? Class is in session!",
-							villain = "Thieves in my halls? You'll be graded on a curve. A FALLING curve!",
+							hero = "I built this school from nothing. Every one of those children is mine. Come and take them.",
+							villain = "Thieves in my halls. I've had better crews than you carried out of here.",
 						},
 					},
 				},
@@ -6606,10 +6606,10 @@ return {
 			giver = "Benny",
 			site = "Gala",
 			unlock = { story = 2, level = 5 }, -- after Act 1's Safehouse; level 5 for Uptown's floor (the bank)
-			villain = { name = "MADAME MASQUE-A-RADE", title = "THE MASKED THIEF" },
+			villain = { name = "THE MASQUERADE", title = "THE MASKED THIEF" },
 			reward = { share = 3, title = "Curtain Call", style = "MasqueradeMask" },
 			blurb = {
-				hero = "A masked crew robs the city's grandest nights, then races off over the roofs.",
+				hero = "A masked crew robs the city's grandest nights, then vanishes over the roofs.",
 				villain = "A masked crew is robbing the city's richest nights. Rob them first.",
 			},
 			lines = {
@@ -6622,8 +6622,8 @@ return {
 					villain = "Back for your cut? The crew's still loaded. Go take it.",
 				},
 				done = {
-					hero = "Masks off, engines cold. The city sleeps easy tonight. Thanks, hero.",
-					villain = "The crew's loot is yours and my tips are fat. Encore any time.",
+					hero = "Masks off, engines cold. The city sleeps tonight. Thanks, hero.",
+					villain = "The crew's loot is yours and my tips are fat. Come back any time.",
 				},
 			},
 			steps = {
@@ -6665,8 +6665,8 @@ return {
 					lines = {
 						{
 							who = "masque",
-							hero = "Bonsoir, darlings! Do enjoy the show. My crew will be taking the jewels.",
-							villain = "A rival in a cheap mask? How sweet. The jewels are spoken for, darling.",
+							hero = "Good evening, everyone. Stay in your seats and nobody gets hurt. We're only here for the jewels.",
+							villain = "Another thief. How disappointing. The jewels are spoken for.",
 						},
 					},
 				},
@@ -6685,12 +6685,12 @@ return {
 					lines = {
 						{
 							who = "redline",
-							text = "Catch me? On MY roofs? Cute. Every jump's a Leap. Try to keep up.",
+							text = "You want to catch me? On my roofs? People have fallen trying.",
 						},
 						{
 							who = "patch",
-							hero = "That racer is Redline. He runs the getaways. Follow the rings!",
-							villain = "That racer is Redline, the crew's driver. Beat him to the drop!",
+							hero = "That racer is Redline. He runs the getaways. Follow the rings.",
+							villain = "That racer is Redline, the crew's driver. Beat him to the drop.",
 						},
 					},
 				},
@@ -6712,12 +6712,12 @@ return {
 					lines = {
 						{
 							who = "masque",
-							text = "Tonight's aria is called Hand Over the Diamonds. Masks on, my darlings!",
+							text = "Ladies and gentlemen, please keep your seats. Diamonds in the bag, hands where I can see them.",
 						},
 						{
 							who = "Benny",
-							hero = "Smoke on the stage! Keep the crowd calm. I'll get the doors.",
-							villain = "The crew swapped the diva's diamonds while everyone watched the smoke. Find the stash!",
+							hero = "Smoke on the stage. Keep the crowd calm. I'll get the doors.",
+							villain = "The crew swapped the diva's diamonds while everyone watched the smoke. Find the stash.",
 						},
 					},
 				},
@@ -6737,8 +6737,8 @@ return {
 					lines = {
 						{
 							who = "redline",
-							hero = "My runner's faster than your whole team, hero. Bye now!",
-							villain = "Stealing from thieves? Respect. You still won't catch my runner.",
+							hero = "My runner is faster than anything you've got. Good night, hero.",
+							villain = "Stealing from thieves. I respect it. You still won't catch my runner.",
 						},
 						{
 							who = "lodestar",
@@ -6766,12 +6766,12 @@ return {
 					lines = {
 						{
 							who = "masque",
-							text = "The grand finale: Brightharbor Bank! No encores. Well... maybe one.",
+							text = "Last job of the season. Brightharbor Bank. Nobody leaves until we do.",
 						},
 						{
 							who = "patch",
-							hero = "They're in the bank, right under Crane Tower. Tellers are trapped inside!",
-							villain = "The bank's vault is open and the crew's busy. Go, go, go!",
+							hero = "They're in the bank, right under Crane Tower. Tellers are trapped inside.",
+							villain = "The bank's vault is open and the crew's busy. Move.",
 						},
 					},
 				},
@@ -6790,12 +6790,12 @@ return {
 					lines = {
 						{
 							who = "redline",
-							text = "New skyline, same result. Last one to the meet buys the fuel!",
+							text = "New skyline, same result. You're a long way up, hero. Watch your feet.",
 						},
 						{
 							who = "Benny",
 							hero = "They always end up at the racers' meet. That's where they split the take.",
-							villain = "Win this and the whole take's waiting at the racers' meet. Cut me in!",
+							villain = "Win this and the whole take's waiting at the racers' meet. Cut me in.",
 						},
 					},
 				},
@@ -6809,8 +6809,8 @@ return {
 						adds = { { "BurglarBot", 2 }, { "SneakBot", 2 } },
 						encore = { enemy = "MasqueARade", hpMult = 3, adds = { { "SneakBot", 2 } } },
 						range = { 10, 40 },
-						text = "Stop Redline, then Madame Masque-a-rade",
-						villainText = "Beat Redline and Madame Masque-a-rade for the take",
+						text = "Stop Redline, then the Masquerade",
+						villainText = "Beat Redline and the Masquerade for the take",
 					},
 					villain = "same",
 					at = "MeetUp",
@@ -6818,12 +6818,12 @@ return {
 					lines = {
 						{
 							who = "redline",
-							hero = "End of the line, hero. Nobody passes Redline on the last lap!",
-							villain = "Want the take? Win it. Last race, winner keeps everything!",
+							hero = "End of the line, hero. Nobody gets past me on the last lap.",
+							villain = "You want the take? Win it. Last race. Winner keeps everything.",
 						},
 						{
 							who = "masque",
-							text = "Bravo! Bravo! Now for my favourite part of the show. The curtain call!",
+							text = "Well fought. Redline was the easy half of tonight.",
 						},
 					},
 				},
@@ -6841,48 +6841,48 @@ return {
 		{
 			id = "WindUpLane",
 			bit = 4,
-			name = "Wind-Up Lane",
+			name = "Clockwork",
 			layer = "district",
 			district = "Suburbs",
 			giver = "Scoops",
 			site = "ToyShop",
 			unlock = { story = 2, level = 5 }, -- after Act 1's Safehouse, at the Suburbs' level floor
-			villain = { name = "THE TOYMAKER", title = "THE OLD INVENTOR" },
+			villain = { name = "THE TOYMAKER", title = "HE BUILDS THEM TO WALK" },
 			reward = { share = 3, title = "Unwound", style = "ClockworkPack" },
 			blurb = {
-				hero = "Toys and lawn gnomes are coming alive in the Suburbs. A crying kid is always nearby.",
-				villain = "An old toymaker found a way to power clockwork with a kid's Spark. Steal it all.",
+				hero = "Clockwork soldiers walk the Suburbs at night. They run on one boy's fear.",
+				villain = "An old engineer runs clockwork soldiers on a stolen Spark. His basement is full of gold.",
 			},
 			lines = {
 				offer = {
-					hero = "Toys are walking on this street, hero. And every time, little Toby is crying nearby. Help?",
-					villain = "The old toymaker's basement is full of gold clockwork. My truck's fast. Want in?",
+					hero = "Those machines on the street run on a boy's Spark. Toby. He's nine. Help me get him out?",
+					villain = "The old man's basement is full of gold clockwork. My truck's fast. Want in?",
 				},
 				resume = {
-					hero = "Back again? The toys are still winding up out there. Let's go.",
-					villain = "Back for more gold? The Toymaker's still got plenty.",
+					hero = "Back again? The machines are still walking. So let's go.",
+					villain = "Back for more gold? He's still got plenty down there.",
 				},
 				done = {
-					hero = "Toby's laughing again and the gnomes are just gnomes. Ice cream's on me, hero.",
-					villain = "Gold, blueprints and a whole toy army. And free ice cream. Best job ever.",
+					hero = "Toby slept through the night. First time in months. The street's quiet. Thank you.",
+					villain = "Gold, blueprints and a whole clockwork army. Best night's work I've had in years.",
 				},
 			},
 			steps = {
 				-- 1. Afternoon on the Lane: Scoops's story outside Tick-Tock Toys
 				{
-					hero = { kind = "talk", text = "Hear Scoops out at Tick-Tock Toys" },
-					villain = { kind = "talk", text = "Get Scoops's tip at Tick-Tock Toys" },
+					hero = { kind = "talk", text = "Hear Ray out at Tolliver Clockworks" },
+					villain = { kind = "talk", text = "Get Ray's tip at Tolliver Clockworks" },
 					scene = "tickTockLane",
 					lines = {
 						{
 							who = "Scoops",
-							hero = "Gnomes walking. Toy soldiers marching. And little Toby is always crying nearby. It's not right.",
-							villain = "Tick-Tock Toys has a basement full of gold clockwork, and the old man is up to something.",
+							hero = "Tin soldiers the size of men, marching past people's windows. And every time, that boy is screaming.",
+							villain = "Tolliver Clockworks has a basement full of gold clockwork, and the old man never sleeps.",
 						},
 						{
 							who = "patch",
-							hero = "Toys coming alive in the Suburbs? Okay. That's either a Spark or I need more sleep.",
-							villain = "Clockwork that walks on its own? Somebody's going to sell that tech. Make it us.",
+							hero = "Clockwork that walks by itself. No signal, no battery. Something living is driving it.",
+							villain = "Clockwork that walks on its own? Somebody's going to sell that tech. Might as well be us.",
 						},
 					},
 				},
@@ -6892,20 +6892,20 @@ return {
 						kind = "fight",
 						squads = { { "WindupToy", 6 } },
 						range = { 60, 150 },
-						text = "Stop the wind-up toys stampeding the street",
+						text = "Stop the clockwork soldiers marching on the street",
 					},
 					villain = {
 						kind = "fetch",
 						count = 3,
 						range = { 60, 180 },
 						guards = { "WindupToy", 3 },
-						text = "Grab the gold mainsprings from the toy crates",
+						text = "Grab the gold mainsprings from the crates",
 					},
 					lines = {
 						{
 							who = "patch",
-							hero = "Tin soldiers, lawn gnomes and a plush bear with a bad attitude. Stop them before they reach the kids!",
-							villain = "Every one of those toys runs on a gold mainspring. Actual gold! Grab the crates.",
+							hero = "Soldiers with keys in their backs and nobody at the controls. Stop them before they reach the houses.",
+							villain = "Every one of those machines runs on a gold mainspring. Real gold. Grab the crates.",
 						},
 					},
 				},
@@ -6915,25 +6915,25 @@ return {
 						kind = "find",
 						range = { 100, 250 },
 						witness = true,
-						text = "Find Toby, the boy who ran off crying",
+						text = "Find Toby, the boy who got away",
 					},
 					villain = {
 						kind = "chase",
 						enemy = "WindupToy",
 						hops = 5,
 						speed = 20,
-						text = "Catch the wind-up toy with the basement key",
+						text = "Catch the machine with the basement key",
 					},
 					lines = {
 						{
 							who = "Scoops",
-							hero = "The Toymaker gave Toby another present, and it broke. Again. He ran off crying.",
-							villain = "One of those toys carries the key to the Toymaker's basement. Don't let it get home!",
+							hero = "The Toymaker kept Toby in that shop for a week. Tonight he ran. Find him before the machines do.",
+							villain = "One of those machines carries the key to the basement. Don't let it get home.",
 						},
 						{
 							who = "patch",
-							hero = "Every time Toby cries, the toys wind up harder. Find him and the street calms down.",
-							villain = "It hops when it's scared. Ha. Same as you when Lodestar shows up.",
+							hero = "When Toby's afraid, they march harder. Find him and the street goes quiet.",
+							villain = "It runs when it's scared. So did you, once, when Lodestar showed up.",
 						},
 					},
 				},
@@ -6944,7 +6944,7 @@ return {
 						goal = 160,
 						speed = 9,
 						near = 40,
-						text = "Get Scoops's truck of kids home safe",
+						text = "Get Ray's truck of kids home safe",
 					},
 					villain = {
 						kind = "deliver",
@@ -6954,13 +6954,13 @@ return {
 					lines = {
 						{
 							who = "toby",
-							hero = "I didn't mean to! When I get sad, the toys just... wake up. All of them.",
-							villain = "Are you bad guys? You don't look like bad guys. You look like cool guys.",
+							hero = "I don't mean to do it. When I get scared they just wake up. All of them.",
+							villain = "Are you with him? No. He never asks before he takes things.",
 						},
 						{
 							who = "lodestar",
-							hero = "Toys are swarming the bus stop. Stay with that truck, kid. I'll watch the street.",
-							villain = "Selling toy parts, are we? Fine. Just keep those things away from the kids.",
+							hero = "They're all over the bus stop. Stay with that truck, kid. I'll watch the street.",
+							villain = "Selling his parts, are we? Fine. Just keep those machines away from the kids.",
 						},
 					},
 				},
@@ -6970,15 +6970,15 @@ return {
 						kind = "pocket",
 						layout = "toyshop",
 						minutes = 12,
-						text = "Get inside Tick-Tock Toys",
-						villainText = "Break into Tick-Tock Toys",
+						text = "Get inside Tolliver Clockworks",
+						villainText = "Break into Tolliver Clockworks",
 						steps = {
 							{
 								kind = "defeat",
 								room = 1,
 								squads = { { "WindupToy", 6 } },
-								text = "Clear the toy soldiers from the aisles",
-								villainText = "Scrap the toy guards in the aisles",
+								text = "Clear the clockwork soldiers from the shop floor",
+								villainText = "Scrap the clockwork guards on the shop floor",
 							},
 							{
 								kind = "hold",
@@ -6988,8 +6988,8 @@ return {
 								radius = 16,
 								waves = { { "WindupToy", 4 } },
 								waveGap = 10,
-								text = "Shield Toby in the playroom",
-								villainText = "Hold the playroom while the till cracks",
+								text = "Shield Toby in the back room",
+								villainText = "Hold the back room while the safe cracks",
 							},
 							{
 								kind = "reach",
@@ -7002,16 +7002,16 @@ return {
 								list = "winders",
 								points = 4,
 								hits = 3,
-								text = "Smash the Tantrum Tap's winders",
-								villainText = "Rip the gold out of the Tantrum Tap",
+								text = "Smash the winders on the Fear Engine",
+								villainText = "Rip the gold out of the Fear Engine",
 							},
 							{
 								kind = "boss",
 								enemy = "WindupToy",
 								hpMult = 8,
 								adds = { "WindupToy", 3 },
-								text = "Beat the Toymaker's nutcracker captain",
-								villainText = "Scrap the nutcracker captain for parts",
+								text = "Beat the Toymaker's iron captain",
+								villainText = "Scrap the iron captain for parts",
 							},
 						},
 					},
@@ -7020,8 +7020,8 @@ return {
 					lines = {
 						{
 							who = "toby",
-							hero = "He gave me a bear that winds up when I cry. Then he MAKES me cry. The machine is downstairs!",
-							villain = "You want the gold? It's downstairs, in the crying machine. Break it too? Please?",
+							hero = "He locks me in the dark until I'm scared enough. Then the engine turns. It's downstairs.",
+							villain = "You want the gold? It's downstairs, in the engine. Break it when you're done. Please.",
 						},
 					},
 				},
@@ -7030,24 +7030,24 @@ return {
 					hero = {
 						kind = "carry",
 						range = { 80, 160 },
-						text = "Fly a scared kid out of the toy stampede",
+						text = "Fly a kid out of the clockwork stampede",
 					},
 					villain = {
 						kind = "race",
 						checkpoints = 4,
 						gap = 60,
 						time = 45,
-						text = "Rush the gold springs to Scoops's truck",
+						text = "Rush the gold springs to Ray's truck",
 					},
 					lines = {
 						{
 							who = "toymaker",
-							text = "Who's been stomping in my shop? Naughty, naughty! My toys will tuck you in!",
+							text = "Somebody is in my shop. My soldiers will show you to the door. Or the floor.",
 						},
 						{
 							who = "lodestar",
-							hero = "A grown man making a kid cry for power. That's low. Even for this city.",
-							villain = "That old man's machine runs on a kid's tears. Take his gold. Then end it.",
+							hero = "A grown man frightening a kid for power. That's low. Even for this city.",
+							villain = "That machine runs on a kid's fear. Take his gold. Then end it.",
 						},
 					},
 				},
@@ -7057,25 +7057,25 @@ return {
 						kind = "hold",
 						seconds = 20,
 						radius = 10,
-						text = "Stay with Toby while he calms down",
+						text = "Stay with Toby while he gets his breath back",
 					},
 					villain = {
 						kind = "fetch",
 						count = 3,
 						range = { 60, 160 },
 						guards = { "WindupToy", 2 },
-						text = "Swipe the Toymaker's toy army blueprints",
+						text = "Take the Toymaker's army blueprints",
 					},
 					lines = {
 						{
 							who = "toby",
-							hero = "Deep breaths, like Mom says. In... and out. Hey, look! The gnomes stopped moving!",
-							villain = "You took his drawings? Good. Then nobody can make me cry for a machine again.",
+							hero = "In through the nose. Out slow. Ray taught me. Look. They're stopping.",
+							villain = "You took his drawings? Good. Then nobody can build it again.",
 						},
 						{
 							who = "patch",
-							hero = "It's working! Toby's calm and the toys are winding down all over the street!",
-							villain = "Those blueprints show a toy army on every street in the city. Don't tell Toby.",
+							hero = "It's working. Toby's calm and they're winding down all over the street.",
+							villain = "Those blueprints put a soldier on every street in the city. Don't tell Toby.",
 						},
 					},
 				},
@@ -7087,16 +7087,16 @@ return {
 						hpMult = 3,
 						adds = { { "WindupToy", 4 } },
 						range = { 60, 140 },
-						text = "Topple the Wind-Up Giant. Game over, Toymaker!",
-						villainText = "Topple the Toymaker and take his toy army",
+						text = "Bring down the Toymaker's giant",
+						villainText = "Bring down the Toymaker and take his army",
 					},
 					villain = "same",
 					scene = "windupGiant",
 					lines = {
 						{
 							who = "toymaker",
-							hero = "You took my little power source? Then I'll wind up the BIG one myself!",
-							villain = "Thieves in MY toy box? Time for a play date with my biggest toy!",
+							hero = "You took my engine. Then I will wind the big one by hand.",
+							villain = "Thieves in my workshop. Forty years of work. You will not walk out with it.",
 						},
 					},
 				},
@@ -7121,15 +7121,15 @@ return {
 			giver = "Dot",
 			site = "Homestead",
 			unlock = { story = 2, level = 12 }, -- after Act 1's Safehouse; level 12, Farmland's floor
-			villain = { name = "THE HARVEST KING", title = "LORD OF THE FIELDS" },
+			villain = { name = "THE HARVEST KING", title = "HE OWNS EVERY ROW" },
 			reward = { share = 3, title = "Uprooted", style = "HarvestCrown" },
 			blurb = {
-				hero = "A farmer's Spark grew a giant crop beast, and now it's eating every farm in sight.",
+				hero = "A farmer's Spark grew something huge in the corn, and it's still hungry.",
 				villain = "A farmer's Spark grows anything, even monsters. His seeds are worth a fortune.",
 			},
 			lines = {
 				offer = {
-					hero = "A hero? Thank goodness. Something big as a barn ate my corn last night. And my tractor.",
+					hero = "A hero. Good. Something the size of a barn took my corn last night. And my tractor.",
 					villain = "You look like you'd steal anything. Good. My neighbour grows gold out there. Take it all.",
 				},
 				resume = {
@@ -7151,13 +7151,13 @@ return {
 					lines = {
 						{
 							who = "Dot",
-							hero = "It came at dusk. Big as a barn, made of vines, and it ATE my corn. My neighbour grew it.",
+							hero = "It came at dusk. Big as a barn, all vine and thorn, and it took the whole field. My neighbour grew it.",
 							villain = "My neighbour calls himself the Harvest King. His Spark grows anything. Even monsters.",
 						},
 						{
 							who = "patch",
 							hero = "A Spark that grows crops? That's a new one. Whatever he grew, it's hungry.",
-							villain = "A Spark that grows anything? Giant pumpkins sell for a LOT. Just saying.",
+							villain = "A Spark that grows anything? Think what that's worth to the right buyer.",
 						},
 					},
 				},
@@ -7174,18 +7174,18 @@ return {
 						count = 3,
 						range = { 30, 120 },
 						guards = { "BurglarBot", 2 },
-						text = "Grab the Harvest King's prize pumpkins",
+						text = "Grab the Harvest King's prize crop",
 					},
 					at = "Fields",
 					lines = {
 						{
 							who = "harvest",
-							text = "Off my land! Every row out here belongs to the Harvest King!",
+							text = "Off my land. Every row out here belongs to me.",
 						},
 						{
 							who = "patch",
-							hero = "A farmhand ran into the corn when it hit. Find him before it comes back!",
-							villain = "Those prize pumpkins win every fair in the state. His scarecrow bots guard them.",
+							hero = "A farmhand ran into the corn when it hit. Find him before it comes back.",
+							villain = "His prize crop sells for more than the land. His scarecrow bots guard it.",
 						},
 					},
 				},
@@ -7215,8 +7215,8 @@ return {
 						},
 						{
 							who = "patch",
-							hero = "The beast's tracks cross the farm road. Stay with the truck!",
-							villain = "His seed runner bot is making for the road. Grab its seed pouch!",
+							hero = "The beast's tracks cross the farm road. Stay with the truck.",
+							villain = "His seed runner bot is making for the road. Grab its seed pouch.",
 						},
 					},
 				},
@@ -7231,17 +7231,17 @@ return {
 					villain = {
 						kind = "deliver",
 						range = { 150, 300 },
-						text = "Sell the pumpkins and seeds at the crossroads",
+						text = "Sell the crop and the seeds at the crossroads",
 					},
 					at = "Homestead",
 					lines = {
 						{
 							who = "harvest",
-							text = "My scarecrow bots will see you off. Nobody touches the King's crops!",
+							text = "My scarecrow bots will see you off. Nobody touches the King's crops.",
 						},
 						{
 							who = "Dot",
-							hero = "They're in my yard! He wants every last farmer gone!",
+							hero = "They're in my yard. He wants every last farmer gone.",
 							villain = "Buyer's waiting at the crossroads. Sell fast, before the King finds out.",
 						},
 					},
@@ -7266,11 +7266,11 @@ return {
 					lines = {
 						{
 							who = "harvest",
-							text = "You don't understand! It's only hungry. I grew it to SAVE these farms!",
+							text = "You don't understand. It's only hungry. I grew it to save these farms.",
 						},
 						{
 							who = "patch",
-							hero = "Vines all over the silo yard, and somebody's caught in them. Fly him out!",
+							hero = "Vines all over the silo yard, and somebody's caught in them. Fly him out.",
 							villain = "His seed vault's in the silos. Those seeds would grow anything we wanted.",
 						},
 					},
@@ -7295,8 +7295,8 @@ return {
 					lines = {
 						{
 							who = "Dot",
-							hero = "That silo feeds half the city this winter. Don't let it get eaten!",
-							villain = "The beast's busy with the silo. Run the seeds now, while nobody's looking!",
+							hero = "That silo feeds half the city this winter. Don't let it get eaten.",
+							villain = "The beast's busy with the silo. Run the seeds now, while nobody's looking.",
 						},
 						{
 							who = "lodestar",
@@ -7324,12 +7324,12 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "The news says the farms just had a bad year. Get proof on camera!",
-							villain = "No fuel, no harvester rigs. Pull the cells and his bots stop dead in the rows!",
+							hero = "The news says the farms just had a bad year. Get proof on camera.",
+							villain = "No fuel, no harvester rigs. Pull the cells and his bots stop dead in the rows.",
 						},
 						{
 							who = "harvest",
-							text = "Thieves AND snoops on my acre? My beauty will deal with the lot of you!",
+							text = "Thieves and witnesses on my acre. The beast will deal with the lot of you.",
 						},
 					},
 				},
@@ -7339,7 +7339,7 @@ return {
 						kind = "finale",
 						enemy = "Bramblebeast",
 						hpMult = 2,
-						card = { name = "THE BRAMBLEBEAST", title = "THE HUNGRY HARVEST" },
+						card = { name = "THE BRAMBLEBEAST", title = "WHAT HE GREW" },
 						adds = { { "BurglarBot", 2 } },
 						encore = { enemy = "HarvestKing", hpMult = 3, adds = { { "BruteBot", 1 } } },
 						range = { 20, 60 },
@@ -7352,12 +7352,12 @@ return {
 					lines = {
 						{
 							who = "harvest",
-							hero = "Wake up, my beauty! Supper's here, and it brought a hero!",
-							villain = "Wake up, my beauty! Supper's here, and it brought thieves!",
+							hero = "Wake up. There's a hero in the field. Leave nothing.",
+							villain = "Wake up. There are thieves in the field. Leave nothing.",
 						},
 						{
 							who = "Dot",
-							hero = "Careful! Hurt that beast and he'll come for you himself.",
+							hero = "Careful. Hurt that beast and he'll come for you himself.",
 							villain = "Beat his beast and he'll come out to fight. Then his vault's wide open.",
 						},
 					},
@@ -7387,12 +7387,12 @@ return {
 			villain = { name = "CAPTAIN BRINE", title = "CAPTAIN OF THE SALT DOGS" },
 			reward = { share = 3, title = "Brinebreaker", style = "TatteredSail" },
 			blurb = {
-				hero = "Robot pirates raid the ferries and a ghost ship sails out of the fog. A deckhand is gone.",
-				villain = "Captain Brine hides his plunder in a sea cave. A pirate's treasure, waiting for a thief.",
+				hero = "Robots raid the ferries behind a ship that shouldn't exist. A deckhand is gone.",
+				villain = "Captain Brine hides everything he takes in a sea cave. Take it from him.",
 			},
 			lines = {
 				offer = {
-					hero = "The Salt Dogs raided my ferry and took my grandson Finn. Every sailor's too scared to help. Will you?",
+					hero = "The Salt Dogs raided my ferry and took my grandson Finn. Nobody on this pier will help. Will you?",
 					villain = "Brine's sea cave is full of other folks' plunder. My ferry's fast. Split it with me?",
 				},
 				resume = {
@@ -7401,7 +7401,7 @@ return {
 				},
 				done = {
 					hero = "Finn's home, the ghost ship's a light show and Brine's rig is scrap. Free ferry rides, forever.",
-					villain = "Pirate gold, ghost lights and a sunk captain. You'd make a fine pirate. Don't tell Finn.",
+					villain = "Stolen gold, a fake ghost ship and a sunk captain. You'd do well at sea. Don't tell Finn I said so.",
 				},
 			},
 			steps = {
@@ -7419,7 +7419,7 @@ return {
 						{
 							who = "patch",
 							hero = "A ghost ship? Ghosts don't show up on radar, and this one does. Something very solid is out there.",
-							villain = "Pirates with a robot crew and a cave full of loot? Honestly the best tip all week.",
+							villain = "A robot crew and a cave full of loot. Best tip I've had all week.",
 						},
 					},
 				},
@@ -7441,8 +7441,8 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "Salt Dogs: old diving robots patched up as pirates. Hooks, bandanas, zero manners. Push them back!",
-							villain = "Those crates came off Nell's ferry. Grab them before the robot pirates haul them out to sea.",
+							hero = "Old diving robots, refitted to board ships. They don't take prisoners. Except one. Push them back.",
+							villain = "Those crates came off Nell's ferry. Grab them before the Salt Dogs haul them out to sea.",
 						},
 					},
 				},
@@ -7459,18 +7459,18 @@ return {
 						enemy = "SaltDog",
 						hops = 5,
 						speed = 20,
-						text = "Catch the Salt Dog carrying Brine's map",
+						text = "Catch the Salt Dog carrying Brine's chart",
 					},
 					lines = {
 						{
 							who = "Nell",
 							hero = "My mate Rook jumped overboard when they boarded. He swam for the dunes. Find him, please.",
-							villain = "One of those tin sailors carries Brine's treasure map. Don't let it reach the water!",
+							villain = "One of them carries the chart to Brine's cave. Don't let it reach the water.",
 						},
 						{
 							who = "lodestar",
 							hero = "Cold water, long swim. Check the dunes and the driftwood first, kid.",
-							villain = "A map to a pirate's treasure. Of course that's the part you heard.",
+							villain = "A chart to stolen gold. Of course that's the part you heard.",
 						},
 					},
 				},
@@ -7491,12 +7491,12 @@ return {
 					lines = {
 						{
 							who = "brine",
-							text = "Ahoy, landlubbers! Every crate on this coast belongs to Captain Brine. Hands off my plunder!",
+							text = "Every crate on this coast belongs to Captain Brine. Leave it where it lies.",
 						},
 						{
 							who = "patch",
-							hero = "That voice is coming off a buoy speaker. Classic pirate move: yell from very far away.",
-							villain = "The fence pays double for anything with Brine's mark on it. Pirates have a brand. Who knew?",
+							hero = "That voice is coming off a buoy speaker. He's a long way from here. For now.",
+							villain = "The fence pays double for anything with Brine's mark on it. People like a story.",
 						},
 					},
 				},
@@ -7507,7 +7507,7 @@ return {
 						layout = "seacave",
 						minutes = 12,
 						text = "Sneak into Brine's sea cave",
-						villainText = "Raid Brine's treasure cave",
+						villainText = "Raid Brine's sea cave",
 						steps = {
 							{
 								kind = "defeat",
@@ -7531,7 +7531,7 @@ return {
 								kind = "reach",
 								at = "grotto",
 								text = "Climb down to Brine's hidden grotto",
-								villainText = "Follow the rock steps down to the treasure",
+								villainText = "Follow the rock steps down to the vault",
 							},
 							{
 								kind = "break",
@@ -7578,12 +7578,12 @@ return {
 					lines = {
 						{
 							who = "finn",
-							hero = "The ghost ship? It's just lights! Brine shines it off his mast so sailors panic and jump ship.",
-							villain = "You smashed his ghost lights? Brine's going to be SO mad. Can I watch? From really far away?",
+							hero = "The ghost ship is just light. Brine throws it off his mast so crews panic and jump.",
+							villain = "You smashed his lights? Good. I listened to people jump because of those.",
 						},
 						{
 							who = "brine",
-							text = "My ghost lights! My beautiful ghost lights! You'll be swimming with the crabs for that!",
+							text = "You put out my lights. The last man who did that is still down here.",
 						},
 					},
 				},
@@ -7600,18 +7600,18 @@ return {
 						count = 3,
 						range = { 60, 160 },
 						guards = { "SaltDog", 2 },
-						text = "Dig up Brine's buried treasure caches",
+						text = "Dig up Brine's buried caches",
 					},
 					lines = {
 						{
 							who = "Nell",
-							hero = "Every ferry on this coast is running for harbour. Keep the Salt Dogs off the beach till they're clear!",
-							villain = "Brine buries the best stuff in the sand. Three X marks. The man really commits to the bit.",
+							hero = "Every ferry on this coast is running for harbour. Keep the Salt Dogs off the beach till they're clear.",
+							villain = "Brine buries the best of it in the sand. Three spots. He never trusted his own crew.",
 						},
 						{
 							who = "lodestar",
 							hero = "The tide's turning. When Brine comes, he comes in with it. Be ready.",
-							villain = "You're robbing a pirate. Just remember who taught you to watch your back.",
+							villain = "You're robbing a man who robs ferries. I'm still watching you.",
 						},
 					},
 				},
@@ -7631,8 +7631,8 @@ return {
 					lines = {
 						{
 							who = "brine",
-							hero = "You freed my prisoner AND broke my ghost? Then face the real thing: Captain Brine himself!",
-							villain = "Thieves robbing a pirate? Bold! Now taste the tide, you barnacles!",
+							hero = "You took my prisoner and you broke my ghost. Now you've got me.",
+							villain = "You rob me on my own beach? The tide takes everything here. You too.",
 						},
 					},
 				},
@@ -7674,7 +7674,7 @@ return {
 				},
 				done = {
 					hero = "The Pit's shut and every fighter walked out free. Nobody owes the Gravels a thing now. Thank you.",
-					villain = "The Pitboss is flat on the canvas and his vault is empty. Pleasure doing business, champ.",
+					villain = "The Pitboss is flat on the canvas and his vault is empty. Good doing business, champ.",
 				},
 			},
 			steps = {
@@ -7692,8 +7692,8 @@ return {
 						},
 						{
 							who = "patch",
-							hero = "An underground fight club for Sparks? Okay, that's illegal about nine different ways.",
-							villain = "A fight club with a betting vault? Somebody's sitting on a LOT of cash down there.",
+							hero = "An underground fight club for Sparks. I've counted nine felonies and we're not inside yet.",
+							villain = "A fight club with a betting vault. Somebody's sitting on a lot of cash down there.",
 						},
 					},
 				},
@@ -7716,12 +7716,12 @@ return {
 					lines = {
 						{
 							who = "pitboss",
-							text = "Flint! Back in the ring, kid. You still owe the house, and the house ALWAYS collects.",
+							text = "Flint. Back in the ring, kid. You still owe the house, and the house always collects.",
 						},
 						{
 							who = "Brick",
-							hero = "That's Flint, the best young fighter they've got, and she just ran. Find her before the bouncers do!",
-							villain = "The family's collector bots haul tonight's take up the lift. Three bags. Grab them!",
+							hero = "That's Flint, the best young fighter they've got, and she just ran. Find her before the bouncers do.",
+							villain = "The family's collector bots haul tonight's take up the lift. Three bags. Grab them.",
 						},
 					},
 				},
@@ -7749,7 +7749,7 @@ return {
 						},
 						{
 							who = "patch",
-							hero = "Bouncer bots dragging fighters to a secret lift. That's a headline. Snap it!",
+							hero = "Bouncer bots dragging fighters into a lift. That's a front page. Get the shot.",
 							villain = "That runner bot carries the betting book. Every fix the family ever pulled is in there.",
 						},
 					},
@@ -7771,7 +7771,7 @@ return {
 					lines = {
 						{
 							who = "pitboss",
-							text = "Nobody walks out on the Gravel family! Boys, bring her back. And whoever's helping her.",
+							text = "Nobody walks out on the Gravel family. Boys, bring her back. And whoever's helping her.",
 						},
 						{
 							who = "lodestar",
@@ -7861,12 +7861,12 @@ return {
 					lines = {
 						{
 							who = "pitboss",
-							text = "My Pit! My machines! My CHAMPION! You'll pay for that, every last coin, with interest!",
+							text = "My pit. My machines. My champion. You'll pay for that, every last coin, with interest.",
 						},
 						{
 							who = "Brick",
 							hero = "Some of these kids have fought every night for a year. Get the hurt ones to the medics first.",
-							villain = "The family's coming up the lift. Run the cash out over the walls, now!",
+							villain = "The family's coming up the lift. Run the cash out over the walls, now.",
 						},
 					},
 				},
@@ -7890,7 +7890,7 @@ return {
 					lines = {
 						{
 							who = "flint",
-							hero = "We're all out! But he's coming up himself. Nobody's ever beaten him. Nobody.",
+							hero = "We're all out. But he's coming up himself. Nobody's ever beaten him. Nobody.",
 							villain = "He keeps his title belts in crates by the lift. Solid gold. He loves them more than people.",
 						},
 						{
@@ -7918,8 +7918,8 @@ return {
 					lines = {
 						{
 							who = "pitboss",
-							hero = "A hero in MY quarry? The crowd's going to love this. Ding ding, little hero!",
-							villain = "Thieves in MY quarry? The house always wins. Ding ding, thief!",
+							hero = "A hero in my quarry. Good. The crowd's been bored. Ring the bell.",
+							villain = "Thieves in my quarry. The house always wins. Ring the bell.",
 						},
 						{
 							who = "Brick",
@@ -7985,8 +7985,8 @@ return {
 						},
 						{
 							who = "patch",
-							hero = "A city under the sea? On it. And hey, you swim, I'll stay dry. That's teamwork.",
-							villain = "Sunken treasure AND a lost city? Okay, I'm listening. I'm listening very hard.",
+							hero = "A city under the sea. You swim, I'll stay dry and read you the maps.",
+							villain = "A lost city with the vaults still shut. You have my full attention.",
 						},
 					},
 				},
@@ -8012,8 +8012,8 @@ return {
 						},
 						{
 							who = "patch",
-							hero = "Those sea bots are old. Like, older-than-the-city-above-you old. And they're angry.",
-							villain = "The relics are glowing on the reef. Glowing means valuable. Probably. Grab them!",
+							hero = "Those things are older than the city above you. And they're awake.",
+							villain = "The relics are glowing on the reef. Glowing means valuable. Grab them.",
 						},
 					},
 				},
@@ -8036,7 +8036,7 @@ return {
 						{
 							who = "Pearl",
 							hero = "A salvage crew was drilling here when it all began. One of their divers never came up.",
-							villain = "One sentry swims with a bronze key on its back. That key opens Velmara's gate. Catch it!",
+							villain = "One sentry swims with a bronze key on its back. That key opens Velmara's gate. Catch it.",
 						},
 						{
 							who = "lodestar",
@@ -8063,7 +8063,7 @@ return {
 					lines = {
 						{
 							who = "dace",
-							hero = "We only drilled for scrap! Then the reef split open and the lights came on. Something woke up.",
+							hero = "We only drilled for scrap. Then the reef split open and the lights came on. Something woke up.",
 							villain = "Our drill cracked that gate. Whatever's behind it is old, gold and very, very big.",
 						},
 						{
@@ -8155,8 +8155,8 @@ return {
 						},
 						{
 							who = "Pearl",
-							hero = "The first surge hit the reef! One of my keepers is stuck out there. Bring her home!",
-							villain = "The surge is coming in fast. Get that gold past it before the current takes it!",
+							hero = "The first surge hit the reef. One of my keepers is stuck out there. Bring her home.",
+							villain = "The surge is coming in fast. Get that gold past it before the current takes it.",
 						},
 					},
 				},
@@ -8178,7 +8178,7 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "This spire drives the whole wave. Keep the sentries off me while I scramble it!",
+							hero = "This spire drives the whole wave. Keep the sentries off me while I scramble it.",
 							villain = "Every guardian guards something. Find what this one keeps under its spire.",
 						},
 						{
@@ -8206,7 +8206,7 @@ return {
 					lines = {
 						{
 							who = "tidewright",
-							hero = "You jammed my spire. Then I will raise the tide myself. Velmara will not drown twice!",
+							hero = "You jammed my spire. Then I will raise the tide myself. Velmara will not drown twice.",
 							villain = "Thieves in my treasury. The last guardian of Velmara will not let you leave.",
 						},
 					},
@@ -8283,8 +8283,8 @@ return {
 							},
 							{
 								who = "patch",
-								hero = "Found him in the old fire report. He retired near here. Go talk to him!",
-								villain = "That courier bot is quick. Don't let it reach Uptown!",
+								hero = "Found him in the old fire report. He retired near here. Go talk to him.",
+								villain = "That courier bot is quick. Don't let it reach Uptown.",
 							},
 						},
 					},
@@ -8302,7 +8302,7 @@ return {
 						lines = {
 							{
 								who = "vesper",
-								text = "Somebody lit that dusty old signal. How rude. Drones? Make them go away.",
+								text = "Somebody lit that old signal. How sentimental. Drones, clear the roof.",
 							},
 							{
 								who = "patch",
@@ -8316,8 +8316,8 @@ return {
 						lines = {
 							{
 								who = "vesper",
-								hero = "Two stars on the clouds? How retro. Nobody's coming for me, darling.",
-								villain = "Robbing my penthouse? I'm a HERO, darling. Heroes always win on camera.",
+								hero = "Two stars on the clouds. Nobody's coming for me.",
+								villain = "You're robbing a hero on camera. Think about how that ends.",
 							},
 							{
 								who = "patch",
@@ -8385,7 +8385,7 @@ return {
 					lines = {
 						{
 							who = "vesper",
-							text = "Smile for the drones, Uptown! Every photo of me is a memory you get to keep.",
+							text = "Smile for the drones, Uptown. You'll want to remember tonight.",
 						},
 						{
 							who = "patch",
@@ -8418,8 +8418,8 @@ return {
 						},
 						{
 							who = "patch",
-							hero = "Found him in the old fire report. He retired near here. Go talk to him!",
-							villain = "That courier bot is quick. Don't let it reach Uptown!",
+							hero = "Found him in the old fire report. He retired near here. Go talk to him.",
+							villain = "That courier bot is quick. Don't let it reach Uptown.",
 						},
 					},
 				},
@@ -8466,7 +8466,7 @@ return {
 					lines = {
 						{
 							who = "vesper",
-							text = "Somebody lit that dusty old signal. How rude. Drones? Make them go away.",
+							text = "Somebody lit that old signal. How sentimental. Drones, clear the roof.",
 						},
 						{
 							who = "lodestar",
@@ -8493,8 +8493,8 @@ return {
 					lines = {
 						{
 							who = "vesper",
-							hero = "Lodestar sent you? How sweet. Tell him the old Vesper isn't coming back.",
-							villain = "Robbing my penthouse? I'm a HERO, darling. Heroes always win on camera.",
+							hero = "Lodestar sent you. Tell him the old Vesper isn't coming back.",
+							villain = "You're robbing a hero on camera. Think about how that ends.",
 						},
 						{
 							who = "lodestar",
@@ -8529,15 +8529,15 @@ return {
 			},
 			lines = {
 				offer = {
-					hero = "I never ask for stuff. I'm asking. My sister Lark is alive, and I know where she is. Sort of.",
-					villain = "I know you're not a good guy. I don't care. My sister's in a cage. I'll pay everything I have.",
+					hero = "I don't ask for things. I'm asking. My sister Lark is alive, and I know roughly where she is.",
+					villain = "I know what you are. I don't care. My sister's in a cage. I'll pay everything I have.",
 				},
 				resume = {
-					hero = "You came back! Okay. Okay. Let's keep going. Lark's still in there.",
+					hero = "You came back. Okay. Let's keep going. Lark's still in there.",
 					villain = "You came back. I'm still paying. Let's get her out.",
 				},
 				done = {
-					hero = "She's home. She's eating all my cereal. Best night of my whole life. I owe you forever.",
+					hero = "She's home. She's asleep on my floor and she won't let go of the door key. I owe you. For good.",
 					villain = "Lark's home and Catchpole's broke. You kept your end. Here's mine. Thank you. Really.",
 				},
 			},
@@ -8552,7 +8552,7 @@ return {
 						{
 							who = "patch",
 							hero = "She stopped a mugging with her Spark, on camera. Two days later a van with a net on top took her.",
-							villain = "A net van took her. A Spark catcher. He sells Sparks like they're stray dogs.",
+							villain = "A net van took her. A Spark catcher. He sells people by what they can do.",
 						},
 						{
 							who = "lark",
@@ -8579,7 +8579,7 @@ return {
 					lines = {
 						{
 							who = "catchpole",
-							text = "Another Spark seen in Old Town? Mark it. Net it. Bag it. The bounty's good this week.",
+							text = "Another Spark in Old Town. Mark it, net it, bag it. The bounty's good this week.",
 						},
 						{
 							who = "patch",
@@ -8607,12 +8607,12 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "That's the pound. A real warehouse, right in the Docks. Get the vans on camera. Proof!",
+							hero = "That's the pound. A real warehouse, right in the Docks. Get the vans on camera. We need proof.",
 							villain = "His catcher bot knows the gate code. Grab it and we're in.",
 						},
 						{
 							who = "catchpole",
-							text = "Who's snooping round my pound? Every Spark in there is paid for. Fair and square.",
+							text = "Who's looking round my pound? Every Spark in there is paid for.",
 						},
 					},
 				},
@@ -8635,7 +8635,7 @@ return {
 						{
 							who = "patch",
 							hero = "They saw us. Guard bots at the gate. Clear them and the way in is open.",
-							villain = "Hold there, I'm jamming the cameras. Twenty seconds. Don't let them near the gate box!",
+							villain = "Hold there, I'm jamming the cameras. Twenty seconds. Don't let them near the gate box.",
 						},
 					},
 				},
@@ -8720,12 +8720,12 @@ return {
 					lines = {
 						{
 							who = "lark",
-							text = "I'm out! Patch, I'm OUT! But Catchpole's van is coming back. Move!",
+							text = "I'm out. Patch, I'm out. But Catchpole's van is coming back. Move.",
 						},
 						{
 							who = "patch",
 							hero = "Some of them can barely stand after a year in a collar. The medics are a block away.",
-							villain = "Catchpole's back early! Get the money clear, I'll steer you.",
+							villain = "Catchpole's back early. Get the money clear, I'll steer you.",
 						},
 					},
 				},
@@ -8748,11 +8748,11 @@ return {
 						{
 							who = "catchpole",
 							hero = "That girl's my best bounty all year. You don't get to keep her, hero.",
-							villain = "A crook robbing a crook? Nothing's free, thief. There's a bounty on you now too.",
+							villain = "A crook robbing a crook. Nothing's free, thief. There's a bounty on you now too.",
 						},
 						{
 							who = "lark",
-							text = "He fires nets, then reels you in. Keep moving. I'll call the shots from up here!",
+							text = "He fires nets, then reels you in. Keep moving. I'll call the shots from up here.",
 						},
 					},
 				},
@@ -8823,7 +8823,7 @@ return {
 						},
 						{
 							who = "scorch",
-							text = "Somebody's knocking over my collectors? Find them. Toast them.",
+							text = "Somebody's knocking over my collectors. Find them. Burn them out.",
 						},
 					},
 				},
@@ -8844,7 +8844,7 @@ return {
 						},
 						{
 							who = "patch",
-							text = "That bot's running for the Docks. Cut it off!",
+							text = "That bot's running for the Docks. Cut it off.",
 						},
 					},
 				},
@@ -8864,7 +8864,7 @@ return {
 						},
 						{
 							who = "scorch",
-							text = "Who took my ledger?! Somebody in my own crew? Nobody trusts nobody till I find out!",
+							text = "Who took my ledger? One of my own? Nobody leaves this garage till I find out.",
 						},
 					},
 				},
@@ -8884,7 +8884,7 @@ return {
 						},
 						{
 							who = "scorch",
-							text = "My own garage? In MY town? Crew, light them up!",
+							text = "My own garage. In my town. Light it up.",
 						},
 					},
 				},
@@ -8904,7 +8904,7 @@ return {
 					lines = {
 						{
 							who = "scorch",
-							text = "You work for the Duchess? Then tell her Old Town burns tonight. Starting with you!",
+							text = "You work for the Duchess? Then tell her Old Town burns tonight. Starting with you.",
 						},
 						{
 							who = "Vanta",
@@ -8965,8 +8965,8 @@ return {
 						},
 						{
 							who = "patch",
-							hero = "Wait, the news gets CUT? I thought my TV was just broken. Okay, I'm in.",
-							villain = "A guy who controls the news? That's not a crook. That's the boss level.",
+							hero = "The news gets cut? I thought my set was broken. Okay. I'm in.",
+							villain = "A man who decides what's news. That's worth more than any vault in this city.",
 						},
 					},
 				},
@@ -9018,7 +9018,7 @@ return {
 					lines = {
 						{
 							who = "censor",
-							text = "A news van? How quaint. Drones, cut its signal. And its tyres.",
+							text = "A news van. Cut its signal. Then cut its tyres.",
 						},
 						{
 							who = "Nora",
@@ -9049,7 +9049,7 @@ return {
 						},
 						{
 							who = "patch",
-							text = "Blackout drones! So that's why my cartoons cut out last Tuesday!",
+							text = "Blackout drones. So that's what's been killing every screen on my street.",
 						},
 					},
 				},
@@ -9069,11 +9069,11 @@ return {
 					lines = {
 						{
 							who = "Nora",
-							text = "Uplink's on the roof. Twenty-five seconds to reach every screen in the city. Hold it!",
+							text = "Uplink's on the roof. Twenty-five seconds to reach every screen in the city. Hold it.",
 						},
 						{
 							who = "censor",
-							text = "Turn that off. TURN IT OFF. Nothing airs without me!",
+							text = "Turn that off. Turn it off. Nothing airs without me.",
 						},
 					},
 				},
@@ -9100,8 +9100,8 @@ return {
 						},
 						{
 							who = "Nora",
-							hero = "Camera's on you! Hit him hard, the whole city is watching!",
-							villain = "Camera's rolling. Make it a good show and the files are yours.",
+							hero = "Camera's on you. Whatever happens now, nobody can cut it.",
+							villain = "Camera's rolling. Finish it and the files are yours.",
 						},
 					},
 				},
@@ -9146,7 +9146,7 @@ return {
 				},
 				done = {
 					hero = "The volunteers are home and the Kindlers are scrap. You passed the test. The real one.",
-					villain = "The research is sold, the lab is dark and I got my back pay. Pleasure doing crimes.",
+					villain = "The research is sold, the lab is dark and I got my back pay. Good doing business.",
 				},
 			},
 			steps = {
@@ -9208,7 +9208,7 @@ return {
 					lines = {
 						{
 							who = "Okafor",
-							hero = "My old badge still works on the side door. Mostly. Keep the guard bots off me!",
+							hero = "My old badge still works on the side door. Mostly. Keep the guard bots off me.",
 							villain = "Kindling cells power the machine that woke you. Each one is worth a car.",
 						},
 						{
@@ -9249,14 +9249,14 @@ return {
 								kind = "reach",
 								at = "sublevel",
 								text = "Take the sealed stairs to the sublevel",
-								villainText = "Follow the stairs to the good stuff",
+								villainText = "Follow the stairs to the cold store",
 							},
 							{
 								kind = "break",
 								list = "kindlers",
 								points = 4,
 								hits = 3,
-								text = "Smash the Kindlers. Nobody else gets tested!",
+								text = "Smash the Kindlers. Nobody else gets tested.",
 								villainText = "Rip the Kindling cores out of the machines",
 							},
 							{
@@ -9296,7 +9296,7 @@ return {
 						},
 						{
 							who = "holloway",
-							text = "My Kindler woke them all. Not one Spark was mine. So I'll take the one I woke in you!",
+							text = "My Kindler woke them all, and not one Spark was mine. So I'll take the one I woke in you.",
 						},
 					},
 				},
@@ -9309,7 +9309,7 @@ return {
 						hpMult = 8,
 						adds = { { "ShieldBearer", 2 }, { "SparkDrone", 2 } },
 						range = { 60, 140 },
-						text = "Stop Doctor Holloway. The test is over!",
+						text = "Stop Doctor Holloway. The test is over.",
 						villainText = "Topple Holloway and take his lab",
 					},
 					villain = "same",
@@ -9317,8 +9317,8 @@ return {
 					lines = {
 						{
 							who = "holloway",
-							hero = "Every Spark I ever woke walked away from me. Not you, Subject One. You're coming back to the lab!",
-							villain = "You took my cells, my files, my lab. Fine. I'll take the Spark my test woke in you!",
+							hero = "Every Spark I ever woke walked away from me. Not you, Subject One. You're coming back to the lab.",
+							villain = "You took my cells, my files, my lab. Fine. I'll take the Spark my test woke in you.",
 						},
 					},
 				},
@@ -9346,16 +9346,16 @@ return {
 			},
 			lines = {
 				offer = {
-					hero = "Radio Ruth. My old set has caught a song from the stars all week, and you're the only one who hums along.",
-					villain = "Radio Ruth. Something up there is singing to you, and star-metal sells by the ounce.",
+					hero = "Radio Ruth. My old set's picked up the same song all week, and you're the only one who flinched.",
+					villain = "Radio Ruth. Something up there is calling to you, and star-metal sells by the ounce.",
 				},
 				resume = {
 					hero = "The song's still playing. Ready to follow it?",
 					villain = "Still singing, still worth a fortune. Let's go.",
 				},
 				done = {
-					hero = "The hunter is scrap and the song is quiet. Your people said hello, kid. Come back and visit.",
-					villain = "Star-metal sold, hunter scrapped, and my radio's paid off. Nice doing business, starlight.",
+					hero = "The hunter is scrap and the song is quiet. Your people found you, kid. Come back and visit.",
+					villain = "Star-metal sold, hunter scrapped, and my radio's paid off. Good doing business.",
 				},
 			},
 			steps = {
@@ -9371,7 +9371,7 @@ return {
 						},
 						{
 							who = "patch",
-							hero = "That signal isn't from any station on Earth. And it gets louder when YOU stand near the mast.",
+							hero = "That signal isn't from any station on Earth. And it gets louder when you stand near the mast.",
 							villain = "Whatever that signal comes from, nobody on Earth owns it yet. That makes it ours.",
 						},
 					},
@@ -9416,7 +9416,7 @@ return {
 						},
 						{
 							who = "patch",
-							hero = "Those drones aren't from around here. They're tracking the song. They're tracking YOU.",
+							hero = "Those drones aren't from around here. They're tracking the song. They're tracking you.",
 							villain = "Those drones are tracking the song, and the shards. Don't let them get away with yours.",
 						},
 					},
@@ -9457,7 +9457,7 @@ return {
 						{
 							who = "Ruth",
 							hero = "It's a message: 'Every Spark is one Spark. Our blood only woke yours.' Kid, your people knew.",
-							villain = "The pod says every Spark is one Spark, and star blood woke yours. The hunter wants it. RUN.",
+							villain = "The pod says every Spark is one Spark, and star blood woke yours. The hunter wants it. Run.",
 						},
 					},
 				},
@@ -9470,7 +9470,7 @@ return {
 						hpMult = 14,
 						adds = { { "SparkDrone", 3 } },
 						range = { 60, 140 },
-						text = "Stop the Voidhound. The hunt ends here!",
+						text = "Stop the Voidhound. The hunt ends here.",
 						villainText = "Scrap the Voidhound and sell its parts",
 					},
 					villain = "same",
@@ -9499,7 +9499,7 @@ return {
 			giver = "Moth",
 			site = "VintageCurios",
 			unlock = { origin = 3, story = 1, level = 5 }, -- Relic-Bound heroes, after the prologue (gaps122, nate 2026-12-18; was the Safehouse)
-			villain = { name = "MORROW THE MIRAGE", title = "THE JEALOUS ILLUSIONIST" },
+			villain = { name = "MORROW THE MIRAGE", title = "HE WANTS WHAT CHOSE YOU" },
 			reward = { share = 3, title = "Relic Keeper", style = "MoonstoneCirclet" },
 			blurb = {
 				hero = "Your relic had an owner before you: Ambrose the Astonishing. Someone is hunting him.",
@@ -9507,7 +9507,7 @@ return {
 			},
 			lines = {
 				offer = {
-					hero = "That relic picked you off my shelf, dear. Before you, it was Ambrose's. He's in trouble.",
+					hero = "That relic picked you off my shelf. Before you, it was Ambrose's. He's in trouble.",
 					villain = "That relic was Ambrose the Astonishing's. He hid the rest of his fortune. All of it.",
 				},
 				resume = {
@@ -9515,8 +9515,8 @@ return {
 					villain = "Back for more gold? Ambrose hid plenty.",
 				},
 				done = {
-					hero = "Ambrose is safe and Morrow's mirrors are in pieces. The relic chose well, dear.",
-					villain = "Trunks emptied, vault cracked, Morrow scrapped. I'll take my cut in gold, dear.",
+					hero = "Ambrose is safe and Morrow's mirrors are in pieces. The relic chose well.",
+					villain = "Trunks emptied, vault cracked, Morrow scrapped. I'll take my cut in gold.",
 				},
 			},
 			steps = {
@@ -9532,7 +9532,7 @@ return {
 						},
 						{
 							who = "patch",
-							hero = "Ambrose the Astonishing? Old posters say he vanished on stage forty years ago. Like, actually vanished.",
+							hero = "Ambrose the Astonishing. He vanished on stage forty years ago. Turns out he meant it.",
 							villain = "Forty years of hidden stage gold? Somebody's about to get rich. Might as well be us.",
 						},
 					},
@@ -9556,7 +9556,7 @@ return {
 						{
 							who = "Moth",
 							hero = "Look for an old man feeding the pigeons, with playing cards up his sleeves.",
-							villain = "Each trunk is locked with a trick. Each one is also full. Go on, dear.",
+							villain = "Each trunk is locked with a trick. Each one is also full. Go on.",
 						},
 					},
 				},
@@ -9579,7 +9579,7 @@ return {
 						{
 							who = "ambrose",
 							hero = "So the relic found you. Good. My old rival Morrow hunts it, and his robots are everywhere.",
-							villain = "After my trunks, are you? Ha! Morrow's robots want them too. And my relic.",
+							villain = "After my trunks, are you? Get in line. Morrow's robots want them too. And my relic.",
 						},
 						{
 							who = "morrow",
@@ -9642,7 +9642,7 @@ return {
 						hpMult = 3,
 						adds = { { "BurglarBot", 2 }, { "SparkDrone", 2 } },
 						range = { 60, 140 },
-						text = "Break Morrow's last trick!",
+						text = "Break Morrow's last trick",
 						villainText = "Rob Morrow blind at his own show",
 					},
 					villain = "same",
@@ -9650,8 +9650,8 @@ return {
 					lines = {
 						{
 							who = "morrow",
-							hero = "My greatest trick! The relic's new owner... VANISHES!",
-							villain = "A thief at my show? Watch closely. Your pockets are about to vanish!",
+							hero = "For my last trick, the relic's new owner disappears. Nobody ever finds them.",
+							villain = "A thief at my show. Watch closely. You won't see it coming.",
 						},
 					},
 				},
@@ -9679,15 +9679,15 @@ return {
 			},
 			lines = {
 				offer = {
-					hero = "Remember the dead core we pulled from the scrap? A repo king says it's his. His robots took my garage door!",
-					villain = "Clawback's repo crew wants your suit. His yard is stuffed with stolen gear. Shopping trip?",
+					hero = "Remember the dead core we pulled from the scrap? A repo king says it's his. His robots took my door off.",
+					villain = "Clawback's repo crew wants your suit. His yard is stuffed with stolen gear. Hit him first?",
 				},
 				resume = {
 					hero = "Back? Good. The repo bots haven't given up, and neither have I.",
 					villain = "Back for another load? The yard isn't empty yet.",
 				},
 				done = {
-					hero = "Clawback's rig is scrap and the core stays with you. No returns, no refunds.",
+					hero = "Clawback's rig is scrap and the core stays with you. My garage has a door again.",
 					villain = "His yard's empty, his rig's scrap and my garage has a new door. Nice work.",
 				},
 			},
@@ -9704,7 +9704,7 @@ return {
 						},
 						{
 							who = "patch",
-							hero = "Clawback Recovery? They 'recover' stuff that was never theirs. Lots of it.",
+							hero = "Clawback Recovery. They recover things that were never theirs. Lots of things.",
 							villain = "Clawback Recovery. A yard full of other people's stuff and not nearly enough guards.",
 						},
 					},
@@ -9750,8 +9750,8 @@ return {
 					lines = {
 						{
 							who = "Tess",
-							hero = "Every spare part I own is in that truck. Keep the tow bots off it!",
-							villain = "Their tow truck keys are on that runner bot. A tow truck of our very own.",
+							hero = "Every spare part I own is in that truck. Keep the tow bots off it.",
+							villain = "Their tow truck keys are on that runner bot. I could use a tow truck.",
 						},
 					},
 				},
@@ -9809,7 +9809,7 @@ return {
 						hpMult = 14,
 						adds = { { "BruteBot", 1 }, { "BurglarBot", 2 } },
 						range = { 60, 140 },
-						text = "Stop Clawback. This suit is not for sale!",
+						text = "Stop Clawback. This suit is not for sale.",
 						villainText = "Repossess Clawback's rig for scrap",
 					},
 					villain = "same",
@@ -9817,8 +9817,8 @@ return {
 					lines = {
 						{
 							who = "clawback",
-							hero = "Final notice! That suit, that core, that Spark. Clawback Recovery takes it ALL back!",
-							villain = "You robbed my yard? Then you're overdue, thief. I'm repossessing YOU!",
+							hero = "Final notice. That suit, that core, that Spark. I'm taking all of it back.",
+							villain = "You robbed my yard. Then you're overdue, thief. I collect in person.",
 						},
 					},
 				},
@@ -9846,7 +9846,7 @@ return {
 			},
 			lines = {
 				offer = {
-					hero = "You're one of Master Hoshi's old students! He's gone. A man in a racing rig took him in the night.",
+					hero = "You're one of Master Hoshi's old students. He's gone. Someone in a racing rig took him in the night.",
 					villain = "You trained with Master Hoshi too? He's been taken. The man who did it runs a rich fight school.",
 				},
 				resume = {
@@ -9866,7 +9866,7 @@ return {
 					lines = {
 						{
 							who = "Kiko",
-							hero = "Master Hoshi says you trained longer than anyone, until your Spark woke one dawn. Please find him!",
+							hero = "Master Hoshi says you trained longer than anyone, until your Spark woke one dawn. Please find him.",
 							villain = "Master Hoshi always said you'd go your own way. The man who took him calls himself Gale.",
 						},
 						{
@@ -9894,7 +9894,7 @@ return {
 					lines = {
 						{
 							who = "Kiko",
-							hero = "One of the big kids saw everything. He ran and hid. He'll trust you.",
+							hero = "One of the older students saw everything. He ran and hid. He'll trust you.",
 							villain = "Gale pays his fighters in cash. The purses are all over the street.",
 						},
 					},
@@ -9964,7 +9964,7 @@ return {
 								enemy = "NullSentinel",
 								hpMult = 3,
 								adds = { "BurglarBot", 2 },
-								text = "Beat the Iron Gatekeeper. Strike its side!",
+								text = "Beat the Iron Gatekeeper. Strike its side.",
 								villainText = "Scrap the Iron Gatekeeper",
 							},
 						},
@@ -9995,7 +9995,7 @@ return {
 						},
 						{
 							who = "gale",
-							text = "You took the old man back? Then fight me, and I'll beat his secret out of you!",
+							text = "You took the old man back? Then fight me, and I'll beat his secret out of you.",
 						},
 					},
 				},
@@ -10008,7 +10008,7 @@ return {
 						hpMult = 3,
 						adds = { { "BruteBot", 2 } },
 						range = { 60, 140 },
-						text = "Beat Gale. Show him the last lesson!",
+						text = "Beat Gale. Show him the last lesson",
 						villainText = "Beat Gale and take his school",
 					},
 					villain = "same",
@@ -10016,8 +10016,8 @@ return {
 					lines = {
 						{
 							who = "gale",
-							hero = "Hoshi's favourite! I trained harder than you, and my Spark never woke. So I built one. Fight me!",
-							villain = "A thief from Hoshi's dojo? You're no better than me. Let's see whose fists are faster!",
+							hero = "Hoshi's favourite. I trained harder than you, and my Spark never woke. So I built one.",
+							villain = "A thief from Hoshi's dojo. You're no better than me. Let's see whose hands are faster.",
 						},
 					},
 				},
@@ -10084,7 +10084,7 @@ return {
 						},
 						{
 							who = "patch",
-							text = "A glass vial, still glowing. That's a Spark in a bottle. Somebody's collecting.",
+							text = "A glass vial, still glowing. That's a Spark in a bottle. Somebody's collecting them.",
 						},
 					},
 				},
@@ -10121,7 +10121,7 @@ return {
 					lines = {
 						{
 							who = "patch",
-							text = "One of them's running with a clipboard. That's tonight's list. Don't let it reach the river!",
+							text = "One of them's running with a clipboard. That's tonight's list. Don't let it reach the river.",
 						},
 					},
 				},
@@ -10177,11 +10177,11 @@ return {
 					lines = {
 						{
 							who = "Rosa",
-							text = "If I open every vial at once, each Spark should find its way home. Keep his bots off me!",
+							text = "If I open every vial at once, each Spark should find its way home. Keep his bots off me.",
 						},
 						{
 							who = "vane",
-							text = "Rosa, stop! Without them I'm gone by morning. You of all people know what that means!",
+							text = "Rosa, stop. Without them I'm gone by morning. You of all people know what that means.",
 						},
 					},
 				},
@@ -10200,7 +10200,7 @@ return {
 					lines = {
 						{
 							who = "vane",
-							text = "Thirty years I healed this city. Is one more night so much to ask? Lights out, hero.",
+							text = "Thirty years I healed this city. One more night. That's all I'm asking for. Lights out, hero.",
 						},
 						{
 							who = "Rosa",
@@ -10360,7 +10360,7 @@ return {
 					lines = {
 						{
 							who = "Tilly",
-							text = "It's not personal, kid! Brass had my name on a list. Now he has yours. That's the business!",
+							text = "It's not personal, kid. Brass had my name on a list. Now he has yours. That's the business.",
 						},
 						{
 							who = "patch",
@@ -10387,7 +10387,7 @@ return {
 						},
 						{
 							who = "Tilly",
-							text = "Okay, okay! He's slow on the left. Always was. Now we're even, right? Right?",
+							text = "He's slow on the left. Always was. Now we're even. Right?",
 						},
 					},
 				},
@@ -10400,25 +10400,25 @@ return {
 		{
 			id = "FanMail",
 			bit = 24,
-			name = "Fan Mail",
+			name = "The Understudy",
 			layer = "character",
 			giver = "Penny",
 			site = "ComicShop",
 			unlock = { story = 4, level = 10, side = "hero", npc = true }, -- after Act 1's fourth mission; Vigil only
-			villain = { name = "THE SUPERFAN", title = "YOUR NUMBER ONE FAN" },
-			reward = { share = 3, title = "Fan Favourite" },
+			villain = { name = "THE UNDERSTUDY", title = "HE WANTS YOUR LIFE" },
+			reward = { share = 3, title = "One of One" },
 			blurb = {
-				hero = "You have a fan club now! Penny runs it, and the fan letters keep knowing too much.",
+				hero = "One of your letters knows every attack before it happens. Penny wants you to read it.",
 			},
 			lines = {
 				offer = {
-					text = "Oh my gosh, it's you! I run your fan club! Can I show you something weird about our letters?",
+					text = "I run your support network. We get your mail. One of the writers scares me. Can I show you?",
 				},
 				resume = {
-					text = "You came back! The club has been SO busy. And another weird letter showed up.",
+					text = "You came back. Good. Another letter came this morning. Same handwriting.",
 				},
 				done = {
-					text = "The club voted. You're still our favourite. Rex is getting help, and we got a new vice president: me!",
+					text = "Rex is getting help, and the group's still meeting. We check the mail in pairs now. Thank you.",
 				},
 			},
 			steps = {
@@ -10429,11 +10429,11 @@ return {
 					lines = {
 						{
 							who = "Penny",
-							text = "Forty members! We meet every week. But look: every letter says where robots will show up next.",
+							text = "Forty of us meet every week. Now read this one. He tells you where robots will hit. Before they hit.",
 						},
 						{
 							who = "patch",
-							text = "A fan who knows the future? That's not a fan. That's a plan. Let's read the rest.",
+							text = "He isn't predicting it. He's planning it. Let's read the rest.",
 						},
 					},
 				},
@@ -10443,13 +10443,13 @@ return {
 						kind = "fetch",
 						count = 3,
 						range = { 60, 180 },
-						text = "Collect the fan letters from the club's drop boxes",
+						text = "Collect the letters from three drop boxes",
 					},
 					at = "ComicShop",
 					lines = {
 						{
 							who = "Penny",
-							text = "We put drop boxes on three corners so fans can write to you. Bring them back and we'll read them together!",
+							text = "People leave letters for you in boxes on three corners. Bring them all in. I want to compare the ink.",
 						},
 					},
 				},
@@ -10458,13 +10458,13 @@ return {
 					hero = {
 						kind = "incident",
 						count = 1,
-						text = "Stop the attack the fan letter warned about",
+						text = "Stop the attack the letter warned about",
 					},
 					at = "ComicShop",
 					lines = {
 						{
 							who = "patch",
-							text = "One letter says robots hit a street near here at noon. It's 11:58. Go!",
+							text = "One letter says robots hit a street near here at noon. It's 11:58. Go.",
 						},
 					},
 				},
@@ -10481,7 +10481,7 @@ return {
 					lines = {
 						{
 							who = "patch",
-							text = "A bot with a camera was recording the whole fight. Somebody wanted footage. Grab it!",
+							text = "A bot with a camera filmed the whole fight. Somebody wanted footage of you. Grab it.",
 						},
 					},
 				},
@@ -10497,11 +10497,11 @@ return {
 					lines = {
 						{
 							who = "patch",
-							text = "The upload goes to a garage near the shop. The account belongs to... Rex Archer?",
+							text = "The upload goes to a garage near the shop. The account belongs to Rex Archer.",
 						},
 						{
 							who = "Penny",
-							text = "Rex is our vice president! He picks every meetup spot. He made us all matching capes!",
+							text = "Rex is one of us. He picks every meeting place. He had capes made. In your size.",
 						},
 					},
 				},
@@ -10517,11 +10517,11 @@ return {
 					lines = {
 						{
 							who = "patch",
-							text = "He's hacked a whole crew of bots and parked them by the comic shop. Tonight's 'attack' is the fan club.",
+							text = "He's hacked a crew of bots and parked them outside the shop. Tonight's target is his own friends.",
 						},
 						{
 							who = "superfan",
-							text = "Hey! Those are MY robots! Do you know how long it took to set up this rescue?",
+							text = "Those are my robots. Do you know how long it took me to set up this rescue?",
 						},
 					},
 				},
@@ -10532,17 +10532,17 @@ return {
 						goal = 160,
 						speed = 9,
 						near = 40,
-						text = "Get the fan club's bus out of Rex's trap",
+						text = "Get the group's bus out of Rex's trap",
 					},
 					at = "ComicShop",
 					lines = {
 						{
 							who = "Penny",
-							text = "Everyone's on the club bus for the meetup Rex picked. He said it was a surprise!",
+							text = "Everyone's on that bus for the meeting Rex picked. He told them it was a surprise.",
 						},
 						{
 							who = "patch",
-							text = "Stay with that bus. Whatever Rex planned for the meetup, it's not cake.",
+							text = "Stay with that bus. He needs people in danger so he can save them.",
 						},
 					},
 				},
@@ -10555,17 +10555,17 @@ return {
 						hpMult = 3,
 						adds = { { "BurglarBot", 2 } },
 						range = { 20, 60 },
-						text = "Beat the Superfan in front of the fan club",
+						text = "Beat Rex Archer in your own colours",
 					},
 					at = "ComicShop",
 					lines = {
 						{
 							who = "superfan",
-							text = "I wore your colours better than you ever did! Every rescue, every cheer: it should be ME!",
+							text = "I wore your colours better than you ever did. Every rescue. Every headline. It should have been me.",
 						},
 						{
 							who = "Penny",
-							text = "Rex, we liked you because you were part of the club. You didn't have to be a hero to belong!",
+							text = "Rex, we liked you before the mask. You never had to be somebody else to belong.",
 						},
 					},
 				},
@@ -10590,13 +10590,13 @@ return {
 			},
 			lines = {
 				offer = {
-					text = "You'll think I'm silly. Every night at three, the Sunrise sails past my light. She sank before I was born.",
+					text = "You'll think I've lost it. Every night at three, the Sunrise sails past my light. She sank before I was born.",
 				},
 				resume = {
 					text = "The Sunrise came by again last night. Her lamps were blinking, like she was trying to say something.",
 				},
 				done = {
-					text = "Sunny's lamp is on my light now. Every ship that sees it gets home safe. That's a good job for a ghost.",
+					text = "The old bot's lamp is on my light now. Every ship that sees it gets home. Forty years late, but home.",
 				},
 			},
 			steps = {
@@ -10631,7 +10631,7 @@ return {
 						},
 						{
 							who = "patch",
-							text = "Short, short, long... that's the old harbour code for 'turn back'. Who taught a ghost that?",
+							text = "Short, short, long. That's the old harbour code for turn back. Who taught a ghost that?",
 						},
 					},
 				},
@@ -10667,11 +10667,11 @@ return {
 					lines = {
 						{
 							who = "patch",
-							text = "It's not a ghost. It's a robot: the Sunrise's old guide bot, covered in barnacles, still running its route.",
+							text = "It's not a ghost. It's a robot. The Sunrise's old guide bot, half rust, still running its route.",
 						},
 						{
 							who = "Juniper",
-							text = "Sunny! Grandpa told me about Sunny. For forty years it's been warning ships away from that fake light!",
+							text = "Grandpa told me about that bot. For forty years it's been warning ships off that fake light.",
 						},
 					},
 				},
@@ -10682,17 +10682,17 @@ return {
 						enemy = "SneakBot",
 						hops = 5,
 						speed = 22,
-						text = "Catch the scrap bot running off with Sunny's lamp",
+						text = "Catch the scrap bot running off with the guide bot's lamp",
 					},
 					at = "HarbourLight",
 					lines = {
 						{
 							who = "wrecker",
-							text = "That old bucket's been scaring off my ships for years. Grab its lamp and sink the rest!",
+							text = "That rusted bucket's been scaring off my ships for years. Take its lamp and sink the rest.",
 						},
 						{
 							who = "patch",
-							text = "Without its lamp, Sunny can't warn anyone. Get it back!",
+							text = "Without its lamp it can't warn anyone. Get it back.",
 						},
 					},
 				},
@@ -10722,17 +10722,17 @@ return {
 						kind = "hold",
 						seconds = 25,
 						radius = 12,
-						text = "Guard Maisie while she puts Sunny's lamp on her light",
+						text = "Guard Maisie while she fits the lamp to her light",
 					},
 					at = "HarbourLight",
 					lines = {
 						{
 							who = "Juniper",
-							text = "If Sunny's lamp shines from up here, every ship will see the real way home. Give me time!",
+							text = "If that lamp shines from up here, every ship will see the real way home. Give me time.",
 						},
 						{
 							who = "wrecker",
-							text = "Put that lamp out, girl! You'll ruin a family business!",
+							text = "Put that lamp out. You'll ruin a family business.",
 						},
 					},
 				},
@@ -10751,11 +10751,11 @@ return {
 					lines = {
 						{
 							who = "wrecker",
-							text = "My grandad lit the light that sank the Sunrise. Best haul we ever had. You won't take that from me!",
+							text = "My grandad lit the light that sank the Sunrise. Best haul we ever had. You won't take that from me.",
 						},
 						{
 							who = "Juniper",
-							text = "It was YOUR light that night? Sunny's been fixing your family's mess for forty years. Stop him!",
+							text = "It was your light that night. That bot's been fixing your family's mess for forty years. Stop him.",
 						},
 					},
 				},
@@ -10774,20 +10774,20 @@ return {
 			giver = "Roxy",
 			site = "GossipMill",
 			unlock = { story = 3, level = 10, side = "villain", npc = true }, -- after Act 1's third mission; Syndicate only
-			villain = { name = "GLITTERBOMB", title = "SHE STEALS THE SHOW" },
+			villain = { name = "LIMELIGHT", title = "SHE STEALS THE SHOW" },
 			reward = { share = 3, title = "Showstopper" },
 			blurb = {
-				villain = "Glitterbomb steals every villain's headline. Roxy Rumour wants you to steal it back.",
+				villain = "Limelight steals every villain's headline. Roxy Rumour wants you to steal it back.",
 			},
 			lines = {
 				offer = {
-					text = "Darling, nobody knows your name! Glitterbomb gets every headline. Let's change that, shall we?",
+					text = "Nobody knows your name, darling. Limelight gets every headline. Let's change that.",
 				},
 				resume = {
-					text = "Back for more spotlight? Glitterbomb was on three channels today. Three!",
+					text = "Back for more? Limelight was on three channels today. Three.",
 				},
 				done = {
-					text = "A Vigil spy in sequins! Your name is on every channel now, darling. And the footage? Never existed.",
+					text = "A Vigil spy, all along. Your name is on every channel now, darling. And the footage never existed.",
 				},
 			},
 			steps = {
@@ -10798,7 +10798,7 @@ return {
 					lines = {
 						{
 							who = "Roxy",
-							text = "Glitterbomb robs a jewel shop, and the city calls it a 'show'. You rob one, and nobody notices. Unfair!",
+							text = "Limelight robs a jewel shop and the city calls it a show. You rob one and nobody notices.",
 						},
 						{
 							who = "patch",
@@ -10813,13 +10813,13 @@ return {
 						checkpoints = 4,
 						gap = 60,
 						time = 45,
-						text = "Beat Glitterbomb's rooftop record",
+						text = "Beat Limelight's rooftop record",
 					},
 					at = "GossipMill",
 					lines = {
 						{
 							who = "Roxy",
-							text = "She ran these roofs in forty-five seconds and posted it everywhere. Beat it, darling!",
+							text = "She ran these roofs in forty-five seconds and posted it everywhere. Beat it.",
 						},
 					},
 				},
@@ -10829,17 +10829,17 @@ return {
 						kind = "photo",
 						count = 3,
 						range = { 80, 200 },
-						text = "Photobomb Glitterbomb's three live shots",
+						text = "Get into Limelight's three live shots",
 					},
 					at = "GossipMill",
 					lines = {
 						{
 							who = "Roxy",
-							text = "She's filming three stunts today. Get in every shot. Make it about YOU.",
+							text = "She's filming three jobs today. Get in every shot. Make it about you.",
 						},
 						{
 							who = "glitter",
-							text = "Hey! Who's the rookie in my shot? Smile, sweetie, you're on camera. Every second of you.",
+							text = "Who's the rookie in my shot? Smile. You're on camera. Every second of you.",
 						},
 					},
 				},
@@ -10863,18 +10863,18 @@ return {
 					villain = {
 						kind = "find",
 						range = { 60, 160 },
-						text = "Search Glitterbomb's dressing room",
+						text = "Search Limelight's dressing room",
 					},
 					at = "GossipMill",
 					scene = "showstopperStory",
 					lines = {
 						{
 							who = "patch",
-							text = "Under the sequins: a Vigil badge. And a hard drive full of footage. Every crew in town. You too.",
+							text = "Under the costumes: a Vigil badge. And a hard drive full of footage. Every crew in town. You too.",
 						},
 						{
 							who = "Roxy",
-							text = "She's a SPY? Every 'stunt' was a stakeout! Darling, if that footage gets out, we're all done.",
+							text = "She's a spy. Every stunt was a stakeout. If that footage gets out, we're all done.",
 						},
 					},
 				},
@@ -10907,7 +10907,7 @@ return {
 					lines = {
 						{
 							who = "Roxy",
-							text = "Wiping takes time, darling. Keep everything with a badge away from my door!",
+							text = "Wiping takes time, darling. Keep everything with a badge away from my door.",
 						},
 						{
 							who = "glitter",
@@ -10924,17 +10924,17 @@ return {
 						hpMult = 3,
 						adds = { { "SparkDrone", 2 } },
 						range = { 20, 60 },
-						text = "Beat Glitterbomb before she reports in",
+						text = "Beat Limelight before she reports in",
 					},
 					at = "GossipMill",
 					lines = {
 						{
 							who = "glitter",
-							text = "Six months undercover in sequins, and a rookie blows it. Fine. Let's give them a real show.",
+							text = "Six months undercover, and a rookie blows it. Fine. Let's give them a real show.",
 						},
 						{
 							who = "Roxy",
-							text = "Lights, camera, darling! This is the headline we've been waiting for!",
+							text = "Cameras are live. This is the headline we've been waiting for.",
 						},
 					},
 				},
@@ -11111,8 +11111,8 @@ return {
 					lines = {
 						{
 							who = "bellman",
-							hero = "You light my square? Every lamp you light, I'll put out twice. The dark is paid for, child.",
-							villain = "Thieves, in MY vault? I sold that silence fair and square. You'll pay for every minute of it.",
+							hero = "You light my square. Every lamp you light, I'll put out twice. The dark is paid for.",
+							villain = "Thieves in my vault. I sold that silence fairly. You'll pay for every minute of it.",
 						},
 					},
 				},
@@ -11143,14 +11143,14 @@ return {
 						hpMult = 3,
 						adds = { { "WindupToy", 3 }, { "ShieldBearer", 1 } },
 						range = { 60, 140 },
-						text = "Stop the Bellman. Lights on, Old Town!",
+						text = "Stop the Bellman and light Old Town",
 						villainText = "Topple the Bellman and take his tower",
 					},
 					villain = "same",
 					lines = {
 						{
 							who = "bellman",
-							hero = "I gave this town its clock! I'll decide when it sleeps! Hear the bell, hero. It tolls for you.",
+							hero = "I gave this town its clock. I decide when it sleeps. Listen, hero. It's ringing for you.",
 							villain = "You want my tower? Then hear it ring. The last stroke is always the loudest.",
 						},
 					},
@@ -11175,7 +11175,7 @@ return {
 			site = "YardOffice",
 			unlock = { story = 3, level = 7 }, -- after Act 1's third mission
 			villain = { name = "THE HARBOURMASTER", title = "QUEEN OF THE IRON TIDE" },
-			reward = { share = 3, title = "Pier Pressure" },
+			reward = { share = 3, title = "Harbour Law" },
 			blurb = {
 				hero = "At night the Docks' cranes run alone, walling the dockworkers' yard in steel boxes.",
 				villain = "The cranes wall Pier Nine in every night. Walled boxes hold cargo nobody guards.",
@@ -11253,7 +11253,7 @@ return {
 					lines = {
 						{
 							who = "Marisol",
-							hero = "Teo's shift never came out! The cranes walled his whole stack in. Get him out of there!",
+							hero = "Teo's shift never came out. The cranes walled his whole stack in. Get him out of there.",
 							villain = "That little bot runs the crane orders every night. Follow it, and you'll find the boss.",
 						},
 					},
@@ -11275,7 +11275,7 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "The mast's on the harbour office roof. Orla Harrow's. The Harbourmaster rings the gull bell for every sailor saved!",
+							hero = "The mast's on the harbour office roof. Orla Harrow's office. She rings the bell for every sailor saved.",
 							villain = "It's a sale deed: Pier Nine to the Gilt Water casino barges, signed O. Harrow, Harbourmaster. Once the co-op goes broke.",
 						},
 						{
@@ -11304,7 +11304,7 @@ return {
 						{
 							who = "harbourmaster",
 							hero = "You'd keep a yard that can't pay its berth fees? Sentiment sinks, hero. Business floats.",
-							villain = "Thieves in my cranes? Those booms answer to the harbour. Get out of my cab!",
+							villain = "Thieves in my cranes? Those booms answer to the harbour. Get out of my cab.",
 						},
 					},
 				},
@@ -11326,7 +11326,7 @@ return {
 					lines = {
 						{
 							who = "Marisol",
-							hero = "Every box in that wall is stamped for the casino barges. She's been building their pier out of our yard!",
+							hero = "Every box in that wall is stamped for the casino barges. She's been building their pier out of our yard.",
 							villain = "The patrol boats are out. Whatever you rewired, Orla wants it back before morning.",
 						},
 					},
@@ -11361,15 +11361,15 @@ return {
 						hpMult = 12,
 						adds = { { "SparkDrone", 3 }, { "BruteBot", 1 } },
 						range = { 60, 140 },
-						text = "Stop the Harbourmaster. Open the gates, Pier Nine!",
+						text = "Stop the Harbourmaster and open Pier Nine",
 						villainText = "Topple the Harbourmaster and take her cranes",
 					},
 					villain = "same",
 					lines = {
 						{
 							who = "harbourmaster",
-							hero = "Forty years I kept this harbour! Every box, every berth, every tide! It's mine to sell!",
-							villain = "My cranes, my harbour, my sale! You want the tide? Then drown in it!",
+							hero = "Forty years I kept this harbour. Every box, every berth, every tide. It's mine to sell.",
+							villain = "My cranes, my harbour, my sale. You want the tide? Then drown in it.",
 						},
 					},
 				},
@@ -11400,17 +11400,17 @@ return {
 			},
 			lines = {
 				offer = {
-					hero = "Winnie Weatherby, BHN 24 weather! Not one breeze all week. My readings say someone is STEALING it.",
+					hero = "Winnie Weatherby, BHN 24 weather. Not one breath of wind all week. My readings say it's being taken.",
 					villain = "Winnie Weatherby, BHN 24 weather. No wind, no weather, no ratings. Get it back and keep it, I don't care.",
 				},
 				resume = {
-					text = "Still dead calm up here. My needles haven't moved. Back to the roofs!",
+					text = "Still dead calm up here. My needles haven't moved. Back to the roofs.",
 				},
 				done = {
-					text = "Wind's back on every needle! And it followed you all the way down. Best forecast I ever gave.",
+					text = "Wind's back on every needle. And it followed you all the way down. Best forecast I ever gave.",
 				},
 				replay = {
-					text = "Squall's crew is bottling the breeze again! You know the drill. Same pay as a storm chaser.",
+					text = "Squall's crew is bottling the wind again. You know the job. Same pay.",
 				},
 			},
 			steps = {
@@ -11427,12 +11427,12 @@ return {
 					lines = {
 						{
 							who = "WeatherDesk",
-							text = "See the flags? Flat. The kites? Grounded. Every rooftop has a humming tin can on it.",
+							text = "See the flags? Flat. No birds up either. Every rooftop has a humming steel can on it.",
 						},
 						{
 							who = "patch",
 							hero = "Those cans are breathing in. Somebody is bottling the whole sky, kid.",
-							villain = "Bottled wind? Somebody's sitting on the best getaway weather in town.",
+							villain = "Bottled wind. Somebody's sitting on the best getaway weather in town.",
 						},
 					},
 				},
@@ -11451,11 +11451,11 @@ return {
 					lines = {
 						{
 							who = "WeatherDesk",
-							text = "They let a squall loose to keep everyone indoors! Hold on to something!",
+							text = "They let a storm loose to keep everyone indoors. Hold on to something.",
 						},
 						{
 							who = "squall",
-							text = "WIND IS A RESOURCE. RESOURCES ARE COLLECTED. STAND STILL, LITTLE KITE.",
+							text = "WIND IS A RESOURCE. RESOURCES ARE COLLECTED. STAND STILL.",
 						},
 					},
 				},
@@ -11474,7 +11474,7 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "One of them grabbed a full can and jumped the gap. Don't let it reach the next roof!",
+							hero = "One of them grabbed a full can and jumped the gap. Don't let it reach the next roof.",
 							villain = "That runner has a full can. Grab it and the breeze is yours.",
 						},
 					},
@@ -11497,7 +11497,7 @@ return {
 					lines = {
 						{
 							who = "WeatherDesk",
-							hero = "A window washer's rig froze when the wind died. He's dangling up there. Go!",
+							hero = "A window washer's rig froze when the wind died. He's hanging up there. Go.",
 							villain = "Three cans are still on the roofs. Grab them before the crew does.",
 						},
 					},
@@ -11516,7 +11516,7 @@ return {
 					lines = {
 						{
 							who = "WeatherDesk",
-							text = "I'm patching the cans into the uplink. When they pop, stand in the middle!",
+							text = "I'm patching the cans into the uplink. When they burst, stand in the middle.",
 						},
 						{
 							who = "squall",
@@ -11545,7 +11545,7 @@ return {
 						},
 						{
 							who = "patch",
-							hero = "His back tank is the master can. Crack it and the wind goes home!",
+							hero = "His back tank is the master can. Crack it and the wind goes home.",
 							villain = "His back tank is the master can. Crack it and that wind answers to you.",
 						},
 					},
@@ -11648,7 +11648,7 @@ return {
 					lines = {
 						{
 							who = "Des",
-							hero = "Mrs. Pell's stuck on forty-one. The lift won't go and the drones won't let her near the stairs!",
+							hero = "Mrs. Pell's stuck on forty-one. The lift won't go and the drones won't let her near the stairs.",
 							villain = "The board's sending its files out by courier bot tonight. That's a board with something to hide.",
 						},
 					},
@@ -11670,7 +11670,7 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "Every message is signed N. Vale. Nadia Vale, the architect. They said she started the opening night fire!",
+							hero = "Every message is signed N. Vale. Nadia Vale, the architect. They said she started the opening night fire.",
 							villain = "The board faked the fire reports and blamed the architect, Nadia Vale. And her badge opened a door last night.",
 						},
 						{
@@ -11721,7 +11721,7 @@ return {
 					lines = {
 						{
 							who = "architect",
-							hero = "You're opening MY doors? I built them so nobody could be trapped. The board made me a liar. Not tonight.",
+							hero = "You're opening my doors? I built them so nobody could be trapped. The board made me a liar. Not tonight.",
 							villain = "Thieves in the board's vault? Take it all. Every page you steal is one more they can't hide.",
 						},
 					},
@@ -11758,14 +11758,14 @@ return {
 						hpMult = 12,
 						adds = { { "SparkDrone", 3 }, { "ShieldBearer", 1 } },
 						range = { 60, 140 },
-						text = "Stop the Architect. The truth, not the tower!",
+						text = "Stop the Architect. Save the tower",
 						villainText = "Beat the Architect and take her deal",
 					},
 					villain = "same",
 					lines = {
 						{
 							who = "architect",
-							hero = "They buried me under my own tower! I'll bring it down on every one of them!",
+							hero = "They buried me under my own tower. I'll bring it down on every one of them.",
 							villain = "You want in? Then prove it. Nobody gets a key to my tower for free.",
 						},
 					},
@@ -11789,24 +11789,24 @@ return {
 			giver = "Milo",
 			site = "ZoneMaple",
 			unlock = { story = 1, level = 5 }, -- gaps122 (nate 2026-12-18): after the prologue, the suburbs' floor (was mission 3, level 7)
-			villain = { name = "THE PRESIDENT", title = "QUEEN OF MAPLE CLOSE" },
+			villain = { name = "THE PRESIDENT", title = "SHE KEEPS THE STREET PERFECT" },
 			reward = { share = 3, title = "Good Neighbour" },
 			blurb = {
-				hero = "Maple Close wants Best Street. Its robot gardeners fine everyone, and neighbours vanish.",
-				villain = "Maple Close's association fines everybody and nobody counts the fines jar. Count it.",
+				hero = "People on Maple Close complain about the machines. Then their houses are empty by morning.",
+				villain = "Maple Close's association fines everybody and nobody asks where the money goes. Ask.",
 			},
 			lines = {
 				offer = {
-					hero = "Everyone who complains about the robot gardeners moves away overnight. Nobody believes me. Do you?",
-					villain = "The association fines everybody for everything. There's a jar. A big one. Want to see it?",
+					hero = "People who complain about those machines are gone by morning. Everyone says they moved. They didn't.",
+					villain = "The association fines everybody for everything. Cash. I know which door it goes behind.",
 				},
 				resume = {
-					hero = "The gardeners are out again. I've got my notebook. Let's go.",
-					villain = "The fines jar's full again. Let's go.",
+					hero = "They're out again tonight. I've got the names written down. Let's go.",
+					villain = "The safe's full again. Let's go.",
 				},
 				done = {
-					hero = "The Ruizes are home, my treehouse is back and the judges saw everything. Thanks, hero!",
-					villain = "You run the association now? Then my treehouse is allowed. That's the deal, okay?",
+					hero = "The Ruizes are home. They don't sleep much yet, but they're home. Thank you.",
+					villain = "You run the association now. Then nobody else disappears. That's the deal.",
 				},
 			},
 			steps = {
@@ -11818,13 +11818,13 @@ return {
 					lines = {
 						{
 							who = "Milo",
-							hero = "The Ruizes complained about the gardeners. Next morning their house was empty. Same with Mr. Abara.",
-							villain = "Every fine goes in a jar at the association hall. A gold one. Nobody's ever seen it emptied.",
+							hero = "The Ruizes complained about the machines. Next morning their house was empty. Same with Mr. Abara.",
+							villain = "Every fine goes into a safe at the association hall. Nobody's ever seen it emptied.",
 						},
 						{
 							who = "patch",
-							hero = "Robot gardeners with fine printers built in? Whoever bought those wanted more than nice hedges.",
-							villain = "Fines nobody audits? That's not a residents' association. That's a racket with a lawn.",
+							hero = "Robot gardeners with blades and cuffs. Whoever bought those wasn't thinking about hedges.",
+							villain = "Fines nobody audits. That's not a residents' association. That's a racket with a lawn.",
 						},
 					},
 				},
@@ -11834,7 +11834,7 @@ return {
 						kind = "fight",
 						home = true,
 						squads = { { "BurglarBot", 3 }, { "ShieldBearer", 1 } },
-						text = "Stop the robot gardeners tearing down Milo's treehouse",
+						text = "Stop the gardener machines breaking into Milo's house",
 					},
 					villain = {
 						kind = "fetch",
@@ -11847,7 +11847,7 @@ return {
 					lines = {
 						{
 							who = "primrose",
-							text = "Good morning, Maple Close! A reminder: untidy lawns are fined, and untidy neighbours are... tidied.",
+							text = "Good evening, Maple Close. One reminder. Untidy lawns are fined. Untidy neighbours are removed.",
 						},
 					},
 				},
@@ -11856,7 +11856,7 @@ return {
 					hero = {
 						kind = "carry",
 						range = { 80, 160 },
-						text = "Fly Mr. Abara's old dog-walker to safety",
+						text = "Fly Mr. Abara's dog-walker to safety",
 					},
 					villain = {
 						kind = "chase",
@@ -11868,8 +11868,8 @@ return {
 					lines = {
 						{
 							who = "Milo",
-							hero = "Mrs. Dell walks Mr. Abara's dog while he's away. The gardeners are chasing her! Get her out!",
-							villain = "That little bot empties the drop boxes every night. Follow it, and it'll lead you to the jar.",
+							hero = "Mrs. Dell went back for Mr. Abara's dog. The machines are after her. Get her out.",
+							villain = "That bot empties the drop boxes every night. Follow it, and it'll lead you to the safe.",
 						},
 					},
 				},
@@ -11890,13 +11890,13 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "Those are the Ruizes in the show home's window! And Mr. Abara! Nobody moved away. They're shut in!",
-							villain = "The contest papers list a show home full of 'happy residents'. They're the neighbours who complained.",
+							hero = "Those are the Ruizes, in the show home's window. And Mr. Abara. Nobody moved away. They're locked in.",
+							villain = "The contest papers list a show home full of happy residents. They're the people who complained.",
 						},
 						{
 							who = "Milo",
-							hero = "Mrs. Hale gave out lemonade at the street party. She's been locking people up for a trophy?",
-							villain = "Mrs. Hale? She fined my treehouse twice. I knew it. I wrote it all down.",
+							hero = "Mrs. Hale shook my hand at the street party. She's been locking people up for a trophy.",
+							villain = "Mrs. Hale. I knew it. I wrote it all down.",
 						},
 					},
 				},
@@ -11918,8 +11918,8 @@ return {
 					lines = {
 						{
 							who = "primrose",
-							hero = "Put them back! The judges come Saturday! One perfect street, that's all I ever wanted!",
-							villain = "Off my roof! That prize money is for the street! For the hedges! For ME!",
+							hero = "Put them back inside. The judges come Saturday. One perfect street. That's all I ever asked for.",
+							villain = "Get off my roof. That money is for the street. For the hedges. For me.",
 						},
 					},
 				},
@@ -11941,8 +11941,8 @@ return {
 					lines = {
 						{
 							who = "Milo",
-							hero = "They took my notebook! Every fine, every night, every name. The judges need to see it!",
-							villain = "The prize fund's in three strongboxes. The gardeners guard them better than the hedges.",
+							hero = "They took my notebook. Every fine, every night, every name. The judges need to see it.",
+							villain = "The money's in three strongboxes. The machines guard them better than the people.",
 						},
 					},
 				},
@@ -11951,7 +11951,7 @@ return {
 					hero = {
 						kind = "deliver",
 						range = { 150, 300 },
-						text = "Take Milo's notebook to the contest judges",
+						text = "Take Milo's notebook to the county judge",
 					},
 					villain = {
 						kind = "race",
@@ -11963,8 +11963,8 @@ return {
 					lines = {
 						{
 							who = "lodestar",
-							hero = "The judges have seen it. Hale's in her gardening rig on Maple Close and every hedge is moving.",
-							villain = "Hale's strapped into her gardening rig. She wants her money back. Take the association for good.",
+							hero = "The judge has seen it. Hale's strapped into the big machine on Maple Close, and she's not leaving.",
+							villain = "Hale's strapped into the big machine. She wants her money back. Take the association for good.",
 						},
 					},
 				},
@@ -11977,15 +11977,15 @@ return {
 						hpMult = 6,
 						adds = { { "BurglarBot", 3 }, { "ShieldBearer", 1 } },
 						range = { 60, 140 },
-						text = "Stop the President. Maple Close is free!",
+						text = "Stop the President and free Maple Close",
 						villainText = "Topple the President and take the association",
 					},
 					villain = "same",
 					lines = {
 						{
 							who = "primrose",
-							hero = "You've trampled my petunias! That's a fine. That's a VERY big fine!",
-							villain = "Thieves on MY street? Section nine, paragraph four: thieves get mulched!",
+							hero = "Nine years I kept this street clean. You are the last thing on it that doesn't belong.",
+							villain = "Thieves on my street. I know exactly where to put you.",
 						},
 					},
 				},
@@ -12011,12 +12011,12 @@ return {
 			villain = { name = "THE BEACHCOMBER", title = "KING OF THE LOW TIDE" },
 			reward = { share = 3, title = "High Water" },
 			blurb = {
-				hero = "Each night the sea at Sandpiper Beach goes out too far and strands the boats and kids.",
+				hero = "Each night the sea at Sandpiper Beach goes out too far, then comes back all at once.",
 				villain = "Robot diggers work the drained seabed every night. Somebody's looking for treasure.",
 			},
 			lines = {
 				offer = {
-					hero = "The tide goes out half a mile every night and the kids follow it. I can't watch the whole bay. Help me?",
+					hero = "The tide goes out half a mile every night and people follow it. I can't watch the whole bay. Help me?",
 					villain = "Robots dig the bay floor every night the sea goes out. Nobody digs that hard for shells. Interested?",
 				},
 				resume = {
@@ -12066,7 +12066,7 @@ return {
 					lines = {
 						{
 							who = "beachcomber",
-							text = "Dig, my lovelies, dig. The sea gives up her secrets to them as is patient.",
+							text = "Keep digging. She gives up her secrets to the patient.",
 						},
 					},
 				},
@@ -12075,7 +12075,7 @@ return {
 					hero = {
 						kind = "carry",
 						range = { 80, 160 },
-						text = "Fly a stranded surf kid off the sandbar",
+						text = "Fly a stranded surfer off the sandbar",
 					},
 					villain = {
 						kind = "chase",
@@ -12087,7 +12087,7 @@ return {
 					lines = {
 						{
 							who = "Bree",
-							hero = "Kai walked out after a shell and now the water's turning! Get him before the tide hits!",
+							hero = "Kai walked out too far and now the water's turning. Get him before the tide hits.",
 							villain = "That cart bot takes everything the diggers find somewhere up the shore. Follow it.",
 						},
 					},
@@ -12114,7 +12114,7 @@ return {
 						},
 						{
 							who = "Bree",
-							hero = "Amos? He sells the kids shell necklaces and tells them pirate stories. He's sending them out on the sand?",
+							hero = "Amos? He sells necklaces on the pier and tells old ship stories. He's sending people out on that sand?",
 							villain = "Old Amos? He told the kids the Marigold story every summer. Guess he was telling himself.",
 						},
 					},
@@ -12137,8 +12137,8 @@ return {
 					lines = {
 						{
 							who = "beachcomber",
-							hero = "Forty years I've combed this beach for her! One more night and the Marigold's mine!",
-							villain = "Diggers on MY wreck? I drew that map! The sea's mine to empty and the gold's mine to keep!",
+							hero = "Forty years I've combed this beach for her. One more night and the Marigold's mine.",
+							villain = "Diggers on my wreck. I drew that map. The sea's mine to empty and the gold's mine to keep.",
 						},
 					},
 				},
@@ -12196,15 +12196,15 @@ return {
 						hpMult = 21,
 						adds = { { "BurglarBot", 3 }, { "BruteBot", 1 } },
 						range = { 60, 140 },
-						text = "Stop the Beachcomber. Let the sea come home!",
+						text = "Stop the Beachcomber and let the sea back in",
 						villainText = "Topple the Beachcomber and keep the gold",
 					},
 					villain = "same",
 					lines = {
 						{
 							who = "beachcomber",
-							hero = "You'd give the Marigold to a museum? She's mine! Forty years of sand in my boots!",
-							villain = "Thieves on my beach! I'll bury you in the sand with the rest of the wreck!",
+							hero = "You'd give the Marigold to a museum. She's mine. Forty years of my life are in that sand.",
+							villain = "Thieves on my beach. I'll bury you with the rest of the wreck.",
 						},
 					},
 				},
@@ -12249,8 +12249,8 @@ return {
 			steps = {
 				-- 1. The seed library at the Old Grange
 				{
-					hero = { kind = "talk", text = "Meet Granny Odessa at the Old Grange" },
-					villain = { kind = "talk", text = "Get Granny Odessa's tip at the Old Grange" },
+					hero = { kind = "talk", text = "Meet Odessa at the Old Grange" },
+					villain = { kind = "talk", text = "Get Odessa's tip at the Old Grange" },
 					at = "ZoneGrange",
 					lines = {
 						{
@@ -12305,7 +12305,7 @@ return {
 					lines = {
 						{
 							who = "Odessa",
-							hero = "Young Tobiah went after his family's seed tin and the crows have him cornered. Get him out!",
+							hero = "Young Tobiah went after his family's seed tin and the crows have him cornered. Get him out.",
 							villain = "Every night a little bot carts the seed off down the farm road. Follow it to the buyer.",
 						},
 					},
@@ -12327,7 +12327,7 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "Every crow is tagged Thrapp Seeds. Cornelius Thrapp. He sponsors the fair's blue ribbon!",
+							hero = "Every crow is tagged Thrapp Seeds. Cornelius Thrapp. He sponsors the fair's blue ribbon.",
 							villain = "The ledger's on Thrapp Seeds paper. Every stolen seed, every farm. Then a line: sell Thrapp Gold to all.",
 						},
 						{
@@ -12355,8 +12355,8 @@ return {
 					lines = {
 						{
 							who = "thrapp",
-							hero = "Heirloom seed? Sentimental rubbish! Thrapp Gold grows faster, taller, and it's MINE!",
-							villain = "Thieves in my silo? That seed is patented! Every kernel is mine by law!",
+							hero = "Heirloom seed? Sentimental rubbish. Thrapp Gold grows faster, taller, and it's mine.",
+							villain = "Thieves in my silo? That seed is patented. Every kernel is mine by law.",
 						},
 					},
 				},
@@ -12414,15 +12414,15 @@ return {
 						hpMult = 50,
 						adds = { { "SparkDrone", 3 }, { "ShieldBearer", 1 } },
 						range = { 60, 140 },
-						text = "Stop the Seed Baron. The seed comes home!",
+						text = "Stop the Seed Baron. The seed comes home.",
 						villainText = "Ground the Seed Baron and take his vault",
 					},
 					villain = "same",
 					lines = {
 						{
 							who = "thrapp",
-							hero = "You can't stop progress! Every field in this county will grow Thrapp Gold!",
-							villain = "My seed, my crows, my ribbon! You'll be pecked to pieces!",
+							hero = "You can't stop progress. Every field in this county will grow Thrapp Gold.",
+							villain = "My seed, my crows, my ribbon. You'll be pecked to pieces.",
 						},
 					},
 				},
@@ -12462,7 +12462,7 @@ return {
 				},
 				done = {
 					hero = "The last train has a driver again and Mabel's voice is back on the line. Thanks, friend.",
-					villain = "The ghost line's yours. Just leave my stairs to me and my sax, and we'll get along.",
+					villain = "The ghost line's yours. Leave my stairs to me and my sax, and we'll get along.",
 				},
 			},
 			steps = {
@@ -12503,7 +12503,7 @@ return {
 					lines = {
 						{
 							who = "conductor",
-							text = "This is the last train. All aboard, please. Mind the gap, and mind your pockets. Not that it helps.",
+							text = "This is the last train. All aboard. Mind the gap, and mind your pockets. It won't help.",
 						},
 					},
 				},
@@ -12524,7 +12524,7 @@ return {
 					lines = {
 						{
 							who = "Rico",
-							hero = "Mrs. Okon's asleep in the last carriage and the doors are closing! Get her off before it leaves!",
+							hero = "Mrs. Okon's asleep in the last carriage and the doors are closing. Get her off before it leaves.",
 							villain = "A little bot carries the night's take up the old tunnel. Follow it and you'll find the boss.",
 						},
 					},
@@ -12546,7 +12546,7 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "The wires run to an old announcer's booth. That voice isn't a recording. It's Mabel Grint, live!",
+							hero = "The wires run to an old announcer's booth. That voice isn't a recording. It's Mabel Grint, live.",
 							villain = "The ledger's signed M. Grint. Mabel Grint, who called the stops for thirty years before the recording.",
 						},
 						{
@@ -12574,8 +12574,8 @@ return {
 					lines = {
 						{
 							who = "conductor",
-							hero = "Thirty years I called these stops! They swapped me for a tape! Every fare is MINE now!",
-							villain = "Thieves on my line? This is my train. Get off at the next stop. All of you!",
+							hero = "Thirty years I called these stops. They swapped me for a tape. Every fare is mine now.",
+							villain = "Thieves on my line? This is my train. Get off at the next stop. All of you.",
 						},
 					},
 				},
@@ -12633,15 +12633,15 @@ return {
 						hpMult = 6,
 						adds = { { "BurglarBot", 3 }, { "ShieldBearer", 1 } },
 						range = { 60, 140 },
-						text = "Stop the Conductor. End of the line!",
+						text = "Stop the Conductor. End of the line",
 						villainText = "Topple the Conductor and take her line",
 					},
 					villain = "same",
 					lines = {
 						{
 							who = "conductor",
-							hero = "Next stop: nowhere! This train doesn't stop for heroes!",
-							villain = "Tickets, please! Oh, you haven't got one? Then you're thrown off!",
+							hero = "Next stop, nowhere. This train doesn't stop for heroes.",
+							villain = "Tickets, please. No? Then you get off here. While we're moving.",
 						},
 					},
 				},
@@ -12745,8 +12745,8 @@ return {
 					lines = {
 						{
 							who = "Hollis",
-							hero = "There's a hiker on the top terrace, and that ledge is going to go! Get them down before it does!",
-							villain = "Those crates glow. That's Spark crystal! Follow the bot taking the samples and find the buyer.",
+							hero = "There's a hiker on the top terrace, and that ledge is going to go. Get them down before it does.",
+							villain = "Those crates glow. That's Spark crystal. Follow the bot taking the samples and find the buyer.",
 						},
 					},
 				},
@@ -12768,13 +12768,13 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "Every charge sits behind a survey stake, and every stake is stamped V. MARLOW. The city's own surveyor!",
+							hero = "Every charge sits behind a survey stake, and every stake is stamped V. Marlow. The city's own surveyor.",
 							villain = "The buyer paid in Marlow Holdings cash. Vera Marlow, the city surveyor who said this place was unsafe.",
 						},
 						{
 							who = "Hollis",
-							hero = "Vera Marlow? She's the one who wrote the report saying the quarry has to close. She's blowing it up herself!",
-							villain = "Marlow! She found a crystal vein and wants the quarry closed so she can buy it for pennies.",
+							hero = "Vera Marlow? She's the one who wrote the report saying the quarry has to close. She's blowing it up herself.",
+							villain = "Marlow. She found a crystal vein and wants the quarry closed so she can buy it for pennies.",
 						},
 					},
 				},
@@ -12797,8 +12797,8 @@ return {
 					lines = {
 						{
 							who = "surveyor",
-							hero = "That vein is MINE! I found it, I measured it, and nobody else is getting a single crystal!",
-							villain = "Claim jumpers? On my vein? I've filed every paper in the city. You've got nothing!",
+							hero = "That vein is mine. I found it, I measured it, and nobody else is getting a single crystal.",
+							villain = "Claim jumpers? On my vein? I've filed every paper in the city. You've got nothing.",
 						},
 					},
 				},
@@ -12821,7 +12821,7 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "A worker saw her drill rig head for the floor with one big charge left. Find them!",
+							hero = "A worker saw her drill rig head for the floor with one big charge left. Find them.",
 							villain = "Three tents, three maps. Whoever holds the maps holds the vein. Grab them all.",
 						},
 					},
@@ -12866,8 +12866,8 @@ return {
 					lines = {
 						{
 							who = "surveyor",
-							hero = "I measured every inch of this rock! I know exactly where to make it fall on you!",
-							villain = "You think you can dig in MY vein? I'll bury you under a ton of gravel!",
+							hero = "I measured every inch of this rock. I know exactly where to make it fall.",
+							villain = "You think you can dig in my vein? I'll leave you under it.",
 						},
 					},
 				},
@@ -12923,7 +12923,7 @@ return {
 						},
 						{
 							who = "patch",
-							hero = "Sentries are circling the newest wreck, and its crew's still in the water. Let's go!",
+							hero = "Sentries are circling the newest wreck, and its crew's still in the water. Let's go.",
 							villain = "Sentries guarding a wreck that hasn't been 'found' yet? Somebody's protecting the set.",
 						},
 					},
@@ -12946,7 +12946,7 @@ return {
 					lines = {
 						{
 							who = "fathom",
-							text = "Hello, deep-sea fans! Dash Fathom here, and tonight we dive the wreck of a lifetime!",
+							text = "Good evening. Dash Fathom here, and tonight we dive the wreck of a lifetime.",
 						},
 					},
 				},
@@ -12967,7 +12967,7 @@ return {
 					lines = {
 						{
 							who = "Juno",
-							hero = "The deckhand's tangled in the rigging and running out of air! Get her up, fast!",
+							hero = "The deckhand's tangled in the rigging and running out of air. Get her up, fast.",
 							villain = "That drone films every dive before it airs. Grab it and we see the show before the city does.",
 						},
 					},
@@ -12989,12 +12989,12 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "The captain saw it. The show's camera drones cut the hull before it sank. Fathom sinks them himself!",
-							villain = "The raw footage shows his drones cutting the boat's hull. Dash Fathom sinks his own wrecks!",
+							hero = "The captain saw it. The show's camera drones cut the hull before it sank. Fathom sinks them himself.",
+							villain = "The raw footage shows his drones cutting the boat's hull. Dash Fathom sinks his own wrecks.",
 						},
 						{
 							who = "Juno",
-							hero = "Dash Fathom? He used to dive with me, before the cameras. Now he sinks ships for ratings.",
+							hero = "Dash Fathom used to dive with me, before the cameras. Now he sinks ships for ratings.",
 							villain = "So the treasure's his own, planted for the show. Which means he's got a whole vault of it.",
 						},
 					},
@@ -13016,8 +13016,8 @@ return {
 					lines = {
 						{
 							who = "fathom",
-							hero = "Cut! Cut! Who let a hero onto my set? This is a LIVE show!",
-							villain = "Thieves on my set? Don't you know who I am? I'm Dash Fathom!",
+							hero = "Cut. Cut. Who let a hero onto my set? This is live.",
+							villain = "Thieves on my set. Do you know who I am?",
 						},
 					},
 				},
@@ -13039,7 +13039,7 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "He's sending everything he's got. Smash those drones before they reach the boat!",
+							hero = "He's sending everything he's got. Smash those drones before they reach the boat.",
 							villain = "Three lockers, a whole season of 'treasure'. Every coin is real. Take it all.",
 						},
 					},
@@ -13075,15 +13075,15 @@ return {
 						hpMult = 8,
 						adds = { { "Diver", 3 } },
 						range = { 40, 100 },
-						text = "Stop the Salvage King. That's a wrap!",
+						text = "Stop the Salvage King",
 						villainText = "Topple the Salvage King and take his treasure",
 					},
 					villain = "same",
 					lines = {
 						{
 							who = "fathom",
-							hero = "You've ruined my show! No matter. A hero lost at sea makes GREAT television!",
-							villain = "You stole my treasure? This episode ends with YOU on the bottom!",
+							hero = "You've ruined my show. No matter. A hero lost at sea makes great television.",
+							villain = "You stole my treasure. This episode ends with you on the bottom.",
 						},
 					},
 				},
@@ -13138,12 +13138,12 @@ return {
 					lines = {
 						{
 							who = "Priya",
-							hero = "Four attacks, four crashes. And every time, someone bet against the company ten minutes before. I checked!",
+							hero = "Four attacks, four crashes. And every time, someone bet against the company ten minutes before. I checked.",
 							villain = "Somebody makes millions every time robots smash a lobby. They know the attack's coming before anyone else.",
 						},
 						{
 							who = "patch",
-							hero = "Robots are smashing the Halcyon Foods lobby right now, and its staff are still inside. Let's go!",
+							hero = "Robots are smashing the Halcyon Foods lobby right now, and its staff are still inside. Let's go.",
 							villain = "Robots are hitting a lobby right now. Whoever sent them has cash moving. Let's follow it.",
 						},
 					},
@@ -13167,7 +13167,7 @@ return {
 					lines = {
 						{
 							who = "crasher",
-							text = "What a terrible shame for that company. Sell, sell, sell! Ha!",
+							text = "What a terrible shame for that company. Sell. Sell everything.",
 						},
 					},
 				},
@@ -13189,8 +13189,8 @@ return {
 					lines = {
 						{
 							who = "Priya",
-							hero = "A trader climbed out onto the ledge to get away from the robots, and now she's stuck up there! Get her down!",
-							villain = "That courier bot carries the orders to the floor! Grab them and see who's selling!",
+							hero = "A trader climbed out onto the ledge to get away from the robots, and now she's stuck up there. Get her down.",
+							villain = "That courier bot carries the orders to the floor. Grab them and see who's selling.",
 						},
 					},
 				},
@@ -13212,13 +13212,13 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "Every chip has the same serial: MERCER CAPITAL. Sloane Mercer's fund owns these robots!",
-							villain = "The broker read the orders and went white. They're all from Mercer Capital. Sloane Mercer!",
+							hero = "Every chip has the same serial: Mercer Capital. Sloane Mercer's fund owns these robots.",
+							villain = "The broker read the orders and went white. They're all from Mercer Capital. Sloane Mercer.",
 						},
 						{
 							who = "Priya",
-							hero = "Sloane Mercer? They call her the genius of Uptown! She's not a genius. She's sending the robots herself!",
-							villain = "Mercer! She sends the robots, bets on the crash and cashes out. That's her whole genius!",
+							hero = "Sloane Mercer? They call her the genius of Uptown. She's not a genius. She's sending the robots herself.",
+							villain = "Mercer. She sends the robots, bets on the crash and cashes out. That's the whole trick.",
 						},
 					},
 				},
@@ -13241,8 +13241,8 @@ return {
 					lines = {
 						{
 							who = "crasher",
-							hero = "Do you know what I lose every second you stand there? Move! The market waits for no one!",
-							villain = "That's MY money! I earned every coin of it! Fair and square! Well, square, anyway!",
+							hero = "Do you know what I lose every second you stand there? Move. The market waits for no one.",
+							villain = "That's my money. I earned every coin of it. I only broke a few buildings.",
 						},
 					},
 				},
@@ -13265,7 +13265,7 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "A clerk filed her trade slips this morning, all stamped before the attacks. Find them!",
+							hero = "A clerk filed her trade slips this morning, all stamped before the attacks. Find them.",
 							villain = "Her book lists every bet and every attack to come. Three pages. Grab them all.",
 						},
 					},
@@ -13310,8 +13310,8 @@ return {
 					lines = {
 						{
 							who = "crasher",
-							hero = "I've never lost a bet in my life, and I'm betting everything on you going DOWN!",
-							villain = "Steal from ME? I'll sink you faster than a penny stock!",
+							hero = "I've never lost a bet in my life, and tonight I'm betting everything on you going down.",
+							villain = "Steal from me? I've ended companies for less.",
 						},
 					},
 				},
@@ -13367,7 +13367,7 @@ return {
 						},
 						{
 							who = "patch",
-							hero = "There are bots on the pier, and a crew's still on that grounded freighter. Let's go!",
+							hero = "There are bots on the pier, and a crew's still on that grounded freighter. Let's go.",
 							villain = "Bots guard every grounded ship before the tugs arrive. Somebody wants that cargo kept safe.",
 						},
 					},
@@ -13413,8 +13413,8 @@ return {
 					lines = {
 						{
 							who = "Ludo",
-							hero = "A sailor climbed the mast when she hit the rocks, and the fog's too thick for him to see down. Get him!",
-							villain = "That bot carries Haze's bills to the ship owners. See how much he's charging. Catch it!",
+							hero = "A sailor climbed the mast when she hit the rocks, and the fog's too thick for him to see down. Get him.",
+							villain = "That bot carries Haze's bills to the ship owners. See how much he's charging. Catch it.",
 						},
 					},
 				},
@@ -13436,13 +13436,13 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "Every fog machine has the same stencil: HAZE TOWING. Mortimer Haze is making the fog himself!",
-							villain = "The fence says Haze Towing buys up every grounded cargo cheap. Mortimer Haze makes the fog!",
+							hero = "Every fog machine has the same stencil: Haze Towing. Mortimer Haze is making the fog himself.",
+							villain = "The fence says Haze Towing buys up every grounded cargo cheap. Mortimer Haze makes the fog.",
 						},
 						{
 							who = "Ludo",
-							hero = "Haze! He makes the fog, the ships hit the rocks, and he charges them to pull them off. The crook!",
-							villain = "Mortimer Haze! He grounds the ships, then tows them for a fortune. I always said he had no sea legs!",
+							hero = "Haze. He makes the fog, the ships hit the rocks, and he charges them to pull them off.",
+							villain = "Mortimer Haze. He grounds the ships, then tows them for a fortune. I never liked how clean his boots were.",
 						},
 					},
 				},
@@ -13465,8 +13465,8 @@ return {
 					lines = {
 						{
 							who = "fogmaker",
-							hero = "Put that light out! A clear night costs me thousands! THOUSANDS!",
-							villain = "Those tanks are my life's work! Do you know how hard it is to bottle a fog?",
+							hero = "Put that light out. A clear night costs me thousands.",
+							villain = "Those tanks are my life's work. Put them down.",
 						},
 					},
 				},
@@ -13489,7 +13489,7 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "A deckhand saw his barge drop the machines off every evening. Find them!",
+							hero = "A deckhand saw his barge drop the machines off every evening. Find them.",
 							villain = "His formula's split over three lockers on the barge. Get all three pages.",
 						},
 					},
@@ -13534,8 +13534,8 @@ return {
 					lines = {
 						{
 							who = "fogmaker",
-							hero = "Can't see your hand in front of your face? Neither can you see THIS coming!",
-							villain = "My fog, my harbour, my profits! I'll bury you in grey!",
+							hero = "Can't see your hand in front of your face? Then you won't see this either.",
+							villain = "My fog, my harbour, my profits. They'll never find you in it.",
 						},
 					},
 				},
@@ -13592,7 +13592,7 @@ return {
 						},
 						{
 							who = "patch",
-							hero = "Bots are wrecking the cake shop round the corner right now, with the baker still inside! Go!",
+							hero = "Bots are wrecking the cake shop round the corner right now, with the baker still inside. Go.",
 							villain = "Bots are hitting a cake shop now. Whoever sent them has delivery vans parked close by.",
 						},
 					},
@@ -13638,8 +13638,8 @@ return {
 					lines = {
 						{
 							who = "Fenn",
-							hero = "Mrs. Okoro climbed onto her roof to get away, and now it's frozen over! Get her down before she slips!",
-							villain = "That bot carries the buyout offers to the wrecked shops. See who's buying. Catch it!",
+							hero = "Mrs. Okoro climbed onto her roof to get away, and now it's frozen over. Get her down before she slips.",
+							villain = "That bot carries the buyout offers to the wrecked shops. See who's buying. Catch it.",
 						},
 					},
 				},
@@ -13661,13 +13661,13 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "Every wrecking bot has a SweetCo delivery hatch. They're Augusta Sweet's own delivery bots!",
-							villain = "The crates are full of SweetCo lollipops, and the buyout offers are all signed Augusta Sweet!",
+							hero = "Every wrecking bot has a SweetCo delivery hatch. They're Augusta Sweet's own delivery bots.",
+							villain = "The crates are full of SweetCo lollipops, and the buyout offers are all signed Augusta Sweet.",
 						},
 						{
 							who = "Fenn",
-							hero = "Augusta Sweet? The candy queen? She wants every family shop gone so there's only SweetCo left!",
-							villain = "Augusta Sweet! Her candy tastes like cardboard, and now she's wrecking the shops that taste better!",
+							hero = "Augusta Sweet? The candy queen? She wants every family shop gone so there's only SweetCo left.",
+							villain = "Augusta Sweet. Her candy tastes like cardboard, and now she's wrecking the shops that taste better.",
 						},
 					},
 				},
@@ -13690,8 +13690,8 @@ return {
 					lines = {
 						{
 							who = "confectioner",
-							hero = "Gran's recipe? Gran's ovens? Nobody wants GRAN'S anything! They want SWEETCO!",
-							villain = "That's my sugar money! Do you know how many lollipops that is?",
+							hero = "Gran's recipe? Gran's ovens? Nobody wants GRAN'S anything. They want sweetco.",
+							villain = "That's my sugar money. Do you know how many lollipops that is?",
 						},
 					},
 				},
@@ -13714,7 +13714,7 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "A van driver quit this morning. He saw the bots loaded at the factory. Find him!",
+							hero = "A van driver quit this morning. He saw the bots loaded at the factory. Find him.",
 							villain = "Her secret recipes are split across three delivery vans. Grab every page.",
 						},
 					},
@@ -13759,8 +13759,8 @@ return {
 					lines = {
 						{
 							who = "confectioner",
-							hero = "I'll freeze you solid and sell you as a lolly! Strawberry flavour!",
-							villain = "Thieves! I'll ice you over and serve you for dessert!",
+							hero = "I'll freeze you solid and sell you as a lolly. Strawberry flavour.",
+							villain = "Thieves. I'll ice you over and serve you for dessert.",
 						},
 					},
 				},
@@ -13817,8 +13817,8 @@ return {
 						},
 						{
 							who = "patch",
-							hero = "A fake flood alert just went out! Bots are herding the crowd down the hill road. Go!",
-							villain = "The fake alert's out and the streets are emptying. Shops are wide open. Go!",
+							hero = "A fake flood alert just went out. Bots are herding the crowd down the hill road. Go.",
+							villain = "The fake alert's out and the streets are emptying. Shops are wide open. Go.",
 						},
 					},
 				},
@@ -13841,7 +13841,7 @@ return {
 					lines = {
 						{
 							who = "static",
-							text = "Can you hear me now, Brightharbor? No? Good. Soon you'll only hear ME.",
+							text = "Can you hear me now, Brightharbor? No? Good. Soon you'll only hear me.",
 						},
 					},
 				},
@@ -13863,7 +13863,7 @@ return {
 					lines = {
 						{
 							who = "Kofi",
-							hero = "Old Mr. Abara got knocked down in the rush and can't stand. Get him to the medics!",
+							hero = "Old Mr. Abara got knocked down in the rush and can't stand. Get him to the medics.",
 							villain = "That bot knows when the jam starts every night. Catch it and you know too.",
 						},
 					},
@@ -13885,13 +13885,13 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "The static's coming from the old listening dish right here on Radio Hill! Someone rewired it!",
-							villain = "The fence says the jam comes from the old dish on Radio Hill, and it's run by Vaughn Hale!",
+							hero = "The static's coming from the old listening dish right here on Radio Hill. Someone rewired it.",
+							villain = "The fence says the jam comes from the old dish on Radio Hill, and it's run by Vaughn Hale.",
 						},
 						{
 							who = "Kofi",
-							hero = "Vaughn Hale! Every station fired him for scaring people. Now he wants the whole city to hear only him!",
-							villain = "Vaughn Hale? The shock jock? He's jamming us all so his show is the only one left!",
+							hero = "Vaughn Hale. Every station fired him for scaring people. Now he wants the whole city to hear only him.",
+							villain = "Vaughn Hale? The shock jock? He's jamming us all so his show is the only one left.",
 						},
 					},
 				},
@@ -13914,8 +13914,8 @@ return {
 					lines = {
 						{
 							who = "static",
-							hero = "You're cutting into MY broadcast! Nobody talks over Vaughn Hale!",
-							villain = "Put that key back! That's MY dish! That's MY city's ears!",
+							hero = "You're cutting into my broadcast. Nobody talks over Vaughn Hale.",
+							villain = "Put that key back. That's my dish. That's my city's ears.",
 						},
 					},
 				},
@@ -13938,7 +13938,7 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "The engineer who rewired the dish is hiding near the hill. Find him before Hale does!",
+							hero = "The engineer who rewired the dish is hiding near the hill. Find him before Hale does.",
 							villain = "Hale's fake alerts are on three master tapes. Whoever owns them owns his show.",
 						},
 					},
@@ -13983,8 +13983,8 @@ return {
 					lines = {
 						{
 							who = "static",
-							hero = "This is Vaughn Hale, LIVE! And tonight's top story is YOU, flattened!",
-							villain = "Thieves on MY air? I'll drown you out with a wall of noise!",
+							hero = "This is Vaughn Hale, live. Tonight's top story is you. It's a short one.",
+							villain = "Thieves on my air. I'll drown you out until your ears ring.",
 						},
 					},
 				},
@@ -14014,7 +14014,7 @@ return {
 			},
 			lines = {
 				offer = {
-					hero = "Twelve pets gone this week, and the ones that came back home TICK. Help me find the real ones?",
+					hero = "Twelve pets gone this week, and the ones that came back home tick. Help me find the real ones?",
 					villain = "Somebody's winning every pet show with stolen pets. That's a lot of prize money. Want in?",
 				},
 				resume = {
@@ -14040,8 +14040,8 @@ return {
 						},
 						{
 							who = "patch",
-							hero = "Bots with nets are grabbing pets in the park right now! Go!",
-							villain = "The pet-nappers' van is parked round the corner, and it's full of cages. Go!",
+							hero = "Bots with nets are grabbing pets in the park right now. Go.",
+							villain = "The pet-nappers' van is parked round the corner, and it's full of cages. Go.",
 						},
 					},
 				},
@@ -14064,7 +14064,7 @@ return {
 					lines = {
 						{
 							who = "kennelking",
-							text = "Mongrels, every one. Never mind. With a good grooming, they'll all be champions. MY champions.",
+							text = "Mongrels, every one. Never mind. With a good grooming, they'll all be champions. My champions.",
 						},
 					},
 				},
@@ -14086,8 +14086,8 @@ return {
 					lines = {
 						{
 							who = "Bea",
-							hero = "Little Maya climbed onto a roof calling for her cat, and now she's too scared to move! Get her down!",
-							villain = "That bot carries the entry list for every big show. See who's entering the stolen pets. Catch it!",
+							hero = "Little Maya climbed onto a roof calling for her cat, and now she's too scared to move. Get her down.",
+							villain = "That bot carries the entry list for every big show. See who's entering the stolen pets. Catch it.",
 						},
 					},
 				},
@@ -14109,13 +14109,13 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "They're clockwork copies with wind-up keys! The real pets were swapped, and they're all entered in Gideon Pike's shows!",
-							villain = "Every stolen pet on that list is entered under one owner: Gideon Pike, the Kennel King!",
+							hero = "They're clockwork copies with wind-up keys. The real pets were swapped, and they're all entered in Gideon Pike's shows.",
+							villain = "Every stolen pet on that list is entered under one owner: Gideon Pike, the Kennel King.",
 						},
 						{
 							who = "Bea",
-							hero = "Gideon Pike? He's won every pet show in the country! With other people's pets, all along!",
-							villain = "Gideon Pike! Best in Show forty years running, and not one of those pets was ever his!",
+							hero = "Gideon Pike? He's won every pet show in the country. With other people's pets, all along.",
+							villain = "Gideon Pike. Best in Show forty years running, and not one of those pets was ever his.",
 						},
 					},
 				},
@@ -14138,8 +14138,8 @@ return {
 					lines = {
 						{
 							who = "kennelking",
-							hero = "Hands OFF my champions! Do you know how long it takes to groom a poodle?",
-							villain = "My prize money! Forty years of rosettes! Put it BACK!",
+							hero = "Hands off my champions. Do you know how long it takes to groom a poodle?",
+							villain = "My prize money. Forty years of rosettes. Put it back.",
 						},
 					},
 				},
@@ -14162,7 +14162,7 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "A groomer quit his kennels this morning. He saw the swaps. Find him!",
+							hero = "A groomer quit his kennels this morning. He saw the swaps. Find him.",
 							villain = "His three gold trophies are on show round the Suburbs. Solid gold. Grab every one.",
 						},
 					},
@@ -14207,8 +14207,8 @@ return {
 					lines = {
 						{
 							who = "kennelking",
-							hero = "SIT! STAY! Lose! You'll be the best-groomed hero I ever flattened!",
-							villain = "Thieves in MY show ring? Disqualified! The judge's decision is FINAL!",
+							hero = "Sit. Stay. Lose. You'll be the best-groomed hero I ever flattened.",
+							villain = "Thieves in my show ring? Disqualified. The judge's decision is final.",
 						},
 					},
 				},
@@ -14259,13 +14259,13 @@ return {
 					lines = {
 						{
 							who = "Mags",
-							hero = "Metal gulls, love! They don't squawk, they BEEP. And every evening they fly off the same way.",
+							hero = "Metal gulls, love. They don't squawk, they beep. And every evening they fly off the same way.",
 							villain = "The gulls drop wallets all over the sand when they're full. Pickings for anyone quick.",
 						},
 						{
 							who = "patch",
-							hero = "The flock's raiding the pier right now! Scrap them before they clean the place out!",
-							villain = "The flock's raiding the pier, and they're dropping loot all over the beach. Go!",
+							hero = "The flock's raiding the pier right now. Scrap them before they clean the place out.",
+							villain = "The flock's raiding the pier, and they're dropping loot all over the beach. Go.",
 						},
 					},
 				},
@@ -14288,7 +14288,7 @@ return {
 					lines = {
 						{
 							who = "gullking",
-							text = "Fly, my beauties! Every chip, every fish, every shiny thing! The coast belongs to the FLOCK!",
+							text = "Fly, my beauties. Every chip, every fish, every shiny thing. The coast belongs to the flock.",
 						},
 					},
 				},
@@ -14310,7 +14310,7 @@ return {
 					lines = {
 						{
 							who = "Mags",
-							hero = "The gulls chased Dino the ice-cream man up onto a roof, and now he's stuck! Get him down!",
+							hero = "The gulls chased Dino the ice-cream man up onto a roof, and now he's stuck. Get him down.",
 							villain = "That bot keeps the flock's loot list. Catch it and you know where it all goes.",
 						},
 					},
@@ -14333,13 +14333,13 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "Every gull wears the badge of Crump's Cliff Aviary! The bird show the city shut down years ago!",
-							villain = "The loot list says it all goes to Crump's Cliff Aviary. Lionel Crump's old bird show!",
+							hero = "Every gull wears the badge of Crump's Cliff Aviary. The bird show the city shut down years ago.",
+							villain = "The loot list says it all goes to Crump's Cliff Aviary. Lionel Crump's old bird show.",
 						},
 						{
 							who = "Mags",
-							hero = "Lionel Crump! He swore the coast would be his Gull Kingdom one day. He's building his own flock!",
-							villain = "Lionel Crump? The bird man? Then the loot pile's up at his old aviary. Every last coin of it!",
+							hero = "Lionel Crump. He swore the coast would be his Gull Kingdom one day. He's building his own flock.",
+							villain = "Lionel Crump? The bird man? Then the loot pile's up at his old aviary. Every last coin of it.",
 						},
 					},
 				},
@@ -14362,8 +14362,8 @@ return {
 					lines = {
 						{
 							who = "gullking",
-							hero = "Shoo! SHOO! That's my flock's supper, you overgrown pigeon!",
-							villain = "My pile! My lovely shiny pile! The flock worked HARD for that!",
+							hero = "Shoo. Shoo. That's my flock's supper, you overgrown pigeon.",
+							villain = "My pile. My lovely shiny pile. The flock worked hard for that.",
 						},
 					},
 				},
@@ -14386,7 +14386,7 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "A keeper ran from the aviary this morning. She knows how the flock works. Find her!",
+							hero = "A keeper ran from the aviary this morning. She knows how the flock works. Find her.",
 							villain = "He keeps three solid gold eggs from his old show. Collectors would pay a fortune.",
 						},
 					},
@@ -14431,8 +14431,8 @@ return {
 					lines = {
 						{
 							who = "gullking",
-							hero = "All hail the Gull King! My flock will peck you to pieces, hero! Metaphorically!",
-							villain = "Egg thieves! The flock never forgets! Neither do I!",
+							hero = "All hail the Gull King. My flock will peck you to pieces, hero. Metaphorically.",
+							villain = "Egg thieves. The flock never forgets. Neither do I.",
 						},
 					},
 				},
@@ -14454,8 +14454,8 @@ return {
 			giver = "Clem",
 			site = "ZoneThistle",
 			unlock = { story = 3, level = 13 }, -- after Act 1's third mission, past the Farmland's level floor
-			villain = { name = "THE SAUCERMAN", title = "STAR OF THEY'RE HERE" },
-			reward = { share = 3, title = "UFO Spotter" },
+			villain = { name = "THE SHOWRUNNER", title = "HE STAGED THE INVASION" },
+			reward = { share = 3, title = "Hoax Breaker" },
 			blurb = {
 				hero = "Crop circles every night, lights over the fields, and the whole valley is packing up.",
 				villain = "The valley thinks aliens are coming, and the farmhouses stand empty. Help yourself.",
@@ -14488,8 +14488,8 @@ return {
 						},
 						{
 							who = "patch",
-							hero = "Lights over the fields right now, and robots flattening the wheat! Go!",
-							villain = "The lights are up and the farmhouses are empty. Now's your chance. Go!",
+							hero = "Lights over the fields right now, and robots flattening the wheat. Go.",
+							villain = "The lights are up and the farmhouses are empty. Now's your chance. Go.",
 						},
 					},
 				},
@@ -14512,7 +14512,7 @@ return {
 					lines = {
 						{
 							who = "saucerman",
-							text = "People of Earth! Your farms are OURS! Ahem. Was that scary enough? Do it again, louder.",
+							text = "People of Earth. Your farms are ours. Was that frightening enough? Again, louder.",
 						},
 					},
 				},
@@ -14534,8 +14534,8 @@ return {
 					lines = {
 						{
 							who = "Clem",
-							hero = "Young Ollie climbed onto the barn roof to film the lights, and now he's stuck! Get him down!",
-							villain = "That bot's carrying pages of some script. Aliens don't need scripts. Catch it!",
+							hero = "Young Ollie climbed onto the barn roof to film the lights, and now he's stuck. Get him down.",
+							villain = "That bot's carrying pages of some script. Aliens don't need scripts. Catch it.",
 						},
 					},
 				},
@@ -14557,13 +14557,13 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "Those UFOs are camera drones, all from one TV crew! The whole invasion is a hoax!",
-							villain = "The script's for They're Here, Barnaby Glimmer's alien show. The invasion is staged!",
+							hero = "Those UFOs are camera drones, all from one TV crew. The whole invasion is a hoax.",
+							villain = "The script's for They're Here, Barnaby Glimmer's alien show. The invasion is staged.",
 						},
 						{
 							who = "Clem",
-							hero = "Barnaby Glimmer? That TV fella? He's scaring my whole valley half to death for his ratings!",
-							villain = "Glimmer! Then the money for his big finale is sitting in his trailer up the road.",
+							hero = "Barnaby Glimmer? The TV fella? People have walked off land they've held a century for his ratings.",
+							villain = "Glimmer. Then the money for his big finale is sitting in his trailer up the road.",
 						},
 					},
 				},
@@ -14586,8 +14586,8 @@ return {
 					lines = {
 						{
 							who = "saucerman",
-							hero = "You're RUINING my shot! Somebody get that hero out of frame!",
-							villain = "My finale budget! That was for the giant mothership!",
+							hero = "You're ruining my shot. Somebody get that hero out of frame.",
+							villain = "My finale budget. That was for the mothership.",
 						},
 					},
 				},
@@ -14610,7 +14610,7 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "A stagehand walked off Glimmer's set this morning. He saw the whole hoax. Find him!",
+							hero = "A stagehand walked off Glimmer's set this morning. He saw the whole hoax. Find him.",
 							villain = "His alien costumes are worth a fortune to collectors. Three of them. Grab every one.",
 						},
 					},
@@ -14647,16 +14647,16 @@ return {
 						hpMult = 50,
 						adds = { { "SparkDrone", 3 }, { "ShieldBearer", 1 } },
 						range = { 40, 120 },
-						text = "Stop the Saucerman before he scares off the valley",
-						villainText = "Topple the Saucerman and steal his show",
+						text = "Stop the Showrunner before he empties the valley",
+						villainText = "Topple the Showrunner and steal his show",
 					},
 					villain = "same",
 					at = "ZoneThistle",
 					lines = {
 						{
 							who = "saucerman",
-							hero = "Live from Earth! Tonight the aliens WIN, and the ratings go through the ROOF!",
-							villain = "Thieves on my set? CUT! Security, beam them UP!",
+							hero = "Live from Earth. Tonight they win. And you're in the last shot.",
+							villain = "Thieves on my set. Keep rolling. This is better than the script.",
 						},
 					},
 				},
@@ -14672,21 +14672,21 @@ return {
 		{
 			id = "BigDig",
 			bit = 44,
-			name = "The Big Dig",
+			name = "The Dig",
 			layer = "district",
 			district = "OldQuarry",
 			giver = "Rory",
 			site = "ZoneDigCamp",
 			unlock = { story = 3, level = 23 }, -- after Act 1's third mission, past the Old Quarry's level floor
-			villain = { name = "THE FOSSIL QUEEN", title = "QUEEN OF THE DIG" },
+			villain = { name = "THE BONE BROKER", title = "SHE SELLS WHAT'S BURIED" },
 			reward = { share = 3, title = "Fossil Finder" },
 			blurb = {
-				hero = "A T-rex turned up in the Old Quarry, and now dino bots stomp the dig every night.",
+				hero = "A T-rex turned up in the Old Quarry, and now machines tear at the dig every night.",
 				villain = "There's a T-rex in the Old Quarry, worth millions to collectors. Someone's already trying.",
 			},
 			lines = {
 				offer = {
-					hero = "We found a whole T-rex! Then the dino bots came, and the crew ran. Help me save the dig?",
+					hero = "We found a whole T-rex. Then the machines came, and the crew ran. Help me save the dig?",
 					villain = "Somebody wants our T-rex badly. Collectors pay millions for one. Want to know who?",
 				},
 				resume = {
@@ -14694,7 +14694,7 @@ return {
 					villain = "Her crates move at dawn. Let's go.",
 				},
 				done = {
-					hero = "The T-rex is going to the museum, and it'll have your name on the plaque. Thank you!",
+					hero = "The T-rex is going to the museum, and it'll have your name on the plaque. Thank you.",
 					villain = "Her amber's yours and her buyers are gone. Leave the T-rex for the museum, deal?",
 				},
 			},
@@ -14707,13 +14707,13 @@ return {
 					lines = {
 						{
 							who = "Rory",
-							hero = "A whole T-rex, right there in the wall! Then the dino bots came, roaring, and everyone ran.",
-							villain = "Every night the dino bots come, and every morning another crate of fossils is gone.",
+							hero = "A whole T-rex, right there in the wall. Then those machines came out of the dark, and everyone ran.",
+							villain = "Every night the machines come, and every morning another crate of fossils is gone.",
 						},
 						{
 							who = "patch",
-							hero = "Dino bots are stomping through the dig right now! Go!",
-							villain = "Fossil crates are stacked by the dig, and the guards just ran off. Go!",
+							hero = "The machines are inside the dig right now. Go.",
+							villain = "Fossil crates are stacked by the dig, and the guards just ran off. Go.",
 						},
 					},
 				},
@@ -14723,7 +14723,7 @@ return {
 						kind = "fight",
 						home = true,
 						squads = { { "BruteBot", 2 }, { "BurglarBot", 2 } },
-						text = "Scrap the dino bots stomping through the dig",
+						text = "Scrap the machines tearing up the dig",
 					},
 					villain = {
 						kind = "fetch",
@@ -14736,7 +14736,7 @@ return {
 					lines = {
 						{
 							who = "fossilqueen",
-							text = "Shoo, little diggers. Fossils belong to people who can AFFORD them.",
+							text = "Move along. Fossils belong to people who can afford them.",
 						},
 					},
 				},
@@ -14758,7 +14758,7 @@ return {
 					lines = {
 						{
 							who = "Rory",
-							hero = "Doctor Lin ran up onto a ledge to get away from the bots, and now she can't get down!",
+							hero = "Doctor Lin ran up onto a ledge to get away from the bots, and now she can't get down.",
 							villain = "That bot carries a list of who's buying the fossils. Catch it and you'll know who's selling.",
 						},
 					},
@@ -14769,7 +14769,7 @@ return {
 						kind = "photo",
 						count = 3,
 						range = { 30, 120 },
-						text = "Photograph the stamps on the dino bots",
+						text = "Photograph the stamps on the machines",
 					},
 					villain = {
 						kind = "deliver",
@@ -14781,13 +14781,13 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "Every dino bot carries the stamp of Shale Antiquities! Professor Cordelia Shale built them!",
-							villain = "Every buyer on that list buys from Shale Antiquities. Professor Cordelia Shale's secret shop!",
+							hero = "Every machine carries the stamp of Shale Antiquities. Professor Cordelia Shale built them.",
+							villain = "Every buyer on that list buys from Shale Antiquities. Professor Cordelia Shale's secret shop.",
 						},
 						{
 							who = "Rory",
-							hero = "Professor Shale? She was my teacher! She wants our T-rex for her private collectors!",
-							villain = "Shale! Then her amber vault must be somewhere near this quarry.",
+							hero = "Professor Shale taught me everything I know. Now she wants our T-rex for a private buyer.",
+							villain = "Shale. Then her amber vault must be somewhere near this quarry.",
 						},
 					},
 				},
@@ -14810,8 +14810,8 @@ return {
 					lines = {
 						{
 							who = "fossilqueen",
-							hero = "That T-rex is MINE! I've waited my whole career for it!",
-							villain = "My amber! Do you know how old that is? OLDER THAN YOU!",
+							hero = "That T-rex is mine. I've waited my whole career for it.",
+							villain = "My amber. That's ninety million years old. You're holding it by the edge.",
 						},
 					},
 				},
@@ -14828,13 +14828,13 @@ return {
 						count = 3,
 						range = { 40, 140 },
 						guards = { "ShieldBearer", 1 },
-						text = "Steal the Fossil Queen's three amber jewels",
+						text = "Steal the Bone Broker's three amber jewels",
 					},
 					at = "ZoneDigCamp",
 					lines = {
 						{
 							who = "patch",
-							hero = "A night digger saw Shale's crew load the bots. He's hiding near the quarry. Find him!",
+							hero = "A night digger saw Shale's crew load the bots. He's hiding near the quarry. Find him.",
 							villain = "Her three biggest amber jewels are hidden round the quarry. Priceless. Grab every one.",
 						},
 					},
@@ -14871,16 +14871,16 @@ return {
 						hpMult = 19,
 						adds = { { "BruteBot", 2 }, { "ShieldBearer", 1 } },
 						range = { 40, 120 },
-						text = "Stop the Fossil Queen before she digs up the T-rex",
-						villainText = "Topple the Fossil Queen and take her amber",
+						text = "Stop the Bone Broker before she takes the T-rex",
+						villainText = "Topple the Bone Broker and take her amber",
 					},
 					villain = "same",
 					at = "ZoneDigCamp",
 					lines = {
 						{
 							who = "fossilqueen",
-							hero = "I'll bury you so deep they'll dig you up in a million years!",
-							villain = "Thieves! You'll be the next fossil in my collection!",
+							hero = "I'll bury you so deep they'll need my machines to find you.",
+							villain = "Thieves. I've sold older bones than yours.",
 						},
 					},
 				},
@@ -14936,8 +14936,8 @@ return {
 						},
 						{
 							who = "patch",
-							hero = "Robots are breaking off coral on the reef right now! Drive them off!",
-							villain = "Crates of glow coral are stacked on the shelf, and the robots are busy. Go!",
+							hero = "Robots are breaking off coral on the reef right now. Drive them off.",
+							villain = "Crates of glow coral are stacked on the shelf, and the robots are busy. Go.",
 						},
 					},
 				},
@@ -14980,7 +14980,7 @@ return {
 					lines = {
 						{
 							who = "Coralie",
-							hero = "Nico went down to film the lights, and now his torch is out and he's lost! Get him up!",
+							hero = "Nico went down to film the lights, and now his torch is out and he's lost. Get him up.",
 							villain = "That little sub carries the orders for the coral. Catch it and see who's buying.",
 						},
 					},
@@ -15002,13 +15002,13 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "The crates go straight to Gill's Glowstone Lamps! The lights down there are his robot lures!",
-							villain = "Every order is signed Ignatius Gill. His Glowstone Lamps are made of stolen reef!",
+							hero = "The crates go straight to Gill's Glowstone Lamps. The lights down there are his robot lures.",
+							villain = "Every order is signed Ignatius Gill. His Glowstone Lamps are made of stolen reef.",
 						},
 						{
 							who = "Coralie",
-							hero = "Glowstone Lamps? They're in every Uptown window! He's stripping my reef to light rich people's homes!",
-							villain = "Gill! Then his lamp warehouse is full of my reef, and his vault's full of the money.",
+							hero = "Glowstone Lamps? They're in every Uptown window. He's stripping my reef to light rich people's homes.",
+							villain = "Gill. Then his lamp warehouse is full of my reef, and his vault's full of the money.",
 						},
 					},
 				},
@@ -15029,8 +15029,8 @@ return {
 					lines = {
 						{
 							who = "angler",
-							hero = "Put that coral DOWN! That's a whole lamp you're planting!",
-							villain = "My stock! Do you know what a glow lamp sells for UPTOWN?",
+							hero = "Put that coral down. That's a whole lamp you're planting.",
+							villain = "My stock. Do you know what a glow lamp sells for uptown?",
 						},
 					},
 				},
@@ -15052,7 +15052,7 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "His lures are drawing the fish out to be caught. Smash every one!",
+							hero = "His lures are drawing the fish out to be caught. Smash every one.",
 							villain = "His lamp recipe is split across three lockers. Whoever owns it owns the trade.",
 						},
 					},
@@ -15095,8 +15095,8 @@ return {
 					lines = {
 						{
 							who = "angler",
-							hero = "Follow the pretty light, little hero. Closer. CLOSER. Gotcha!",
-							villain = "Thieves in MY water? I'll reel you in and mount you on the wall!",
+							hero = "Follow the pretty light, little hero. Closer. Closer. Gotcha.",
+							villain = "Thieves in my water? I'll reel you in and mount you on the wall.",
 						},
 					},
 				},
@@ -15134,7 +15134,7 @@ return {
 					villain = "Her canvases ship at dawn. Let's go.",
 				},
 				done = {
-					hero = "The real paintings are home, and they've hung your picture by the door. Thank you!",
+					hero = "The real paintings are home, and they've hung your picture by the door. Thank you.",
 					villain = "Her studio's yours and her buyers are gone. Leave my walls alone now, deal?",
 				},
 			},
@@ -15147,13 +15147,13 @@ return {
 					lines = {
 						{
 							who = "Odile",
-							hero = "Every week the alarms go off, and every painting is still there. But the paint smells wet!",
+							hero = "Every week the alarms go off, and every painting is still there. But the paint smells wet.",
 							villain = "Robots break in every week, and nothing's ever gone. Nobody breaks in for nothing.",
 						},
 						{
 							who = "patch",
-							hero = "The alarms are going off at the gallery right now! Robots inside!",
-							villain = "Crates marked FRAGILE are stacked at the gallery's back door. Go!",
+							hero = "The alarms are going off at the gallery right now. Robots inside.",
+							villain = "Crates marked fragile are stacked at the gallery's back door. Go.",
 						},
 					},
 				},
@@ -15176,7 +15176,7 @@ return {
 					lines = {
 						{
 							who = "forger",
-							text = "Careful with the frames, darlings. Nobody must ever know anything changed.",
+							text = "Careful with the frames. Nobody must ever know anything changed.",
 						},
 					},
 				},
@@ -15198,7 +15198,7 @@ return {
 					lines = {
 						{
 							who = "Odile",
-							hero = "Mr. Abara chased a robot up to the roof, and now the hatch has locked behind him!",
+							hero = "Mr. Abara chased a robot up to the roof, and now the hatch has locked behind him.",
 							villain = "That bot carries the shipping papers. Catch it and see where the crates go.",
 						},
 					},
@@ -15221,13 +15221,13 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "They're not stealing, they're SWAPPING! Every painting on the wall is a fresh copy!",
-							villain = "The crates hold the REAL paintings! Signed off by Celeste Moreau, the gallery's restorer!",
+							hero = "They're not stealing. They're swapping. Every painting on the wall is a fresh copy.",
+							villain = "The crates hold the real paintings. Signed off by Celeste Moreau, the gallery's restorer.",
 						},
 						{
 							who = "Odile",
-							hero = "Celeste Moreau? The gallery pays her to restore the paintings! She's copying them instead!",
-							villain = "Moreau! Then her studio's full of real masterpieces, and she's selling them abroad.",
+							hero = "Celeste Moreau? The gallery pays her to restore the paintings. She's copying them instead.",
+							villain = "Moreau. Then her studio's full of real masterpieces, and she's selling them abroad.",
 						},
 					},
 				},
@@ -15250,8 +15250,8 @@ return {
 					lines = {
 						{
 							who = "forger",
-							hero = "Don't touch those frames! My copies are BETTER than the real thing!",
-							villain = "My studio! Do you know what one of those canvases is worth? EVERYTHING!",
+							hero = "Don't touch those frames. My copies are better than the real thing.",
+							villain = "My studio. Do you know what one of those canvases is worth? More than you.",
 						},
 					},
 				},
@@ -15274,7 +15274,7 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "A night guard saw the crates swapped and ran. He's hiding near the gallery. Find him!",
+							hero = "A night guard saw the crates swapped and ran. He's hiding near the gallery. Find him.",
 							villain = "Her three best real paintings are hidden round the gallery. Priceless. Grab every one.",
 						},
 					},
@@ -15311,7 +15311,7 @@ return {
 						hpMult = 15,
 						adds = { { "BurglarBot", 3 }, { "ShieldBearer", 1 } },
 						range = { 40, 120 },
-						text = "Stop the Forger before she paints over the city",
+						text = "Stop the Forger before she vanishes",
 						villainText = "Topple the Forger and take her studio",
 					},
 					villain = "same",
@@ -15319,8 +15319,8 @@ return {
 					lines = {
 						{
 							who = "forger",
-							hero = "Hold still, darling. I'll paint you as a hero, and hang the copy where you stood!",
-							villain = "Thieves! I'll paint you into a corner and frame you forever!",
+							hero = "Hold still. I only need one good look. Then nobody needs the original.",
+							villain = "Thieves. I can copy anything. Even your confession.",
 						},
 					},
 				},
@@ -15358,7 +15358,7 @@ return {
 					villain = "His sacks move at dawn. Let's go.",
 				},
 				done = {
-					hero = "Every letter's home, and every door's locked tight. Old Town owes you a stamp!",
+					hero = "Every letter's home, and every door's locked tight. Old Town owes you a stamp.",
 					villain = "His vault's yours and his list is sold. Leave my round alone now, deal?",
 				},
 			},
@@ -15376,8 +15376,8 @@ return {
 						},
 						{
 							who = "patch",
-							hero = "Robots are hauling mail sacks out of the post office right now! Go!",
-							villain = "Mail sacks are stacked at the post office's back door, and nobody's watching. Go!",
+							hero = "Robots are hauling mail sacks out of the post office right now. Go.",
+							villain = "Mail sacks are stacked at the post office's back door, and nobody's watching. Go.",
 						},
 					},
 				},
@@ -15422,7 +15422,7 @@ return {
 					lines = {
 						{
 							who = "Hattie",
-							hero = "Mr. Ferris climbed onto the roof after a robot, and now the ladder's gone!",
+							hero = "Mr. Ferris climbed onto the roof after a robot, and now the ladder's gone.",
 							villain = "That bot carries a bag of opened letters. Catch it and read what he was reading.",
 						},
 					},
@@ -15445,13 +15445,13 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "Every burgled house posted a holiday card first. Someone reads the mail to find empty homes!",
-							villain = "Every letter's a holiday card, and every one's stamped by Edgar Pell, the Postmaster!",
+							hero = "Every burgled house posted a holiday card first. Someone reads the mail to find empty homes.",
+							villain = "Every letter's a holiday card, and every one's stamped by Edgar Pell, the Postmaster.",
 						},
 						{
 							who = "Hattie",
-							hero = "Mr. Pell? He runs the post office! He's reading everyone's mail to rob their houses!",
-							villain = "Pell! Then his sorting vault's full of everything his robots took.",
+							hero = "Mr. Pell? He runs the post office. He's reading everyone's mail to rob their houses.",
+							villain = "Pell. Then his sorting vault's full of everything his robots took.",
 						},
 					},
 				},
@@ -15474,8 +15474,8 @@ return {
 					lines = {
 						{
 							who = "postmaster",
-							hero = "Return to sender! Every last one of you!",
-							villain = "My vault! Those were sorted, labelled and FILED!",
+							hero = "Return to sender. Every last one of you.",
+							villain = "My vault. Those were sorted, labelled and filed.",
 						},
 					},
 				},
@@ -15498,7 +15498,7 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "A night sorter saw Pell steam open the letters. She's hiding near the post office!",
+							hero = "A night sorter saw Pell steam open the letters. She's hiding near the post office.",
 							villain = "His three best treasures are hidden round the post office. Grab every one.",
 						},
 					},
@@ -15543,8 +15543,8 @@ return {
 					lines = {
 						{
 							who = "postmaster",
-							hero = "I'll stamp you, seal you and post you to the far side of the world!",
-							villain = "Thieves! I'll lick you, stamp you and mark you RETURN TO SENDER!",
+							hero = "I'll stamp you, seal you and post you to the far side of the world.",
+							villain = "Thieves. I'll lick you, stamp you and mark you return to sender.",
 						},
 					},
 				},
@@ -15566,7 +15566,7 @@ return {
 			giver = "Dex",
 			site = "ZoneFirehouse",
 			unlock = { story = 3, level = 9 }, -- after Act 1's third mission
-			villain = { name = "THE FIREBUG", title = "SALESMAN OF SPARKS" },
+			villain = { name = "THE FIREBUG", title = "HE SELLS THE CURE" },
 			reward = { share = 3, title = "Smoke Eater" },
 			blurb = {
 				hero = "Small fires break out across Downtown every night, always in a shop that said no.",
@@ -15582,7 +15582,7 @@ return {
 					villain = "His order books move at dawn. Let's go.",
 				},
 				done = {
-					hero = "No more fires, and every shop's safe. Engine 9 wants you on the team photo!",
+					hero = "No more fires, and every shop's safe. There's a seat at Engine 9's table with your name on it.",
 					villain = "His warehouse is yours and his list is sold. Leave my firehouse alone now, deal?",
 				},
 			},
@@ -15600,8 +15600,8 @@ return {
 						},
 						{
 							who = "patch",
-							hero = "Robots are setting fire to a shop down the street right now! Go!",
-							villain = "Crates of order books are stacked behind the firehouse, and nobody's watching. Go!",
+							hero = "Robots are setting fire to a shop down the street right now. Go.",
+							villain = "Crates of order books are stacked behind the firehouse, and nobody's watching. Go.",
 						},
 					},
 				},
@@ -15624,7 +15624,7 @@ return {
 					lines = {
 						{
 							who = "firebug",
-							text = "Such a shame about the fire. Now, have you heard about FlameStop sprinklers?",
+							text = "Such a shame about the fire. Now, have you thought about FlameStop sprinklers?",
 						},
 					},
 				},
@@ -15646,7 +15646,7 @@ return {
 					lines = {
 						{
 							who = "Dex",
-							hero = "Mrs. Tran ran up to the roof to get away from the smoke, and now she's stuck!",
+							hero = "Mrs. Tran ran up to the roof to get away from the smoke, and now she's stuck.",
 							villain = "That bot carries the contracts he signs after every fire. Catch it.",
 						},
 					},
@@ -15669,13 +15669,13 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "Every shop that burned had said no to FlameStop sprinklers! Cyrus Pyle sells them!",
-							villain = "Every contract is a FlameStop deal, signed by Cyrus Pyle the morning after a fire!",
+							hero = "Every shop that burned had said no to FlameStop sprinklers. Cyrus Pyle sells them.",
+							villain = "Every contract is a FlameStop deal, signed by Cyrus Pyle the morning after a fire.",
 						},
 						{
 							who = "Dex",
-							hero = "Pyle? He starts the fires so people buy his sprinklers! That's the worst sales trick ever!",
-							villain = "Pyle! Then his warehouse is full of the money from every fire.",
+							hero = "Pyle. He burns people out, then sells them the sprinklers. Somebody was asleep above that last one.",
+							villain = "Pyle. Then his warehouse is full of the money from every fire.",
 						},
 					},
 				},
@@ -15698,8 +15698,8 @@ return {
 					lines = {
 						{
 							who = "firebug",
-							hero = "Put it out? But it's such a lovely little fire!",
-							villain = "My warehouse! That's every sale I ever made!",
+							hero = "Put it out? But it's only just caught.",
+							villain = "My warehouse. That's every sale I ever made.",
 						},
 					},
 				},
@@ -15722,7 +15722,7 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "A night cleaner saw his robots light the fires. She's hiding near the firehouse. Find her!",
+							hero = "A night cleaner saw his robots light the fires. She's hiding near the firehouse. Find her.",
 							villain = "He keeps three solid gold sprinklers round here, his sales prizes. Grab every one.",
 						},
 					},
@@ -15759,7 +15759,7 @@ return {
 						hpMult = 13,
 						adds = { { "SparkDrone", 3 }, { "ShieldBearer", 1 } },
 						range = { 40, 120 },
-						text = "Stop the Firebug before Downtown goes up in smoke",
+						text = "Stop the Firebug before Downtown burns",
 						villainText = "Topple the Firebug and take his gold",
 					},
 					villain = "same",
@@ -15767,8 +15767,8 @@ return {
 					lines = {
 						{
 							who = "firebug",
-							hero = "Last chance, hero! Buy a sprinkler, or get toasted!",
-							villain = "Thieves! I'll burn your name off every contract in town!",
+							hero = "Last chance, hero. Sign here, or burn with the rest.",
+							villain = "Thieves. I'll burn your name off every contract in town.",
 						},
 					},
 				},
@@ -15798,7 +15798,7 @@ return {
 			},
 			lines = {
 				offer = {
-					hero = "The kite festival's in a week, and every kite I fly gets cut down! Help me save it?",
+					hero = "The kite festival's in a week, and every kite I fly gets cut down. Help me save it?",
 					villain = "Drones keep cutting my kites down, and they're carrying parcels. Want to see what's in them?",
 				},
 				resume = {
@@ -15806,7 +15806,7 @@ return {
 					villain = "His drones fly at dawn. Let's go.",
 				},
 				done = {
-					hero = "The sky's full of kites again! The festival's yours, and so is the biggest kite I ever made.",
+					hero = "The sky's full of kites again. The festival's yours, and so is the biggest kite I ever made.",
 					villain = "His depot's yours and his plans are sold. Leave my kites alone now, deal?",
 				},
 			},
@@ -15819,13 +15819,13 @@ return {
 					lines = {
 						{
 							who = "Suki",
-							hero = "Every kite that goes up comes down in ribbons. Something up there is cutting the strings!",
+							hero = "Every kite that goes up comes down in ribbons. Something up there is cutting the strings.",
 							villain = "Drones cut my kites down every day, and every drone's carrying a parcel. Interesting, right?",
 						},
 						{
 							who = "patch",
-							hero = "Drones are cutting down kites on Radio Hill right now! Go!",
-							villain = "Parcels are stacked by the kite field, waiting for drones. Nobody's watching. Go!",
+							hero = "Drones are cutting down kites on Radio Hill right now. Go.",
+							villain = "Parcels are stacked by the kite field, waiting for drones. Nobody's watching. Go.",
 						},
 					},
 				},
@@ -15848,7 +15848,7 @@ return {
 					lines = {
 						{
 							who = "skybaron",
-							text = "Kites! In MY sky! Clear them out. This hill is a drone lane now.",
+							text = "Kites. In my sky. Clear them out. This hill is a drone lane now.",
 						},
 					},
 				},
@@ -15870,7 +15870,7 @@ return {
 					lines = {
 						{
 							who = "Suki",
-							hero = "Little Ollie held on to his kite too long, and now he's tangled in a tree! Get him down!",
+							hero = "Little Ollie held on to his kite too long, and now he's tangled in a tree. Get him down.",
 							villain = "That bot carries the drones' flight plans. Catch it and you'll know who sends them.",
 						},
 					},
@@ -15893,13 +15893,13 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "Every drone says SkyDrop Deliveries! Hugo Drayton wants this sky as his drone lane!",
-							villain = "Every plan is signed by Hugo Drayton of SkyDrop. He wants the whole hill's sky!",
+							hero = "Every drone says SkyDrop Deliveries. Hugo Drayton wants this sky as his drone lane.",
+							villain = "Every plan is signed by Hugo Drayton of SkyDrop. He wants the whole hill's sky.",
 						},
 						{
 							who = "Suki",
-							hero = "Drayton? He's scaring off the kites so his drones can fly through! Not on festival week!",
-							villain = "Drayton! Then his drone depot's full of parcels nobody's missed yet.",
+							hero = "Drayton? He's scaring off the kites so his drones can fly through. Not on festival week.",
+							villain = "Drayton. Then his drone depot's full of parcels nobody's missed yet.",
 						},
 					},
 				},
@@ -15922,8 +15922,8 @@ return {
 					lines = {
 						{
 							who = "skybaron",
-							hero = "Kites are SO last century! The future flies on propellers!",
-							villain = "My depot! Those parcels are on a SCHEDULE!",
+							hero = "Kites are so last century. The future flies on propellers.",
+							villain = "My depot. Those parcels are on a schedule.",
 						},
 					},
 				},
@@ -15946,7 +15946,7 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "One of his pilots quit when he ordered the kites cut. She's hiding on the hill. Find her!",
+							hero = "One of his pilots quit when he ordered the kites cut. She's hiding on the hill. Find her.",
 							villain = "He keeps three gold propellers round the hill, his company trophies. Grab every one.",
 						},
 					},
@@ -15991,8 +15991,8 @@ return {
 					lines = {
 						{
 							who = "skybaron",
-							hero = "This sky is MINE! Clear the lane, or I'll deliver you to the moon!",
-							villain = "Thieves in my sky? I'll ship you off, no return address!",
+							hero = "This sky is mine. Clear the lane, or I'll deliver you to the moon.",
+							villain = "Thieves in my sky? I'll ship you off, no return address.",
 						},
 					},
 				},
@@ -16022,7 +16022,7 @@ return {
 			},
 			lines = {
 				offer = {
-					hero = "Robots dig up my turtle beach every night, chasing some bottle map. The eggs hatch soon!",
+					hero = "Robots dig up my turtle beach every night, chasing some bottle map. The eggs hatch soon.",
 					villain = "Treasure maps in bottles, and robots digging every night. Want to find the real gold?",
 				},
 				resume = {
@@ -16030,7 +16030,7 @@ return {
 					villain = "His boats sail at dawn. Let's go.",
 				},
 				done = {
-					hero = "Every hatchling made it to the sea! You're an honorary turtle ranger now.",
+					hero = "Every hatchling made it to the sea. You're an honorary turtle ranger now.",
 					villain = "The gold's yours and his tours are done. Leave my turtles alone, deal?",
 				},
 			},
@@ -16043,13 +16043,13 @@ return {
 					lines = {
 						{
 							who = "Tali",
-							hero = "Every night robots dig up the beach, right where the turtles nest. The eggs hatch any day!",
+							hero = "Every night robots dig up the beach, right where the turtles nest. The eggs hatch any day.",
 							villain = "Bottles with map pieces wash up every week, and robots dig all night. They know something.",
 						},
 						{
 							who = "patch",
-							hero = "Digging robots on the turtle beach right now! Go!",
-							villain = "The robots just dug up a chest of coins by the pier. Grab it before they do!",
+							hero = "Digging robots on the turtle beach right now. Go.",
+							villain = "The robots just dug up a chest of coins by the pier. Grab it before they do.",
 						},
 					},
 				},
@@ -16072,7 +16072,7 @@ return {
 					lines = {
 						{
 							who = "goldtooth",
-							text = "Arr, keep digging, me beauties! The gold's under them nests somewhere!",
+							text = "Arr, keep digging, me beauties. The gold's under them nests somewhere.",
 						},
 					},
 				},
@@ -16094,8 +16094,8 @@ return {
 					lines = {
 						{
 							who = "Tali",
-							hero = "A tourist followed a bottle map out onto the rocks, and the tide's coming in!",
-							villain = "That bot carries the whole map, not the scraps in the bottles. Catch it!",
+							hero = "A tourist followed a bottle map out onto the rocks, and the tide's coming in.",
+							villain = "That bot carries the whole map, not the scraps in the bottles. Catch it.",
 						},
 					},
 				},
@@ -16117,13 +16117,13 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "His tour boats drop the bottles! Fenwick Crabb sells the digs and hunts the real gold!",
-							villain = "The map's signed by Captain Goldtooth, that's Fenwick Crabb who runs the treasure tours!",
+							hero = "His tour boats drop the bottles. Fenwick Crabb sells the digs and hunts the real gold.",
+							villain = "The map's signed by Captain Goldtooth, that's Fenwick Crabb who runs the treasure tours.",
 						},
 						{
 							who = "Tali",
-							hero = "Captain Goldtooth? He's digging up my turtles for a shipwreck's gold!",
-							villain = "Crabb! Then his tour office is stuffed with everything his robots dug up.",
+							hero = "Captain Goldtooth? He's digging up my turtles for a shipwreck's gold.",
+							villain = "Crabb. Then his tour office is stuffed with everything his robots dug up.",
 						},
 					},
 				},
@@ -16146,8 +16146,8 @@ return {
 					lines = {
 						{
 							who = "goldtooth",
-							hero = "Out of me way, ye turtle-hugger! There's GOLD down there!",
-							villain = "Me office! That's me whole season's takings, ye scallywags!",
+							hero = "Out of me way, ye turtle-hugger. There's gold down there.",
+							villain = "Me office. That's me whole season's takings, ye scallywags.",
 						},
 					},
 				},
@@ -16170,7 +16170,7 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "A deckhand quit when Crabb sent robots into the nests. He's hiding on the shore!",
+							hero = "A deckhand quit when Crabb sent robots into the nests. He's hiding on the shore.",
 							villain = "He keeps three real doubloons from the wreck round here. Grab every one.",
 						},
 					},
@@ -16215,8 +16215,8 @@ return {
 					lines = {
 						{
 							who = "goldtooth",
-							hero = "Ye'll walk the plank for this, hero! Every last one of ye!",
-							villain = "Thieves on me pier? I'll bury ye with the treasure!",
+							hero = "Ye'll walk the plank for this, hero. Every last one of ye.",
+							villain = "Thieves on me pier? I'll bury ye with the treasure.",
 						},
 					},
 				},
@@ -16254,7 +16254,7 @@ return {
 					villain = "Her caravan leaves at dawn. Let's go.",
 				},
 				done = {
-					hero = "The rides are safe and the fair's packed! Free rides for you, forever!",
+					hero = "The rides are safe and the fair's packed. Free rides for you, forever.",
 					villain = "Her caravan's yours and her charms are junk. Leave my rides alone, deal?",
 				},
 			},
@@ -16267,13 +16267,13 @@ return {
 					lines = {
 						{
 							who = "Hank",
-							hero = "Madame Oriel said the Ferris wheel would stick tonight. It stuck! That's no fortune, that's a plan.",
+							hero = "Madame Oriel said the Ferris wheel would stick tonight. It stuck. That's no fortune, that's a plan.",
 							villain = "Every night she foretells a wreck, and every morning she sells twice the lucky charms.",
 						},
 						{
 							who = "patch",
-							hero = "Robots are messing with the rides right now! Go!",
-							villain = "Her charm money's in boxes behind the tent, and she's busy reading palms. Go!",
+							hero = "Robots are messing with the rides right now. Go.",
+							villain = "Her charm money's in boxes behind the tent, and she's busy reading palms. Go.",
 						},
 					},
 				},
@@ -16296,7 +16296,7 @@ return {
 					lines = {
 						{
 							who = "oriel",
-							text = "I see... a ride... going VERY wrong tonight. Charms, two for five!",
+							text = "I see... a ride... going very wrong tonight. Charms, two for five.",
 						},
 					},
 				},
@@ -16318,7 +16318,7 @@ return {
 					lines = {
 						{
 							who = "Hank",
-							hero = "Little Bo's stuck at the top of the wheel, and the bolts are smoking! Get her down!",
+							hero = "Little Bo's stuck at the top of the wheel, and the bolts are smoking. Get her down.",
 							villain = "That bot carries her book of fortunes. Catch it and read tomorrow's ahead of time.",
 						},
 					},
@@ -16341,13 +16341,13 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "The bolts were sawn the day before each fortune! Her robots make her fortunes come true!",
-							villain = "Her fortune book's a work schedule for robots! Break this ride, scare them, sell charms!",
+							hero = "The bolts were sawn the day before each fortune. Her robots make her fortunes come true.",
+							villain = "Her fortune book's a work schedule for robots. Break this ride, scare them, sell charms.",
 						},
 						{
 							who = "Hank",
-							hero = "So the charms are worthless and the danger's real? She's scaring families for money!",
-							villain = "Ha! Then her caravan's stuffed with every coin she scared out of folk.",
+							hero = "So the charms are worthless and the danger's real? She's scaring families for money.",
+							villain = "Ha. Then her caravan's stuffed with every coin she scared out of folk.",
 						},
 					},
 				},
@@ -16370,8 +16370,8 @@ return {
 					lines = {
 						{
 							who = "oriel",
-							hero = "I foresee... you, failing! Very soon!",
-							villain = "My caravan! I didn't foresee THIS!",
+							hero = "I foresee... you, failing. Very soon.",
+							villain = "My caravan. I didn't foresee this.",
 						},
 					},
 				},
@@ -16394,7 +16394,7 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "A carny saw her robots with saws after closing. He's hiding round the fair. Find him!",
+							hero = "A carny saw her robots with saws after closing. He's hiding round the fair. Find him.",
 							villain = "Her three crystal balls are real crystal, worth a bundle. Grab every one.",
 						},
 					},
@@ -16439,8 +16439,8 @@ return {
 					lines = {
 						{
 							who = "oriel",
-							hero = "I see your future, hero! It's very, very SHORT on luck!",
-							villain = "Thieves! I foresee a long stay in a very small cell!",
+							hero = "I see your future, hero. It's very, very short on luck.",
+							villain = "Thieves. I foresee a long stay in a very small cell.",
 						},
 					},
 				},
@@ -16462,15 +16462,15 @@ return {
 			giver = "Wes",
 			site = "ZoneHollowHouse",
 			unlock = { story = 3, level = 10 }, -- after Act 1's third mission
-			villain = { name = "THE HOLLOW GHOST", title = "HAUNTER OF HOLLOW LANE" },
+			villain = { name = "THE HOLLOW GHOST", title = "SOMETHING IN THE WALLS" },
 			reward = { share = 3, title = "Ghost Hunter" },
 			blurb = {
-				hero = "A new family's house on Hollow Lane is haunted, and the ghost wants them gone.",
-				villain = "Something haunts the old house on Hollow Lane, and it's after more than scares.",
+				hero = "A family's house on Hollow Lane is haunted, and whatever's in the attic wants them gone.",
+				villain = "Something searches the old house on Hollow Lane every night. It's after more than scares.",
 			},
 			lines = {
 				offer = {
-					hero = "There's a ghost in our attic, and my parents want to move out. Ghosts aren't real, right?",
+					hero = "Something's in our attic, and my parents want to leave tonight. I don't believe in ghosts. I heard it.",
 					villain = "A ghost keeps scaring us, and it searches the walls every night. Want to know what for?",
 				},
 				resume = {
@@ -16478,7 +16478,7 @@ return {
 					villain = "The ghost searches again tonight. Let's go.",
 				},
 				done = {
-					hero = "No more ghost, and we're staying! You're the best hero ever. Officially.",
+					hero = "It's quiet. My parents unpacked this morning. We're staying. Thank you.",
 					villain = "The treasure's yours and the ghost is gone. Leave our house alone, deal?",
 				},
 			},
@@ -16491,13 +16491,13 @@ return {
 					lines = {
 						{
 							who = "Wes",
-							hero = "Every night: wailing, flickering lights, chairs that move. My little sister won't sleep.",
+							hero = "Every night. Wailing, lights going out, chairs that move. My little sister won't sleep.",
 							villain = "The ghost doesn't just wail. It taps on the walls like it's looking for something.",
 						},
 						{
 							who = "patch",
-							hero = "Robots are creeping round the house right now! Ghosts don't need robots. Go!",
-							villain = "The ghost's robots are carrying boxes out of the cellar. Grab them first!",
+							hero = "Robots are all round the house right now. Ghosts don't need robots. Go.",
+							villain = "The ghost's robots are carrying boxes out of the cellar. Grab them first.",
 						},
 					},
 				},
@@ -16520,7 +16520,7 @@ return {
 					lines = {
 						{
 							who = "hollowghost",
-							text = "Wooooo! Leave this house! Leave it, or be haunted FOREVER! Wooooo!",
+							text = "Leave this house. The last ones stayed. Ask them how it went.",
 						},
 					},
 				},
@@ -16542,7 +16542,7 @@ return {
 					lines = {
 						{
 							who = "Wes",
-							hero = "Molly ran from the ghost and climbed out the attic window! She's stuck on the roof!",
+							hero = "Molly ran from it and climbed out the attic window. She's stuck on the roof.",
 							villain = "That bot carries a copy of the old lady's will. Catch it and see who wanted the house.",
 						},
 					},
@@ -16565,13 +16565,13 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "Speakers, a projector and a robot in a sheet! The ghost is Basil Grimsby, the old owner's nephew!",
-							villain = "The will left him nothing, and it says she hid her treasure in the walls! Basil Grimsby wants it!",
+							hero = "Speakers, a projector and a robot in a sheet. The ghost is Basil Grimsby, the old owner's nephew.",
+							villain = "The will left him nothing, and it says she hid her treasure in the walls. Basil Grimsby wants it.",
 						},
 						{
 							who = "Wes",
-							hero = "He's scaring us away so he can tear the walls apart for her treasure? That's so mean!",
-							villain = "Grimsby! Then his flat's full of everything he's already pulled out of our walls.",
+							hero = "He's driving us out so he can tear the walls apart for her money. My sister hasn't slept in a week.",
+							villain = "Grimsby. Then his flat's full of everything he's already pulled out of our walls.",
 						},
 					},
 				},
@@ -16594,8 +16594,8 @@ return {
 					lines = {
 						{
 							who = "hollowghost",
-							hero = "Wooo... oh, forget it! That house is MINE! Aunt Edna promised!",
-							villain = "My flat! That's MY inheritance you're stealing!",
+							hero = "Forget the voices, then. That house is mine. Aunt Edna promised.",
+							villain = "My flat. That's my inheritance you're stealing.",
 						},
 					},
 				},
@@ -16618,7 +16618,7 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "A neighbor saw a man in a sheet climbing the fence. She's hiding nearby. Find her!",
+							hero = "A neighbor saw a man in a sheet climbing the fence. She's hiding nearby. Find her.",
 							villain = "The will's riddle says three spots: the garden, the shed and the chimney. Grab them all.",
 						},
 					},
@@ -16663,8 +16663,8 @@ return {
 					lines = {
 						{
 							who = "hollowghost",
-							hero = "One more night and that treasure was mine! Why did you have to poke your nose in?",
-							villain = "That treasure's MINE! I'll haunt you till the end of time!",
+							hero = "One more night and it was mine. You should have let them run.",
+							villain = "That treasure's mine. I'll be in your walls next.",
 						},
 					},
 				},
@@ -16702,7 +16702,7 @@ return {
 					villain = "The cutters are loading up again. Let's go.",
 				},
 				done = {
-					hero = "The vein's going to the museum, glowing for everybody. Best rock hound partner ever!",
+					hero = "The vein's going to the museum, where everyone can see it. You've got a good eye for rock.",
 					villain = "Her vault's empty and the vein's still mine. Pleasure doing business, I suppose.",
 				},
 			},
@@ -16715,13 +16715,13 @@ return {
 					lines = {
 						{
 							who = "Ozzie",
-							hero = "Look at it glow! Every night more of it is gone, cut clean like a jeweler's work.",
+							hero = "Look at it glow. Every night more of it is gone, cut clean like a jeweler's work.",
 							villain = "Cut clean, every night. Whoever does it sells it, and sells it high.",
 						},
 						{
 							who = "patch",
-							hero = "Cutter robots are carving the wall right now! Scrap them before they take more!",
-							villain = "Their haul is crated up on the floor. Grab the crates before they fly out!",
+							hero = "Cutter robots are carving the wall right now. Scrap them before they take more.",
+							villain = "Their haul is crated up on the floor. Grab the crates before they fly out.",
 						},
 					},
 				},
@@ -16744,7 +16744,7 @@ return {
 					lines = {
 						{
 							who = "facet",
-							text = "Careful with those! Every shard is worth more than your whole city block.",
+							text = "Careful with those. Every shard is worth more than your whole city block.",
 						},
 					},
 				},
@@ -16766,7 +16766,7 @@ return {
 					lines = {
 						{
 							who = "Ozzie",
-							hero = "The cutting cracked the ledge over the dig camp! Rory's crew is stuck up there!",
+							hero = "The cutting cracked the ledge over the dig camp. Rory's crew is stuck up there.",
 							villain = "That drone carries the list of who buys the crystal. Catch it and we know the boss.",
 						},
 					},
@@ -16789,12 +16789,12 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "Those marks are Lady Facet's! Her Brightharbor Star pendants are glass. The real ones go to rich buyers!",
-							villain = "Every buyer pays Lady Facet! Her shop sells glass and her vault holds the real crystal!",
+							hero = "Those marks are Lady Facet's. Her Brightharbor Star pendants are glass. The real ones go to rich buyers.",
+							villain = "Every buyer pays Lady Facet. Her shop sells glass and her vault holds the real crystal.",
 						},
 						{
 							who = "Ozzie",
-							hero = "She's cracking the whole wall for jewelry? People camp under there!",
+							hero = "She's cracking the whole wall for jewelry. People camp under there.",
 							villain = "Lady Facet? Then her vault is full of my crystal. Go get it before she does.",
 						},
 					},
@@ -16818,8 +16818,8 @@ return {
 					lines = {
 						{
 							who = "facet",
-							hero = "Braces? Ha! Cutters, take the whole vein tonight, every last shard!",
-							villain = "My vault? Thieves! Cutters, drop everything and find them!",
+							hero = "Braces? It's too late for braces. Cutters, take the whole vein tonight.",
+							villain = "My vault? Thieves. Cutters, drop everything and find them.",
 						},
 					},
 				},
@@ -16842,7 +16842,7 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "One of her gem cutters quit tonight and saw the whole swap. He's hiding nearby. Find him!",
+							hero = "One of her gem cutters quit tonight and saw the whole swap. He's hiding nearby. Find him.",
 							villain = "Her best trays are hidden round the quarry for the morning pickup. Grab them all.",
 						},
 					},
@@ -16887,8 +16887,8 @@ return {
 					lines = {
 						{
 							who = "facet",
-							hero = "Do you know what one shard sells for? More than you'll ever earn being good!",
-							villain = "That stock was MINE! I'll cut you down to size, you little thief!",
+							hero = "Do you know what one shard sells for? More than you'll ever earn being good.",
+							villain = "That stock was mine. I cut things for a living, thief.",
 						},
 					},
 				},
@@ -16910,23 +16910,23 @@ return {
 			giver = "Ana",
 			site = "ZoneWhaleBell",
 			unlock = { story = 3, level = 15 }, -- after Act 1's third mission, past the Coral Shelf's floor
-			villain = { name = "THE BARNACLE BARON", title = "KING OF THE SPLASH KINGDOM" },
-			reward = { share = 3, title = "Whale Friend" },
+			villain = { name = "THE WHALER", title = "HE SELLS WHAT HE CATCHES" },
+			reward = { share = 3, title = "Deep Friend" },
 			blurb = {
-				hero = "The bay's whale calf has gone quiet, and divers say a sea monster prowls the shelf.",
-				villain = "A sea monster scares everyone off the shelf. Someone wants the bay empty. Why?",
+				hero = "The bay's whale calf has gone quiet, and divers say something huge prowls the shelf.",
+				villain = "Something scares everyone off the shelf. Someone wants the bay empty. Why?",
 			},
 			lines = {
 				offer = {
-					hero = "Pebble, our whale calf, stopped singing, and something roars down there at night. Help me find her?",
+					hero = "Our whale calf stopped singing three nights ago, and something down there roars. Help me find her?",
 					villain = "Something roars on the shelf every night and the divers have all fled. Smells like money to me.",
 				},
 				resume = {
-					hero = "Pebble's still out there. Let's go.",
-					villain = "The monster's roaring again. Let's go.",
+					hero = "She's still out there. Let's go.",
+					villain = "It's roaring again. Let's go.",
 				},
 				done = {
-					hero = "Listen! Pebble's singing with her family again. You're a true friend of the whales.",
+					hero = "Listen. She's singing with her family again. Forty years I've done this. I still cry.",
 					villain = "His safe's empty and the bay's quiet. Just leave my whales alone, all right?",
 				},
 			},
@@ -16939,13 +16939,13 @@ return {
 					lines = {
 						{
 							who = "Ana",
-							hero = "Pebble always sings at dusk. Three nights now, nothing. Only that awful roar.",
-							villain = "The roar comes at the same time every night, like clockwork. Monsters don't keep clocks.",
+							hero = "She always sings at dusk. Three nights now, nothing. Only that roar.",
+							villain = "The roar comes at the same time every night, to the minute. Animals don't keep clocks.",
 						},
 						{
 							who = "patch",
-							hero = "Robot divers are stringing nets across the shelf! Scrap them before they close the bay!",
-							villain = "The divers dropped sealed cases on the seabed. Grab them before they come back!",
+							hero = "Robot divers are stringing nets across the shelf. Scrap them before they close the bay.",
+							villain = "The divers dropped sealed cases on the seabed. Grab them before they come back.",
 						},
 					},
 				},
@@ -16968,7 +16968,7 @@ return {
 					lines = {
 						{
 							who = "barnacle",
-							text = "Steady, my lovelies! Not a scratch on the star of the show!",
+							text = "Steady. Not a mark on her. A scarred one sells for half.",
 						},
 					},
 				},
@@ -16990,7 +16990,7 @@ return {
 					lines = {
 						{
 							who = "Ana",
-							hero = "A diver from the aquarium got caught in their nets! Get him up before his air runs out!",
+							hero = "A diver from the aquarium got caught in their nets. Get him up before his air runs out.",
 							villain = "That bot's carrying some kind of poster. Catch it and we'll know who's behind this.",
 						},
 					},
@@ -17006,20 +17006,20 @@ return {
 					villain = {
 						kind = "deliver",
 						range = { 150, 300 },
-						text = "Sell the show poster to a rival park",
+						text = "Sell the poster to a rival marine park",
 					},
 					at = "ZoneWhaleBell",
 					scene = "cityWatch",
 					lines = {
 						{
 							who = "patch",
-							hero = "The monster's a robot sub with speakers! It belongs to the Barnacle Baron, of the Splash Kingdom!",
-							villain = "PEBBLE THE WHALE, LIVE AT SPLASH KINGDOM! The Barnacle Baron wants the calf for his show!",
+							hero = "It's a robot sub with speakers. It belongs to the man who owns Kingdom Marine. The Whaler.",
+							villain = "LIVE WHALE, OPENING NIGHT, KINGDOM MARINE. The Whaler wants the calf for his tank.",
 						},
 						{
 							who = "Ana",
-							hero = "He's scaring the bay empty to catch Pebble for a water park? She belongs with her family!",
-							villain = "The Barnacle Baron? Then his park's safe is full of ticket money for a show he can't put on.",
+							hero = "He's emptying the bay so he can put a calf in a tank for the rest of her life. No.",
+							villain = "The Whaler? Then his park's safe is full of ticket money for a show he can't put on.",
 						},
 					},
 				},
@@ -17029,7 +17029,7 @@ return {
 						kind = "hold",
 						seconds = 20,
 						radius = 12,
-						text = "Guard the whale family while Ana calls Pebble",
+						text = "Guard the whale family while Ana calls the calf",
 					},
 					villain = {
 						kind = "hold",
@@ -17041,8 +17041,8 @@ return {
 					lines = {
 						{
 							who = "barnacle",
-							hero = "Calling her home? NO! Sub, ROAR! Louder! Scare the whole family off!",
-							villain = "My safe! My season's takings! Divers, back to the park, NOW!",
+							hero = "Calling her home? No. Turn the sub up. Louder. Drive the whole family off.",
+							villain = "My safe. My season's takings. Divers, back to the park. Now.",
 						},
 					},
 				},
@@ -17065,7 +17065,7 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "His sub's speakers sit behind torpedo sentries. Break the guard and the roaring stops!",
+							hero = "His sub's speakers sit behind torpedo sentries. Break the guard and the roaring stops.",
 							villain = "His whole show is planned out in his sub. Three folders. Grab them all.",
 						},
 					},
@@ -17082,14 +17082,14 @@ return {
 						checkpoints = 4,
 						gap = 60,
 						time = 45,
-						text = "Outswim his sentries to the rival park",
+						text = "Outswim his sentries to the rival marine park",
 					},
 					at = "ZoneWhaleBell",
 					lines = {
 						{
 							who = "lodestar",
-							hero = "The papers will run it. But the Barnacle Baron is on the shelf in a deep-sea rig, and he's furious.",
-							villain = "The rival park paid well. The Barnacle Baron is on the shelf in a deep-sea rig, out for you.",
+							hero = "The papers will run it. But the Whaler is on the shelf in a deep-sea rig, and he's furious.",
+							villain = "The rival park paid well. The Whaler is on the shelf in a deep-sea rig, out for you.",
 						},
 					},
 				},
@@ -17102,16 +17102,16 @@ return {
 						hpMult = 9,
 						adds = { { "Diver", 3 } },
 						range = { 40, 100 },
-						text = "Stop the Barnacle Baron and free the bay",
-						villainText = "Topple the Barnacle Baron and keep his take",
+						text = "Stop the Whaler and free the bay",
+						villainText = "Topple the Whaler and keep his take",
 					},
 					villain = "same",
 					at = "ZoneWhaleBell",
 					lines = {
 						{
 							who = "barnacle",
-							hero = "That calf would have sold out every show for ten years! You've sunk my season!",
-							villain = "My takings, my plans, my show! I'll have you in a tank by sundown!",
+							hero = "That calf would have sold out every show for ten years. You've sunk me. I'll return the favour.",
+							villain = "My takings, my plans, my show. The tank's still empty, thief. You'll fit.",
 						},
 					},
 				},
@@ -17149,7 +17149,7 @@ return {
 					villain = "The reel's still in play. Let's go.",
 				},
 				done = {
-					hero = "A full house, a happy crowd and the film saved. Free popcorn for life, hero!",
+					hero = "A full house, a happy crowd and the film saved. Free popcorn for life, hero.",
 					villain = "The reel's gone, the critic's gone. Just leave my projector alone, okay?",
 				},
 			},
@@ -17167,8 +17167,8 @@ return {
 						},
 						{
 							who = "patch",
-							hero = "Robots are creeping through the stalls right now! Scrap them before the crowd panics!",
-							villain = "Their robots dropped film tins in the alley. Grab them before they come back!",
+							hero = "Robots are creeping through the stalls right now. Scrap them before the crowd panics.",
+							villain = "Their robots dropped film tins in the alley. Grab them before they come back.",
 						},
 					},
 				},
@@ -17213,8 +17213,8 @@ return {
 					lines = {
 						{
 							who = "Benji",
-							hero = "The balcony rail snapped in the dark! Someone's hanging off the edge up there!",
-							villain = "That bot's carrying a typed review of a film nobody's seen yet. Catch it!",
+							hero = "The balcony rail snapped in the dark. Someone's hanging off the edge up there.",
+							villain = "That bot's carrying a typed review of a film nobody's seen yet. Catch it.",
 						},
 					},
 				},
@@ -17236,13 +17236,13 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "Blackout boxes on a timer! Signed by Sterling Crowe, the critic! He wants the reel for himself!",
-							villain = "The review calls it Sterling Crowe's own great find! The critic means to steal the reel!",
+							hero = "Blackout boxes on a timer. Signed by Sterling Crowe, the critic. He wants the reel for himself.",
+							villain = "The review calls it Sterling Crowe's own great find. The critic means to steal the reel.",
 						},
 						{
 							who = "Benji",
 							hero = "He's wrecking our shows so he can grab the film and take the credit? That's low.",
-							villain = "Crowe! Then his screening room is full of everything his robots have grabbed so far.",
+							villain = "Crowe. Then his screening room is full of everything his robots have grabbed so far.",
 						},
 					},
 				},
@@ -17265,8 +17265,8 @@ return {
 					lines = {
 						{
 							who = "critic",
-							hero = "Threading it already? Cut! CUT! Robots, stop that projector!",
-							villain = "My screening room! My collection! You have no taste at all!",
+							hero = "Threading it already? Cut. Cut. Robots, stop that projector.",
+							villain = "My screening room. My collection. You have no taste at all.",
 						},
 					},
 				},
@@ -17289,7 +17289,7 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "An usher saw a man in a velvet jacket by the booth. She's hiding nearby. Find her!",
+							hero = "An usher saw a man in a velvet jacket by the booth. She's hiding nearby. Find her.",
 							villain = "The film comes in three reels, and Benji hid them round the block. Grab them all.",
 						},
 					},
@@ -17334,8 +17334,8 @@ return {
 					lines = {
 						{
 							who = "critic",
-							hero = "That film would have made MY name! Zero stars for you. Zero!",
-							villain = "That reel was MY discovery! Your performance ends here, thief!",
+							hero = "That film would have made my name. Zero stars for you. Zero.",
+							villain = "That reel was my discovery. Your performance ends here, thief.",
 						},
 					},
 				},
@@ -17372,7 +17372,7 @@ return {
 					villain = "The prize tent's still full. Let's go.",
 				},
 				done = {
-					hero = "First place! The golden shovel is mine, fair and square. Thanks, partner!",
+					hero = "First place. The golden shovel is mine, fair and square. Thanks, partner.",
 					villain = "The prize is gone and so is Gritt. I'll win next year's on my own, thanks.",
 				},
 			},
@@ -17385,13 +17385,13 @@ return {
 					lines = {
 						{
 							who = "Kai",
-							hero = "Look at my castle! Twelve towers! Every night, the best ones get squashed flat.",
+							hero = "Look at my castle. Twelve towers. Every night, the best ones get squashed flat.",
 							villain = "The prize tent's guarded by robots at night. Funny thing to guard a shovel with.",
 						},
 						{
 							who = "patch",
-							hero = "Robot crabs are crawling up the beach right now! Scrap them before they reach the castles!",
-							villain = "The crabs dropped a pile of crates by the dunes. Grab them before they come back!",
+							hero = "Robot crabs are crawling up the beach right now. Scrap them before they reach the castles.",
+							villain = "The crabs dropped a pile of crates by the dunes. Grab them before they come back.",
 						},
 					},
 				},
@@ -17414,7 +17414,7 @@ return {
 					lines = {
 						{
 							who = "gritt",
-							text = "Squash them flat! Only ONE castle wins this beach, and it is MINE!",
+							text = "Squash them flat. Only one castle wins this beach, and it is mine.",
 						},
 					},
 				},
@@ -17436,7 +17436,7 @@ return {
 					lines = {
 						{
 							who = "Kai",
-							hero = "The head judge got cut off by the tide on the sandbar! Get her back before it rises!",
+							hero = "The head judge got cut off by the tide on the sandbar. Get her back before it rises.",
 							villain = "That bot's carrying the judges' scorecards. Catch it and see who's fixing the scores.",
 						},
 					},
@@ -17459,13 +17459,13 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "The tracks lead to Sir Sandford Gritt's beach hut! The champion is crushing his rivals!",
-							villain = "Every scorecard gives Sir Sandford Gritt top marks! Ten wins in a row, all of them fixed!",
+							hero = "The tracks lead to Sir Sandford Gritt's beach hut. The champion is crushing his rivals.",
+							villain = "Every scorecard gives Sir Sandford Gritt top marks. Ten wins in a row, all of them fixed.",
 						},
 						{
 							who = "Kai",
-							hero = "Sir Sandford? He's my hero! Was he ever any good, or did he squash everyone every year?",
-							villain = "Gritt! Then the prize tent's been his piggy bank for ten summers. Go empty it.",
+							hero = "Sir Sandford? He's my hero. Was he ever any good, or did he squash everyone every year?",
+							villain = "Gritt. Then the prize tent's been his piggy bank for ten summers. Go empty it.",
 						},
 					},
 				},
@@ -17488,8 +17488,8 @@ return {
 					lines = {
 						{
 							who = "gritt",
-							hero = "Twelve towers? Show-off! Crabs, flatten it before the judges see it!",
-							villain = "The prize tent! That's MY prize! I win it EVERY year!",
+							hero = "Twelve towers? Show-off. Crabs, flatten it before the judges see it.",
+							villain = "The prize tent. That's my prize. I win it every year.",
 						},
 					},
 				},
@@ -17512,7 +17512,7 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "A lifeguard saw crabs scuttle into Gritt's hut at dawn. She's down the beach. Find her!",
+							hero = "A lifeguard saw crabs scuttle into Gritt's hut at dawn. She's down the beach. Find her.",
 							villain = "Gritt took the golden shovel apart and hid the pieces in the dunes. Grab them all.",
 						},
 					},
@@ -17557,8 +17557,8 @@ return {
 					lines = {
 						{
 							who = "gritt",
-							hero = "Ten summers I've been champion! You won't take number eleven from me!",
-							villain = "My shovel! My prize! I'll bury you up to your nose in sand!",
+							hero = "Ten summers I've been champion. You won't take number eleven from me.",
+							villain = "My shovel. My prize. I'll bury you up to your nose in sand.",
 						},
 					},
 				},
@@ -17613,8 +17613,8 @@ return {
 						},
 						{
 							who = "patch",
-							hero = "Drones are lifting a hive off the field right now! Scrap them before they fly off!",
-							villain = "The drones dropped honey crates in the clover. Grab them before they come back!",
+							hero = "Drones are lifting a hive off the field right now. Scrap them before they fly off.",
+							villain = "The drones dropped honey crates in the clover. Grab them before they come back.",
 						},
 					},
 				},
@@ -17637,7 +17637,7 @@ return {
 					lines = {
 						{
 							who = "buzz",
-							text = "Gently with the bees, my darlings! Every one of them is worth its weight in gold.",
+							text = "Gently with the bees, my darlings. Every one of them is worth its weight in gold.",
 						},
 					},
 				},
@@ -17659,7 +17659,7 @@ return {
 					lines = {
 						{
 							who = "Abe",
-							hero = "A drone dropped a hive on the windmill roof! Bring it down before it falls!",
+							hero = "A drone dropped a hive on the windmill roof. Bring it down before it falls.",
 							villain = "That drone carries a delivery list. Catch it and we'll know where my hives go.",
 						},
 					},
@@ -17682,13 +17682,13 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "BuzzCo Candy! Baroness Buzz sells 'pure honey' bars that are all syrup, and she wants real bees!",
-							villain = "Every hive goes to BuzzCo Candy! Baroness Buzz's bars are fake, and her vault is full!",
+							hero = "BuzzCo Candy. Baroness Buzz sells 'pure honey' bars that are all syrup, and she wants real bees.",
+							villain = "Every hive goes to BuzzCo Candy. Baroness Buzz's bars are fake, and her vault is full.",
 						},
 						{
 							who = "Abe",
-							hero = "She's stealing my bees to make her fake bars honest? Ask first, you crook!",
-							villain = "Baroness Buzz! Then her factory vault holds everything my bees ever made her.",
+							hero = "She's stealing my bees to make her fake bars honest? Ask first, you crook.",
+							villain = "Baroness Buzz. Then her factory vault holds everything my bees ever made her.",
 						},
 					},
 				},
@@ -17711,8 +17711,8 @@ return {
 					lines = {
 						{
 							who = "buzz",
-							hero = "Calming them? Drones, take every hive on that hill, NOW!",
-							villain = "My vault! My recipe! Drones, home to the factory this instant!",
+							hero = "Calming them? Drones, take every hive on that hill, now.",
+							villain = "My vault. My recipe. Drones, home to the factory this instant.",
 						},
 					},
 				},
@@ -17735,7 +17735,7 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "A farmhand saw a BuzzCo truck meet the drones at dawn. She's hiding nearby. Find her!",
+							hero = "A farmhand saw a BuzzCo truck meet the drones at dawn. She's hiding nearby. Find her.",
 							villain = "Her secret recipe is split in three and hidden round the farms. Grab them all.",
 						},
 					},
@@ -17780,8 +17780,8 @@ return {
 					lines = {
 						{
 							who = "buzz",
-							hero = "Real honey in every BuzzCo bar would have made me queen of candy! You've ruined it!",
-							villain = "My recipe, my vault, my bees! I'll sting you so hard you'll see stars!",
+							hero = "Real honey in every BuzzCo bar would have made me queen of candy. You've ruined it.",
+							villain = "My recipe, my vault, my bees. I'll sting you so hard you'll see stars.",
 						},
 					},
 				},
@@ -17818,7 +17818,7 @@ return {
 					villain = "The thief's still out there. Let's go.",
 				},
 				done = {
-					hero = "First prize, with our own names on it! You're an honorary club member forever.",
+					hero = "First prize, with our own names on it. You're an honorary club member forever.",
 					villain = "His studio's empty and our station's safe. Don't touch the club again, deal?",
 				},
 			},
@@ -17836,8 +17836,8 @@ return {
 						},
 						{
 							who = "patch",
-							hero = "Robots are creeping up to the garage right now! Scrap them before they grab the station!",
-							villain = "Their robots stashed stolen projects behind the shops. Grab them before they come back!",
+							hero = "Robots are creeping up to the garage right now. Scrap them before they grab the station.",
+							villain = "Their robots stashed stolen projects behind the shops. Grab them before they come back.",
 						},
 					},
 				},
@@ -17860,7 +17860,7 @@ return {
 					lines = {
 						{
 							who = "dazzle",
-							text = "Gently now! These little marvels are next season's big reveals!",
+							text = "Gently now. These little marvels are next season's big reveals.",
 						},
 					},
 				},
@@ -17882,7 +17882,7 @@ return {
 					lines = {
 						{
 							who = "Theo",
-							hero = "The robots knocked Nia's bottle rocket loose and it's stuck on a chimney! Get it down!",
+							hero = "The robots knocked Nia's bottle rocket loose and it's stuck on a chimney. Get it down.",
 							villain = "That bot carries a list of gadgets with prices on them. Catch it and we'll know the buyer.",
 						},
 					},
@@ -17905,13 +17905,13 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "Doctor Dazzle's studio robots! His 'brand new' TV gadgets are the kids' stolen projects!",
-							villain = "Every gadget on the list is on Doctor Dazzle's show next month, with his name on it!",
+							hero = "Doctor Dazzle's studio robots. His 'brand new' TV gadgets are the kids' stolen projects.",
+							villain = "Every gadget on the list is on Doctor Dazzle's show next month, with his name on it.",
 						},
 						{
 							who = "Theo",
-							hero = "Doctor Dazzle? I watch him every week! He's been stealing from KIDS this whole time?",
-							villain = "Doctor Dazzle! Then his studio is full of every project he ever took.",
+							hero = "Doctor Dazzle? I watch him every week. He's been stealing from kids this whole time?",
+							villain = "Doctor Dazzle. Then his studio is full of every project he ever took.",
 						},
 					},
 				},
@@ -17934,8 +17934,8 @@ return {
 					lines = {
 						{
 							who = "dazzle",
-							hero = "Packing it up? Not before my cameras get it! Robots, grab that station!",
-							villain = "My studio! My gadgets! You can't steal what I stole fair and square!",
+							hero = "Packing it up? Not before my cameras get it. Robots, grab that station.",
+							villain = "My studio. My gadgets. You can't steal what I stole fair and square.",
 						},
 					},
 				},
@@ -17958,7 +17958,7 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "A camera operator quit when she saw the kids' names scratched off. She's nearby. Find her!",
+							hero = "A camera operator quit when she saw the kids' names scratched off. She's nearby. Find her.",
 							villain = "His three best prototypes are in his trucks round the block. Grab them all.",
 						},
 					},
@@ -18003,8 +18003,8 @@ return {
 					lines = {
 						{
 							who = "dazzle",
-							hero = "Nobody watches a show about children's homework! I made those gadgets famous!",
-							villain = "My gadget line! My ratings! Prepare for a truly SHOCKING finale!",
+							hero = "Nobody watches a show about children's homework. I made those gadgets famous.",
+							villain = "My gadget line. My ratings. Prepare for a truly shocking finale.",
 						},
 					},
 				},
@@ -18042,7 +18042,7 @@ return {
 					villain = "The rocks are still falling. Let's go.",
 				},
 				done = {
-					hero = "Clear skies, real stars, and our telescopes back on the hill. You're a true star!",
+					hero = "Clear skies, real stars, and our telescopes back on the hill. You're a true star.",
 					villain = "His rocks are gone and so is he. Leave our telescopes alone, and we're even.",
 				},
 			},
@@ -18060,8 +18060,8 @@ return {
 						},
 						{
 							who = "patch",
-							hero = "Robots are chasing the club off the terrace right now! Scrap them before they wreck the scopes!",
-							villain = "The robots stacked crates of fallen rocks on the slope. Grab them before they come back!",
+							hero = "Robots are chasing the club off the terrace right now. Scrap them before they wreck the scopes.",
+							villain = "The robots stacked crates of fallen rocks on the slope. Grab them before they come back.",
 						},
 					},
 				},
@@ -18084,7 +18084,7 @@ return {
 					lines = {
 						{
 							who = "meteor",
-							text = "No telescopes, no peeking! Tonight's show is for paying customers only!",
+							text = "No telescopes, no peeking. Tonight's show is for paying customers only.",
 						},
 					},
 				},
@@ -18106,7 +18106,7 @@ return {
 					lines = {
 						{
 							who = "Luna",
-							hero = "They knocked our big telescope down the slope! We can't watch anything without it!",
+							hero = "They knocked our big telescope down the slope. We can't watch anything without it.",
 							villain = "That drone carries an order book. Catch it and we'll know who sells the rocks.",
 						},
 					},
@@ -18129,13 +18129,13 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "Drones dropping painted rocks! Every one is stamped for Mister Meteor's souvenir shops!",
-							villain = "Ten thousand 'real meteorites' sold! Mister Meteor paints rocks and drops them himself!",
+							hero = "Drones dropping painted rocks. Every one is stamped for Mister Meteor's souvenir shops.",
+							villain = "Ten thousand 'real meteorites' sold. Mister Meteor paints rocks and drops them himself.",
 						},
 						{
 							who = "Luna",
-							hero = "He chases us off so no telescope sees his drones? That's why the sky's been fake!",
-							villain = "Mister Meteor! Then his warehouse is full of rocks AND the money they made.",
+							hero = "He chases us off so no telescope sees his drones? That's why the sky's been fake.",
+							villain = "Mister Meteor. Then his warehouse is full of rocks and the money they made.",
 						},
 					},
 				},
@@ -18158,8 +18158,8 @@ return {
 					lines = {
 						{
 							who = "meteor",
-							hero = "Filming? Oh no you don't! Robots, knock out every lens on that hill!",
-							villain = "My warehouse! My stock! Those are genuine space rocks, I tell you!",
+							hero = "Filming? Oh no you don't. Robots, knock out every lens on that hill.",
+							villain = "My warehouse. My stock. Those are genuine space rocks, I tell you.",
 						},
 					},
 				},
@@ -18182,7 +18182,7 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "A shop clerk spent all summer painting rocks. She quit and she's hiding nearby. Find her!",
+							hero = "A shop clerk spent all summer painting rocks. She quit and she's hiding nearby. Find her.",
 							villain = "His sparkly 'space' paint is the whole trick. Three tins hidden on the hill. Grab them.",
 						},
 					},
@@ -18227,8 +18227,8 @@ return {
 					lines = {
 						{
 							who = "meteor",
-							hero = "People WANT a piece of the sky! I just helped the sky along a little!",
-							villain = "My stock, my list, my fortune! Prepare for a direct hit!",
+							hero = "People want a piece of the sky. I just helped the sky along a little.",
+							villain = "My stock, my list, my fortune. Prepare for a direct hit.",
 						},
 					},
 				},
@@ -18243,13 +18243,13 @@ return {
 		{
 			id = "RockConcert",
 			bit = 60,
-			name = "The Rock Concert",
+			name = "The Quarry Show",
 			layer = "district",
 			district = "OldQuarry",
 			giver = "Jojo",
 			site = "ZoneQuarryStage",
 			unlock = { story = 3, level = 23 }, -- after Act 1's third mission, past the Old Quarry's level floor
-			villain = { name = "MAXX VOLUME", title = "THE PROMOTER" },
+			villain = { name = "MAX VOSS", title = "THE PROMOTER" },
 			reward = { share = 3, title = "Show Saver" },
 			blurb = {
 				hero = "A free concert in the Old Quarry keeps going wrong: cut cables, falling lights, rockfalls.",
@@ -18265,7 +18265,7 @@ return {
 					villain = "The sabotage crew's still out there. Let's go.",
 				},
 				done = {
-					hero = "Listen to that crowd! Best show this quarry ever had, and you're on the guest list forever.",
+					hero = "Listen to that crowd. Best show this quarry ever had, and you're on the door list for life.",
 					villain = "His box office is empty and our show's still free. Stay away from my stage, okay?",
 				},
 			},
@@ -18283,8 +18283,8 @@ return {
 						},
 						{
 							who = "patch",
-							hero = "Robots are cutting the stage cables right now! Scrap them before the show goes dark!",
-							villain = "Their robots dropped cases of gear behind the stage. Grab them before they come back!",
+							hero = "Robots are cutting the stage cables right now. Scrap them before the show goes dark.",
+							villain = "Their robots dropped cases of gear behind the stage. Grab them before they come back.",
 						},
 					},
 				},
@@ -18307,7 +18307,7 @@ return {
 					lines = {
 						{
 							who = "volume",
-							text = "Cut it all! Nobody plays a free show on MY night!",
+							text = "Cut it all. Nobody plays a free show on my night.",
 						},
 					},
 				},
@@ -18329,7 +18329,7 @@ return {
 					lines = {
 						{
 							who = "Jojo",
-							hero = "The light rig's swaying with a stagehand on top of it! Get him down before it drops!",
+							hero = "The light rig's swaying with a stagehand on top of it. Get him down before it drops.",
 							villain = "That bot carries a bag of stadium ticket stubs. Catch it and we'll see who sold them.",
 						},
 					},
@@ -18352,13 +18352,13 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "Fake rockfall charges stamped for Maxx Volume's crew! His stadium show is the same night!",
-							villain = "Maxx Volume's stadium show is half empty! Every ticket he sells is one we didn't take!",
+							hero = "Fake rockfall charges stamped for Max Voss's crew. His stadium show is the same night.",
+							villain = "Max Voss's stadium show is half empty. Every ticket he sells is one we didn't take.",
 						},
 						{
 							who = "Jojo",
-							hero = "He'd scare a whole crowd half to death to fill his seats? That's not rock and roll!",
-							villain = "Maxx Volume! Then his box office is stuffed with tonight's cash. Go and get it.",
+							hero = "He'd bring a wall down on two thousand people to sell some seats.",
+							villain = "Max Voss. Then his box office is stuffed with tonight's cash. Go and get it.",
 						},
 					},
 				},
@@ -18381,8 +18381,8 @@ return {
 					lines = {
 						{
 							who = "volume",
-							hero = "They're PLAYING? Turn it off! Robots, pull every plug in that quarry!",
-							villain = "My box office! My take! Somebody stop those thieves!",
+							hero = "They're playing? Turn it off. Robots, pull every plug in that quarry.",
+							villain = "My box office. My take. Somebody stop those thieves.",
 						},
 					},
 				},
@@ -18405,7 +18405,7 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "A sound tech quit Volume's crew tonight. She saw the charges planted. She's nearby. Find her!",
+							hero = "A sound tech quit Voss's crew tonight. She saw the charges planted. She's nearby. Find her.",
 							villain = "His star's new songs are on three tapes hidden round the quarry. Grab them all.",
 						},
 					},
@@ -18428,8 +18428,8 @@ return {
 					lines = {
 						{
 							who = "lodestar",
-							hero = "The papers will print it. But Volume's in the quarry in a speaker rig, and he's furious.",
-							villain = "The label paid. Volume's in the quarry in a speaker rig, and he's out for you.",
+							hero = "The papers will print it. But Voss is in the quarry in a speaker rig, and he's furious.",
+							villain = "The label paid. Voss is in the quarry in a speaker rig, and he's out for you.",
 						},
 					},
 				},
@@ -18442,16 +18442,16 @@ return {
 						hpMult = 18,
 						adds = { { "SneakBot", 3 }, { "ShieldBearer", 1 } },
 						range = { 40, 120 },
-						text = "Stop Maxx Volume and save the show",
-						villainText = "Topple Maxx Volume and keep the take",
+						text = "Stop Max Voss and save the show",
+						villainText = "Topple Max Voss and keep the take",
 					},
 					villain = "same",
 					at = "ZoneQuarryStage",
 					lines = {
 						{
 							who = "volume",
-							hero = "Free music? FREE? That's the worst idea I've ever heard! Time to turn it UP!",
-							villain = "My cash, my songs, my star! Let's see you dance to THIS!",
+							hero = "A free show costs me two hundred thousand. You know what you cost me? Let me show you.",
+							villain = "My cash, my songs, my star. Stand close to the speakers, thief.",
 						},
 					},
 				},
@@ -18506,8 +18506,8 @@ return {
 						},
 						{
 							who = "patch",
-							hero = "Robot divers are hacking at the kelp lines right now! Scrap them before the row falls!",
-							villain = "Their divers dropped sealed crates in the kelp. Grab them before they swim back!",
+							hero = "Robot divers are hacking at the kelp lines right now. Scrap them before the row falls.",
+							villain = "Their divers dropped sealed crates in the kelp. Grab them before they swim back.",
 						},
 					},
 				},
@@ -18530,7 +18530,7 @@ return {
 					lines = {
 						{
 							who = "dredge",
-							text = "Clear it all! Every stalk of that weed is in my fleet's way!",
+							text = "Clear it all. Every stalk of that weed is in my fleet's way.",
 						},
 					},
 				},
@@ -18552,7 +18552,7 @@ return {
 					lines = {
 						{
 							who = "Isla",
-							hero = "Tomas went in after a pup and he's caught in a cut line! The pup's free, now get Tomas!",
+							hero = "Tomas went in after a pup and he's caught in a cut line. The pup's free, now get Tomas.",
 							villain = "That bot carries the fleet's catch log. Catch it and we'll see whose boats are out here.",
 						},
 					},
@@ -18576,13 +18576,13 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "Those nets are stamped with Admiral Dredge's fleet mark! There's no blight at all!",
-							villain = "The log's full of Admiral Dredge's boats, out here every night the kelp died!",
+							hero = "Those nets are stamped with Admiral Dredge's fleet mark. There's no blight at all.",
+							villain = "The log's full of Admiral Dredge's boats, out here every night the kelp died.",
 						},
 						{
 							who = "Isla",
 							hero = "He's tearing out the otters' home so his boats can trawl the shelf? Not on my watch.",
-							villain = "Dredge! Then his flagship's hold is full of tonight's catch. Go and help yourself.",
+							villain = "Dredge. Then his flagship's hold is full of tonight's catch. Go and help yourself.",
 						},
 					},
 				},
@@ -18604,8 +18604,8 @@ return {
 					lines = {
 						{
 							who = "dredge",
-							hero = "Replanting? You'll be pulling weeds out of my nets for a year! Divers, flatten it!",
-							villain = "My hold! My catch! Somebody stop those pirates!",
+							hero = "Replanting? You'll be pulling weeds out of my nets for a year. Divers, flatten it.",
+							villain = "My hold. My catch. Somebody stop those pirates.",
 						},
 					},
 				},
@@ -18628,8 +18628,8 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "His sentries are hooking new nets onto the drag lines. Wreck them before the next pass!",
-							villain = "His charts mark every fishing spot on the shelf. Three of them, hidden in the kelp. Grab them!",
+							hero = "His sentries are hooking new nets onto the drag lines. Wreck them before the next pass.",
+							villain = "His charts mark every fishing spot on the shelf. Three of them, hidden in the kelp. Grab them.",
 						},
 					},
 				},
@@ -18673,8 +18673,8 @@ return {
 					lines = {
 						{
 							who = "dredge",
-							hero = "Weeds and otters! You'd sink a whole fleet for weeds and otters? Then sink with it!",
-							villain = "My charts, my catch, my fleet! Nobody robs the Admiral and swims home!",
+							hero = "Weeds and otters. You'd sink a whole fleet for weeds and otters? Then sink with it.",
+							villain = "My charts, my catch, my fleet. Nobody robs the Admiral and swims home.",
 						},
 					},
 				},
@@ -18711,7 +18711,7 @@ return {
 					villain = "The noise is back on the rocks. Let's go.",
 				},
 				done = {
-					hero = "Look at them, all back on the rocks! Every pup on this coast owes you one, and so do I.",
+					hero = "Look at them, all back on the rocks. Every pup on this coast owes you one, and so do I.",
 					villain = "His plans are sold and his resort is sunk. Now stay away from my seals, deal?",
 				},
 			},
@@ -18729,8 +18729,8 @@ return {
 						},
 						{
 							who = "patch",
-							hero = "Robots are chasing the seals off the rocks right now! Scrap them before the pups scatter!",
-							villain = "Their robots left tool cases on the rocks. Grab them before they come back!",
+							hero = "Robots are chasing the seals off the rocks right now. Scrap them before the pups scatter.",
+							villain = "Their robots left tool cases on the rocks. Grab them before they come back.",
 						},
 					},
 				},
@@ -18753,7 +18753,7 @@ return {
 					lines = {
 						{
 							who = "undertow",
-							text = "Off the beach, all of you! This sand is worth a fortune, and it's mine!",
+							text = "Off the beach, all of you. This sand is worth a fortune, and it's mine.",
 						},
 					},
 				},
@@ -18775,7 +18775,7 @@ return {
 					lines = {
 						{
 							who = "Remy",
-							hero = "Dina went out after a pup and the tide's cut her off on the far rocks! Get her back!",
+							hero = "Dina went out after a pup and the tide's cut her off on the far rocks. Get her back.",
 							villain = "That bot carries the work orders for the whole job. Catch it and we'll see who's paying.",
 						},
 					},
@@ -18798,13 +18798,13 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "The noise buoys are stamped Undertow Resorts! He's scaring the seals off so he can build!",
-							villain = "The orders are signed Duke Undertow! A protected seal beach blocks his wave-pool resort!",
+							hero = "The noise buoys are stamped Undertow Resorts. He's scaring the seals off so he can build.",
+							villain = "The orders are signed Duke Undertow. A protected seal beach blocks his wave-pool resort.",
 						},
 						{
 							who = "Remy",
 							hero = "He'd drive a whole colony out of its home for a wave pool? Not while I'm on this pier.",
-							villain = "Undertow! Then his sales office is full of down payments. Go and help yourself.",
+							villain = "Undertow. Then his sales office is full of down payments. Go and help yourself.",
 						},
 					},
 				},
@@ -18827,8 +18827,8 @@ return {
 					lines = {
 						{
 							who = "undertow",
-							hero = "Calling them back? Not on my beach! Robots, turn every buoy up full!",
-							villain = "My office! My deposits! Somebody stop those thieves!",
+							hero = "Calling them back? Not on my beach. Robots, turn every buoy up full.",
+							villain = "My office. My deposits. Somebody stop those thieves.",
 						},
 					},
 				},
@@ -18851,7 +18851,7 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "Robot sharks with painted fins, circling the rocks to keep the seals off! Scrap them!",
+							hero = "Robot sharks with painted fins, circling the rocks to keep the seals off. Scrap them.",
 							villain = "His resort plans are rolled up in three site trailers along the shore. Grab them all.",
 						},
 					},
@@ -18896,8 +18896,8 @@ return {
 					lines = {
 						{
 							who = "undertow",
-							hero = "A beach for SEALS? Do you know what that sand is worth? Time you learned!",
-							villain = "My deposits, my plans, my resort! You'll be swimming home in pieces!",
+							hero = "A beach for seals? Do you know what that sand is worth? Time you learned.",
+							villain = "My deposits, my plans, my resort. You'll be swimming home in pieces.",
 						},
 					},
 				},
@@ -18934,7 +18934,7 @@ return {
 					villain = "The straw crew's back in the corn. Let's go.",
 				},
 				done = {
-					hero = "Hear that? Kids laughing in the maze again! The farm's safe, and you get in free forever.",
+					hero = "Hear that? Kids laughing in the maze again. The farm's safe, and you get in free forever.",
 					villain = "His booth's empty and his scares are sold. Now keep your crew out of my corn, okay?",
 				},
 			},
@@ -18952,8 +18952,8 @@ return {
 						},
 						{
 							who = "patch",
-							hero = "Straw-covered robots are chasing a family through the maze right now! Scrap them!",
-							villain = "Their robots dropped bags of costume straw by the barn. Grab them before they come back!",
+							hero = "Straw-covered robots are chasing a family through the maze right now. Scrap them.",
+							villain = "Their robots dropped bags of costume straw by the barn. Grab them before they come back.",
 						},
 					},
 				},
@@ -18976,7 +18976,7 @@ return {
 					lines = {
 						{
 							who = "husk",
-							text = "BOO! Run along now, little families. Real frights cost money!",
+							text = "Boo. Run along now, little families. Real frights cost money.",
 						},
 					},
 				},
@@ -18998,7 +18998,7 @@ return {
 					lines = {
 						{
 							who = "Peggy",
-							hero = "A little boy ran deep into the corn and can't find his way out! Bring him back to his mom!",
+							hero = "A little boy ran deep into the corn and can't find his way out. Bring him back to his mom.",
 							villain = "That bot carries the night's scare list. Catch it and we'll see who writes it.",
 						},
 					},
@@ -19021,13 +19021,13 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "The scarecrow stands are stamped Spooky Acres! Baron Von Husk is scaring families to his farm!",
-							villain = "The list is signed Baron Von Husk! Every family he scares off pays at Spooky Acres instead!",
+							hero = "The scarecrow stands are stamped Spooky Acres. Baron Von Husk is scaring families to his farm.",
+							villain = "The list is signed Baron Von Husk. Every family he scares off pays at Spooky Acres instead.",
 						},
 						{
 							who = "Peggy",
 							hero = "He'd scare little kids half to death to sell a few more tickets? That's just mean.",
-							villain = "Von Husk! Then his ticket booth is stuffed with tonight's cash. Go and help yourself.",
+							villain = "Von Husk. Then his ticket booth is stuffed with tonight's cash. Go and help yourself.",
 						},
 					},
 				},
@@ -19050,8 +19050,8 @@ return {
 					lines = {
 						{
 							who = "husk",
-							hero = "A hayride? How sweet. Scarecrows, give them the fright of their lives!",
-							villain = "My booth! My takings! Somebody stop those thieves!",
+							hero = "A hayride? How sweet. Scarecrows, give them the fright of their lives.",
+							villain = "My booth. My takings. Somebody stop those thieves.",
 						},
 					},
 				},
@@ -19074,7 +19074,7 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "Fog machines hidden in the corn, and robots guarding them! Shut them down!",
+							hero = "Fog machines hidden in the corn, and robots guarding them. Shut them down.",
 							villain = "His scare plans for the whole season, three of them, hidden in the corn. Grab them all.",
 						},
 					},
@@ -19119,8 +19119,8 @@ return {
 					lines = {
 						{
 							who = "husk",
-							hero = "You want a scare? I'll give you a scare! Welcome to the real haunted maze!",
-							villain = "My cash, my plans, my season! Nobody robs the Baron and walks out of this maze!",
+							hero = "You want a scare? I'll give you a scare. Welcome to the real haunted maze.",
+							villain = "My cash, my plans, my season. Nobody robs the Baron and walks out of this maze.",
 						},
 					},
 				},
@@ -19157,7 +19157,7 @@ return {
 					villain = "The wrecking crew's back on the route. Let's go.",
 				},
 				done = {
-					hero = "Hear that crowd? The parade made it all the way! You're riding the lead float next year.",
+					hero = "Hear that crowd? The parade made it all the way. You're riding the lead float next year.",
 					villain = "His warehouse is empty and his designs are sold. Now stay off my parade route, okay?",
 				},
 			},
@@ -19175,8 +19175,8 @@ return {
 						},
 						{
 							who = "patch",
-							hero = "Robots are cutting the balloon ropes right now! Scrap them before the balloons fly off!",
-							villain = "Their robots dropped tool cases behind the floats. Grab them before they come back!",
+							hero = "Robots are cutting the balloon ropes right now. Scrap them before the balloons fly off.",
+							villain = "Their robots dropped tool cases behind the floats. Grab them before they come back.",
 						},
 					},
 				},
@@ -19199,7 +19199,7 @@ return {
 					lines = {
 						{
 							who = "confetti",
-							text = "Snip! A parade without balloons is just a very long walk!",
+							text = "Snip. A parade without balloons is just a very long walk.",
 						},
 					},
 				},
@@ -19221,7 +19221,7 @@ return {
 					lines = {
 						{
 							who = "Ramon",
-							hero = "The dragon float's brakes are gone and Lucia is still on top of it! Get her off!",
+							hero = "The dragon float's brakes are gone and Lucia is still on top of it. Get her off.",
 							villain = "That bot carries the wrecking crew's job sheet. Catch it and we'll see who's paying.",
 						},
 					},
@@ -19244,13 +19244,13 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "The anchors are stamped Confetti Parties! Count Confetti lost the contract to Ramon!",
-							villain = "The sheet's signed Count Confetti! He lost the parade contract and wants it back!",
+							hero = "The anchors are stamped Confetti Parties. Count Confetti lost the contract to Ramon.",
+							villain = "The sheet's signed Count Confetti. He lost the parade contract and wants it back.",
 						},
 						{
 							who = "Ramon",
 							hero = "He'd ruin the whole city's parade over a contract? Then we roll it right past his window.",
-							villain = "Confetti! Then his party warehouse is packed with deposits. Go and help yourself.",
+							villain = "Confetti. Then his party warehouse is packed with deposits. Go and help yourself.",
 						},
 					},
 				},
@@ -19273,8 +19273,8 @@ return {
 					lines = {
 						{
 							who = "confetti",
-							hero = "The band's still playing? Robots, burst every drum on Main Street!",
-							villain = "My warehouse! My deposits! Somebody stop those thieves!",
+							hero = "The band's still playing? Robots, burst every drum on Main Street.",
+							villain = "My warehouse. My deposits. Somebody stop those thieves.",
 						},
 					},
 				},
@@ -19297,7 +19297,7 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "Streamer cannons aimed at the crowd! Harmless, but the stampede won't be. Scrap them!",
+							hero = "Streamer cannons aimed at the crowd. Harmless, but the stampede won't be. Scrap them.",
 							villain = "His float designs for next year, three rolls, hidden along the route. Grab them all.",
 						},
 					},
@@ -19342,8 +19342,8 @@ return {
 					lines = {
 						{
 							who = "confetti",
-							hero = "That parade was MINE! If I can't throw it, nobody can! Let's get this party started!",
-							villain = "My deposits, my designs, my contract! This party's over, and so are you!",
+							hero = "That parade was mine. If I can't throw it, nobody can. Let's get this party started.",
+							villain = "My deposits, my designs, my contract. This party's over, and so are you.",
 						},
 					},
 				},
@@ -19381,7 +19381,7 @@ return {
 					villain = "Her robots are back in my stalls. Let's go.",
 				},
 				done = {
-					hero = "Every puppet home, every seat full! Take a bow, hero. The front row is yours forever.",
+					hero = "Every puppet home, every seat full. Take a bow, hero. The front row is yours forever.",
 					villain = "Her factory's empty and her plans are sold. Now keep your boots off my stage, please.",
 				},
 			},
@@ -19399,8 +19399,8 @@ return {
 						},
 						{
 							who = "patch",
-							hero = "Robots dressed as puppets are scaring the matinee crowd! Scrap them before the kids run!",
-							villain = "Their robots left scanner cases backstage. Grab them before they come back for them!",
+							hero = "Robots dressed as puppets are scaring the matinee crowd. Scrap them before the kids run.",
+							villain = "Their robots left scanner cases backstage. Grab them before they come back for them.",
 						},
 					},
 				},
@@ -19423,7 +19423,7 @@ return {
 					lines = {
 						{
 							who = "marionette",
-							text = "Dance, my little ones! Every child in Old Town should fear the puppet show!",
+							text = "Dance, my little ones. Every child in Old Town should fear the puppet show.",
 						},
 					},
 				},
@@ -19447,7 +19447,7 @@ return {
 					lines = {
 						{
 							who = "Otto",
-							hero = "If the theatre's haunted, we take the show to the kids! Keep the van safe on the way.",
+							hero = "If the theatre's haunted, we take the show to the kids. Keep the van safe on the way.",
 							villain = "That bot carries the scans of my puppets. Catch it and we'll see where it's going.",
 						},
 					},
@@ -19470,13 +19470,13 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "The puppet was in a crate stamped Marionette Toys! Otto turned her down last spring!",
-							villain = "The rival says the scans came from Marionette Toys! Otto wouldn't sell to her!",
+							hero = "The puppet was in a crate stamped Marionette Toys. Otto turned her down last spring.",
+							villain = "The rival says the scans came from Marionette Toys. Otto wouldn't sell to her.",
 						},
 						{
 							who = "Otto",
 							hero = "She'd scare children to close my theatre? Then we'll give them the best show of their lives.",
-							villain = "Madame Marionette! Then her toy factory is stacked with robot toys. Go and help yourself.",
+							villain = "Madame Marionette. Then her toy factory is stacked with robot toys. Go and help yourself.",
 						},
 					},
 				},
@@ -19499,8 +19499,8 @@ return {
 					lines = {
 						{
 							who = "marionette",
-							hero = "The children are laughing? Robots, bring the curtain down on all of them!",
-							villain = "My factory! My robot toys! Somebody cut those thieves' strings!",
+							hero = "The children are laughing? Robots, bring the curtain down on all of them.",
+							villain = "My factory. My robot toys. Somebody cut those thieves' strings.",
 						},
 					},
 				},
@@ -19523,7 +19523,7 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "Drones are dropping wire nets over the crowd! Scrap them before anyone gets tangled!",
+							hero = "Drones are dropping wire nets over the crowd. Scrap them before anyone gets tangled.",
 							villain = "Her plans for a whole robot toy line, three rolls, hidden around the block. Grab them.",
 						},
 					},
@@ -19568,8 +19568,8 @@ return {
 					lines = {
 						{
 							who = "marionette",
-							hero = "That theatre should be MINE! Every puppet, every seat! Now dance for me, hero!",
-							villain = "My plans, my factory, my theatre! I'll tie you up in your own strings!",
+							hero = "That theatre should be mine. Every puppet, every seat. Now dance for me, hero.",
+							villain = "My plans, my factory, my theatre. I'll tie you up in your own strings.",
 						},
 					},
 				},
@@ -19606,7 +19606,7 @@ return {
 					villain = "His robots are back in the water. Let's go.",
 				},
 				done = {
-					hero = "A fair contest, and my kids rode every wave! You've got a free surf lesson for life.",
+					hero = "A fair contest, and my kids rode every wave. You've got a free surf lesson for life.",
 					villain = "His prize purse is gone and his plans are sold. Now stay off my beach, okay?",
 				},
 			},
@@ -19624,8 +19624,8 @@ return {
 						},
 						{
 							who = "patch",
-							hero = "Robots under the pier are sawing through the contest boards! Scrap them!",
-							villain = "Their robots stashed tool cases under the pier. Grab them before they come back!",
+							hero = "Robots under the pier are sawing through the contest boards. Scrap them.",
+							villain = "Their robots stashed tool cases under the pier. Grab them before they come back.",
 						},
 					},
 				},
@@ -19648,7 +19648,7 @@ return {
 					lines = {
 						{
 							who = "wade",
-							text = "Ten trophies on my shelf. Nobody takes the eleventh. Nobody!",
+							text = "Ten trophies on my shelf. Nobody takes the eleventh. Nobody.",
 						},
 					},
 				},
@@ -19670,7 +19670,7 @@ return {
 					lines = {
 						{
 							who = "Lani",
-							hero = "Mika's caught in the rip and it's pulling him past the rocks! Get him out!",
+							hero = "Mika's caught in the rip and it's pulling him past the rocks. Get him out.",
 							villain = "That bot carries plans for the rip current. Catch it and we'll see who drew them.",
 						},
 					},
@@ -19693,13 +19693,13 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "The buoys hide wave pumps stamped with Wade's surf brand! He lost last year to Lani's kid!",
-							villain = "The shop owner knows that handwriting. It's Wipeout Wade! He lost last year to a kid!",
+							hero = "The buoys hide wave pumps stamped with Wade's surf brand. He lost last year to Lani's kid.",
+							villain = "The shop owner knows that handwriting. It's Wipeout Wade. He lost last year to a kid.",
 						},
 						{
 							who = "Lani",
 							hero = "He'd put kids in a rip current over a trophy? Then he can watch them win it fair.",
-							villain = "Wade! Then his beach house is stuffed with the sponsors' prize purse. Help yourself.",
+							villain = "Wade. Then his beach house is stuffed with the sponsors' prize purse. Help yourself.",
 						},
 					},
 				},
@@ -19722,8 +19722,8 @@ return {
 					lines = {
 						{
 							who = "wade",
-							hero = "The final heat's still on? Robots, wreck every board on that beach!",
-							villain = "My beach house! My prize purse! Somebody stop those thieves!",
+							hero = "The final heat's still on? Robots, wreck every board on that beach.",
+							villain = "My beach house. My prize purse. Somebody stop those thieves.",
 						},
 					},
 				},
@@ -19746,7 +19746,7 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "Jellyfish drones are buzzing the final heat! Scrap them before a surfer wipes out!",
+							hero = "Jellyfish drones are buzzing the final heat. Scrap them before a surfer wipes out.",
 							villain = "His wave pump plans, three rolls, stashed along the beach. Grab them all.",
 						},
 					},
@@ -19791,8 +19791,8 @@ return {
 					lines = {
 						{
 							who = "wade",
-							hero = "That trophy is MINE! Every wave, every year! Time you took a wipeout, hero!",
-							villain = "My prize, my plans, my beach! You're about to wipe out, thief!",
+							hero = "That trophy is mine. Every wave, every year. Time you took a wipeout, hero.",
+							villain = "My prize, my plans, my beach. You're about to wipe out, thief.",
 						},
 					},
 				},
@@ -19813,11 +19813,11 @@ return {
 			giver = "Rocco",
 			site = "ZoneZincWharf",
 			unlock = { story = 3, level = 20 }, -- after Act 1's third mission, at the coast's level floor
-			villain = { name = "FRANCHISE FRANK", title = "THE FRANCHISE KING" },
+			villain = { name = "FRANK DORSEY", title = "THE DEVELOPER" },
 			reward = { share = 3, title = "Market Keeper" },
 			blurb = {
 				hero = "Generators die and stalls get trashed: someone wants the wharf's night market shut.",
-				villain = "A burger king wants the wharf so badly he's wrecking a food market. His safe is fat.",
+				villain = "A burger tycoon wants the wharf so badly he's wrecking a food market. His safe is fat.",
 			},
 			lines = {
 				offer = {
@@ -19829,7 +19829,7 @@ return {
 					villain = "His robots are back in the aisles. Let's go.",
 				},
 				done = {
-					hero = "Lanterns lit and every stall packed! You eat free at my grill, hero. Every night.",
+					hero = "Lanterns lit and every stall packed. You eat free at my grill. Every night.",
 					villain = "His safe's empty and his papers are sold. Now pay for your noodles like everyone else.",
 				},
 			},
@@ -19847,8 +19847,8 @@ return {
 						},
 						{
 							who = "patch",
-							hero = "Robots are tipping over the food stalls! Scrap them before the crowd runs!",
-							villain = "Their robots left wrench cases by the generators. Grab them before they come back!",
+							hero = "Robots are tipping over the food stalls. Scrap them before the crowd runs.",
+							villain = "Their robots left wrench cases by the generators. Grab them before they come back.",
 						},
 					},
 				},
@@ -19871,7 +19871,7 @@ return {
 					lines = {
 						{
 							who = "frank",
-							text = "Forty little stalls, or one big beautiful megastore? Easy choice!",
+							text = "Forty little stalls, or one megastore. This isn't a hard decision. Break them.",
 						},
 					},
 				},
@@ -19894,7 +19894,7 @@ return {
 					lines = {
 						{
 							who = "Rocco",
-							hero = "Somebody pulled the big fuse out of the generator. No fuse, no lights, no market tonight!",
+							hero = "Somebody pulled the big fuse out of the generator. No fuse, no lights, no market tonight.",
 							villain = "That bot's carrying papers with the port's stamp on them. Catch it and we'll read them.",
 						},
 					},
@@ -19905,7 +19905,7 @@ return {
 						kind = "photo",
 						count = 3,
 						range = { 30, 120 },
-						text = "Photograph three robots in burger paper hats",
+						text = "Photograph three robots in Dorsey's uniforms",
 					},
 					villain = {
 						kind = "deliver",
@@ -19917,13 +19917,13 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "Those hats say Frank's Burgers! He's asked the port for this wharf three times!",
-							villain = "The port clerk knows that name: Franchise Frank! He wants this wharf for a megastore!",
+							hero = "Those uniforms say Dorsey's Burgers. He's asked the port for this wharf three times.",
+							villain = "The port clerk knows that name: Frank Dorsey. He wants this wharf for a megastore.",
 						},
 						{
 							who = "Rocco",
-							hero = "He'd scare off forty families for one more burger joint? Not on my wharf.",
-							villain = "Frank! Then his flagship's safe is stuffed with the lease money. Help yourself.",
+							hero = "He'd put forty families on the street for one more burger joint. Not on my wharf.",
+							villain = "Dorsey. Then his flagship's safe is stuffed with the lease money. Help yourself.",
 						},
 					},
 				},
@@ -19946,8 +19946,8 @@ return {
 					lines = {
 						{
 							who = "frank",
-							hero = "The market's still open? Robots, knock out every lantern on that wharf!",
-							villain = "My flagship! My safe! Somebody stop those thieves!",
+							hero = "The market's still open? Robots, knock out every lantern on that wharf.",
+							villain = "My flagship. My safe. Somebody stop those thieves.",
 						},
 					},
 				},
@@ -19970,7 +19970,7 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "Drones are popping the lanterns one by one! Scrap them before the market goes dark!",
+							hero = "Drones are popping the lanterns one by one. Scrap them before the market goes dark.",
 							villain = "His megastore plans, three rolls, stashed round the wharf. Grab them all.",
 						},
 					},
@@ -19993,8 +19993,8 @@ return {
 					lines = {
 						{
 							who = "lodestar",
-							hero = "The port tore up his lease. But Frank's on the wharf himself, and he's furious.",
-							villain = "The port paid. Frank's on the wharf himself, and he wants his plans back.",
+							hero = "The port tore up his lease. But Dorsey's on the wharf himself, and he's furious.",
+							villain = "The port paid. Dorsey's on the wharf himself, and he wants his plans back.",
 						},
 					},
 				},
@@ -20007,16 +20007,16 @@ return {
 						hpMult = 10, -- about 25 s alone at level 20 (the finale table, 2026-11-26)
 						adds = { { "SneakBot", 3 }, { "ShieldBearer", 1 } },
 						range = { 40, 120 },
-						text = "Stop Franchise Frank and save the market",
-						villainText = "Topple Franchise Frank and keep his plans",
+						text = "Stop Frank Dorsey and save the market",
+						villainText = "Topple Frank Dorsey and keep his plans",
 					},
 					villain = "same",
 					at = "ZoneZincWharf",
 					lines = {
 						{
 							who = "frank",
-							hero = "This wharf is MINE! Every stall, every customer! You're off the menu, hero!",
-							villain = "My safe, my plans, my wharf! You're about to get supersized, thief!",
+							hero = "I offered them money. I offered twice. Now I'm just going to knock it down.",
+							villain = "My safe, my plans, my wharf. You'll be under the car park, thief.",
 						},
 					},
 				},
@@ -20037,15 +20037,15 @@ return {
 			giver = "Delphine",
 			site = "ZoneZodiacDock",
 			unlock = { story = 3, level = 16 }, -- after Act 1's third mission, at the shelf's level band
-			villain = { name = "BILGEWATER BRAM", title = "THE TREASURE TINKERER" },
+			villain = { name = "BLACKWATER BRAM", title = "HE DIVES ALONE" },
 			reward = { share = 3, title = "Sub Captain" },
 			blurb = {
-				hero = "The tour sub's glass cracks and robot divers chase the school trips off the reef.",
+				hero = "The tour sub's glass keeps cracking, and robot divers chase its passengers off the reef.",
 				villain = "A sacked sub engineer is hunting sunken gold. His workshop is full of what he found.",
 			},
 			lines = {
 				offer = {
-					hero = "Thirty kids a day see the reef through my sub's glass floor. Now someone's wrecking it. Help?",
+					hero = "Thirty people a day see the reef through my sub's glass floor. Now someone's cracking it. Help?",
 					villain = "Somebody's wrecking my sub to get his hands on it, and I bet he's found gold. Interested?",
 				},
 				resume = {
@@ -20053,26 +20053,26 @@ return {
 					villain = "His divers are back at the dock. Let's go.",
 				},
 				done = {
-					hero = "New glass, the propeller back and the kids waving at the fish! You ride free, hero. Always.",
+					hero = "New glass, the propeller back and a full boat this morning. You ride free. Always.",
 					villain = "His gold's gone and his map is sold. Now leave my sub out of your business, please.",
 				},
 			},
 			steps = {
 				-- 1. Delphine at the dock
 				{
-					hero = { kind = "talk", text = "Meet Delphine at the Bubble Tours sub dock" },
-					villain = { kind = "talk", text = "Get Delphine's tip at the Bubble Tours sub dock" },
+					hero = { kind = "talk", text = "Meet Delphine at the Reef Tours sub dock" },
+					villain = { kind = "talk", text = "Get Delphine's tip at the Reef Tours sub dock" },
 					at = "ZoneZodiacDock",
 					lines = {
 						{
 							who = "Delphine",
-							hero = "A crack in the glass floor, a propeller gone and divers chasing my sub off the reef. Help!",
+							hero = "A crack in the glass floor, a propeller gone and divers chasing my sub off the reef.",
 							villain = "Whoever's wrecking my sub wants it badly. People only want a sub that badly for gold.",
 						},
 						{
 							who = "patch",
-							hero = "Robot divers are hammering the sub's glass floor right now! Scrap them before it shatters!",
-							villain = "Their divers dropped tool cases by the dock. Grab them before they swim back!",
+							hero = "Robot divers are hammering the sub's glass floor right now. Scrap them before it shatters.",
+							villain = "Their divers dropped tool cases by the dock. Grab them before they swim back.",
 						},
 					},
 				},
@@ -20095,7 +20095,7 @@ return {
 					lines = {
 						{
 							who = "bram",
-							text = "Crack it, sink it, scare them off! She'll sell that tub to me by Friday!",
+							text = "Crack it, sink it, scare them off. She'll sell me that boat by Friday.",
 						},
 					},
 				},
@@ -20104,7 +20104,7 @@ return {
 					hero = {
 						kind = "carry",
 						range = { 60, 140 },
-						text = "Swim a lost school kid up to the boat",
+						text = "Swim a lost diver up to the boat",
 					},
 					villain = {
 						kind = "chase",
@@ -20117,8 +20117,8 @@ return {
 					lines = {
 						{
 							who = "Delphine",
-							hero = "Little Remi swam out of the escape hatch after a turtle and he's lost! Bring him up!",
-							villain = "That bot's carrying a map with X marks all over my tour route. Catch it!",
+							hero = "Remi went out of the escape hatch when the glass cracked, and he's not back. Bring him up.",
+							villain = "That bot's carrying a map with X marks all over my tour route. Catch it.",
 						},
 					},
 				},
@@ -20141,13 +20141,13 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "The propeller pieces are tagged with Bram's workshop mark! He's the engineer she sacked!",
-							villain = "The salvage boss knows that map: Bilgewater Bram's! He hunts gold on her tour route!",
+							hero = "The propeller pieces are tagged with Bram's workshop mark. He's the engineer she sacked.",
+							villain = "The salvage boss knows that map. Blackwater Bram's. He hunts gold on her tour route.",
 						},
 						{
 							who = "Delphine",
-							hero = "Bram! I sacked him for diving for gold with kids on board. Now he wants my sub? Never.",
-							villain = "Bram! Then his workshop's stuffed with the gold he's already found. Help yourself.",
+							hero = "Bram. I sacked him for diving for gold with passengers on board. Now he wants my sub? Never.",
+							villain = "Bram. Then his workshop's stuffed with the gold he's already found. Help yourself.",
 						},
 					},
 				},
@@ -20157,7 +20157,7 @@ return {
 						kind = "hold",
 						seconds = 20,
 						radius = 12,
-						text = "Guard the sub while the last school trip looks",
+						text = "Guard the sub while the last tour gets clear",
 					},
 					villain = {
 						kind = "hold",
@@ -20169,8 +20169,8 @@ return {
 					lines = {
 						{
 							who = "bram",
-							hero = "Another tour? Divers, rock that sub till they all want to go home!",
-							villain = "My gold! My workshop! Somebody stop those pirates!",
+							hero = "Another tour? Divers, rock that sub till they beg to go home.",
+							villain = "My gold. My workshop. Somebody stop those thieves.",
 						},
 					},
 				},
@@ -20193,7 +20193,7 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "He's dug a pit under the reef and parked sentries on it. Wreck them and the reef stays put!",
+							hero = "He's dug a pit under the reef and parked sentries on it. Wreck them and the reef stays put.",
 							villain = "His dive charts, three of them, hidden round the shelf. They mark every wreck he's found.",
 						},
 					},
@@ -20230,16 +20230,16 @@ return {
 						hpMult = 9,
 						adds = { { "Diver", 3 } },
 						range = { 40, 100 },
-						text = "Stop Bilgewater Bram and save the tours",
-						villainText = "Topple Bilgewater Bram and keep his charts",
+						text = "Stop Blackwater Bram and save the tours",
+						villainText = "Topple Blackwater Bram and keep his charts",
 					},
 					villain = "same",
 					at = "ZoneZodiacDock",
 					lines = {
 						{
 							who = "bram",
-							hero = "That sub's MINE! Every wreck, every coin on this shelf! Time you sank, hero!",
-							villain = "My gold, my charts, my sub! You're going to the bottom, thief!",
+							hero = "Every wreck, every coin on this shelf is mine. There's room down here for one more.",
+							villain = "My gold, my charts, my sub. You're going to the bottom, thief.",
 						},
 					},
 				},
@@ -20277,7 +20277,7 @@ return {
 					villain = "Her robots are back in the fold. Let's go.",
 				},
 				done = {
-					hero = "Sir Fluffington won the blue ribbon! You'll have the first sweater from his fleece, hero.",
+					hero = "Sir Fluffington won the blue ribbon. You'll have the first sweater from his fleece, hero.",
 					villain = "Her collection's sold and her studio's bare. Now stop eyeing my sheep, please.",
 				},
 			},
@@ -20290,13 +20290,13 @@ return {
 					lines = {
 						{
 							who = "Hazel",
-							hero = "Three nights now: robots in the fold, the sheep shorn bald and the gate left open!",
+							hero = "Three nights now: robots in the fold, the sheep shorn bald and the gate left open.",
 							villain = "Whoever's stealing my wool knows what it's worth. That's money, and it isn't mine.",
 						},
 						{
 							who = "patch",
-							hero = "Shearing robots are in the fold right now! Scrap them before they reach the ram!",
-							villain = "Their robots dropped three sacks of wool in the field. Grab them before they come back!",
+							hero = "Shearing robots are in the fold right now. Scrap them before they reach the ram.",
+							villain = "Their robots dropped three sacks of wool in the field. Grab them before they come back.",
 						},
 					},
 				},
@@ -20319,7 +20319,7 @@ return {
 					lines = {
 						{
 							who = "mohair",
-							text = "Snip, snip, darlings! Every curl of that fleece belongs on MY runway!",
+							text = "Snip, snip, darlings. Every curl of that fleece belongs on my runway.",
 						},
 					},
 				},
@@ -20341,8 +20341,8 @@ return {
 					lines = {
 						{
 							who = "Hazel",
-							hero = "Little Clover bolted when the robots came and she's stuck in a ditch. Bring her home!",
-							villain = "That bot's carrying an order for my wool, dyed pink. Catch it and find out who wants it!",
+							hero = "Little Clover bolted when the robots came and she's stuck in a ditch. Bring her home.",
+							villain = "That bot's carrying an order for my wool, dyed pink. Catch it and find out who wants it.",
 						},
 					},
 				},
@@ -20365,13 +20365,13 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "The tags say Maison Mohair! The knitwear designer's dyeing Hazel's wool pink for her show!",
-							villain = "The tailor laughed: that's Madame Mohair's order! She's stealing wool for her collection!",
+							hero = "The tags say Maison Mohair. The knitwear designer's dyeing Hazel's wool pink for her show.",
+							villain = "The tailor laughed: that's Madame Mohair's order. She's stealing wool for her collection.",
 						},
 						{
 							who = "Hazel",
-							hero = "Mohair! She's got a flock in the show too, and she wants mine too scared to turn up!",
-							villain = "Mohair! Then her studio's sample room is stuffed with my wool. Help yourself.",
+							hero = "Mohair. She's got a flock in the show too, and she wants mine too scared to turn up.",
+							villain = "Mohair. Then her studio's sample room is stuffed with my wool. Help yourself.",
 						},
 					},
 				},
@@ -20394,8 +20394,8 @@ return {
 					lines = {
 						{
 							who = "mohair",
-							hero = "That trailer is NOT reaching the show! Robots, tangle its wheels!",
-							villain = "My samples! My collection! Somebody stop those thieves!",
+							hero = "That trailer is not reaching the show. Robots, tangle its wheels.",
+							villain = "My samples. My collection. Somebody stop those thieves.",
 						},
 					},
 				},
@@ -20418,7 +20418,7 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "Her robots are spraying pink dye at the show pens! Scrap them before the judges come!",
+							hero = "Her robots are spraying pink dye at the show pens. Scrap them before the judges come.",
 							villain = "Three pattern books, the whole new collection. A rival house would pay a fortune.",
 						},
 					},
@@ -20463,8 +20463,8 @@ return {
 					lines = {
 						{
 							who = "mohair",
-							hero = "Every fleece in this county is MINE to knit! Time I wrapped you up, hero!",
-							villain = "My wool, my books, my collection! I'll knit you into a scarf, thief!",
+							hero = "Every fleece in this county is mine to knit. Time I wrapped you up, hero.",
+							villain = "My wool, my books, my collection. I'll knit you into a scarf, thief.",
 						},
 					},
 				},
@@ -20479,13 +20479,13 @@ return {
 		{
 			id = "TruckRally",
 			bit = 70,
-			name = "The Monster Truck Rally",
+			name = "The Rally",
 			layer = "district",
 			district = "OldQuarry",
 			giver = "Roxie",
 			site = "ZoneZwRallyPits",
 			unlock = { story = 3, level = 20 }, -- after Act 1's third mission, at the Old Quarry's level floor
-			villain = { name = "LUGNUT LOU", title = "THE DERBY BOSS" },
+			villain = { name = "IRON LOU", title = "THE DERBY BOSS" },
 			reward = { share = 3, title = "Ramp Jumper" },
 			blurb = {
 				hero = "The monster truck rally's ramps collapse and robots wreck the pits before every show.",
@@ -20501,7 +20501,7 @@ return {
 					villain = "His robots are back in the pits. Let's go.",
 				},
 				done = {
-					hero = "Big Momma flew forty feet and the crowd went wild! Your name's on her hood now, hero.",
+					hero = "Big Momma flew forty feet and the whole quarry stood up. Your name's on her hood now.",
 					villain = "His purse is empty and his list is sold. Now keep your hands off Big Momma.",
 				},
 			},
@@ -20514,13 +20514,13 @@ return {
 					lines = {
 						{
 							who = "Roxie",
-							hero = "Collapsed ramps, a stolen wheel and robots smashing the pits, every show. Help!",
+							hero = "Collapsed ramps, a stolen wheel and robots smashing the pits, every show. Help.",
 							villain = "Whoever's wrecking my rally pays for robots. That's money, and it isn't mine.",
 						},
 						{
 							who = "patch",
-							hero = "Robots are smashing the pits right now! Scrap them before they reach Big Momma!",
-							villain = "Their robots dropped three toolboxes in the pits. Grab them before they come back!",
+							hero = "Robots are smashing the pits right now. Scrap them before they reach Big Momma.",
+							villain = "Their robots dropped three toolboxes in the pits. Grab them before they come back.",
 						},
 					},
 				},
@@ -20543,7 +20543,7 @@ return {
 					lines = {
 						{
 							who = "lugnut",
-							text = "Smash it all, boys! No ramps, no rally, and this pit is MINE!",
+							text = "Smash it all, boys. No ramps, no rally, and this pit is mine.",
 						},
 					},
 				},
@@ -20565,8 +20565,8 @@ return {
 					lines = {
 						{
 							who = "Roxie",
-							hero = "Dale's pinned under a toppled tyre stack! Get him to the medic tent!",
-							villain = "That bot's carrying a list of derby cars. Catch it and see who it's for!",
+							hero = "Dale's pinned under a toppled tyre stack. Get him to the medic tent.",
+							villain = "That bot's carrying a list of derby cars. Catch it and see who it's for.",
 						},
 					},
 				},
@@ -20588,13 +20588,13 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "Lugnut Lou's derby colours on every robot! The derby boss wants the quarry floor!",
-							villain = "The racer knows that list: Lugnut Lou's rigged derby cars! He wants this floor!",
+							hero = "Iron Lou's derby colours on every robot. The derby boss wants the quarry floor.",
+							villain = "The racer knows that list: Iron Lou's rigged derby cars. He wants this floor.",
 						},
 						{
 							who = "Roxie",
-							hero = "Lou! He's wanted this floor for his smash-up derby for years. Not while I'm driving.",
-							villain = "Lou! Then his derby purse is sitting in his trailer right now. Help yourself.",
+							hero = "Lou. He's wanted this floor for his smash-up derby for years. Not while I'm driving.",
+							villain = "Lou. Then his derby purse is sitting in his trailer right now. Help yourself.",
 						},
 					},
 				},
@@ -20616,8 +20616,8 @@ return {
 					lines = {
 						{
 							who = "lugnut",
-							hero = "She's jumping?! Robots, knock that ramp flat before she lands!",
-							villain = "My purse! My trailer! Somebody stop those thieves!",
+							hero = "She's jumping? Robots, knock that ramp flat before she lands.",
+							villain = "My purse. My trailer. Somebody stop those thieves.",
 						},
 					},
 				},
@@ -20640,7 +20640,7 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "His robots are driving crusher cars at the stands! Scrap them before they hit the crowd!",
+							hero = "His robots are driving crusher cars at the stands. Scrap them before they hit the crowd.",
 							villain = "Three car keys, three rigged derby cars. A scrapyard pays good money for those.",
 						},
 					},
@@ -20663,8 +20663,8 @@ return {
 					lines = {
 						{
 							who = "lodestar",
-							hero = "The owners threw his derby out. But Lugnut Lou has come to the pits himself, and he's furious.",
-							villain = "The scrapyard paid. Lugnut Lou has come to the pits himself, and he wants his keys back.",
+							hero = "The owners threw his derby out. But Iron Lou has come to the pits himself, and he's furious.",
+							villain = "The scrapyard paid. Iron Lou has come to the pits himself, and he wants his keys back.",
 						},
 					},
 				},
@@ -20677,16 +20677,16 @@ return {
 						hpMult = 20,
 						adds = { { "SneakBot", 3 }, { "ShieldBearer", 1 } },
 						range = { 40, 120 },
-						text = "Stop Lugnut Lou and save the rally",
-						villainText = "Topple Lugnut Lou and keep his keys",
+						text = "Stop Iron Lou and save the rally",
+						villainText = "Topple Iron Lou and keep his keys",
 					},
 					villain = "same",
 					at = "ZoneZwRallyPits",
 					lines = {
 						{
 							who = "lugnut",
-							hero = "This floor's for SMASHING, not jumping! Time you got crushed, hero!",
-							villain = "My purse, my keys, my cars! I'll flatten you like a tin can, thief!",
+							hero = "This floor's for wrecking, not jumping. You're next in the crusher, hero.",
+							villain = "My purse, my keys, my cars. They'll cut you out of the door, thief.",
 						},
 					},
 				},
@@ -20723,7 +20723,7 @@ return {
 					villain = "His robots are back at the rink. Let's go.",
 				},
 				done = {
-					hero = "Hard ice and fifty kids spinning! You skate free here forever, hero. Bring your own skates.",
+					hero = "Hard ice and fifty kids spinning. You skate free here forever, hero. Bring your own skates.",
 					villain = "His till's empty and his plans are sold. Now keep your hot hands off my ice.",
 				},
 			},
@@ -20741,8 +20741,8 @@ return {
 						},
 						{
 							who = "patch",
-							hero = "Robots with heat lamps are at the rink right now! Scrap them before the ice goes!",
-							villain = "Their robots dropped three heater cases by the rink. Grab them before they come back!",
+							hero = "Robots with heat lamps are at the rink right now. Scrap them before the ice goes.",
+							villain = "Their robots dropped three heater cases by the rink. Grab them before they come back.",
 						},
 					},
 				},
@@ -20765,7 +20765,7 @@ return {
 					lines = {
 						{
 							who = "slush",
-							text = "Melt it, melt it all! Who wants cold toes when they can have my dome?",
+							text = "Melt it, melt it all. Who wants cold toes when they can have my dome?",
 						},
 					},
 				},
@@ -20787,8 +20787,8 @@ return {
 					lines = {
 						{
 							who = "Ingrid",
-							hero = "Little Oona's out in the middle and the ice is cracking round her! Get her off!",
-							villain = "That bot's carrying an order for fifty heaters. Catch it and see who's paying!",
+							hero = "Little Oona's out in the middle and the ice is cracking round her. Get her off.",
+							villain = "That bot's carrying an order for fifty heaters. Catch it and see who's paying.",
 						},
 					},
 				},
@@ -20810,13 +20810,13 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "SunDome stickers on every robot! Slush Sullivan's heaters are melting the rink!",
-							villain = "The dealer knows that order: Slush Sullivan's! He's selling the town a heated dome!",
+							hero = "SunDome stickers on every robot. Slush Sullivan's heaters are melting the rink.",
+							villain = "The dealer knows that order: Slush Sullivan's. He's selling the town a heated dome.",
 						},
 						{
 							who = "Ingrid",
-							hero = "Sullivan! He wants the council to pay for his dome, so he's melting our rink. Not a chance.",
-							villain = "Sullivan! Then his showroom till is full of dome deposits. Help yourself.",
+							hero = "Sullivan. He wants the council to pay for his dome, so he's melting our rink. Not a chance.",
+							villain = "Sullivan. Then his showroom till is full of dome deposits. Help yourself.",
 						},
 					},
 				},
@@ -20838,8 +20838,8 @@ return {
 					lines = {
 						{
 							who = "slush",
-							hero = "Practising? On MY puddle? Robots, crank those lamps to full!",
-							villain = "My till! My showroom! Somebody stop those thieves!",
+							hero = "Practising? On my puddle? Robots, crank those lamps to full.",
+							villain = "My till. My showroom. Somebody stop those thieves.",
 						},
 					},
 				},
@@ -20862,7 +20862,7 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "He's hidden boilers under the pond! Scrap the robots on them and the ice comes back!",
+							hero = "He's hidden boilers under the pond. Scrap the robots on them and the ice comes back.",
 							villain = "Three dome plans, the whole SunDome. A rival builder would pay a fortune.",
 						},
 					},
@@ -20907,8 +20907,8 @@ return {
 					lines = {
 						{
 							who = "slush",
-							hero = "Nobody needs ice when they've got my dome! Time you melted, hero!",
-							villain = "My till, my plans, my dome! I'll turn you into a puddle, thief!",
+							hero = "Nobody needs ice when they've got my dome. Time you melted, hero.",
+							villain = "My till, my plans, my dome. I'll turn you into a puddle, thief.",
 						},
 					},
 				},
@@ -20945,7 +20945,7 @@ return {
 					villain = "His divers are back at the farm. Let's go.",
 				},
 				done = {
-					hero = "The cages are mended and the turtles are fed! Take a pearl, hero. You earned the shiniest one.",
+					hero = "The cages are mended and the turtles are fed. Take a pearl, hero. You earned the shiniest one.",
 					villain = "His jewels are gone and his list is sold. Now keep your hands off my oysters, please.",
 				},
 			},
@@ -20958,13 +20958,13 @@ return {
 					lines = {
 						{
 							who = "Kailani",
-							hero = "Cages cut open, oysters pried and robot divers chasing me off my own farm. Help!",
+							hero = "Cages cut open, oysters pried and robot divers chasing me off my own farm. Help.",
 							villain = "Whoever's stealing my pearls pays for robots. That's money, and it isn't mine.",
 						},
 						{
 							who = "patch",
-							hero = "Robot divers are prying the oysters right now! Scrap them before they empty the rows!",
-							villain = "Their divers dropped three pearl pouches by the cages. Grab them before they swim back!",
+							hero = "Robot divers are prying the oysters right now. Scrap them before they empty the rows.",
+							villain = "Their divers dropped three pearl pouches by the cages. Grab them before they swim back.",
 						},
 					},
 				},
@@ -20987,7 +20987,7 @@ return {
 					lines = {
 						{
 							who = "percival",
-							text = "Pry them, pocket them! Every pearl here will be MY sunken treasure!",
+							text = "Pry them, pocket them. Every pearl here will be my sunken treasure.",
 						},
 					},
 				},
@@ -21009,8 +21009,8 @@ return {
 					lines = {
 						{
 							who = "Kailani",
-							hero = "Shelly the turtle is caught in a cut cage net! Get her up to the hospital boat!",
-							villain = "That bot's carrying a list of pearl buyers. Catch it and see who's selling!",
+							hero = "Shelly the turtle is caught in a cut cage net. Get her up to the hospital boat.",
+							villain = "That bot's carrying a list of pearl buyers. Catch it and see who's selling.",
 						},
 					},
 				},
@@ -21033,13 +21033,13 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "The tags say SUNKEN TREASURE: Percival Pearl-Eye's fake sale! He's selling her pearls!",
-							villain = "The jeweller knows that list: Percival Pearl-Eye's! He sells farm pearls as treasure!",
+							hero = "The tags say sunken treasure: Percival Pearl-Eye's fake sale. He's selling her pearls.",
+							villain = "The jeweller knows that list: Percival Pearl-Eye's. He sells farm pearls as treasure.",
 						},
 						{
 							who = "Kailani",
-							hero = "Percival! He offered to buy my whole bed and I said no. So now he's stealing it.",
-							villain = "Percival! Then his yacht's jewel case is full of my pearls. Help yourself.",
+							hero = "Percival. He offered to buy my whole bed and I said no. So now he's stealing it.",
+							villain = "Percival. Then his yacht's jewel case is full of my pearls. Help yourself.",
 						},
 					},
 				},
@@ -21061,8 +21061,8 @@ return {
 					lines = {
 						{
 							who = "percival",
-							hero = "Reseeding? How quaint. Divers, cut every cage she mends!",
-							villain = "My jewels! My yacht! Somebody stop those pirates!",
+							hero = "Reseeding? How quaint. Divers, cut every cage she mends.",
+							villain = "My jewels. My yacht. Somebody stop those pirates.",
 						},
 					},
 				},
@@ -21085,7 +21085,7 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "He's parked a dredge to scoop the whole bed! Wreck its sentries and it stops!",
+							hero = "He's parked a dredge to scoop the whole bed. Wreck its sentries and it stops.",
 							villain = "Three charts of every oyster bed in the bay. A rival farm would pay a fortune.",
 						},
 					},
@@ -21130,8 +21130,8 @@ return {
 					lines = {
 						{
 							who = "percival",
-							hero = "Every pearl in this bay belongs in MY case! Time you sank, hero!",
-							villain = "My jewels, my charts, my treasure! You're going to the bottom, thief!",
+							hero = "Every pearl in this bay belongs in my case. Time you sank, hero.",
+							villain = "My jewels, my charts, my treasure. You're going to the bottom, thief.",
 						},
 					},
 				},
@@ -21168,7 +21168,7 @@ return {
 					villain = "His wranglers are back in the paddock. Let's go.",
 				},
 				done = {
-					hero = "Every pony home and the kids riding again! Pick a pony, hero. Pickles likes you best.",
+					hero = "Every pony home and the kids riding again. Pick a pony, hero. Pickles likes you best.",
 					villain = "His box is empty and his list is sold. Now leave my ponies out of your business.",
 				},
 			},
@@ -21181,13 +21181,13 @@ return {
 					lines = {
 						{
 							who = "Daisy",
-							hero = "Cut fences, three ponies gone and robot wranglers chasing the rest. Help me!",
+							hero = "Cut fences, three ponies gone and robot wranglers chasing the rest. Help me.",
 							villain = "Whoever's rustling my ponies pays for robots. That's money, and it isn't mine.",
 						},
 						{
 							who = "patch",
-							hero = "Robot wranglers are at the fence right now! Scrap them before they lasso another pony!",
-							villain = "Their robots dropped three saddlebags by the fence. Grab them before they come back!",
+							hero = "Robot wranglers are at the fence right now. Scrap them before they lasso another pony.",
+							villain = "Their robots dropped three saddlebags by the fence. Grab them before they come back.",
 						},
 					},
 				},
@@ -21210,7 +21210,7 @@ return {
 					lines = {
 						{
 							who = "bixby",
-							text = "Yee-haw! Rope 'em all, boys! Every pony here rides in MY rodeo!",
+							text = "Yee-haw. Rope 'em all, boys. Every pony here rides in my rodeo.",
 						},
 					},
 				},
@@ -21232,8 +21232,8 @@ return {
 					lines = {
 						{
 							who = "Daisy",
-							hero = "Little Pickles bolted into the wheat when the robots came. Bring him home!",
-							villain = "That bot's carrying a list of rodeo bulls, rigged ones. Catch it and see whose!",
+							hero = "Little Pickles bolted into the wheat when the robots came. Bring him home.",
+							villain = "That bot's carrying a list of rodeo bulls, rigged ones. Catch it and see whose.",
 						},
 					},
 				},
@@ -21255,13 +21255,13 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "Bixby's Rodeo hats on every robot! Bronco Bixby is rustling ponies for his show!",
-							villain = "The rodeo boss knows that list: Bronco Bixby's rigged bulls! He's rustling ponies!",
+							hero = "Bixby's Rodeo hats on every robot. Bronco Bixby is rustling ponies for his show.",
+							villain = "The rodeo boss knows that list: Bronco Bixby's rigged bulls. He's rustling ponies.",
 						},
 						{
 							who = "Daisy",
-							hero = "Bixby! He wanted my ponies for his rodeo and I said they've earned a rest. Never.",
-							villain = "Bixby! Then his rodeo's ticket box is sitting in his trailer. Help yourself.",
+							hero = "Bixby. He wanted my ponies for his rodeo and I said they've earned a rest. Never.",
+							villain = "Bixby. Then his rodeo's ticket box is sitting in his trailer. Help yourself.",
 						},
 					},
 				},
@@ -21283,8 +21283,8 @@ return {
 					lines = {
 						{
 							who = "bixby",
-							hero = "Pony rides? Not on my watch! Wranglers, scatter the lot!",
-							villain = "My tickets! My trailer! Somebody stop those rustlers!",
+							hero = "Pony rides? Not on my watch. Wranglers, scatter the lot.",
+							villain = "My tickets. My trailer. Somebody stop those rustlers.",
 						},
 					},
 				},
@@ -21307,7 +21307,7 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "He's penned the stolen ponies behind the barn! Scrap the guards and open the gates!",
+							hero = "He's penned the stolen ponies behind the barn. Scrap the guards and open the gates.",
 							villain = "Three ledgers, every rigged ride he's sold. A rival rodeo would pay a fortune.",
 						},
 					},
@@ -21352,8 +21352,8 @@ return {
 					lines = {
 						{
 							who = "bixby",
-							hero = "Those ponies are MY show stars now! Time you got roped, hero!",
-							villain = "My tickets, my ledgers, my rodeo! I'll rope you like a calf, thief!",
+							hero = "Those ponies are my show stars now. Time you got roped, hero.",
+							villain = "My tickets, my ledgers, my rodeo. I'll rope you like a calf, thief.",
 						},
 					},
 				},
@@ -21368,7 +21368,7 @@ return {
 		{
 			id = "ClimbingClub",
 			bit = 74,
-			name = "The Climbing Club",
+			name = "The Free Wall",
 			layer = "district",
 			district = "OldQuarry",
 			giver = "Petra",
@@ -21382,7 +21382,7 @@ return {
 			},
 			lines = {
 				offer = {
-					hero = "Cut bolts, loose holds, robots on my wall. The kids learn to climb here for free. Help?",
+					hero = "Cut bolts, loose holds, robots on my wall. People learn to climb here for free. Someone will fall. Help?",
 					villain = "Someone's paying robots to wreck my wall. Paying a lot. Want to find out who?",
 				},
 				resume = {
@@ -21390,7 +21390,7 @@ return {
 					villain = "His robots are back at the wall. Let's go.",
 				},
 				done = {
-					hero = "New bolts, every route open and the kids back on the rock! Climb with us anytime, hero.",
+					hero = "New bolts, every route open, nobody hurt. Climb with us any time.",
 					villain = "His cash is gone and his list is sold. Now let my climbers be.",
 				},
 			},
@@ -21403,13 +21403,13 @@ return {
 					lines = {
 						{
 							who = "Petra",
-							hero = "Somebody cut half my bolts last night, and now robots are pulling the holds off!",
+							hero = "Somebody cut half my bolts last night, and now robots are pulling the holds off.",
 							villain = "Robots wrecking a free wall cost money. Whoever pays them has plenty.",
 						},
 						{
 							who = "patch",
-							hero = "Robots on the wall right now! Scrap them before they pull another route down!",
-							villain = "Their robots dropped three bags of cut bolts. Grab them before they come back!",
+							hero = "Robots on the wall right now. Scrap them before they pull another route down.",
+							villain = "Their robots dropped three bags of cut bolts. Grab them before they come back.",
 						},
 					},
 				},
@@ -21432,7 +21432,7 @@ return {
 					lines = {
 						{
 							who = "gorman",
-							text = "Free climbing? Nothing's free. Tear it all down, boys!",
+							text = "Free climbing? Nothing's free. Tear it all down.",
 						},
 					},
 				},
@@ -21454,8 +21454,8 @@ return {
 					lines = {
 						{
 							who = "Petra",
-							hero = "One of my kids is stuck on the high ledge with her rope cut. Get her down, please!",
-							villain = "That bot's carrying a gym's member list. Catch it and see whose!",
+							hero = "One of my climbers is stuck on the high ledge with her rope cut. Get her down, please.",
+							villain = "That bot's carrying a gym's member list. Catch it and see whose.",
 						},
 					},
 				},
@@ -21477,13 +21477,13 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "Gorman Gyms shirts on every robot! Granite Gorman is wrecking the free wall!",
-							villain = "The rival gym knows that list: Granite Gorman's! He's wrecking the free wall!",
+							hero = "Gorman Gyms shirts on every robot. Granite Gorman is wrecking the free wall.",
+							villain = "The rival gym knows that list: Granite Gorman's. He's wrecking the free wall.",
 						},
 						{
 							who = "Petra",
-							hero = "Gorman! He offered to buy my club, and I said climbing should be free. Never.",
-							villain = "Gorman! Then his gym's cash box is sitting in his office. Help yourself.",
+							hero = "Gorman. He offered to buy my club, and I said no. So he cut the bolts with people on the wall.",
+							villain = "Gorman. Then his gym's cash box is sitting in his office. Help yourself.",
 						},
 					},
 				},
@@ -21505,8 +21505,8 @@ return {
 					lines = {
 						{
 							who = "gorman",
-							hero = "New bolts? Not on my watch! Robots, rip them out again!",
-							villain = "My cash box! My office! Somebody stop those thieves!",
+							hero = "New bolts? Robots, rip them out again.",
+							villain = "My cash box. My office. Somebody stop those thieves.",
 						},
 					},
 				},
@@ -21529,7 +21529,7 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "He's stashed the club's stolen ropes in the old shed! Scrap the guards and get them back!",
+							hero = "He's stashed the club's stolen ropes in the old shed. Scrap the guards and get them back.",
 							villain = "Three cash pouches, every fee he's charged this month. Grab the lot.",
 						},
 					},
@@ -21574,8 +21574,8 @@ return {
 					lines = {
 						{
 							who = "gorman",
-							hero = "This rock is MY gym's competition, hero! Time you took a fall!",
-							villain = "My cash, my list, my gyms! You'll pay for every cent, thief!",
+							hero = "You know what stops people climbing for free? One bad fall. Yours will do.",
+							villain = "My cash, my list, my gyms. You'll pay for every cent, thief.",
 						},
 					},
 				},
@@ -21604,7 +21604,7 @@ return {
 			},
 			lines = {
 				offer = {
-					hero = "Robots are prying my horses off their poles! Every kid in the city rode them. Help?",
+					hero = "Robots are prying my horses off their poles. Every kid in the city rode them. Help?",
 					villain = "Someone's paying robots to steal my horses. Paying a lot. Want to know who?",
 				},
 				resume = {
@@ -21612,7 +21612,7 @@ return {
 					villain = "His robots are back at the carousel. Let's go.",
 				},
 				done = {
-					hero = "Every horse home and the music playing again! Ride free anytime, hero.",
+					hero = "Every horse home and the music playing again. Ride free anytime, hero.",
 					villain = "His vault is empty and his buyers are scattered. Now leave my horses be.",
 				},
 			},
@@ -21625,13 +21625,13 @@ return {
 					lines = {
 						{
 							who = "Lottie",
-							hero = "Three horses gone since Monday, and the robots came back for more this morning!",
+							hero = "Three horses gone since Monday, and the robots came back for more this morning.",
 							villain = "Somebody pays robots to steal old wooden horses. That's a buyer with deep pockets.",
 						},
 						{
 							who = "patch",
-							hero = "Robots on the carousel right now! Scrap them before they pry another horse loose!",
-							villain = "Their robots dropped three brass poles by the paths. Grab them, they're worth a bundle!",
+							hero = "Robots on the carousel right now. Scrap them before they pry another horse loose.",
+							villain = "Their robots dropped three brass poles by the paths. Grab them, they're worth a bundle.",
 						},
 					},
 				},
@@ -21654,7 +21654,7 @@ return {
 					lines = {
 						{
 							who = "sterling",
-							text = "Lot seven, the painted grey! Pry it loose and mind the gold leaf!",
+							text = "Lot seven, the painted grey. Pry it loose and mind the gold leaf.",
 						},
 					},
 				},
@@ -21678,8 +21678,8 @@ return {
 					lines = {
 						{
 							who = "Lottie",
-							hero = "That one has Bluebell, the oldest horse of all! It's running for the lake path!",
-							villain = "That bot's carrying a list of buyers. Catch it and see who's selling!",
+							hero = "That one has Bluebell, the oldest horse of all. It's running for the lake path.",
+							villain = "That bot's carrying a list of buyers. Catch it and see who's selling.",
 						},
 					},
 				},
@@ -21701,13 +21701,13 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "Sterling Auction House tags on every robot! Silas Sterling is stealing the horses!",
-							villain = "The rival knows that list: Silas Sterling's! He's selling the horses as antiques!",
+							hero = "Sterling Auction House tags on every robot. Silas Sterling is stealing the horses.",
+							villain = "The rival knows that list: Silas Sterling's. He's selling the horses as antiques.",
 						},
 						{
 							who = "Lottie",
-							hero = "Sterling! He said horses this old belong in glass cases, not under children. Never!",
-							villain = "Sterling! Then his auction vault is full of stolen treasures. Help yourself.",
+							hero = "Sterling. He said horses this old belong in glass cases, not under children. Never.",
+							villain = "Sterling. Then his auction vault is full of stolen treasures. Help yourself.",
 						},
 					},
 				},
@@ -21729,8 +21729,8 @@ return {
 					lines = {
 						{
 							who = "sterling",
-							hero = "Bolting them back on? Going, going... not gone! Robots, pry them off again!",
-							villain = "My vault! My catalogue! Somebody stop those thieves!",
+							hero = "Bolting them back on? Going, going... not gone. Robots, pry them off again.",
+							villain = "My vault. My catalogue. Somebody stop those thieves.",
 						},
 					},
 				},
@@ -21753,7 +21753,7 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "He's hidden the stolen horses in crates by the paths! Scrap the guards and bring them home!",
+							hero = "He's hidden the stolen horses in crates by the paths. Scrap the guards and bring them home.",
 							villain = "Three bags of auction money, every sale this month. Grab the lot.",
 						},
 					},
@@ -21798,8 +21798,8 @@ return {
 					lines = {
 						{
 							who = "sterling",
-							hero = "Every fine thing has a price, hero, and yours is going under the hammer!",
-							villain = "My money, my list, my buyers! Going, going... you're gone, thief!",
+							hero = "Every fine thing has a price, hero, and yours is going under the hammer.",
+							villain = "My money, my list, my buyers. Going, going... you're gone, thief.",
 						},
 					},
 				},
@@ -21828,7 +21828,7 @@ return {
 			},
 			lines = {
 				offer = {
-					hero = "Robots drained my fountain overnight! Those wish coins go to the children's hospital. Help?",
+					hero = "Robots drained my fountain overnight. Those wish coins go to the children's hospital. Help?",
 					villain = "Someone's paying robots to drain a fountain for coins. Big money for small change. Curious?",
 				},
 				resume = {
@@ -21836,7 +21836,7 @@ return {
 					villain = "His robots are back at the fountain. Let's go.",
 				},
 				done = {
-					hero = "The fountain's full, the coins are safe and the kids get every penny! Make a wish, hero.",
+					hero = "The fountain's full, the coins are safe and the kids get every penny. Make a wish, hero.",
 					villain = "His vault's bare and his catalogue's sold. Now leave my fountain alone.",
 				},
 			},
@@ -21849,13 +21849,13 @@ return {
 					lines = {
 						{
 							who = "Wendell",
-							hero = "Three nights now they've pumped it dry and scooped up every coin. A whole month of wishes!",
+							hero = "Three nights now they've pumped it dry and scooped up every coin. A whole month of wishes.",
 							villain = "Robots don't drain fountains for pocket change. Somebody wants one coin in particular.",
 						},
 						{
 							who = "patch",
-							hero = "Pump robots on the terrace right now! Scrap them before they drain it again!",
-							villain = "Their robots dropped three sacks of coins on the paths. Grab them first!",
+							hero = "Pump robots on the terrace right now. Scrap them before they drain it again.",
+							villain = "Their robots dropped three sacks of coins on the paths. Grab them first.",
 						},
 					},
 				},
@@ -21878,7 +21878,7 @@ return {
 					lines = {
 						{
 							who = "mint",
-							text = "Sift every coin! It's a penny with the date struck twice. Bring me that one!",
+							text = "Sift every coin. It's a penny with the date struck twice. Bring me that one.",
 						},
 					},
 				},
@@ -21900,8 +21900,8 @@ return {
 					lines = {
 						{
 							who = "Wendell",
-							hero = "They hid the sacks somewhere in the park to pick up later. Find them before dark!",
-							villain = "That bot's carrying a coin catalogue. Catch it and see whose it is!",
+							hero = "They hid the sacks somewhere in the park to pick up later. Find them before dark.",
+							villain = "That bot's carrying a coin catalogue. Catch it and see whose it is.",
 						},
 					},
 				},
@@ -21923,13 +21923,13 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "Mint Rare Coins on every scoop! Mortimer Mint is draining the fountain for one penny!",
-							villain = "The rival knows that catalogue: Mortimer Mint's! He's hunting one rare penny!",
+							hero = "Mint Rare Coins on every scoop. Mortimer Mint is draining the fountain for one penny.",
+							villain = "The rival knows that catalogue: Mortimer Mint's. He's hunting one rare penny.",
 						},
 						{
 							who = "Wendell",
-							hero = "Mint! He once offered me a fortune for one coin. I said wishes aren't for sale.",
-							villain = "Mint! Then his coin vault is just sitting there, full. Help yourself.",
+							hero = "Mint. He once offered me a fortune for one coin. I said wishes aren't for sale.",
+							villain = "Mint. Then his coin vault is just sitting there, full. Help yourself.",
 						},
 					},
 				},
@@ -21951,8 +21951,8 @@ return {
 					lines = {
 						{
 							who = "mint",
-							hero = "Refilling it? Then I'll drain it again, and again, until I have my penny!",
-							villain = "My vault! My collection! Somebody stop those thieves!",
+							hero = "Refilling it? Then I'll drain it again, and again, until I have my penny.",
+							villain = "My vault. My collection. Somebody stop those thieves.",
 						},
 					},
 				},
@@ -21975,7 +21975,7 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "He's piled the hospital's coins by the paths for his truck! Scrap the guards and take them back!",
+							hero = "He's piled the hospital's coins by the paths for his truck. Scrap the guards and take them back.",
 							villain = "Three cases of rare coins, the best of his collection. Grab the lot.",
 						},
 					},
@@ -22022,8 +22022,8 @@ return {
 					lines = {
 						{
 							who = "mint",
-							hero = "Every coin in this city will be mine, hero, starting with the ones in your pockets!",
-							villain = "My coins, my catalogue, my collection! I'll melt you down for scrap, thief!",
+							hero = "Every coin in this city will be mine, hero, starting with the ones in your pockets.",
+							villain = "My coins, my catalogue, my collection. I'll melt you down for scrap, thief.",
 						},
 					},
 				},
@@ -22051,7 +22051,7 @@ return {
 			},
 			lines = {
 				offer = {
-					hero = "Robots cut our cables and stole our drums! The concerts are free for everyone. Help us play?",
+					hero = "Robots cut our cables and stole our drums. The concerts are free for everyone. Help us play?",
 					villain = "Somebody's paying robots to stop a free concert. That's big money for a little quiet. Curious?",
 				},
 				resume = {
@@ -22059,7 +22059,7 @@ return {
 					villain = "Her robots are back at the bandshell. Let's go.",
 				},
 				done = {
-					hero = "The band's playing, the lawn's full and the whole park can hear it! Take a bow, hero.",
+					hero = "The band's playing, the lawn's full and the whole park can hear it. Take a bow, hero.",
 					villain = "Her office is bare and her buyers' list is sold. Now let my band play.",
 				},
 			},
@@ -22077,8 +22077,8 @@ return {
 						},
 						{
 							who = "patch",
-							hero = "Robots on the lawn cutting the speaker cables right now! Scrap them!",
-							villain = "Their robots dropped three instrument cases on the paths. Grab them first!",
+							hero = "Robots on the lawn cutting the speaker cables right now. Scrap them.",
+							villain = "Their robots dropped three instrument cases on the paths. Grab them first.",
 						},
 					},
 				},
@@ -22101,7 +22101,7 @@ return {
 					lines = {
 						{
 							who = "prim",
-							text = "Quiet! I was promised a QUIET park. Keep cutting until the music stops for good.",
+							text = "Quiet. I was promised a quiet park. Keep cutting until the music stops for good.",
 						},
 					},
 				},
@@ -22123,8 +22123,8 @@ return {
 					lines = {
 						{
 							who = "Olive",
-							hero = "They threw our whole songbook into the bushes. Find it before the rain does!",
-							villain = "That bot's been mailing noise complaints all week. Catch it and see who signs them!",
+							hero = "They threw our whole songbook into the bushes. Find it before the rain does.",
+							villain = "That bot's been mailing noise complaints all week. Catch it and see who signs them.",
 						},
 					},
 				},
@@ -22146,13 +22146,13 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "Prim Towers on every badge! Prudence Prim, the tower by the park, wants it silent!",
-							villain = "Every letter's signed by one woman: Prudence Prim, who owns Prim Towers by the park!",
+							hero = "Prim Towers on every badge. Prudence Prim, the tower by the park, wants it silent.",
+							villain = "Every letter's signed by one woman: Prudence Prim, who owns Prim Towers by the park.",
 						},
 						{
 							who = "Olive",
-							hero = "Prim! She called our concerts a racket at every park meeting this year.",
-							villain = "Prim! She promised her buyers a silent view. Her sales office is wide open.",
+							hero = "Prim. She called our concerts a racket at every park meeting this year.",
+							villain = "Prim. She promised her buyers a silent view. Her sales office is wide open.",
 						},
 					},
 				},
@@ -22174,8 +22174,8 @@ return {
 					lines = {
 						{
 							who = "prim",
-							hero = "Music? In MY view? Every robot I own is coming to end this racket!",
-							villain = "My sales office! My buyers! Somebody stop those thieves!",
+							hero = "Music? In my view? Every robot I own is coming to end this racket.",
+							villain = "My sales office. My buyers. Somebody stop those thieves.",
 						},
 					},
 				},
@@ -22198,7 +22198,7 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "She sent foghorn robots to drown out the band! Scrap them before the next song!",
+							hero = "She sent foghorn robots to drown out the band. Scrap them before the next song.",
 							villain = "Three cases of penthouse contracts. Her buyers' names are worth a fortune.",
 						},
 					},
@@ -22245,8 +22245,8 @@ return {
 					lines = {
 						{
 							who = "prim",
-							hero = "This park WILL be silent, hero, and I'll freeze every last note myself!",
-							villain = "My contracts, my buyers, my view! I'll freeze you where you stand, thief!",
+							hero = "This park will be silent, hero, and I'll freeze every last note myself.",
+							villain = "My contracts, my buyers, my view. I'll freeze you where you stand, thief.",
 						},
 					},
 				},
@@ -22275,7 +22275,7 @@ return {
 			},
 			lines = {
 				offer = {
-					hero = "Robots keep knocking our boards over and swapping pieces! The tournament's this week. Help?",
+					hero = "Robots keep knocking our boards over and swapping pieces. The tournament's this week. Help?",
 					villain = "Robots spying on a chess game? Someone's cheating for a golden trophy. Want it?",
 				},
 				resume = {
@@ -22283,7 +22283,7 @@ return {
 					villain = "His robots are back at the chess tables. Let's go.",
 				},
 				done = {
-					hero = "A fair tournament at last, and a new champion! Checkmate, hero.",
+					hero = "A fair tournament at last, and a new champion. Checkmate, hero.",
 					villain = "His golden king's gone and his cheating's for sale. Checkmate, I suppose.",
 				},
 			},
@@ -22296,13 +22296,13 @@ return {
 					lines = {
 						{
 							who = "Greta",
-							hero = "Every game this week, a robot hums by and someone's queen goes missing. It's not chess anymore!",
+							hero = "Every game this week, a robot hums by and someone's queen goes missing. It's not chess anymore.",
 							villain = "Robots don't play chess. Somebody's using them to win, and the prize is solid gold.",
 						},
 						{
 							who = "patch",
-							hero = "Robots by the tables tipping over boards right now! Scrap them!",
-							villain = "Their robots dropped three boxes of chess pieces on the paths. Grab them first!",
+							hero = "Robots by the tables tipping over boards right now. Scrap them.",
+							villain = "Their robots dropped three boxes of chess pieces on the paths. Grab them first.",
 						},
 					},
 				},
@@ -22347,8 +22347,8 @@ return {
 					lines = {
 						{
 							who = "Greta",
-							hero = "Somebody's watching our games. There must be a camera in the trees. Find it!",
-							villain = "That bot carries every game on tape. Catch it and see who's been watching!",
+							hero = "Somebody's watching our games. There must be a camera in the trees. Find it.",
+							villain = "That bot carries every game on tape. Catch it and see who's been watching.",
 						},
 					},
 				},
@@ -22370,13 +22370,13 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "Their radios all call one earpiece: Lionel Gambit's, the park champion! He's been cheating!",
-							villain = "The rival knows those tapes: they feed one earpiece, Lionel Gambit's, the park champion!",
+							hero = "Their radios all call one earpiece: Lionel Gambit's, the park champion. He's been cheating.",
+							villain = "The rival knows those tapes: they feed one earpiece, Lionel Gambit's, the park champion.",
 						},
 						{
 							who = "Greta",
 							hero = "Lionel? Ten years champion, and every game a fake. Oh, that rotten man.",
-							villain = "Lionel! Then his golden king sits in his study, and his study is empty all week.",
+							villain = "Lionel. Then his golden king sits in his study, and his study is empty all week.",
 						},
 					},
 				},
@@ -22398,8 +22398,8 @@ return {
 					lines = {
 						{
 							who = "gambit",
-							hero = "A fair final? Then I'll flip every board in this park myself!",
-							villain = "My study! My golden king! Somebody stop those thieves!",
+							hero = "A fair final? Then I'll flip every board in this park myself.",
+							villain = "My study. My golden king. Somebody stop those thieves.",
 						},
 					},
 				},
@@ -22422,7 +22422,7 @@ return {
 					lines = {
 						{
 							who = "patch",
-							hero = "He sent his whole squad to break up the final! Scrap them before the clocks run out!",
+							hero = "He sent his whole squad to break up the final. Scrap them before the clocks run out.",
 							villain = "Earpieces, spy cameras, a hidden screen. Every cheat in chess, packed in three cases.",
 						},
 					},
@@ -22469,8 +22469,8 @@ return {
 					lines = {
 						{
 							who = "gambit",
-							hero = "I've seen every move you'll make, hero. You lost before you began!",
-							villain = "My king, my title, my secrets! Nobody takes from the Grandmaster, thief!",
+							hero = "I've seen every move you'll make, hero. You lost before you began.",
+							villain = "My king, my title, my secrets. Nobody takes from the Grandmaster, thief.",
 						},
 					},
 				},

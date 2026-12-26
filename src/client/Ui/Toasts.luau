@@ -42,7 +42,7 @@ local UNLOCK_NAMES: { [string]: string } = {
 	PhotoFrame = "Photo frame",
 	CafeSign = "Cafe sign for your HQ",
 	Salute = "Salute emote",
-	NullEcho = "Echo Drone, your drone buddy",
+	NullEcho = "Echo Drone, your drone",
 }
 local M9_REASONS: { [string]: string } = {
 	combat = "Not during a fight",
@@ -62,7 +62,7 @@ local M9_REASONS: { [string]: string } = {
 	owned = "You already own that",
 }
 local SQUAD_REASONS: { [string]: string } = {
-	self = "That's you!",
+	self = "That's you.",
 	taken = "They are already in a squad",
 	full = "The squad is full (4)",
 	pending = "Invite already sent",
@@ -461,7 +461,7 @@ function Toasts.show(data: { [string]: any })
 				bname = b.name
 			end
 		end
-		push("NEW WEEK IN BRIGHTHARBOR!", Kit.color.gold, true, 6)
+		push("NEW WEEK IN BRIGHTHARBOR", Kit.color.gold, true, 6)
 		push(
 			"The outskirts were rebuilt: new roads, farms, suburbs and piers to find",
 			Kit.color.paper,
@@ -470,7 +470,7 @@ function Toasts.show(data: { [string]: any })
 		)
 		push(
 			string.format("This week's BOUNTY boss: %s (double reward once)", bname),
-			Color3.fromRGB(255, 170, 60),
+			Color3.fromRGB(209, 157, 89),
 			false,
 			6
 		)
@@ -489,12 +489,12 @@ function Toasts.show(data: { [string]: any })
 				string.format(
 					-- (Lane B, after polish pass 45) a new hero's near first boss took the far one's place
 					if data.changed
-						then "CHANGE OF PLANS: %s RISES IN %d MINUTES!"
-						else "%s RISES IN %d MINUTES!",
+						then "CHANGE OF PLANS: %s RISES IN %d MINUTES"
+						else "%s RISES IN %d MINUTES",
 					bname,
 					data.minutes or 10
 				),
-				Color3.fromRGB(255, 120, 80),
+				Color3.fromRGB(201, 118, 94),
 				true,
 				5
 			)
@@ -505,7 +505,7 @@ function Toasts.show(data: { [string]: any })
 		else
 			push(
 				string.format(
-					"%s is fighting %s! Tap the red diamond on the MAP",
+					"%s is fighting %s. Tap the red diamond on the MAP",
 					data.name or "Your friend",
 					bname
 				),
@@ -540,10 +540,10 @@ function Toasts.show(data: { [string]: any })
 					tostring(data.room or ""),
 					if data.side == "hero" then "heroes" else "villains"
 				),
-				Color3.fromRGB(255, 170, 60)
+				Color3.fromRGB(209, 157, 89)
 			)
 		elseif k == "combat" then
-			push("Not in the middle of a fight! Lose the heat first", Color3.fromRGB(255, 170, 60))
+			push("Not in the middle of a fight. Lose the heat first", Color3.fromRGB(209, 157, 89))
 		elseif k == "track" then
 			push(
 				string.format("NOW PLAYING: %s (%s)", tostring(data.track or ""), tostring(data.by or "")),
@@ -556,7 +556,7 @@ function Toasts.show(data: { [string]: any })
 		-- the friend boost (spec: Social table "+10% Renown per friend in the server, max +30%")
 		if data.name then
 			push(
-				string.format("%s is here! FRIEND BOOST +%d%% Renown", data.name, data.pct or 0),
+				string.format("%s is here. FRIEND BOOST +%d%% Renown", data.name, data.pct or 0),
 				Kit.color.gold,
 				true
 			)
@@ -580,9 +580,9 @@ function Toasts.show(data: { [string]: any })
 		local unlock = Progress.unlocksBetween(Config, from, data.level, 2, StoryClient.journal) -- every skipped level's unlocks too (2 named, then "+N MORE")
 		local points = (data.level - from) * (Config.Abilities.pointsPerLevel or 1)
 		local text =
-			string.format("LEVEL %d!  +%d SKILL POINT%s", data.level, points, if points > 1 then "S" else "")
+			string.format("LEVEL %d   +%d SKILL POINT%s", data.level, points, if points > 1 then "S" else "")
 		if unlock and Popups.mode ~= Config.Ui.popups.modes.all then
-			text = string.format("LEVEL %d!  UNLOCKED: %s", data.level, string.upper(unlock))
+			text = string.format("LEVEL %d   UNLOCKED: %s", data.level, string.upper(unlock))
 		end
 		push(text, Kit.color.gold, true, 4.5)
 	elseif id == "reward" then
@@ -624,7 +624,7 @@ function Toasts.show(data: { [string]: any })
 			push(
 				string.format(
 					"%s%s  (ilvl %d)%s",
-					if data.better then "BETTER!  " else "",
+					if data.better then "BETTER  " else "",
 					GearScreen.pieceName(piece),
 					piece.ilvl,
 					if type(gone) == "table"
@@ -641,7 +641,7 @@ function Toasts.show(data: { [string]: any })
 			)
 		end
 	elseif id == "secondWind" then
-		push("SECOND WIND!", Color3.fromRGB(255, 200, 60), true)
+		push("SECOND WIND", Color3.fromRGB(214, 180, 94), true)
 	elseif id == "beacon" then
 		push(string.format("BEACON FOUND: %s", string.upper(data.name or "")), Kit.color.gold, true, 4)
 		push(
@@ -655,11 +655,11 @@ function Toasts.show(data: { [string]: any })
 			4.5
 		)
 	elseif id == "safehouse" then
-		push(string.format("Safehouse found: %s", data.name or ""), Color3.fromRGB(120, 230, 150))
+		push(string.format("Safehouse found: %s", data.name or ""), Color3.fromRGB(128, 195, 146))
 	elseif id == "respawnSet" then
 		push(
 			string.format("You will respawn at %s", data.name or "this safehouse"),
-			Color3.fromRGB(120, 230, 150)
+			Color3.fromRGB(128, 195, 146)
 		)
 	elseif id == "banked" then
 		if (data.credits or 0) > 0 then
@@ -671,7 +671,7 @@ function Toasts.show(data: { [string]: any })
 		local medal = string.upper(data.medal or "")
 		push(
 			string.format(
-				"%s%s CLEARED!  %s",
+				"%s%s CLEARED   %s",
 				if data.heroic then Config.Heroic.tag .. " " else "",
 				string.upper(data.name or "Incident"),
 				medal
@@ -689,14 +689,14 @@ function Toasts.show(data: { [string]: any })
 				Kit.comma(data.renown or 0),
 				if data.double then "  (x2)" else ""
 			),
-			Color3.fromRGB(255, 150, 70),
+			Color3.fromRGB(206, 141, 92),
 			true,
 			4.5
 		)
 	elseif id == "contractRefused" then
 		push(ContractBoard.REASONS[data.reason or ""] or "You cannot take that contract", Kit.color.paper)
 	elseif id == "photo" then
-		push("SNAP! " .. Config.Enemies.SneakBot.name .. " photographed", Kit.color.volt)
+		push("PHOTO TAKEN: " .. Config.Enemies.SneakBot.name .. " photographed", Kit.color.volt)
 	-- 2026-11-17: the new activities' moments (fixed lines)
 	elseif id == "beat" then
 		local b = Config.Incidents.beats[data.beat or ""]
@@ -716,24 +716,24 @@ function Toasts.show(data: { [string]: any })
 			)
 		end
 	elseif id == "photoRecon" then
-		push("SNAP! Lookout photographed", Kit.color.volt)
+		push("Lookout photographed", Kit.color.volt)
 	elseif id == "courier" then
-		push(string.format("PARCEL! %d s to make every drop", data.left or 0), Kit.color.gold, true, 3)
+		push(string.format("PARCEL: %d s to make every drop", data.left or 0), Kit.color.gold, true, 3)
 	elseif id == "courierLate" then
 		push("Too slow: the parcel is back on its roof", Kit.color.paper)
 	elseif id == "fuse" then
 		push(
 			string.format("A charge is armed: %d s on the fuse", data.left or 0),
-			Color3.fromRGB(255, 120, 90)
+			Color3.fromRGB(201, 119, 100)
 		)
 	elseif id == "defused" then
-		push("CHARGE DEFUSED!", Kit.color.gold, true, 3)
+		push("CHARGE DEFUSED", Kit.color.gold, true, 3)
 	elseif id == "fizzled" then
 		push("The charge popped: the robots planted another one", Kit.color.paper)
 	elseif id == "event" then
 		push(
 			string.format(
-				"%sEVENT: %s!",
+				"%sEVENT: %s",
 				if data.heroic then Config.Heroic.tag .. " " else "",
 				string.upper(data.name or "")
 			),
@@ -757,8 +757,8 @@ function Toasts.show(data: { [string]: any })
 				string.format(
 					"%s%s  %s",
 					if data.winner == "hero"
-						then "THE VIGIL WINS!"
-						elseif data.winner == "villain" then "THE SYNDICATE WINS!"
+						then "THE VIGIL WINS"
+						elseif data.winner == "villain" then "THE SYNDICATE WINS"
 						else "NO WINNER THIS TIME",
 					if (data.rep or 0) > 0
 						then string.format(
@@ -775,7 +775,7 @@ function Toasts.show(data: { [string]: any })
 			)
 		else
 			push(
-				string.format("%s DONE!  %s", string.upper(data.name or "Event"), pay),
+				string.format("%s DONE   %s", string.upper(data.name or "Event"), pay),
 				Kit.color.gold,
 				true,
 				4.5
@@ -824,7 +824,7 @@ function Toasts.show(data: { [string]: any })
 		if text then
 			push(
 				string.format(text, string.upper(tostring(data.name or ""))),
-				Color3.fromRGB(255, 90, 90),
+				Color3.fromRGB(196, 95, 95),
 				true,
 				5
 			)
@@ -832,7 +832,7 @@ function Toasts.show(data: { [string]: any })
 	elseif id == "newsFlash" then
 		-- lore step 7: a server-wide news flash (NewsHud builds the line from NewsPlan's fixed templates)
 		if type(data.text) == "string" then
-			push(data.text, Color3.fromRGB(255, 90, 90), true, 5)
+			push(data.text, Color3.fromRGB(196, 95, 95), true, 5)
 			if data.boss then
 				push(BOSS_ROUTE, Kit.color.paper, false, 6)
 			end
@@ -888,7 +888,7 @@ function Toasts.show(data: { [string]: any })
 			push(name .. " is on hold. Resume it from the Journal", Kit.color.paper)
 		elseif id == "sqEncore" then
 			-- lore step 11, chain 2: the finale's first villain is down and the second lands
-			push("ENCORE! The real villain takes the stage", Kit.color.gold, true)
+			push("It isn't over. Someone else just landed", Kit.color.gold, true)
 		elseif id == "sqStall" then
 			-- missions lane (2026-11-23, Config.SideQuests.failsafe): a step with no progress for a while
 			push("Stuck? Tap SKIP AHEAD under the quest tracker to move on", Kit.color.gold, true, 6)
@@ -919,9 +919,9 @@ function Toasts.show(data: { [string]: any })
 			)
 		end
 	elseif id == "raceReset" then
-		push("Out of time! Back to the first ring", Kit.color.paper)
+		push("Out of time. Back to the first ring", Kit.color.paper)
 	elseif id == "pvpOn" then
-		push("PVP ON: other flagged players can fight you", Color3.fromRGB(255, 120, 110), true)
+		push("PVP ON: other flagged players can fight you", Color3.fromRGB(202, 119, 113), true)
 	elseif id == "pvpOff" then
 		push("PvP off", Kit.color.paper)
 	elseif id == "bounty" then
@@ -950,7 +950,7 @@ function Toasts.show(data: { [string]: any })
 	elseif id == "rematchOn" then
 		push(
 			"REMATCH ON WITH " .. string.upper(tostring(data.name or "")) .. "!",
-			Color3.fromRGB(255, 120, 110),
+			Color3.fromRGB(202, 119, 113),
 			true
 		)
 	elseif id == "rematchRefused" then
@@ -959,7 +959,7 @@ function Toasts.show(data: { [string]: any })
 			push(text, Kit.color.paper)
 		end
 	elseif id == "craterIn" then
-		push("THE CRATER: PVP ZONE, +50% RENOWN", Color3.fromRGB(255, 120, 110), true)
+		push("THE CRATER: PVP ZONE, +50% RENOWN", Color3.fromRGB(202, 119, 113), true)
 	elseif id == "revived" then
 		-- (Lane B, after polish pass 38) past the revive Renown cap (Pvp.downed.renownCap) no "+0 Renown"
 		push(
@@ -970,7 +970,7 @@ function Toasts.show(data: { [string]: any })
 			true
 		)
 	elseif id == "revivedBy" then
-		push(string.format("%s got you back up!", data.name or "Someone"), Kit.color.gold)
+		push(string.format("%s got you back up.", data.name or "Someone"), Kit.color.gold)
 	elseif id == "droneWait" then
 		-- (Lane B, after polish pass 37) the drones pass over a wreck with a hero inside (Destruction.repair.clear)
 		push("Repair drones are waiting: step out of the wreck to let them fix it", Kit.color.paper)
@@ -980,7 +980,7 @@ function Toasts.show(data: { [string]: any })
 		push("Respawn point picked", Kit.color.paper)
 	elseif id == "fameRank" then
 		push(
-			string.format("%s RANK %d!", if data.side == "villain" then "INFAMY" else "FAME", data.rank or 1),
+			string.format("%s RANK %d", if data.side == "villain" then "INFAMY" else "FAME", data.rank or 1),
 			Kit.color.gold,
 			true,
 			4.5
@@ -1004,7 +1004,7 @@ function Toasts.show(data: { [string]: any })
 	elseif id == "hqCredits" then
 		push(string.format("The next HQ level costs %s Credits", Kit.comma(data.cost or 0)), Kit.color.paper)
 	elseif id == "hqLevel" then
-		push(string.format("HQ LEVEL %d!", data.level or 1), Kit.color.gold, true, 4.5)
+		push(string.format("HQ LEVEL %d", data.level or 1), Kit.color.gold, true, 4.5)
 	elseif id == "mannequinLocked" then
 		push("Upgrade your HQ to use that mannequin", Kit.color.paper)
 	elseif id == "lookSaved" then
@@ -1018,7 +1018,7 @@ function Toasts.show(data: { [string]: any })
 	elseif id == "retireLevel" then
 		push(string.format("Retiring opens at level %d", Config.Stats.levelCap), Kit.color.paper)
 	elseif id == "legacy" then
-		push(string.format("LEGACY RANK %d!", data.rank or 1), Kit.color.gold, true, 5)
+		push(string.format("LEGACY RANK %d", data.rank or 1), Kit.color.gold, true, 5)
 		push("Your statue stands in the Hall of Legends", Kit.color.paper, false, 5)
 	elseif id == "drones" then
 		push(
@@ -1034,7 +1034,7 @@ function Toasts.show(data: { [string]: any })
 			push(M9_REASONS[data.reason or ""] or "You cannot buy that right now", Kit.color.paper)
 		end
 	elseif id == "styleBought" then
-		push("NEW STYLE! Equip it in GEAR > STYLES", Kit.color.gold, true, 4)
+		push("NEW STYLE. Equip it in GEAR > STYLES", Kit.color.gold, true, 4)
 	elseif id == "visit" then
 		-- WP12: a visit line from Config.Hq.visit (fixed text; the name is a hero or display name)
 		local key = data.say or ""
@@ -1062,13 +1062,13 @@ function Toasts.show(data: { [string]: any })
 	elseif id == "squadKicked" then
 		push("You were removed from the squad" .. splitNote(), Kit.color.paper)
 	elseif id == "bought" then
-		push(string.format("THANKS! %s IS YOURS", string.upper(data.name or "")), Kit.color.gold, true, 4.5)
+		push(string.format("THANKS. %s IS YOURS", string.upper(data.name or "")), Kit.color.gold, true, 4.5)
 	elseif id == "bossSim" then
 		if data.killed then
-			push(string.format("BOSS SIM DOWN in %d s!", math.floor(data.time or 0)), Kit.color.gold, true, 5)
+			push(string.format("BOSS SIM DOWN in %d s.", math.floor(data.time or 0)), Kit.color.gold, true, 5)
 		else
 			push(
-				string.format("Time! You dealt %s damage", Kit.comma(data.dealt or 0)),
+				string.format("Time. You dealt %s damage", Kit.comma(data.dealt or 0)),
 				Kit.color.paper,
 				true,
 				5
@@ -1107,7 +1107,7 @@ function Toasts.show(data: { [string]: any })
 		-- H7: a full collection set
 		push(
 			string.format(
-				"%s complete! +%s Renown and the %s for your HQ",
+				"%s complete. +%s Renown and the %s for your HQ",
 				data.name or "Set",
 				Kit.comma(data.renown or 0),
 				data.prop or "prop"
@@ -1165,7 +1165,7 @@ function Toasts.show(data: { [string]: any })
 	elseif id == "episodeDone" then
 		push(
 			string.format(
-				"Episode %s done! +%s Renown and the week's badge",
+				"Episode %s done. +%s Renown and the week's badge",
 				data.name or "",
 				Kit.comma(data.renown or 0)
 			),
@@ -1213,7 +1213,7 @@ function Toasts.show(data: { [string]: any })
 	elseif id == "saveDown" then
 		push(
 			"Saving is down right now: this session's progress will not be kept",
-			Color3.fromRGB(255, 150, 120),
+			Color3.fromRGB(207, 143, 125),
 			false,
 			10
 		)

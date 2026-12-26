@@ -4,8 +4,8 @@
 
 Approximate (the comic UI pass, 2026-11-18): rectangles with rounded corners, UIStroke borders drawn
 outside the box, text in the box's estimated size and alignment, rotation, ClipsDescendants, Kit's halftone
-dots. --fonts names a folder with Bangers-Regular.ttf and Montserrat.ttf (Google Fonts, OFL) for
-Roblox's Bangers and Gotham; without them it uses DejaVu Sans Bold. A sunset city backdrop stands in for
+dots. --fonts names a folder with Bangers-Regular.ttf, Oswald.ttf and Montserrat.ttf (Google Fonts, OFL) for
+Roblox's Bangers, Oswald and Gotham; without them it uses DejaVu Sans Bold. A sunset city backdrop stands in for
 the game.
 """
 
@@ -64,10 +64,14 @@ def picture(url):
 
 
 def font(name, px):
+    if name == "Oswald":
+        px *= 0.8  # Roblox sizes type by its line: Oswald's is a quarter taller than Bangers'
     px = max(4, int(round(px * SS)))
     face = "body"
     if name == "Bangers":
         face = "display"
+    elif name == "Oswald":
+        face = "poster"  # the tone pass's film-poster type
     elif name and name.startswith("Gotham") and name.endswith("Black"):
         face = "black"
     key = (face, px)
@@ -77,6 +81,12 @@ def font(name, px):
     try:
         if face == "display" and FONT_DIR:
             f = ImageFont.truetype(os.path.join(FONT_DIR, "Bangers-Regular.ttf"), px)
+        elif face == "poster" and FONT_DIR:
+            f = ImageFont.truetype(os.path.join(FONT_DIR, "Oswald.ttf"), px)
+            try:
+                f.set_variation_by_name("Bold")
+            except Exception:
+                pass
         elif FONT_DIR:
             f = ImageFont.truetype(os.path.join(FONT_DIR, "Montserrat.ttf"), px)
             try:
@@ -190,6 +200,8 @@ def draw_text(layer, n):
         ax = n.get("ax") or "Center"
         tx = x if ax == "Left" else (x + w - lw if ax == "Right" else x + (w - lw) / 2)
         yy = ty + i * lh
+        if n.get("font") == "Oswald":
+            yy -= 0.24 * f.size  # its line box is 1.48 em: centred the way Roblox centres it
         # Bangers sits high in its box; nudge so caps centre like Roblox's
         if sw:
             d.text((tx, yy), line, font=f, fill=col, stroke_width=sw, stroke_fill=scol)

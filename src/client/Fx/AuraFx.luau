@@ -42,11 +42,11 @@ local BIT = {
 	mirror = 65536, -- Spectral Double (Soul, the rework 2026-11-21; the double itself is Fx.SoulFx's)
 	harvest = 131072, -- Soul Harvest (Soul): ghost flames lick up off the reaper
 }
-local SOUL = Color3.fromRGB(140, 255, 230) -- Soul's ghost teal
-local MEND = Color3.fromRGB(150, 235, 110)
-local BARK = Color3.fromRGB(176, 120, 70) -- Heartwood Bloom: a bark-brown edge with pink blossoms, not Wild Mend's green
-local BLOSSOM = Color3.fromRGB(255, 150, 200)
-local GOLD = Color3.fromRGB(255, 220, 90)
+local SOUL = Color3.fromRGB(147, 226, 209) -- Soul's ghost teal
+local MEND = Color3.fromRGB(149, 207, 122)
+local BARK = Color3.fromRGB(151, 113, 79) -- Heartwood Bloom: a bark-brown edge with pink blossoms, not Wild Mend's green
+local BLOSSOM = Color3.fromRGB(218, 147, 181)
+local GOLD = Color3.fromRGB(225, 201, 113)
 local MA = Config.Gear.mythic.aura
 local MYTHIC = Color3.fromRGB(MA.color[1], MA.color[2], MA.color[3])
 
@@ -114,7 +114,7 @@ local function rigFor(player: Player): Rig?
 	b.Name = "ShieldBubble"
 	b.Size = Vector3.one * 7
 	b.Material = Enum.Material.ForceField
-	b.Color = Color3.fromRGB(170, 225, 255)
+	b.Color = Color3.fromRGB(166, 204, 224)
 	b.Transparency = 1
 	b.CanCollide = false
 	b.CanQuery = false
@@ -156,7 +156,7 @@ local function rigFor(player: Player): Rig?
 	m.Texture = texOf("glow")
 	m.Enabled = false
 	m.Rate = MA.rate.medium
-	m.Color = ColorSequence.new(MYTHIC, Color3.fromRGB(255, 140, 110))
+	m.Color = ColorSequence.new(MYTHIC, Color3.fromRGB(214, 136, 116))
 	m.Lifetime = NumberRange.new(0.8, 1.4)
 	m.Speed = NumberRange.new(1, 2.5)
 	m.Acceleration = Vector3.new(0, 3, 0)
@@ -212,13 +212,13 @@ local function update(player: Player, now: number, mythicRate: number?)
 			elseif bit32.band(aura, BIT.parry) ~= 0 then
 				color = Color3.new(1, 1, 1)
 			elseif bit32.band(aura, BIT.mitigation) ~= 0 then
-				color = Color3.fromRGB(255, 150, 60)
+				color = Color3.fromRGB(215, 143, 82)
 			elseif bit32.band(aura, BIT.power) ~= 0 then
-				color = Color3.fromRGB(255, 80, 70)
+				color = Color3.fromRGB(205, 86, 79)
 			elseif bit32.band(aura, BIT.attackSpeed) ~= 0 then
 				color = CombatFx.colorOf(set)
 			elseif bit32.band(aura, BIT.speed) ~= 0 then
-				color = Color3.fromRGB(190, 140, 255)
+				color = Color3.fromRGB(170, 136, 214)
 			elseif mythicRate then
 				color = MYTHIC -- the Mythic aura's edge shows only while no buff needs the outline
 			end
@@ -324,7 +324,7 @@ function AuraFx.form(char: Model, tier: number?, color: Color3?, voice: boolean?
 	end
 	local folder = Instance.new("Folder")
 	folder.Name = "FormLook"
-	local c = color or Color3.fromRGB(255, 220, 90)
+	local c = color or Color3.fromRGB(225, 201, 113)
 	local colors: any = {
 		a = c,
 		p = c,
@@ -332,8 +332,8 @@ function AuraFx.form(char: Model, tier: number?, color: Color3?, voice: boolean?
 		white = Color3.fromRGB(240, 240, 245),
 		dark = Color3.fromRGB(34, 38, 52),
 		gold = GOLD,
-		ice = Color3.fromRGB(200, 245, 255),
-		glowRed = Color3.fromRGB(255, 80, 40),
+		ice = Color3.fromRGB(192, 222, 229),
+		glowRed = Color3.fromRGB(204, 85, 58),
 	}
 	LookKit.auraLayers(root, folder, T.layers, colors, head)
 	-- the eyes: two small light motes over the catalog face's eyes (the face itself stays the catalog's)

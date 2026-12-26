@@ -25,6 +25,7 @@ local EnemyRenderer = require(script.Parent.Parent.Controllers.EnemyRenderer)
 local CameraController = require(script.Parent.Parent.Controllers.CameraController)
 local HeroAnimator = require(script.Parent.Parent.Controllers.HeroAnimator)
 local BlockClient = require(script.Parent.Parent.Controllers.BlockClient)
+local FxLib = require(script.Parent.FxLib)
 local Juice = require(script.Parent.Juice)
 local PhaseClient = require(script.Parent.Parent.Controllers.PhaseClient) -- "Hide you fully" (nate, 2026-11-20)
 
@@ -44,7 +45,7 @@ type HeroShield = {
 }
 local heroShields: { [Player]: HeroShield } = {}
 local robotShields: { [number]: { part: BasePart, untilT: number, fixed: Vector3?, turn: CFrame } } = {}
-local GUARD_BLUE = Color3.fromRGB(150, 200, 255)
+local GUARD_BLUE = Color3.fromRGB(148, 182, 219)
 
 local function rgb(t: { number }): Color3
 	return Color3.fromRGB(t[1], t[2], t[3])
@@ -114,7 +115,7 @@ local function pop(kind: string, pos: Vector3)
 	anchor.Parent = folder
 	local gui = Instance.new("BillboardGui")
 	local big = kind == "perfect" or kind == "shatter"
-	gui.Size = UDim2.fromOffset(if big then 190 else 140, if big then 70 else 50)
+	gui.Size = UDim2.fromOffset(if big then 150 else 116, if big then 48 else 38)
 	gui.AlwaysOnTop = true
 	gui.LightInfluence = 0
 	gui.MaxDistance = 200
@@ -122,13 +123,13 @@ local function pop(kind: string, pos: Vector3)
 	local label = Instance.new("TextLabel")
 	label.BackgroundTransparency = 1
 	label.Size = UDim2.fromScale(1, 1)
-	label.Text = text
+	label.Text = (string.gsub(text, "!+$", ""))
 	label.TextScaled = true
-	label.Font = Enum.Font.Bangers
+	label.Font = Enum.Font.Oswald
 	label.TextColor3 = rgb(G.colors[kind] or G.colors.block)
 	label.TextStrokeTransparency = 0
 	label.TextStrokeColor3 = Color3.new(0, 0, 0)
-	label.Rotation = (math.random() - 0.5) * 16
+	label.Rotation = 0
 	label.Parent = gui
 	gui.Parent = anchor
 	TweenService:Create(anchor, TweenInfo.new(0.8, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
@@ -187,10 +188,12 @@ local function shards(pos: Vector3, color: Color3, count: number, reach: number)
 	end
 end
 
--- A quick burst (the shatter's shards, the perfect block's flash): the starburst, or a ball while Art.Guard is
--- not imported
+-- A quick burst (the shatter's shards, the perfect block's flash): sparks and chips thrown off the guard round a small
+-- flash, or a ball while Art.Guard is not imported (tone pass, nate 2026-12-24: the flash was a big comic starburst)
 local function burst(pos: Vector3, color: Color3, size: number)
-	if flash(pos, color, size) then
+	FxLib.emit("hitspark", Color3.fromRGB(224, 186, 145), pos, 10)
+	FxLib.emit("chip", Color3.fromRGB(104, 98, 90), pos, 4)
+	if flash(pos, color, size * 0.6) then
 		return
 	end
 	local p = newPart(Enum.PartType.Ball, Vector3.one * 1)

@@ -88,7 +88,7 @@ end
 
 local function notice(text: string, good: boolean?)
 	noticeLabel.Text = text
-	noticeLabel.TextColor3 = if good then Color3.fromRGB(120, 230, 140) else Color3.fromRGB(255, 150, 120)
+	noticeLabel.TextColor3 = if good then Color3.fromRGB(127, 195, 139) else Color3.fromRGB(207, 143, 125)
 	Kit.pulse(noticeLabel, 0.08)
 end
 
@@ -453,7 +453,7 @@ local function card(id: string, order: number): Frame
 					Size = UDim2.new(0.5, -9, 0, 24),
 					Position = UDim2.new((k - 1) * 0.5, if k == 1 then 6 else 3, 1, -66),
 					BackgroundColor3 = if picked
-						then Color3.fromRGB(120, 230, 140)
+						then Color3.fromRGB(127, 195, 139)
 						else Color3.fromRGB(225, 225, 230),
 					maxText = 12,
 				}, function()
@@ -477,7 +477,7 @@ local function rankCard(pick: string, n: number, order: number): Frame
 		LayoutOrder = order,
 		BackgroundColor3 = if n == 0 or n <= have then Kit.color.paper else Color3.fromRGB(205, 205, 212),
 	})
-	Kit.stroke(f, if n > 0 and n <= have then Kit.color.gold else Color3.fromRGB(110, 170, 255), 3)
+	Kit.stroke(f, if n > 0 and n <= have then Kit.color.gold else Color3.fromRGB(114, 151, 203), 3)
 	local function line(t: string, y: number, h2: number, muted: boolean?, font: Enum.Font?)
 		local l = Kit.label({
 			Text = t,
@@ -547,7 +547,7 @@ local function rankCard(pick: string, n: number, order: number): Frame
 		Position = UDim2.new(0, 6, 1, -44),
 		BackgroundColor3 = if n == have + 1 and ok
 			then Kit.color.gold
-			elseif n <= have then Color3.fromRGB(120, 230, 140)
+			elseif n <= have then Color3.fromRGB(127, 195, 139)
 			else Color3.fromRGB(190, 190, 195),
 		maxText = 14,
 	}, function()
@@ -574,9 +574,9 @@ local function moveCard(pick: string, rank: number, k: number, order: number): F
 	local f = Kit.frame({
 		Name = "Move" .. rank .. "_" .. k,
 		LayoutOrder = order,
-		BackgroundColor3 = if picked == k then Color3.fromRGB(255, 236, 170) else Kit.color.paper,
+		BackgroundColor3 = if picked == k then Color3.fromRGB(223, 212, 171) else Kit.color.paper,
 	})
-	Kit.stroke(f, if picked == k then Kit.color.gold else Color3.fromRGB(110, 170, 255), 3)
+	Kit.stroke(f, if picked == k then Kit.color.gold else Color3.fromRGB(114, 151, 203), 3)
 	if not mv then
 		return f
 	end
@@ -626,7 +626,7 @@ local function moveCard(pick: string, rank: number, k: number, order: number): F
 		TextXAlignment = Enum.TextXAlignment.Left,
 		TextYAlignment = Enum.TextYAlignment.Top,
 		TextWrapped = true,
-		TextColor3 = Color3.fromRGB(40, 90, 170),
+		TextColor3 = Color3.fromRGB(49, 79, 128),
 		Font = Kit.font,
 		maxText = 10,
 	})
@@ -642,7 +642,7 @@ local function moveCard(pick: string, rank: number, k: number, order: number): F
 		Size = UDim2.new(1, -12, 0, 40),
 		Position = UDim2.new(0, 6, 1, -44),
 		BackgroundColor3 = if picked == k
-			then Color3.fromRGB(120, 230, 140)
+			then Color3.fromRGB(127, 195, 139)
 			elseif trained then Kit.color.gold
 			else Color3.fromRGB(190, 190, 195),
 		maxText = 14,
@@ -865,7 +865,7 @@ refresh = function()
 	if beamButton then
 		beamButton.Text = (beamWords())
 		beamButton.BackgroundColor3 = if h.beamFrom == EyeBeams.EYES
-			then Color3.fromRGB(255, 120, 90)
+			then Color3.fromRGB(201, 119, 100)
 			else Kit.color.paper
 	end
 	header.Text = if Kit.compact()
@@ -934,7 +934,7 @@ refresh = function()
 		A.loadoutCap,
 		string.upper(A.setName[draft.set] or draft.set)
 	)
-	budget.TextColor3 = if used > A.loadoutCap then Color3.fromRGB(255, 120, 100) else Kit.color.paper
+	budget.TextColor3 = if used > A.loadoutCap then Color3.fromRGB(202, 119, 107) else Kit.color.paper
 	local slots = AbilityRules.skillSlots(Config, h.level)
 	for i, b in slotButtons do
 		local lockedAt = if i > slots then A.slotLevels[i] else nil
@@ -1223,7 +1223,7 @@ function LoadoutScreen.init()
 		Text = "RESPEC",
 		Size = UDim2.fromOffset(150, 40),
 		Position = UDim2.new(1, -312, 1, -42),
-		BackgroundColor3 = Color3.fromRGB(255, 150, 120),
+		BackgroundColor3 = Color3.fromRGB(207, 143, 125),
 		maxText = 16,
 	}, function()
 		Net.send("SkillsRespec")
@@ -1233,7 +1233,7 @@ function LoadoutScreen.init()
 		Text = "SAVE",
 		Size = UDim2.fromOffset(150, 40),
 		Position = UDim2.new(1, -154, 1, -42),
-		BackgroundColor3 = Color3.fromRGB(120, 230, 140),
+		BackgroundColor3 = Color3.fromRGB(127, 195, 139),
 		maxText = 18,
 	}, save)
 	saveB.Parent = bottom

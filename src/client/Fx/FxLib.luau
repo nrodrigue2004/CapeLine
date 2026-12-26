@@ -14,12 +14,19 @@ local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
 local FxPlan = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("FxPlan"))
+local FxTone = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("FxTone"))
 local QualityController = require(script.Parent.Parent.Controllers.QualityController)
 
 local FxLib = {}
 FxLib.reduceFlashing = false
 
 local L = Config.Fx.lib
+local TONE = Config.Fx.tone
+
+-- The film grade (tone pass, Shared.FxTone): an effect colour with its candy taken out
+function FxLib.grade(c: Color3): Color3
+	return Color3.new(FxTone.grade(TONE, c.R, c.G, c.B))
+end
 local host: Part? = nil
 local emitters: { [string]: { att: Attachment, pe: ParticleEmitter } } = {}
 local budget: FxPlan.Budget? = nil
@@ -127,7 +134,8 @@ local function emitterFor(kind: string, color: Color3, size: number?): (Attachme
 	pe.LightEmission = k.light
 	pe.LightInfluence = if k.light > 0 then 0 else 1
 	pe.Transparency = seq(k.alpha, 1)
-	pe.Color = ColorSequence.new(if k.light > 0 then color:Lerp(WHITE, 0.25) else color, color)
+	local graded = FxLib.grade(color)
+	pe.Color = ColorSequence.new(if k.light > 0 then graded:Lerp(WHITE, 0.25) else graded, graded)
 	if k.spin then
 		pe.RotSpeed = NumberRange.new(-k.spin, k.spin)
 		pe.Rotation = NumberRange.new(0, 360)
@@ -198,9 +206,16 @@ function FxLib.emit(kind: string, color: Color3, pos: Vector3, count: number, di
 	pe:Emit(n)
 end
 
+-- a sooty kind takes the street's colour with a breath of the effect's (one colour per kind and effect, so the pool
+-- keeps one emitter for it); the rest draw in the effect's own
+local function kindColor(kind: string, color: Color3): Color3
+	local r, g, b = FxTone.soot(TONE, kind, color.R, color.G, color.B)
+	return if r and g and b then Color3.new(r, g, b) else color
+end
+
 local function run(plan: { FxPlan.Emit }, color: Color3, pos: Vector3, dir: Vector3?)
 	for _, e in plan do
-		FxLib.emit(e.kind, color, pos, e.count, dir)
+		FxLib.emit(e.kind, kindColor(e.kind, color), pos, e.count, dir)
 	end
 end
 
@@ -339,8 +354,8 @@ end
 
 -- a robot breaking apart: sparks, smoke and a flash
 function FxLib.wreck(pos: Vector3)
-	FxLib.emit("core", Color3.fromRGB(255, 180, 90), pos, 1)
-	FxLib.emit("spark", Color3.fromRGB(255, 200, 120), pos, 18)
+	FxLib.emit("core", Color3.fromRGB(220, 169, 107), pos, 1)
+	FxLib.emit("spark", Color3.fromRGB(223, 186, 131), pos, 18)
 	FxLib.emit("smoke", Color3.fromRGB(70, 70, 76), pos, 5)
 end
 

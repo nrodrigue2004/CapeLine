@@ -195,7 +195,7 @@ function ReturnPlan.card(Config: any, f: { [string]: any }): { [string]: any }
 	if f.visit == "next" or f.visit == "grace" then
 		n(
 			"streak",
-			string.format("DAY %d STREAK!", f.streak),
+			string.format("DAY %d STREAK", f.streak),
 			if f.visit == "grace"
 				then "You missed a day: your weekly grace kept the streak"
 				else "Keep it going tomorrow"
@@ -206,7 +206,7 @@ function ReturnPlan.card(Config: any, f: { [string]: any }): { [string]: any }
 	if f.newWeek then
 		n(
 			"week",
-			"NEW WEEK IN BRIGHTHARBOR!",
+			"NEW WEEK IN BRIGHTHARBOR",
 			string.format("New outskirts to explore. This week's BOUNTY boss: %s", f.bounty)
 		)
 	end
@@ -229,7 +229,7 @@ function ReturnPlan.card(Config: any, f: { [string]: any }): { [string]: any }
 	if f.bossPhase == "fight" then
 		t(
 			"boss",
-			string.format("%s is fighting now!", f.bossName),
+			string.format("%s is fighting now.", f.bossName),
 			if f.bossIsBounty
 				then "BOUNTY boss: double reward and Dust once this week"
 				else "Join in: every hit counts",
@@ -361,7 +361,7 @@ function ReturnPlan.card(Config: any, f: { [string]: any }): { [string]: any }
 	if f.newsHeadline then
 		table.insert(todo, math.min(#todo + 1, 2), {
 			id = "news",
-			text = "A NEW UPDATE IS OUT!",
+			text = "A NEW UPDATE IS OUT",
 			note = f.newsHeadline,
 			go = "news",
 		})
@@ -369,9 +369,9 @@ function ReturnPlan.card(Config: any, f: { [string]: any }): { [string]: any }
 	while #todo > W.rows do
 		table.remove(todo)
 	end
-	local title = "WELCOME BACK!"
+	local title = "WELCOME BACK"
 	if f.away and f.away >= W.longAway then
-		title = "WELCOME BACK, HERO! THE CITY MISSED YOU"
+		title = "WELCOME BACK, HERO. THE CITY NEEDS YOU"
 	end
 	local friendLine = if f.friends
 		then string.format(

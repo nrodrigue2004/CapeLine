@@ -114,7 +114,7 @@ local function play(char: Model, id: number, hold: number?)
 		end)
 		return
 	end
-	local info = TweenInfo.new(0.18, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+	local info = TweenInfo.new(0.18, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
 	local constraints = false
 	for name, m in joints do
 		if not RigJoints.c0Writable(m) then

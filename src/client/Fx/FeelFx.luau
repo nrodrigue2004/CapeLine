@@ -32,9 +32,9 @@ local FxLib = require(script.Parent.FxLib)
 local FeelFx = {}
 
 local player = Players.LocalPlayer
-local SPARK = Color3.fromRGB(255, 214, 120)
+local SPARK = Color3.fromRGB(225, 197, 133)
 local DUST = Color3.fromRGB(196, 186, 168)
-local WATER = Color3.fromRGB(150, 210, 240)
+local WATER = Color3.fromRGB(149, 190, 210)
 local folder: Folder? = nil
 
 local function holder(): Folder
@@ -99,7 +99,7 @@ local function ring(pos: Vector3, color: Color3, size: number)
 	Debris:AddItem(p, 0.5)
 end
 
--- a fixed comic word over the hero (BOUNCE!, PERFECT!): rises and fades
+-- a fixed word over the hero (Config.Move.feel.bounce.words): rises and fades
 local function word(pos: Vector3, text: string, color: Color3)
 	local anchor = Instance.new("Part")
 	anchor.Anchored = true
@@ -111,7 +111,7 @@ local function word(pos: Vector3, text: string, color: Color3)
 	anchor.CFrame = CFrame.new(pos)
 	anchor.Parent = holder()
 	local gui = Instance.new("BillboardGui")
-	gui.Size = UDim2.fromOffset(160, 56)
+	gui.Size = UDim2.fromOffset(120, 34)
 	gui.AlwaysOnTop = true
 	gui.LightInfluence = 0
 	gui.Adornee = anchor
@@ -120,10 +120,10 @@ local function word(pos: Vector3, text: string, color: Color3)
 	label.Size = UDim2.fromScale(1, 1)
 	label.Text = text
 	label.TextScaled = true
-	label.Font = Enum.Font.Bangers
+	label.Font = Enum.Font.Oswald
 	label.TextColor3 = color
 	label.TextStrokeTransparency = 0
-	label.Rotation = (math.random() - 0.5) * 14
+	label.Rotation = 0
 	label.Parent = gui
 	gui.Parent = anchor
 	TweenService:Create(anchor, TweenInfo.new(0.7, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
@@ -189,7 +189,7 @@ local function onFeel(kind: string, at: Vector3, dir: Vector3, extra: any)
 			word(
 				at + Vector3.new(0, 3 + i * 1.6, 0),
 				w,
-				if i == 1 then Color3.fromRGB(255, 236, 120) else Color3.fromRGB(120, 255, 200)
+				if i == 1 then Color3.fromRGB(228, 215, 136) else Color3.fromRGB(132, 223, 186)
 			)
 		end
 	elseif kind == "dolphin" then

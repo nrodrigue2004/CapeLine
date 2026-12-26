@@ -624,7 +624,7 @@ function CombatClient.fire(id: string, charge: number?): boolean
 	local fxSet = CombatFx.setOf(eff) -- a power path, or a weapon move's own look
 	local color = CombatFx.colorOf(fxSet, player.UserId)
 	if slot == "super" and awake then
-		color = color:Lerp(Color3.fromRGB(255, 235, 120), 0.35)
+		color = color:Lerp(Color3.fromRGB(229, 215, 134), 0.35)
 	end
 	if slot == "super" then
 		CameraController.orbit(if seq % 2 == 0 then 1 else -1) -- lore step 7: a small orbit on supers
@@ -2117,7 +2117,7 @@ local function stopSweep(overheat: boolean?)
 			if Cooldowns.left(book, s.id, now) < SW.heat.lockout then
 				Cooldowns.start(book, s.id, now, SW.heat.lockout)
 			end
-			State.Toast:Fire({ id = "note", text = "OVERHEATED!" })
+			State.Toast:Fire({ id = "note", text = "OVERHEATED" })
 		else
 			SweepRules.setOn(SW.heat, myHeat, false, now)
 		end

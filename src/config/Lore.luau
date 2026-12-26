@@ -220,13 +220,13 @@ return {
 			id = "ToyShop",
 			district = "Suburbs",
 			at = { site = "ToyShop" },
-			title = "TICK-TOCK TOYS",
+			title = "TOLLIVER CLOCKWORKS",
 			lines = {
-				"Tick-Tock Toys was my favourite shop. The Toymaker said I was special.",
-				"He gave me a wind-up bear. When I cried, every toy on the street woke up!",
+				"The clockmaker on our street said I was special. He asked what I was afraid of.",
+				"I told him. That night every machine on the street stood up.",
 			},
 			by = "TOBY, AGE 8",
-			from = "Config.Cinema.comic.pages (Toby and the Wind-Up Bear)",
+			from = "Config.Cinema.comic.pages (Toby)",
 		},
 		{
 			bit = 14,
@@ -236,7 +236,7 @@ return {
 			title = "FURROW FARM",
 			lines = {
 				"Three summers without rain. Every farm out here was drying up.",
-				"Then my Spark woke up. Anything I touched would grow. Anything!",
+				"Then my Spark woke up. Anything I touched would grow. Anything.",
 			},
 			by = "THE HARVEST KING",
 			from = "Config.Cinema.comic.pages (The Summer the Rain Stopped)",
@@ -327,7 +327,7 @@ return {
 			title = "THE TIDEWRIGHT",
 			lines = {
 				"They left the Tidewright to keep the city safe.",
-				"It waited, and waited, and slept.",
+				"It waited a thousand years. Then it slept.",
 			},
 			by = "THE LAST GUARDIAN OF VELMARA",
 			from = "Config.Cinema.comic.pages (The Last Guardian of Velmara)",

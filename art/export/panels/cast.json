@@ -1703,7 +1703,7 @@
     },
     {
       "aspect": 2,
-      "caption": "Tick-Tock Toys was my favourite shop. The Toymaker said I was special.",
+      "caption": "The clockmaker on our street said I was special. He asked what I was afraid of.",
       "ground": [
         110,
         170,
@@ -1720,34 +1720,15 @@
       ]
     },
     {
-      "aspect": 2,
-      "caption": "He gave me a wind-up bear. When I cried, every toy on the street woke up!",
-      "ground": [
-        110,
-        170,
-        90
-      ],
-      "index": 2,
-      "key": "tobyStory.2",
-      "page": "tobyStory",
-      "scene": "gnome",
-      "sky": [
-        255,
-        220,
-        170
-      ],
-      "word": "TICK-TICK!"
-    },
-    {
       "aspect": 2.1052631578947367,
-      "caption": "Then he broke my toys on purpose. Every day. So I would keep crying.",
+      "caption": "I told him. So every night he locks me in with it, until I am.",
       "ground": [
         70,
         60,
         70
       ],
-      "index": 3,
-      "key": "tobyStory.3",
+      "index": 2,
+      "key": "tobyStory.2",
       "page": "tobyStory",
       "scene": "tantrum",
       "sky": [
@@ -1758,14 +1739,14 @@
     },
     {
       "aspect": 2.1052631578947367,
-      "caption": "His machine in the basement drinks it all up. He calls it the Tantrum Tap.",
+      "caption": "There's an engine in the basement. It runs on me. When I'm scared, they march.",
       "ground": [
         30,
         30,
         40
       ],
-      "index": 4,
-      "key": "tobyStory.4",
+      "index": 3,
+      "key": "tobyStory.3",
       "page": "tobyStory",
       "scene": "tap",
       "sky": [

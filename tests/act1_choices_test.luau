@@ -203,9 +203,9 @@ return function(T: any)
 		function()
 			local offer, after
 			for _, st in S.missions[2].hero do
-				if st.kind == "scene" and st.lodestar == "door" and st.seconds == 20 then
+				if st.kind == "scene" and st.lodestar == "door" and st.seconds == 9 then -- (tone pass 2026-12-25: 20 -> 9 s)
 					offer = st
-				elseif st.kind == "scene" and st.seconds == 13 then
+				elseif st.kind == "scene" and st.seconds == 7.8 then -- (tone pass: 13 -> 7.8 s)
 					after = st
 				end
 			end

@@ -92,7 +92,7 @@ local function say(head: BasePart, line: string)
 	g.Adornee = head
 	g.Enabled = true
 	g.Size = UDim2.fromOffset(160, 52)
-	TweenService:Create(g, TweenInfo.new(0.18, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+	TweenService:Create(g, TweenInfo.new(0.18, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {
 		Size = UDim2.fromOffset(230, 74),
 	}):Play()
 	hideAt = os.clock() + P.show

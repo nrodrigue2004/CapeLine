@@ -39,9 +39,9 @@ local PATROL = 1
 local SUS = 128
 local player = Players.LocalPlayer
 
-local GOLD = Color3.fromRGB(255, 205, 70)
-local RED = Color3.fromRGB(255, 77, 77)
-local HAZE = Color3.fromRGB(150, 205, 255)
+local GOLD = Color3.fromRGB(215, 184, 102)
+local RED = Color3.fromRGB(194, 85, 85)
+local HAZE = Color3.fromRGB(148, 181, 212)
 
 local gui: ScreenGui
 local meter: Frame
@@ -69,10 +69,10 @@ local lastQr = 0
 -- (Lane B, after polish pass 35) a refused takedown says why on its robot's tag for a moment (StealthEvent
 -- "refused"; the cooldown is not shown, the prompt already waits it out)
 local REFUSED = {
-	aware = "IT SEES YOU!",
+	aware = "IT SEES YOU",
 	far = "GET CLOSER",
 	front = "GET BEHIND IT",
-	boss = "TOO BIG!",
+	boss = "TOO BIG",
 	busy = "NOT NOW",
 	gone = "IT'S GONE",
 }
@@ -125,7 +125,7 @@ local function build()
 	pupil.Parent = eye
 	lid = Kit.frame({
 		Size = UDim2.fromScale(1, 1),
-		BackgroundColor3 = Color3.fromRGB(70, 82, 120),
+		BackgroundColor3 = Color3.fromRGB(67, 74, 97),
 		round = false,
 	})
 	lid.Parent = eye
@@ -208,7 +208,7 @@ local function build()
 	sneakButton = Kit.button({
 		Name = "SneakButton",
 		Text = "SNEAK",
-		BackgroundColor3 = Color3.fromRGB(110, 130, 200),
+		BackgroundColor3 = Color3.fromRGB(105, 118, 160),
 		Size = UDim2.fromOffset(U.touchTarget, U.touchTarget),
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Visible = false,
@@ -392,7 +392,7 @@ local function step(now: number)
 		local a = d.a or 0
 		local m = math.clamp((d.m or 0) / 100, 0, 1)
 		if a >= 2 then
-			stateText.Text, stateText.TextColor3 = "SEEN!", RED
+			stateText.Text, stateText.TextColor3 = "SEEN", RED
 			lid.Size = UDim2.fromScale(1, 0)
 			eye.BackgroundColor3 = Color3.fromRGB(255, 220, 220)
 		elseif a == 1 then
@@ -401,7 +401,7 @@ local function step(now: number)
 			end
 			local grace = (S.awareness and S.awareness.grace) or 0
 			stateText.Text, stateText.TextColor3 =
-				if now - watchedAt < grace then "HIDE NOW!" else "WATCHED", GOLD
+				if now - watchedAt < grace then "HIDE NOW" else "WATCHED", GOLD
 			lid.Size = UDim2.fromScale(1, 0.45)
 			eye.BackgroundColor3 = Kit.color.paper
 		else

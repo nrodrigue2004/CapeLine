@@ -487,7 +487,7 @@ local function build()
 	Kit.stroke(offer, Kit.color.gold, 3)
 	offer.Parent = Kit.screen("ShopOffer", 17)
 	local h = Kit.label({
-		Text = "FIRST BOSS DOWN!",
+		Text = "FIRST BOSS DOWN",
 		Size = UDim2.new(1, -20, 0, 34),
 		Position = UDim2.fromOffset(10, 8),
 		TextColor3 = Kit.color.gold,
@@ -566,7 +566,7 @@ function ShopHud.init()
 			if row then
 				name = (itemText(name, row, kind))
 			end
-			status.Text = "Thanks! " .. name .. " is yours"
+			status.Text = "Thanks. " .. name .. " is yours"
 			State.Toast:Fire({ id = "bought", name = name })
 		else
 			status.Text = REASONS[data.reason or ""] or "Try again later"

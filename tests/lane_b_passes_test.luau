@@ -231,7 +231,7 @@ return function(T: any)
 				"a promise that swaps a named boss tells the city at once"
 			)
 			check(
-				has("src/client/Ui/Toasts.luau", '"CHANGE OF PLANS: %s RISES IN %d MINUTES!"'),
+				has("src/client/Ui/Toasts.luau", '"CHANGE OF PLANS: %s RISES IN %d MINUTES"'),
 				"and the toast says so"
 			)
 			check(

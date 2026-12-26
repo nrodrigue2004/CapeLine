@@ -113,10 +113,10 @@ local function burst(style: any, at: Vector3, big: boolean)
 	p.Parent = Workspace
 	if style.burst == "prism" then
 		e.Color = ColorSequence.new({
-			ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 90, 90)),
-			ColorSequenceKeypoint.new(0.33, Color3.fromRGB(255, 240, 90)),
-			ColorSequenceKeypoint.new(0.66, Color3.fromRGB(90, 220, 255)),
-			ColorSequenceKeypoint.new(1, Color3.fromRGB(200, 120, 255)),
+			ColorSequenceKeypoint.new(0, Color3.fromRGB(207, 95, 95)),
+			ColorSequenceKeypoint.new(0.33, Color3.fromRGB(228, 218, 116)),
+			ColorSequenceKeypoint.new(0.66, Color3.fromRGB(106, 194, 218)),
+			ColorSequenceKeypoint.new(1, Color3.fromRGB(174, 120, 212)),
 		})
 	end
 	e:Emit(if big then 26 else 14)

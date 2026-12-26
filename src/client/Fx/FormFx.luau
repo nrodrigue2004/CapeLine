@@ -231,7 +231,7 @@ local function tinyStep(p: Player, form: any, root: BasePart?)
 	local now = os.clock()
 	if root and now >= t.next and root.AssemblyLinearVelocity.Magnitude > 4 then
 		t.next = now + G.tiny.every
-		FxLib.emit("star", color, root.Position, G.tiny.count)
+		FxLib.emit("spark", color, root.Position, G.tiny.count)
 	end
 end
 

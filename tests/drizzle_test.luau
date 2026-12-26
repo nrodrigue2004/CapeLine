@@ -350,7 +350,7 @@ return function(T: any)
 			check(has(wf, 'ev.k == "plink"'), "a plink says to hit the tank")
 			check(has(wf, 'BossAnim.hold(sh.anim, "shut"'), "the umbrella folds on screen")
 			check(has(wf, 'fx.kind == "rain"'), "it rains from its belly")
-			check(has(wf, '"JUMP THE WAVE!"'), "the hero is told to jump")
+			check(has(wf, '"JUMP THE WAVE"'), "the hero is told to jump")
 			local bs = "src/server/Services/BossService.luau"
 			check(
 				has(bs, 'HeroService.cc(hero, "slow", ev.slow[2], ev.slow[1])'),

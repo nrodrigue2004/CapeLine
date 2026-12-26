@@ -1,12 +1,12 @@
 --!strict
 -- SignKit: the comic sign boards' lettering (2026-11-19, the pocket kit pass): fixed text (never typed by a player)
--- in Bangers, the comic-book display face the HUD uses (Kit.font), in a bold ink colour with a thick dark stroke,
+-- in Oswald, the comic-book display face the HUD uses (Kit.font), in a bold ink colour with a thick dark stroke,
 -- filling a board part's face. The pockets' boards (Shared.PocketDress, built by PocketArt) and the side quest
 -- sites' signs and set piece signs (SideQuestService) letter through it. Instances: server and client.
 
 local SignKit = {}
 
-SignKit.font = Enum.Font.Bangers
+SignKit.font = Enum.Font.Oswald
 SignKit.strokeColor = Color3.fromRGB(24, 22, 30)
 
 -- Letter `text` on a board part's face(s): faces defaults to the front only; pixels a stud; stroke in pixels

@@ -33,7 +33,7 @@ return {
 		radiusMult = 1.2,
 		minRadius = 8,
 		fling = 40,
-		life = 4,
+		life = 7, -- (tone pass 2026-12-25: damage lingers; was 4)
 		segment = 6,
 		-- destroy-all (2026-11-20, nate: "destroy EVERYTHING"): a dressed look (the park's structures, the Deep's
 		-- coral; Shared.StreetBreak) breaks as one group; a big one (a bandshell, a bridge) only from a hit of
@@ -102,8 +102,8 @@ return {
 	repair = {
 		dronesPerDistrict = 3,
 		districtDrones = { Outskirts = 8 }, -- the outskirts are big: more drones there (2026-11-19)
-		damagedAfter = 180, -- quiet seconds before a Damaged building is repaired
-		collapsedAfter = 240,
+		damagedAfter = 300, -- quiet seconds before a Damaged building is repaired (tone pass 2026-12-25: was 180)
+		collapsedAfter = 360, -- (tone pass: was 240)
 		each = 20, -- seconds a drone spends on one building
 		-- (polish pass 37, 2026-11-27) a building with a hero standing in its box (pad studs round its footprint, under
 		-- its roof plus above) is not mended until they are out: the repair put the solid body back round them
@@ -157,7 +157,7 @@ return {
 		superAt = 8000, -- a blast this big or bigger counts as a super's for maxPerSuper
 		clashPanels = 2, -- a robot thrown through a wall breaks this many panels
 		warnLost = 0.3, -- citizens nearby run once 30% of the weight is gone or a storey falls
-		debrisLife = 5, -- seconds a loose piece tumbles on the device before it fades
+		debrisLife = 7, -- seconds a loose piece tumbles on the device before it fades
 		-- a knocked-out wall panel spits `count` broken concrete bits off its torn edges (Art.Rubble chunks; inside the
 		-- debris budget), each size[1] to size[2] times the panel's thickness, at most `most` studs (list-combat 2026-11-20)
 		bits = { count = 2, size = { 1.2, 2.4 }, most = 2.5 },
@@ -168,7 +168,7 @@ return {
 	},
 	-- clash moments
 	clash = { wallRange = 20, perPlayer = 3, window = 10, knock = 26 },
-	crater = { radius = 6, life = 30 },
+	crater = { radius = 6, life = 60 }, -- (tone pass 2026-12-25: damage lingers; was 30)
 	-- ground craters (fix-destroy, 2026-11-19, nate: "even terrain"; Shared.CraterRules, CraterService, GroundFx): a hit of
 	-- minDmg structure damage or more (a super 3,000, a boss slam 2,000, a pound 1,800, a big drop 1,200 to 3,600) at
 	-- the ground digs a crater radius[1] to radius[2] across (fullDmg and up). Terrain (the seabed and the rock under
@@ -194,12 +194,12 @@ return {
 		-- (2026-11-21) a dug Terrain bowl's lining shows the earth under the lawn: these materials in its soft band
 		-- turn to the named one (CraterRules.carve; written back as read when it heals)
 		expose = { Grass = "Ground", LeafyGrass = "Mud", Pavement = "Ground", Concrete = "Ground" },
-		life = 180,
+		life = 240, -- (tone pass 2026-12-25: damage lingers; was 180; maxLive still caps it)
 		heal = 45,
 		perSecond = 8, -- (polish pass 11, 2026-11-24: 5 -> 8: a line super digs along its way; maxLive, slab and part caps unchanged)
 		cell = 40,
 		perCell = 5, -- (2026-11-23: 3 -> 5, a fight in one spot keeps digging)
-		maxLive = 64,
+		maxLive = 84, -- (tone pass: 64 -> 84 with the longer life)
 		near = 6, -- the hit must be this close above the ground to crater it
 		landReach = 8, -- (2026-11-23) a shot or slash with no target stops where its line meets the ground, up to this past its reach
 		-- destroy-all (2026-11-20): a hit of splashMin+ on the open sea throws a splash (BuildingImpact kind 5) on the
@@ -278,12 +278,12 @@ return {
 			depth = 0.45,
 			soft = 0.35,
 			voxel = 4,
-			life = 45,
-			heal = 12,
+			life = 90, -- (tone pass 2026-12-25: damage lingers; was 45; maxLive still caps it)
+			heal = 15,
 			perSecond = 10,
 			cell = 24,
 			perCell = 5,
-			maxLive = 120,
+			maxLive = 180, -- (tone pass: 120 -> 180 with the longer life, so a long fight still marks the street)
 			merge = 0.7,
 			grow = 1.15,
 			near = 5,
@@ -354,40 +354,41 @@ return {
 		colorSets = 6,
 		-- shirt, trousers, skin for each colour set (cartoon tones, PLACEHOLDER ART until the art pass)
 		colors = {
-			{ { 236, 84, 72 }, { 52, 62, 92 }, { 255, 214, 170 } },
-			{ { 70, 150, 230 }, { 70, 64, 60 }, { 198, 140, 96 } },
-			{ { 250, 200, 60 }, { 40, 44, 52 }, { 141, 95, 64 } },
-			{ { 96, 190, 120 }, { 110, 86, 64 }, { 240, 190, 150 } },
-			{ { 186, 110, 220 }, { 60, 70, 80 }, { 92, 62, 44 } },
-			{ { 245, 245, 240 }, { 30, 90, 140 }, { 224, 172, 130 } },
+			-- (tone pass, nate 2026-12-24) people in normal clothes: greys, navy, denim, olive, wine, tan (were toy colours)
+			{ { 120, 52, 48 }, { 42, 48, 64 }, { 255, 214, 170 } },
+			{ { 62, 84, 108 }, { 58, 54, 50 }, { 198, 140, 96 } },
+			{ { 158, 134, 92 }, { 36, 38, 44 }, { 141, 95, 64 } },
+			{ { 82, 94, 70 }, { 84, 70, 54 }, { 240, 190, 150 } },
+			{ { 84, 74, 90 }, { 50, 56, 62 }, { 92, 62, 44 } },
+			{ { 178, 174, 164 }, { 44, 62, 82 }, { 224, 172, 130 } },
 		},
 		-- Roblox look (2026-11-17): once the heroes' classic Shirt and Pants are uploaded (Config.Creator.clothes),
 		-- every citizen wears one shirt and one pants picked from its id, tinted from these colours, with one of
 		-- the shared faces (Config.NpcLooks.faces), so the city's people look like Roblox players, each different
 		clothesTints = {
 			shirts = {
-				{ 236, 84, 72 },
-				{ 70, 150, 230 },
-				{ 250, 200, 60 },
-				{ 96, 190, 120 },
-				{ 186, 110, 220 },
-				{ 245, 245, 240 },
-				{ 40, 44, 52 },
-				{ 240, 140, 60 },
-				{ 90, 200, 210 },
-				{ 230, 120, 170 },
-				{ 120, 130, 140 },
-				{ 150, 60, 60 },
+				{ 126, 54, 48 }, -- brick
+				{ 70, 92, 118 }, -- worn denim
+				{ 164, 140, 96 }, -- khaki
+				{ 84, 98, 72 }, -- olive
+				{ 88, 78, 96 }, -- slate plum
+				{ 186, 182, 172 }, -- off white
+				{ 38, 41, 48 }, -- charcoal
+				{ 140, 90, 54 }, -- rust brown
+				{ 70, 104, 106 }, -- petrol
+				{ 128, 92, 96 }, -- dusty rose
+				{ 104, 110, 116 }, -- grey
+				{ 96, 44, 44 }, -- wine
 			},
 			pants = {
-				{ 52, 62, 92 },
-				{ 70, 64, 60 },
-				{ 40, 44, 52 },
-				{ 110, 86, 64 },
-				{ 60, 70, 80 },
-				{ 30, 90, 140 },
-				{ 200, 190, 160 },
-				{ 90, 100, 70 },
+				{ 44, 52, 72 },
+				{ 58, 54, 50 },
+				{ 34, 37, 44 },
+				{ 88, 72, 56 },
+				{ 52, 58, 66 },
+				{ 46, 66, 88 },
+				{ 146, 138, 118 },
+				{ 72, 78, 58 },
 			},
 		},
 		-- hair colours, picked per citizen from its id (every citizen is on the blocky R15 rig, like heroes)

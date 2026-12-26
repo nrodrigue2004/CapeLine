@@ -80,7 +80,7 @@ local EnemyRenderer = {}
 local DELAY = 0.1
 local BITS = Status.BITS
 local EXTRA = EnemySim.EXTRA
-local GOLD = Color3.fromRGB(255, 205, 70) -- a Captain's rally
+local GOLD = Color3.fromRGB(223, 189, 94) -- a Captain's rally
 local CLASSIC_FACE = "rbxasset://textures/face.png" -- Roblox's built-in face, the one plain citizens wear
 local ATTACK = 3
 local snapshots: { { t: number, rows: { [number]: any } } } = {}
@@ -107,6 +107,7 @@ end
 
 -- Which look robots wear (Config.NpcLooks.style; the Dev panel "Robots:" button cycles it to compare)
 local NL = Config.NpcLooks
+local WORN = NL.worn
 local style: string = NL.style
 local HAIR_SLOTS = 3 -- a Roblox-look robot carries up to this many of its kind's hairs and shows one
 -- the shared faces that are uploaded: { human image, turned image } (a missing turned id keeps the human face)
@@ -140,6 +141,9 @@ type Body = {
 	fill: Frame,
 	typeId: number,
 	cfg: any,
+	wear: number, -- how worn its uniform is, 0 to 1 by its id (wornTint)
+	dye: { number }?, -- a villain's own cloth dye (Config.NpcLooks.worn: person, plain)
+	dyePants: { number }?, -- its trousers' own (plain)
 	metal: Color3,
 	shell: { RobotDamage.Piece },
 	sparks: ParticleEmitter,
@@ -332,7 +336,7 @@ for _, fa in Config.FinaleArt do
 	end
 end
 local CRACK = { CrackPlate = true, CrackEye = true, CrackLine1 = true, CrackLine2 = true, CrackLine3 = true }
-local FAKE_RED = Color3.fromRGB(255, 70, 60)
+local FAKE_RED = Color3.fromRGB(206, 76, 69)
 -- who each evil twin copies (EnemyIdentity): { userId, words, path, name, title }; or a dressed side quest
 -- finale villain's dress (lore step 11, chain 6: { words, name, title, dress, creature, body })
 local idents: { [number]: { [string]: any } } = {}
@@ -868,7 +872,7 @@ local function makeRobot(typeId: number, ident: { [string]: any }?): Body
 			"Head",
 			CFrame.new(HD.X * 0.2, HD.Y * 0.08, front - 0.04),
 			Vector3.new(HD.X * 0.2, HD.X * 0.2, 0.08),
-			Color3.fromRGB(255, 50, 40),
+			Color3.fromRGB(203, 59, 52),
 			N,
 			Enum.PartType.Ball,
 			1
@@ -915,7 +919,7 @@ local function makeRobot(typeId: number, ident: { [string]: any }?): Body
 	if body.windKey and not artCfg then
 		-- the Toymaker's toys (lore step 11, the Suburbs chain): a brass wind-up key in the back, its shaft out of
 		-- the upper torso and two round bows across the top (Art.Foes meshes once imported, else these parts)
-		local brass = Color3.fromRGB(215, 170, 70)
+		local brass = Color3.fromRGB(188, 157, 87)
 		local k = UT.X * 0.18
 		add(
 			"KeyShaft",
@@ -967,7 +971,7 @@ local function makeRobot(typeId: number, ident: { [string]: any }?): Body
 			steel,
 			M
 		)
-		local red = Color3.fromRGB(210, 45, 45)
+		local red = Color3.fromRGB(168, 52, 52)
 		add("Bandana", "Head", CFrame.new(0, HD.Y * 0.3, 0), HD * Vector3.new(1.08, 0.2, 1.08), red, SKIN)
 		add(
 			"BandanaKnot",
@@ -1062,7 +1066,7 @@ local function makeRobot(typeId: number, ident: { [string]: any }?): Body
 		)
 	end
 	if body.jets then
-		local jet = if body.jetColor then rgb(body.jetColor) else Color3.fromRGB(255, 170, 70)
+		local jet = if body.jetColor then rgb(body.jetColor) else Color3.fromRGB(219, 159, 90)
 		for _, side in SIDES do
 			local foot = size(side[1] .. "Foot")
 			local jh = size(side[1] .. "LowerLeg").X * 0.9
@@ -1083,7 +1087,7 @@ local function makeRobot(typeId: number, ident: { [string]: any }?): Body
 			"Head",
 			I,
 			Vector3.one * HD.Y * 1.45,
-			Color3.fromRGB(190, 230, 255),
+			Color3.fromRGB(182, 210, 227),
 			Enum.Material.Glass,
 			Enum.PartType.Ball,
 			0.55
@@ -1120,7 +1124,7 @@ local function makeRobot(typeId: number, ident: { [string]: any }?): Body
 			"UpperTorso",
 			CFrame.new(0, 0, UT.Z * 0.85),
 			UT * Vector3.new(0.6, 0.75, 0.7),
-			Color3.fromRGB(120, 90, 50),
+			Color3.fromRGB(105, 84, 56),
 			Enum.Material.Fabric
 		)
 	end
@@ -1156,7 +1160,7 @@ local function makeRobot(typeId: number, ident: { [string]: any }?): Body
 			"UpperTorso",
 			I,
 			Vector3.one * h * 1.2,
-			Color3.fromRGB(120, 220, 255),
+			Color3.fromRGB(127, 197, 221),
 			Enum.Material.ForceField,
 			Enum.PartType.Ball,
 			1
@@ -1189,7 +1193,7 @@ local function makeRobot(typeId: number, ident: { [string]: any }?): Body
 			"LeftLowerArm",
 			plate * CFrame.new(0, sh * 0.3, -0.14),
 			Vector3.new(UT.X * 0.9, sh * 0.16, 0.06),
-			Color3.fromRGB(170, 210, 235),
+			Color3.fromRGB(163, 191, 209),
 			Enum.Material.Glass,
 			nil,
 			0.3
@@ -1292,7 +1296,7 @@ local function makeRobot(typeId: number, ident: { [string]: any }?): Body
 			"LowerTorso",
 			CFrame.new(LT.X * 0.55, -LT.Y * 0.1, LT.Z * 0.1),
 			Vector3.new(LT.X * 0.25, LT.Y * 0.9, LT.Z * 0.7),
-			Color3.fromRGB(110, 85, 50),
+			Color3.fromRGB(96, 79, 54),
 			Enum.Material.Fabric
 		)
 	end
@@ -1302,7 +1306,7 @@ local function makeRobot(typeId: number, ident: { [string]: any }?): Body
 		-- a backpack with a green plus (never a red cross) and a green light on top that pulses while it mends
 		local depth = UT.Z * 0.55
 		local back = UT.Z * 0.5 + depth * 0.5
-		local green = Color3.fromRGB(70, 230, 120)
+		local green = Color3.fromRGB(86, 198, 121)
 		add(
 			"Medpack",
 			"UpperTorso",
@@ -1389,7 +1393,7 @@ local function makeRobot(typeId: number, ident: { [string]: any }?): Body
 		"Head",
 		CFrame.new(0, HD.Y * 0.9, 0),
 		Vector3.new(0.15, HD.Y * 1.6, HD.Y * 1.6),
-		Color3.fromRGB(255, 230, 90),
+		Color3.fromRGB(227, 210, 112),
 		N,
 		Enum.PartType.Cylinder,
 		1,
@@ -1399,7 +1403,7 @@ local function makeRobot(typeId: number, ident: { [string]: any }?): Body
 	-- the exposed core sparks when the robot is nearly beaten
 	local sparks = Instance.new("ParticleEmitter")
 	sparks.Name = "CoreSparks"
-	sparks.Color = ColorSequence.new(Color3.fromRGB(255, 220, 120), Color3.fromRGB(255, 140, 50))
+	sparks.Color = ColorSequence.new(Color3.fromRGB(227, 202, 132), Color3.fromRGB(215, 134, 71))
 	sparks.LightEmission = 1
 	sparks.Size = NumberSequence.new(0.12, 0)
 	sparks.Lifetime = NumberRange.new(0.2, 0.45)
@@ -1436,7 +1440,7 @@ local function makeRobot(typeId: number, ident: { [string]: any }?): Body
 	back.Parent = bar
 	local fill = Instance.new("Frame")
 	fill.Size = UDim2.fromScale(1, 1)
-	fill.BackgroundColor3 = if cfg.elite then Color3.fromRGB(255, 210, 60) else Color3.fromRGB(255, 120, 70)
+	fill.BackgroundColor3 = if cfg.elite then Color3.fromRGB(224, 192, 88) else Color3.fromRGB(212, 118, 83)
 	fill.BorderSizePixel = 0
 	fill.Parent = back
 	bar.Parent = head
@@ -1530,6 +1534,9 @@ local function makeRobot(typeId: number, ident: { [string]: any }?): Body
 		bar = bar,
 		fill = fill,
 		typeId = typeId,
+		wear = 0,
+		dye = if fit and fit.shirt then fit.dye else who and WORN.person[who],
+		dyePants = if fit then fit.dyePants else nil,
 		cfg = cfg,
 		metal = metal,
 		shell = shell,
@@ -1611,6 +1618,13 @@ local function vary(c: Color3, h: number): Color3
 	return Color3.fromHSV(hue, sat, val)
 end
 
+-- The uniform's dye (Config.NpcLooks.worn): a dusty field wash for its kind, a little darker on some robots by id
+local function wornTint(body: Body): Color3
+	local c = if body.cfg.fake then body.dye or WORN.fake else WORN[kindByType[body.typeId]] or WORN.default
+	local k = if body.cfg.fake then 1 else 1 - WORN.vary * body.wear
+	return Color3.fromRGB(c[1] * k, c[2] * k, c[3] * k)
+end
+
 -- A Mimic's disguise for one robot id: a citizen's colours on the 15 body parts (a shirt on the torso and
 -- upper arms, skin on the forearms, hands and head, trousers and darker shoes), or the citizens' own uploaded
 -- shirt and pants tinted like theirs (CitizenRenderer.dress) with skin under them, and a citizen's face
@@ -1678,6 +1692,7 @@ local function assign(body: Body, id: number)
 		return
 	end
 	local h = Rng.hash(id, 3301)
+	body.wear = (h // 5) % 5 / 4
 	local skin = rgb(LOOK.skins[h % #LOOK.skins + 1])
 	local hair = rgb(LOOK.hair[(h // 7) % #LOOK.hair + 1])
 	local iris = rgb(LOOK.irises[(h // 49) % #LOOK.irises + 1])
@@ -1793,7 +1808,7 @@ local function trimPool(now: number)
 	end
 end
 
-local ICE = Color3.fromRGB(170, 225, 255)
+local ICE = Color3.fromRGB(166, 204, 225)
 local NEON_KEEP = {
 	Eyes = true,
 	IrisL = true,
@@ -1896,7 +1911,7 @@ local function applyFlags(body: Body)
 			end
 			if name == "IrisL" or name == "IrisR" then
 				if turned then
-					color = if windup then Color3.fromRGB(255, 40, 40) else glow
+					color = if windup then Color3.fromRGB(201, 51, 51) else glow
 				end
 				p.Material = if turned then Enum.Material.Neon else Enum.Material.SmoothPlastic
 			elseif name == "EyeL" or name == "EyeR" then
@@ -1904,7 +1919,7 @@ local function applyFlags(body: Body)
 					color = rgb(LOOK.turnedSclera)
 				end
 			elseif windup and (name == "Eyes" or name == "Visor") then
-				color = Color3.fromRGB(255, 40, 40)
+				color = Color3.fromRGB(201, 51, 51)
 			elseif rally and (name == "Eyes" or name == "Core" or name == "Visor") then
 				color = GOLD
 			end
@@ -1945,7 +1960,7 @@ local function applyFlags(body: Body)
 			local d = body.faceDecal
 			d.Texture = if turned then body.faces[2] else body.faces[1]
 			d.Transparency = t
-			d.Color3 = if windup then Color3.fromRGB(255, 110, 110) else Color3.new(1, 1, 1)
+			d.Color3 = if windup then Color3.fromRGB(212, 111, 111) else Color3.new(1, 1, 1)
 		end
 	end
 	if body.streetFace then
@@ -1967,7 +1982,12 @@ local function applyFlags(body: Body)
 		if wear == "street" then
 			NpcRig.tintClothes(body.rig, body.streetTint[1], body.streetTint[2])
 		else
-			NpcRig.tintClothes(body.rig, if cold then ICE else Color3.new(1, 1, 1))
+			local p = body.dyePants
+			NpcRig.tintClothes(
+				body.rig,
+				if cold then ICE else wornTint(body),
+				if p and not cold then Color3.fromRGB(p[1], p[2], p[3]) else nil
+			)
 		end
 	end
 	if body.light then
@@ -2031,7 +2051,7 @@ local function chip(body: Body, name: string)
 		if k == n then
 			-- a spark
 			p.Material = Enum.Material.Neon
-			p.Color = Color3.fromRGB(255, 200, 90)
+			p.Color = Color3.fromRGB(223, 185, 108)
 			p.Size = Vector3.new(0.15, 0.15, 0.7)
 		else
 			p.Material = src.Material
@@ -2066,7 +2086,7 @@ local function edges(body: Body, near: boolean)
 end
 
 -- A Medic Unit's backpack light pulses while it repairs
-local GREEN_DIM = Color3.fromRGB(30, 110, 60)
+local GREEN_DIM = Color3.fromRGB(39, 95, 60)
 local function pulse(body: Body, now: number)
 	local p, pl = body.medLight, body.light
 	if not p or body.flashUntil > 0 or bit32.band(body.flags, BITS.cloak) ~= 0 then
@@ -2433,7 +2453,7 @@ function EnemyRenderer.tell(id: number, t: number, glint: boolean)
 	p.CanTouch = false
 	p.CastShadow = false
 	p.Material = Enum.Material.Neon
-	p.Color = Color3.fromRGB(255, 245, 210)
+	p.Color = Color3.fromRGB(232, 225, 201)
 	p.Size = Vector3.one * 0.4
 	p.CFrame = head.CFrame * CFrame.new(0, 0.1, -head.Size.Z * 0.55)
 	p.Parent = folder
@@ -2671,7 +2691,7 @@ end
 -- swirl of glowing motes in its light colour that drift up and fade, inside the debris budget, and one seed
 -- of light left on the ground for a moment (the Bramblebeast shrinks back into a seed)
 function EnemyRenderer.lightBurst(pos: Vector3, color: Color3?)
-	local c = color or Color3.fromRGB(255, 220, 120)
+	local c = color or Color3.fromRGB(227, 202, 132)
 	local function mote(size: number, cf: CFrame, shape: Enum.PartType): Part
 		local p = Instance.new("Part")
 		p.Shape = shape

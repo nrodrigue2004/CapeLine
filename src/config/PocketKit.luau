@@ -45,7 +45,7 @@ return {
 	light = { range = 22, brightness = 1.4, key = { range = 40, brightness = 2 } },
 	-- a wall (a building box at least this tall and at most this thick) gets a cap and skirting
 	wall = { minHeight = 10, maxThick = 6, cap = 0.8, capProud = 0.4, skirt = 1.2, skirtProud = 0.3 },
-	-- the comic sign boards: an ink outline round a coloured board, Bangers lettering in a thick stroke
+	-- the comic sign boards: an ink outline round a coloured board, Oswald lettering in a thick stroke
 	sign = { outline = 0.5, depth = 0.4, pixels = 40, stroke = 4, bulbEvery = 4, bulb = 0.7 },
 	pockets = {
 		-- Downtown blocks (the station layout, kept for later acts)
@@ -198,7 +198,7 @@ return {
 				["prop:steel"] = METAL,
 				["plaza:sidewalk"] = { kit = "Concrete", tint = "pkTunnelFloor" },
 			},
-			signs = { front = { text = "TICK-TOCK TOYS", board = "pkToyTrim", ink = "pkSignCream" } },
+			signs = { front = { text = "TOLLIVER CLOCKWORKS", board = "pkToyTrim", ink = "pkSignCream" } },
 		},
 		-- Captain Brine's sea cave
 		seacave = {

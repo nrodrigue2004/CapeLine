@@ -94,17 +94,18 @@ return function(T: any)
 		"Polish pass 9 #1-#7: camera beats keep their order and seen bits; both sides stay in step",
 		function()
 			local want = {
-				Safehouse = { "Stay close.", "Everyone with the Spark", "A real name." },
+				-- (tone pass, 2026-12-25: an opening says one line fewer, so two of these start on their second line)
+				Safehouse = { "Stay close.", "The Vigil protects this city", "A real name." },
 				Confession = { "Brightwood Park", "It wasn't an accident", "" },
 				UneasyTruce = {
-					"Old Town's roofs.",
+					"Crane is taking Sparks",
 					"We share what we know",
 					"You've followed the Chairman",
 					"",
 				},
 				TheCore = {
 					"The top of Crane Tower.",
-					"It's not working!",
+					"It's not working.",
 					"Patch. Rookie.",
 					"...He's gone.",
 					"",

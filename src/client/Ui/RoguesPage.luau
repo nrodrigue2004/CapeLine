@@ -30,7 +30,7 @@ local R = Config.Rogues
 local SHADOW = Color3.fromRGB(28, 28, 34)
 local OUTLINE = Color3.fromRGB(110, 110, 120)
 local DIM = Color3.fromRGB(46, 46, 54)
-local GOLD_EDGE = Color3.fromRGB(255, 200, 60)
+local GOLD_EDGE = Color3.fromRGB(214, 180, 94)
 
 local data: { bits: { [number]: boolean }, log: { [string]: { number } } }? = nil
 local inited = false
@@ -163,7 +163,7 @@ local function pageRow(body: Instance, order: number, e: RoguesFile.Entry)
 	})
 	if gold then
 		Kit.stroke(row, GOLD_EDGE, 4)
-		row.BackgroundColor3 = Color3.fromRGB(255, 240, 200)
+		row.BackgroundColor3 = Color3.fromRGB(225, 216, 191)
 	elseif not beaten then
 		Kit.stroke(row, OUTLINE, 2)
 	end
@@ -194,11 +194,11 @@ local function pageRow(body: Instance, order: number, e: RoguesFile.Entry)
 	if gold then
 		stats = "GOLD PAGE  |  " .. stats
 	end
-	label(row, stats, 74, 77, -84, 16, 12, if gold then Color3.fromRGB(150, 100, 0) else Kit.color.muted)
+	label(row, stats, 74, 77, -84, 16, 12, if gold then Color3.fromRGB(122, 91, 30) else Kit.color.muted)
 	if e.gold and not gold then
 		-- a beaten boss: how to get its gold page (on the title line's right, small)
 		row.Size = UDim2.new(1, -8, 0, 112)
-		label(row, R.gold.hint, 74, 93, -84, 16, 12, Color3.fromRGB(150, 100, 0))
+		label(row, R.gold.hint, 74, 93, -84, 16, 12, Color3.fromRGB(122, 91, 30))
 	end
 end
 
@@ -256,7 +256,7 @@ function RoguesPage.drawInto(body: Instance)
 	local m = RoguesFile.nextMilestone(Config, words)
 	local nextText = if m
 		then string.format("Next: %d pages for the %s", RoguesFile.need(Config, m), m.piece)
-		else "Every page found!"
+		else "Every page found."
 	label(
 		top,
 		string.format("Gold pages %d / %d  |  %s", g, gTotal, nextText),

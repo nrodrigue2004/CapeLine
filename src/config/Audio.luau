@@ -116,22 +116,22 @@ local Audio = {
 			retry = "questRetry", -- the finale lost (Downed while the villain stands)
 		},
 		kinds = {
-			talk = { juice = "questStep", word = "TALKED!" },
-			fight = { juice = "questStep", word = "CLEARED!" },
-			incident = { juice = "questStep", word = "HANDLED!" },
-			chase = { juice = "questStep", word = "CAUGHT!" },
-			deliver = { juice = "questStep", word = "DELIVERED!" },
-			fetch = { juice = "questStep", word = "COLLECTED!" },
-			hold = { juice = "questStep", word = "HELD!" },
-			escort = { juice = "questStep", word = "ARRIVED!" },
-			carry = { juice = "questStep", word = "CARRIED!" },
-			race = { juice = "questStep", word = "FINISHED!" },
-			reach = { juice = "questStep", word = "MADE IT!" },
-			find = { juice = "questStep", word = "FOUND!" },
-			photo = { juice = "questStep", word = "SNAPPED!" },
-			beacon = { juice = "questStep", word = "LIT UP!" },
-			pocket = { juice = "questStep", word = "CLEARED!" },
-			finale = { juice = "questFinale", word = "VICTORY!" },
+			talk = { juice = "questStep", word = "HEARD" },
+			fight = { juice = "questStep", word = "CLEARED" },
+			incident = { juice = "questStep", word = "HANDLED" },
+			chase = { juice = "questStep", word = "CAUGHT" },
+			deliver = { juice = "questStep", word = "DELIVERED" },
+			fetch = { juice = "questStep", word = "TAKEN" },
+			hold = { juice = "questStep", word = "HELD" },
+			escort = { juice = "questStep", word = "ARRIVED" },
+			carry = { juice = "questStep", word = "CARRIED" },
+			race = { juice = "questStep", word = "FINISHED" },
+			reach = { juice = "questStep", word = "MADE IT" },
+			find = { juice = "questStep", word = "FOUND" },
+			photo = { juice = "questStep", word = "ON CAMERA" },
+			beacon = { juice = "questStep", word = "LIT" },
+			pocket = { juice = "questStep", word = "CLEARED" },
+			finale = { juice = "questFinale", word = "VICTORY" },
 		},
 		doneDelay = 1.8,
 	},
@@ -1067,7 +1067,7 @@ local Audio = {
 	},
 
 	-- per-tier gear chimes (pitch rises with the tier; Legendary and Mythic play a second chime 0.25 s later)
-	tierPitch = { 1.2, 1.4, 1.6, 1.85, 2.1, 2.35 },
+	tierPitch = { 1.15, 1.25, 1.35, 1.5, 1.65, 1.8 }, -- (tone pass: was 1.2 to 2.35, a toy glockenspiel at the top)
 
 	-- the three loops (spec: city patrol day and night, boss theme, victory sting): our own music (art/audio/music.py,
 	-- the CC0 Meta piano and synth), loops a whole number of bars long
@@ -1230,7 +1230,11 @@ local Audio = {
 		groups = { "Combat", "World", "Ui", "Ambience" },
 		compressor = { threshold = -14, ratio = 3, attack = 0.005, release = 0.15, makeup = 2 },
 		-- (gaps156, "more ferocious") the Combat group's colour: a low shelf up (dB), mids a touch up, and light grit
-		combatFx = { low = 5, mid = 1.5, high = 0, distortion = 0.12 },
+		-- (tone pass, 2026-12-25) heavier again: more low end, the hiss off the top, a little more grit
+		combatFx = { low = 7, mid = 1.5, high = -2, distortion = 0.16 },
+		-- the split second of quiet before the biggest: a row with `hush` drops every other sound to `to` for that many
+		-- seconds, then lands
+		hush = { to = 0.12 },
 		-- big moments lower the city bed and the music for `time` seconds (to `to` of their level)
 		duck = {
 			to = 0.45,
@@ -1303,6 +1307,127 @@ for _, key in Audio.orchestral do
 	end
 end
 
+-- The tone pass (nate 2026-12-24: "kiddish ... the sound effects"; 2026-12-25). No new recordings can be uploaded from
+-- here, so the toy sounds are swapped for heavier recordings we already have, or played lower, with a low layer under
+-- them (AudioController.playSpec: `layers`, each its own row). Bright chimes, sparkles, page flips, coin pings, springs,
+-- squeaks and boings are gone; a reward is struck metal over a low hit, with the orchestra under the big ones.
+--   clip    another recording; pitch    its playback speed (1 = as recorded); volume    in place of the row's own
+--   under   the low layer's name in `low`; hush    seconds of quiet before it (mix.hush)
+Audio.tone = {
+	low = {
+		clang = { clip = "clank", clipPitch = 0.55, volume = 0.5 },
+		thud = { clip = "heavy", clipPitch = 0.6, volume = 0.6 },
+		boom = { clip = "superLand", clipPitch = 0.7, volume = 0.55 },
+		stone = { clip = "crater", clipPitch = 0.75, volume = 0.45 },
+		rubble = { clip = "collapse", clipPitch = 0.85, volume = 0.5 },
+	},
+	rows = {
+		-- rewards: the orchestra lower, over a struck plate and a low boom
+		levelUp = { pitch = 0.84, under = { "boom", "clang" } },
+		incidentClear = { pitch = 0.88, under = { "boom", "clang" } },
+		bossDefeated = { pitch = 0.88, under = { "rubble", "boom" }, hush = 0.14 },
+		rescue = { pitch = 0.88 },
+		mentorReward = { pitch = 0.86, under = { "thud" } },
+		badgeEarned = { pitch = 0.86, under = { "clang" } },
+		boardReward = { pitch = 0.86, under = { "clang" } },
+		contestWin = { pitch = 0.86, under = { "clang" } },
+		passTier = { pitch = 0.86, under = { "clang" } },
+		questVillain = { pitch = 0.86, under = { "boom" } },
+		questEncore = { pitch = 0.86, under = { "boom" } },
+		questFinale = { pitch = 0.8, under = { "rubble", "clang" }, hush = 0.1 },
+		questDone = { pitch = 0.82, under = { "boom" } },
+		questRetry = { pitch = 0.78 },
+		-- struck metal and concrete where a chime, a coin ping, a page flip or a sparkle was
+		contractDone = { clip = "feelPoleCatch", pitch = 0.55, volume = 0.6, under = { "thud" } },
+		questStep = { clip = "clank", pitch = 0.5, volume = 0.6, under = { "thud" } },
+		questAccept = { clip = "grab", pitch = 0.7, volume = 0.6, under = { "clang" } },
+		dailyClaim = { clip = "W_tower_hit", pitch = 0.6, volume = 0.6, under = { "thud" } },
+		dailyQuest = { clip = "W_shield_hit", pitch = 0.6, volume = 0.6 },
+		passClaim = { clip = "clank", pitch = 0.6, volume = 0.45 },
+		collectFind = { clip = "feelPoleCatch", pitch = 0.75, volume = 0.45 },
+		roguePage = { clip = "block", pitch = 0.6, volume = 0.6 },
+		purchase = { pitch = 0.72, under = { "clang" } },
+		skillRank = { clip = "W_shield_hit", pitch = 0.8, volume = 0.45 },
+		gearDrop = { pitch = 0.85, under = { "clang" } },
+		combo = { pitch = 0.74, under = { "thud" } },
+		welcomeBack = { pitch = 0.8 },
+		contestCall = { pitch = 0.8 },
+		lorePage = { pitch = 0.75 },
+		collectNear = { pitch = 0.6 },
+		loreNear = { pitch = 0.6 },
+		pvpFlag = { pitch = 0.7, under = { "thud" } },
+		moveTrain = { pitch = 0.8, under = { "thud" } },
+		fastTravel = { pitch = 0.85 },
+		-- the fight
+		crit = { pitch = 0.7, under = { "stone" } },
+		perfectBlock = { pitch = 0.62, under = { "thud" } },
+		chargeFull = { pitch = 0.62 },
+		clash = { pitch = 0.85, under = { "rubble" }, hush = 0.1 },
+		rally = { pitch = 0.75 },
+		aimLock = { pitch = 0.8 },
+		spotted = { pitch = 0.7 },
+		ghostRun = { pitch = 0.75 },
+		defeat = { pitch = 0.8 },
+		wreckPop = { pitch = 0.72 },
+		throwLand = { pitch = 0.88 },
+		wallSmash = { pitch = 0.88 },
+		superLand = { pitch = 0.88 },
+		-- moving: a landing hits the street, nothing springs or squeaks
+		land = { pitch = 0.86 },
+		bounce = { clip = "land", pitch = 0.75, volume = 0.6 },
+		feelBounce = { clip = "crater", pitch = 0.9, volume = 0.7 },
+		feelBouncePerfect = { clip = "pound", pitch = 1, volume = 0.75 },
+		feelPoleCatch = { pitch = 0.8 },
+		trialCount = { pitch = 0.65 },
+		trialGo = { pitch = 0.65, under = { "thud" } },
+		trialGate = { pitch = 0.65 },
+		trialFinish = { pitch = 0.84 },
+		trialRecord = { pitch = 0.84, under = { "boom" } },
+		-- menus: low and short
+		ui = { pitch = 0.62, volume = 0.26 },
+		radio = { pitch = 0.85 },
+		guideInsider = { pitch = 0.7 },
+		guideFake = { pitch = 0.7 },
+	},
+	impact = {
+		hit = { pitch = 0.86 },
+		heavy = { pitch = 0.84 },
+		clank = { pitch = 0.78 },
+		stamp = { clip = "clank", pitch = 0.6, volume = 0.6 },
+		tell = { pitch = 0.75 },
+		bounce = { pitch = 0.8 },
+	},
+	-- power moves whose own recording was a cartoon (a squeak, a boing, a pop, a scribble, cardboard)
+	moves = {
+		PanelPop = {
+			cast = { clip = "iceShatter", pitch = 0.7 },
+			hit = { clip = "shatter", pitch = 0.72 },
+		},
+		UnrealStep = { cast = { clip = "cloak", pitch = 0.8 } },
+		RubberReality = {
+			cast = { clip = "freezeSolid", pitch = 0.5 },
+			hit = { clip = "wallSmash", pitch = 1.15 },
+		},
+		FlipPanel = { cast = { clip = "castCharge", pitch = 0.6 }, hit = { clip = "crater", pitch = 0.85 } },
+		SketchDrop = {
+			cast = { clip = "carryLift", pitch = 0.6 },
+			hit = { clip = "robotCrash", pitch = 0.75 },
+		},
+		WhatIfDouble = {
+			cast = { clip = "cloak", pitch = 0.65 },
+			hit = { clip = "grenadeBoom", pitch = 0.9 },
+		},
+		QuicksilverJab = {
+			cast = { clip = "robotSwing", pitch = 0.9 },
+			hit = { clip = "robotBounce", pitch = 0.75 },
+		},
+	},
+	-- everything else that lands or swings, a shade lower than it was recorded: more body, no zing
+	weaponPitch = { cast = 0.9, hit = 0.84 },
+	pathPitch = { cast = 0.92, hit = 0.86, super = 0.86, charge = 0.85, done = 0.88 },
+	superHush = 0.09, -- a super's own big sound waits in the quiet this long
+}
+
 -- each row's recorded clip is named after its key unless it says otherwise (the paths: "<Path>_<moment>")
 for key, row in Audio.sounds do
 	row.clip = row.clip or key
@@ -1337,6 +1462,51 @@ end
 for path, rows in Audio.paths do
 	for moment, row in rows do
 		row.clip = row.clip or (path .. "_" .. moment)
+	end
+end
+
+-- the tone pass's rows (Audio.tone), last, over the names above
+local function toned(row: any, t: any)
+	if not row or not t then
+		return
+	end
+	row.clip = t.clip or row.clip
+	row.volume = t.volume or row.volume
+	row.clipPitch = (row.clipPitch or 1) * (t.pitch or 1)
+	row.hush = t.hush or row.hush
+	if t.under then
+		row.layers = {}
+		for _, name in t.under do
+			local low = table.clone(Audio.tone.low[name])
+			low.range = row.range
+			table.insert(row.layers, low)
+		end
+	end
+end
+for key, t in Audio.tone.rows do
+	toned(Audio.sounds[key], t)
+end
+for key, t in Audio.tone.impact do
+	toned(Audio.impact[key], t)
+end
+for _, rows in Audio.weapons do
+	for moment, row in rows do
+		row.clipPitch = (row.clipPitch or 1) * (Audio.tone.weaponPitch[moment] or 1)
+	end
+end
+for _, list in { Audio.paths, Audio.moves } do
+	for id, rows in list :: any do
+		local own = if list == Audio.moves then Audio.tone.moves[id] else nil
+		for moment, row in rows do
+			if own and own[moment] then
+				toned(row, own[moment])
+			else
+				row.clipPitch = (row.clipPitch or 1) * (Audio.tone.pathPitch[moment] or 1)
+			end
+			if moment == "super" and list == Audio.moves then
+				row.hush = Audio.tone.superHush
+			end
+		end
 	end
 end
 

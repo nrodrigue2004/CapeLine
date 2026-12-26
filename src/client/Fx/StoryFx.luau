@@ -137,7 +137,7 @@ local function makeBuddy(p: Player, mesh: boolean, at: CFrame): Buddy
 		folder,
 		Vector3.new(1.4, 1.4, 1.4),
 		at,
-		Color3.fromRGB(150, 60, 200),
+		Color3.fromRGB(127, 65, 161),
 		Enum.Material.Metal,
 		Enum.PartType.Ball
 	)
@@ -146,7 +146,7 @@ local function makeBuddy(p: Player, mesh: boolean, at: CFrame): Buddy
 		d,
 		Vector3.new(0.5, 0.5, 0.3),
 		at * CFrame.new(0, 0, -0.62),
-		Color3.fromRGB(120, 230, 255),
+		Color3.fromRGB(130, 204, 221),
 		Enum.Material.Neon
 	)
 	eye.Anchored = false
@@ -243,7 +243,7 @@ end
 -- The trapped people at a "people" hold ring, and a reach step's goal beacon (gap-story)
 ---------------------------------------------------------------------------
 
-local GIRDER = Color3.fromRGB(204, 84, 52)
+local GIRDER = Color3.fromRGB(167, 85, 63)
 local RUBBLE = Color3.fromRGB(170, 166, 158)
 local personLayout = RigMath.layout(Config.HeroRig, nil, 1)
 local SHIRTS = Config.Destruction.citizens.colors
@@ -503,7 +503,7 @@ local function beaconStep(now: number)
 					model,
 					Vector3.new(38, 2.2, 2.2),
 					foot * CFrame.new(0, 19.5, 0) * CFrame.Angles(0, 0, math.rad(90)),
-					Color3.fromRGB(255, 222, 110),
+					Color3.fromRGB(226, 204, 127),
 					Enum.Material.Neon,
 					Enum.PartType.Cylinder
 				)
@@ -553,7 +553,7 @@ local function arenaStep(now: number)
 		CombatFx.burst(
 			p.Position + Vector3.new(0, math.random(-15, 15), 0),
 			State.hero.fxStyle,
-			Color3.fromRGB(190, 120, 255)
+			Color3.fromRGB(167, 119, 211)
 		)
 	end
 end
@@ -674,8 +674,11 @@ local function playScene(st: any, r: BasePart)
 			shots = planned
 		end
 	end)
+	-- (tone pass, nate 2026-12-24) a fight comes next: the scene cuts to it mid-punch
+	local after = StoryPlan.stage(Config, m.num or 0, (m.step or 0) + 1, m.side or "hero", {})
 	CinemaClient.play({
 		owner = "mission",
+		hard = after ~= nil and StoryPlan.FIGHTS[after.kind] == true and st.comic == nil,
 		key = st,
 		bit = CinemaPlan.sceneBit(Config, m.num or 0, m.step or 0),
 		shots = shots,
@@ -705,7 +708,7 @@ end
 -- import, the rigs stand on nothing and the Spark is a ball.
 local holoLayout = RigMath.layout(Config.HeroRig, nil, 1)
 local juneLayout = RigMath.layout(Config.HeroRig, nil, 0.82)
-local HOLO = Color3.fromRGB(120, 200, 255)
+local HOLO = Color3.fromRGB(125, 180, 217)
 local holo: {
 	key: any,
 	star: any,
@@ -747,6 +750,16 @@ local function holoBall(name: string, color: Color3): BasePart
 	return b
 end
 
+-- (tone pass) a beat's own lines on their real clock (StoryPlan.sceneTimed: a line waits until the one before it has
+-- been read), so a flash lands on the word it belongs to however the lines are cut
+local function linesOf(st: any): { any }
+	local ok, cues = pcall(function()
+		local j = StoryClient.journal
+		return (StoryPlan.sceneTimed(Config, st, StoryClient.mission.side or "hero", j and j.choices or {}))
+	end)
+	return if ok then cues :: any else {}
+end
+
 local function holoStep(st: any?, at: { number }?, t: number)
 	if not st or not at then
 		if holo then
@@ -782,8 +795,16 @@ local function holoStep(st: any?, at: { number }?, t: number)
 		}
 	end
 	local h = holo :: any
-	local seconds = math.max(1, st.seconds)
-	local burst = seconds * 0.63 -- the flash (her "STAR!" line)
+	if not h.burst then
+		h.burst = math.max(1, st.seconds) * 0.58
+		for _, l in linesOf(st) do
+			if l.who == "june" then
+				h.burst = l.at + 0.6 -- the flash on her last word
+			end
+		end
+	end
+	local burst = h.burst
+	local seconds = burst / 0.63
 	-- the recording flickers: a soft shimmer and a hard dropout now and then
 	local flick = 0.45 + 0.1 * math.sin(t * 23) + (if (t * 7) % 3 < 0.12 then 0.35 else 0)
 	NpcRig.place(h.star, CFrame.new(base + Vector3.new(-6, 0, 0)) * CFrame.Angles(0, math.rad(-90), 0))
@@ -845,7 +866,7 @@ local sac: {
 	starLook: Model?,
 }? =
 	nil
-local GOLD = Color3.fromRGB(255, 214, 90)
+local GOLD = Color3.fromRGB(224, 196, 112)
 local DOME = 30 -- the dome's width (studs; the mesh look's frame is a little wider for its glowing nodes)
 
 local function sacrificeStep(st: any?, at: { number }?, from: { number }?, t: number)
@@ -874,7 +895,7 @@ local function sacrificeStep(st: any?, at: { number }?, from: { number }?, t: nu
 				folder,
 				Vector3.one * DOME,
 				CFrame.new(),
-				Color3.fromRGB(170, 230, 255),
+				Color3.fromRGB(167, 208, 225),
 				Enum.Material.ForceField,
 				Enum.PartType.Ball
 			),
@@ -898,9 +919,22 @@ local function sacrificeStep(st: any?, at: { number }?, from: { number }?, t: nu
 	end
 	local h = sac :: any
 	local him = Vector3.new(from[1], from[2] + 3, from[3])
-	local seconds = math.max(1, st.seconds)
-	local pour = seconds * 0.24 -- his light starts pouring at his second line
-	local burst = seconds * 0.74 -- the flash at his last line
+	if not h.burst then
+		local seconds = math.max(1, st.seconds)
+		h.pour, h.burst = seconds * 0.24, seconds * 0.74
+		local n = 0
+		for _, l in linesOf(st) do
+			if l.who == "lodestar" then
+				n += 1
+				if n == 2 then
+					h.pour = l.at -- his light starts pouring at his second line
+				elseif n > 2 then
+					h.burst = l.at + 1.2 -- the flash on his last
+				end
+			end
+		end
+	end
+	local pour, burst = h.pour, h.burst
 	local glow = math.clamp((t - pour) / (burst - pour), 0, 1)
 	-- the dome over the core until the flash (the shell turns slowly; it shivers as his light fills it)
 	if h.domeLook then

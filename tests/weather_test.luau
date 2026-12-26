@@ -56,7 +56,8 @@ return function(T)
 			check(counts[name] > N * 0.01, name .. " comes up: " .. counts[name])
 			check(counts[name] < N * 0.12, name .. " stays rare: " .. counts[name])
 		end
-		check(counts.clear >= N * 0.3, "clear is still the most common: " .. counts.clear)
+		-- (2026-12-25 tone pass: greyer skies, clear still likeliest)
+		check(counts.clear >= N * 0.24, "clear is still the most common: " .. counts.clear)
 	end)
 
 	test("Weathers: each look and the blend", function()

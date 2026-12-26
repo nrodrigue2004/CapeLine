@@ -56,7 +56,7 @@ local function sign(p: BasePart, text: string, faces: { string })
 		t.Size = UDim2.fromScale(1, 1)
 		t.Text = text
 		t.TextScaled = true
-		t.Font = Enum.Font.Bangers
+		t.Font = Enum.Font.Oswald
 		local ink = S.colors.ink
 		t.TextColor3 = Color3.fromRGB(ink[1], ink[2], ink[3])
 		t.TextStrokeTransparency = 0

@@ -173,7 +173,7 @@ local function draw()
 			"empty",
 			if filter == 1
 				then "None of your friends are on this board this week yet."
-				else "Nobody is on this board this week yet. Be the first!"
+				else "Nobody is on this board this week yet. Be the first."
 		)
 		return
 	end
@@ -317,7 +317,7 @@ local function drawPlaza(p: any)
 					units(b, row.value)
 				)
 			else
-				l.Text = if r == 1 and #rows == 0 then "Be the first this week!" else ""
+				l.Text = if r == 1 and #rows == 0 then "Be the first this week." else ""
 			end
 		end
 	end
@@ -399,7 +399,7 @@ local function buildCard()
 	end)
 	wear.Parent = card
 	local ok = Kit.button({
-		Text = "NICE!",
+		Text = "DONE",
 		Size = UDim2.new(0.5, -12, 0, BTN),
 		Position = UDim2.new(0.5, 4, 1, -BTN - 8),
 		BackgroundColor3 = Kit.color.paper,

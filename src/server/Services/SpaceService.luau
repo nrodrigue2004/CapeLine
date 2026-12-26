@@ -109,7 +109,7 @@ local function label(parent: Instance, at: Vector3, text: string, color: Color3,
 	t.Size = UDim2.fromScale(1, 1)
 	t.Text = text
 	t.TextScaled = true
-	t.Font = Enum.Font.LuckiestGuy
+	t.Font = Enum.Font.Oswald
 	t.TextColor3 = color
 	t.TextStrokeTransparency = 0.2
 	t.Parent = g

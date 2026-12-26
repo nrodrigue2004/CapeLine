@@ -59,9 +59,9 @@ local padIndex = 0
 local resultIndex = 0
 
 local MEDAL_COLORS = {
-	Color3.fromRGB(214, 140, 80),
+	Color3.fromRGB(176, 130, 94),
 	Color3.fromRGB(210, 214, 226),
-	Color3.fromRGB(255, 210, 60),
+	Color3.fromRGB(215, 188, 96),
 }
 
 local function pickName(pick: string): string

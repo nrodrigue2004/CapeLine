@@ -127,7 +127,8 @@ function Formulas.enemyHealth(config: any, kind: string, zoneLevel: number): num
 	local fodder = config.Brawl and config.Brawl.fodder.hp[kind] or 1
 	-- (2026-12-25) the elites' and the mini villains' share of the difficulty curve (Config.Difficulty)
 	return math.floor(
-		e.hp * fodder * Formulas.robotScale(config, zoneLevel) * DifficultyRules.hp(config, e, zoneLevel) + 0.5
+		e.hp * fodder * Formulas.robotScale(config, zoneLevel) * DifficultyRules.hp(config, e, zoneLevel)
+			+ 0.5
 	)
 end
 

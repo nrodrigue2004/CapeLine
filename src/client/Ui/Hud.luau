@@ -317,7 +317,7 @@ local function buildTopLeft()
 		Name = "Shield",
 		Size = UDim2.fromScale(0, 0.4),
 		Position = UDim2.fromScale(0, 0),
-		BackgroundColor3 = Color3.fromRGB(170, 225, 255),
+		BackgroundColor3 = Color3.fromRGB(165, 199, 217),
 		ZIndex = 2,
 		ink = false,
 	})
@@ -351,7 +351,7 @@ local function buildTopLeft()
 	})
 	meter.Parent = card
 	meterBar = meter
-	meterFill = Kit.frame({ Size = UDim2.fromScale(0, 1), BackgroundColor3 = Color3.fromRGB(255, 220, 90) })
+	meterFill = Kit.frame({ Size = UDim2.fromScale(0, 1), BackgroundColor3 = Color3.fromRGB(218, 197, 117) })
 	meterFill.Parent = meter
 	meterText = Kit.label({
 		Text = "AWAKENING",
@@ -374,7 +374,7 @@ local function buildTopLeft()
 	})
 	rageRow.Parent = card
 	rageBar = rageRow
-	rageFill = Kit.frame({ Size = UDim2.fromScale(0, 1), BackgroundColor3 = Color3.fromRGB(255, 90, 40) })
+	rageFill = Kit.frame({ Size = UDim2.fromScale(0, 1), BackgroundColor3 = Color3.fromRGB(195, 94, 63) })
 	rageFill.Parent = rageRow
 	rageText = Kit.label({
 		Text = "RAGE",
@@ -395,7 +395,7 @@ local function buildTopLeft()
 	})
 	renown.Parent = card
 	renownBar = renown
-	renownFill = Kit.frame({ Size = UDim2.fromScale(0, 1), BackgroundColor3 = Color3.fromRGB(150, 120, 255) })
+	renownFill = Kit.frame({ Size = UDim2.fromScale(0, 1), BackgroundColor3 = Color3.fromRGB(133, 115, 198) })
 	renownFill.Parent = renown
 	renownText = Kit.label({
 		Text = "",
@@ -475,7 +475,7 @@ local function buildGuardRing(around: GuiObject)
 		d.AnchorPoint = Vector2.new(0.5, 0.5)
 		d.Size = UDim2.fromOffset(5, 5)
 		d.Position = UDim2.new(0.5, math.cos(ang) * r, 0.5, math.sin(ang) * r)
-		d.BackgroundColor3 = Color3.fromRGB(150, 205, 255)
+		d.BackgroundColor3 = Color3.fromRGB(148, 181, 212)
 		d.BorderSizePixel = 0
 		Kit.round(d, 3)
 		d.Parent = around
@@ -516,7 +516,7 @@ local function buildSuperExtras(around: GuiObject)
 	comboRing.Parent = around
 	comboChip = Kit.label({
 		Name = "ComboChip",
-		Text = "COMBO!",
+		Text = "COMBO",
 		AnchorPoint = Vector2.new(0.5, 1),
 		Size = UDim2.fromOffset(if Kit.tenFoot then 104 else 78, if Kit.tenFoot then 26 else 20),
 		Position = UDim2.new(0.5, 0, 0, -10),
@@ -542,7 +542,7 @@ local function buildSuperExtras(around: GuiObject)
 	formFill = Kit.frame({
 		Name = "Fill",
 		Size = UDim2.fromScale(1, 1),
-		BackgroundColor3 = Color3.fromRGB(255, 220, 90),
+		BackgroundColor3 = Color3.fromRGB(218, 197, 117),
 		ZIndex = 7,
 		ink = false,
 	})
@@ -586,7 +586,7 @@ local function updateSuperExtras()
 	local paying = typeof(bonus) == "number" and bonus > serverNow
 	comboChip.Visible = hint or paying
 	if hint then
-		comboChip.Text = "COMBO!"
+		comboChip.Text = "COMBO"
 	elseif paying then
 		comboChip.Text =
 			string.format("COMBO +%d%%", math.floor((Config.Abilities.combos.reward.mult - 1) * 100 + 0.5))
@@ -595,10 +595,10 @@ local function updateSuperExtras()
 	local ends, dur = player:GetAttribute("FormEnds"), player:GetAttribute("FormDur")
 	if typeof(ends) == "number" and typeof(dur) == "number" and dur > 0 and ends > serverNow then
 		share = (ends - serverNow) / dur
-		formFill.BackgroundColor3 = Color3.fromRGB(150, 230, 140)
+		formFill.BackgroundColor3 = Color3.fromRGB(148, 197, 142)
 	elseif State.awakened() then
 		share = (State.status.awakeUntil - now) / Config.Abilities.awakening.duration
-		formFill.BackgroundColor3 = Color3.fromRGB(255, 220, 90)
+		formFill.BackgroundColor3 = Color3.fromRGB(218, 197, 117)
 	end
 	formTimer.Visible = share ~= nil and buttons.Super.button.Visible
 	if share then
@@ -644,7 +644,7 @@ local function buildCluster()
 		"AWAKEN",
 		s,
 		UDim2.new(1, -big - s * 1.5 - 48, 1, -big - s * 2 - 70), -- raised for the shield button (H1)
-		Color3.fromRGB(255, 220, 90)
+		Color3.fromRGB(218, 197, 117)
 	)
 	-- power or weapon (hero creator plan: keys 1 and 2 on PC, the left stick click on gamepads)
 	actionButton(
@@ -668,7 +668,7 @@ local function buildCluster()
 		"BLOCK",
 		s - 6,
 		UDim2.new(1, -big - s * 1.5 - 48, 1, -s * 2.5 - 44),
-		Color3.fromRGB(110, 180, 255)
+		Color3.fromRGB(116, 158, 204)
 	)
 	buildGuardRing(block)
 	-- gaps150: the phone's POWER button (the wheel of folded powers); shown only while the phone layout is on
@@ -686,7 +686,7 @@ local function buildCluster()
 		"LOCK",
 		s - 10,
 		UDim2.new(1, -big - s * 1.5 - 48, 1, -s - 12),
-		Color3.fromRGB(255, 120, 100)
+		Color3.fromRGB(202, 119, 107)
 	)
 	-- gap-icons: the shield and Awakening buttons wear their comic icons (their text stays without one)
 	for action, key in { Block = "Block", Awaken = "Awaken" } do
@@ -792,7 +792,7 @@ local function buildCluster()
 		"GADGET",
 		s - 8,
 		UDim2.new(1, -big - s * 2.5 - 64, 1, -big - s * 1.5 - 34),
-		Color3.fromRGB(170, 200, 255)
+		Color3.fromRGB(161, 179, 213)
 	)
 	-- phone pass: the screen buttons join Kit's top row (other modules add PING, SQUAD, PVP and PHOTO)
 	for action, order in DOCK_ORDER do
@@ -1730,9 +1730,9 @@ function Hud.init()
 			local fullR = RageRules.isFull(Config, rage)
 			rageFill.Size = UDim2.fromScale(RageRules.share(Config, rage), 1)
 			rageFill.BackgroundColor3 = if fullR
-				then Color3.fromRGB(255, 90, 40)
-					:Lerp(Color3.fromRGB(255, 200, 60), (math.sin(os.clock() * 9) + 1) * 0.5)
-				else Color3.fromRGB(255, 90, 40)
+				then Color3.fromRGB(195, 94, 63)
+					:Lerp(Color3.fromRGB(214, 180, 94), (math.sin(os.clock() * 9) + 1) * 0.5)
+				else Color3.fromRGB(195, 94, 63)
 			rageText.Text = RageRules.label(Config, rage)
 		end
 		if meterOn ~= meterShown or rageOn ~= rageShown then
@@ -1824,8 +1824,8 @@ function Hud.init()
 		for i, d in guardDots do
 			d.BackgroundTransparency = if i <= litG then 0 else 0.8
 			d.BackgroundColor3 = if broken
-				then Color3.fromRGB(255, 140, 60)
-				else Color3.fromRGB(150, 205, 255)
+				then Color3.fromRGB(204, 133, 84)
+				else Color3.fromRGB(148, 181, 212)
 		end
 		-- H2: the charge ring fills on the held skill's button (charge-up powers fill gold, others blue)
 		local heldId, level, charges = CombatClient.holdState()
@@ -1856,8 +1856,8 @@ function Hud.init()
 						fill.Size = UDim2.new(1, 12, level, if level > 0 then 20 * level else 0)
 						fill.BackgroundColor3 = if level >= 1
 							then Color3.fromRGB(255, 255, 255)
-							elseif power then Color3.fromRGB(255, 210, 80)
-							else Color3.fromRGB(140, 200, 255)
+							elseif power then Color3.fromRGB(216, 189, 109)
+							else Color3.fromRGB(140, 177, 210)
 					end
 				end
 			end
@@ -1899,7 +1899,7 @@ function Hud.init()
 				tag.Font = Enum.Font.GothamBlack
 				tag.TextScaled = true
 				tag.Text = "HOT"
-				tag.TextColor3 = Color3.fromRGB(255, 80, 50)
+				tag.TextColor3 = Color3.fromRGB(193, 86, 68)
 				tag.ZIndex = 5
 				tag.Parent = f
 				f.Parent = entry.button
@@ -1914,8 +1914,8 @@ function Hud.init()
 					local flash = locked and (os.clock() * 6) % 2 < 1
 					fillBar.BackgroundColor3 = if flash
 						then Color3.fromRGB(255, 255, 255)
-						elseif locked or heat > 0.75 then Color3.fromRGB(255, 60, 40)
-						else Color3.fromRGB(255, 160, 50)
+						elseif locked or heat > 0.75 then Color3.fromRGB(189, 70, 58)
+						else Color3.fromRGB(207, 149, 81)
 				end
 				if tag then
 					tag.Visible = locked
@@ -1931,15 +1931,15 @@ function Hud.init()
 			local phone = TouchLayout.compact(Config, a.X, a.Y)
 			lockBtn.button.Visible = LockClient.hardOn and not keys and (not phone or LockClient.locked())
 			lockBtn.button.BackgroundColor3 = if LockClient.locked()
-				then Color3.fromRGB(255, 70, 60)
-				else Color3.fromRGB(255, 160, 140)
+				then Color3.fromRGB(192, 79, 72)
+				else Color3.fromRGB(210, 152, 139)
 		end
 		local blockBtn = buttons.Block
 		if blockBtn then
 			local blocking = BlockClient.blocking()
 			blockBtn.button.BackgroundColor3 = if blocking
-				then Color3.fromRGB(200, 235, 255)
-				else Color3.fromRGB(110, 180, 255)
+				then Color3.fromRGB(188, 209, 221)
+				else Color3.fromRGB(116, 158, 204)
 			local icon = blockBtn.button:FindFirstChild("Icon") :: ImageLabel?
 			if icon then
 				icon.ImageTransparency = if blocking then 0.4 else 0 -- lit: the pale fill shows through

@@ -68,7 +68,7 @@ end
 
 local function notice(text: string, good: boolean?)
 	noticeLabel.Text = text
-	noticeLabel.TextColor3 = if good then Color3.fromRGB(120, 230, 140) else Color3.fromRGB(255, 150, 120)
+	noticeLabel.TextColor3 = if good then Color3.fromRGB(127, 195, 139) else Color3.fromRGB(207, 143, 125)
 	Kit.pulse(noticeLabel, 0.08)
 end
 
@@ -281,7 +281,7 @@ local function refreshCard()
 		end)
 	elseif not elsewhere then
 		if canWear then
-			cardButton("EQUIP", Color3.fromRGB(120, 230, 140), function()
+			cardButton("EQUIP", Color3.fromRGB(127, 195, 139), function()
 				Net.send("GearEquip", piece.id, piece.slot)
 			end)
 		else
@@ -304,7 +304,7 @@ local function refreshCard()
 					string.upper(G.stats[b[1]]),
 					GearMath.retuneCost(Config, piece)
 				),
-				Color3.fromRGB(170, 200, 255),
+				Color3.fromRGB(161, 179, 213),
 				function()
 					Net.send("GearRetune", piece.id, i)
 				end
@@ -317,7 +317,7 @@ local function refreshCard()
 			if confirmSalvage == piece.id
 				then "TAP AGAIN TO SALVAGE"
 				else string.format("SALVAGE +%d DUST", GearMath.salvageValue(Config, piece)),
-			Color3.fromRGB(255, 150, 120),
+			Color3.fromRGB(207, 143, 125),
 			function()
 				if confirmSalvage ~= piece.id and askFirst(piece) then
 					confirmSalvage = piece.id
@@ -449,7 +449,7 @@ local function refreshStyles()
 	local own = Kit.button({
 		pending = true,
 		Text = "SHOW MY GEAR'S OWN LOOK",
-		BackgroundColor3 = if shown == 0 then Color3.fromRGB(120, 230, 140) else Kit.color.paper,
+		BackgroundColor3 = if shown == 0 then Color3.fromRGB(127, 195, 139) else Kit.color.paper,
 		LayoutOrder = 0,
 		maxText = 14,
 	}, function()
@@ -466,7 +466,7 @@ local function refreshStyles()
 				pending = true,
 				Text = (if row then row.name else "?") .. (if have then "" else "  (locked)"),
 				BackgroundColor3 = if shown == id
-					then Color3.fromRGB(120, 230, 140)
+					then Color3.fromRGB(127, 195, 139)
 					elseif have then Kit.color.paper
 					else Color3.fromRGB(90, 94, 108),
 				AutoButtonColor = have,
@@ -708,7 +708,7 @@ function GearScreen.init()
 		Text = "SALVAGE UNWORN COMMONS",
 		Size = UDim2.new(0.42, -6, 0, 40),
 		Position = UDim2.new(0.22, 0, 1, -42),
-		BackgroundColor3 = Color3.fromRGB(255, 150, 120),
+		BackgroundColor3 = Color3.fromRGB(207, 143, 125),
 		maxText = 14,
 	}, function()
 		local ids = {}

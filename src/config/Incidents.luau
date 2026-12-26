@@ -145,26 +145,26 @@ return {
 	beats = {
 		heroic = { text = "HEROIC INCIDENT NEARBY", juice = "rally" },
 		-- a boss's opening (the prologue's Skylance stuck or dizzy, nate 2026-11-22): a big readable cue on phones too
-		bossOpen = { text = "SHE'S OPEN: HIT HER NOW!", juice = "rally" },
+		bossOpen = { text = "SHE'S OPEN: HIT HER NOW", juice = "rally" },
 		-- a story mission boss's opening (Act 2's boss-lite fights, 2026-11-22): the same cue, any boss
-		storyOpen = { text = "IT'S OPEN: HIT IT NOW!", juice = "rally" },
-		nestCleared = { text = "NEST CLEARED!", juice = "revive" },
-		leaderDown = { text = "LEADER DOWN: THE WARBAND SCATTERS!", juice = "revive" },
-		found = { text = "FOUND IT!", juice = "reveal" },
-		convoyStopped = { text = "CONVOY STOPPED!", juice = "revive" },
-		shellBlocked = { text = "SHIELDED!", juice = "revive" },
+		storyOpen = { text = "IT'S OPEN: HIT IT NOW", juice = "rally" },
+		nestCleared = { text = "NEST CLEARED", juice = "revive" },
+		leaderDown = { text = "LEADER DOWN: THE WARBAND SCATTERS", juice = "revive" },
+		found = { text = "FOUND IT", juice = "reveal" },
+		convoyStopped = { text = "CONVOY STOPPED", juice = "revive" },
+		shellBlocked = { text = "SHIELDED", juice = "revive" },
 		shellMissed = { text = "A shell landed: the citizens scatter", juice = "grenadeBoom" },
-		barrageOver = { text = "BARRAGE OVER!", juice = "revive" },
-		towStopped = { text = "TOW CUT!", juice = "revive" },
+		barrageOver = { text = "BARRAGE OVER", juice = "revive" },
+		towStopped = { text = "TOW CUT", juice = "revive" },
 		-- WP5: the Suspicious Hero's moments
-		fakeCracked = { text = "THE MASK CRACKS: IT'S A ROBOT!", juice = "unmask" },
-		fakeScrapped = { text = "FAKE SCRAPPED! THE CROWD CHEERS!", juice = "revive" },
-		panicSpread = { text = "PANIC IN THE STREETS!", juice = "grenadeBoom" },
+		fakeCracked = { text = "THE MASK CRACKS: IT'S A ROBOT", juice = "unmask" },
+		fakeScrapped = { text = "FAKE SCRAPPED. THE CROWD CHEERS", juice = "revive" },
+		panicSpread = { text = "PANIC IN THE STREETS", juice = "grenadeBoom" },
 		-- (polish pass 34) a lost incident or event (out of time, the runner or a medic got away, the tram, the train or
 		-- the float reached the end): it only dropped off the tracker before. (Lane B 2026-11-26: worded in the beats'
 		-- own shouty comic style, short enough for a phone)
-		incidentLost = { text = "TOO LATE! IT GOT AWAY!", juice = "questRetry" },
-		eventLost = { text = "TIME'S UP! THE EVENT IS OVER!", juice = "questRetry" },
+		incidentLost = { text = "TOO LATE. IT GOT AWAY", juice = "questRetry" },
+		eventLost = { text = "TIME'S UP. THE EVENT IS OVER", juice = "questRetry" },
 	},
 	order = {
 		"RobotHeist",

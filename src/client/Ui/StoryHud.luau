@@ -117,7 +117,7 @@ local function buildPrologue()
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromScale(0.5, 0.5),
 		Size = UDim2.fromScale(0.8, 0.14),
-		TextColor3 = Color3.fromRGB(255, 60, 60),
+		TextColor3 = Color3.fromRGB(190, 71, 71),
 		TextStrokeTransparency = 0,
 		maxText = 64,
 		Visible = false,
@@ -516,7 +516,7 @@ local function showResult(r: { [string]: any })
 	local sq = r.sq and SideQuestPlan.byBit(Config, r.sq)
 	if sq then
 		fillCard({
-			{ string.format("%s CLEAR!", string.upper(sq.name)), Kit.color.gold, 34 },
+			{ string.format("%s CLEAR", string.upper(sq.name)), Kit.color.gold, 34 },
 			{ Kit.payLine(r.credits or 0, r.renown or 0, 1), Kit.color.paper, 20, true },
 		}, r.credits or 0, r.renown or 0)
 		return
@@ -525,7 +525,7 @@ local function showResult(r: { [string]: any })
 	local lines = {
 		{
 			string.format(
-				"%s%s CLEAR!",
+				"%s%s CLEAR",
 				if r.heroic then Config.Heroic.story.tag .. " " else "",
 				string.upper(missionName(r.num or 0))
 			),
@@ -558,7 +558,7 @@ local function showResult(r: { [string]: any })
 			table.insert(lines, { "Heroic gear for this mission already earned", Kit.color.muted, 14 })
 		end
 		if r.heroicAll then
-			table.insert(lines, { "HEROIC LEGEND! Every mission on Heroic", heroicCol, 20 })
+			table.insert(lines, { "HEROIC LEGEND. Every mission on Heroic", heroicCol, 20 })
 		end
 	end
 	if r.first then
@@ -765,6 +765,7 @@ local function showTalk(t: { [string]: any })
 					then at
 					else nil,
 				t = if late > 0 then late else nil,
+				hard = step.kind == "finale" or step.kind == "fight", -- it cuts to the fight mid-punch
 			})
 		end
 		return
@@ -825,7 +826,7 @@ local function buildBroadcast()
 		Name = "Band",
 		Position = UDim2.fromScale(0, 0.05),
 		Size = UDim2.fromScale(1, 0.09),
-		BackgroundColor3 = Color3.fromRGB(200, 30, 40),
+		BackgroundColor3 = Color3.fromRGB(146, 42, 48),
 		round = false,
 		ZIndex = 49,
 	})
@@ -886,7 +887,7 @@ local function buildBroadcast()
 		AnchorPoint = Vector2.new(0.5, 0),
 		Position = UDim2.fromScale(0.5, 0.54),
 		Size = UDim2.fromScale(0.8, 0.1),
-		TextColor3 = Color3.fromRGB(255, 70, 70),
+		TextColor3 = Color3.fromRGB(192, 79, 79),
 		TextStrokeTransparency = 0,
 		maxText = 54,
 	}).Parent =
@@ -912,7 +913,7 @@ local function buildBroadcast()
 		AnchorPoint = Vector2.new(0, 1),
 		Position = UDim2.new(0, 0, 1, -U.safe),
 		Size = UDim2.new(1, 0, 0.08, 0),
-		BackgroundColor3 = Color3.fromRGB(240, 200, 60),
+		BackgroundColor3 = Color3.fromRGB(203, 179, 93),
 		round = false,
 		ZIndex = 49,
 	})
@@ -1260,7 +1261,7 @@ local function frame()
 			titleScale.Scale = 1.6
 			TweenService:Create(
 				titleScale,
-				TweenInfo.new(0.45, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
+				TweenInfo.new(0.45, Enum.EasingStyle.Quint, Enum.EasingDirection.Out),
 				{ Scale = 1 }
 			):Play()
 		end

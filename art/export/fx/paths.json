@@ -1,7 +1,40 @@
 {
   "elements": {
+    "aero": {
+      "burst": {
+        "chip": 4,
+        "dust": 3,
+        "smoke": 2,
+        "swirlmote": 6,
+        "windstreak": 10
+      },
+      "charge": {
+        "swirlmote": 1,
+        "windstreak": 3
+      },
+      "impact": {
+        "chip": 2,
+        "dust": 1,
+        "smoke": 1,
+        "swirlmote": 2,
+        "windstreak": 4
+      },
+      "super": {
+        "chip": 6,
+        "dust": 8,
+        "rock": 4,
+        "smoke": 4,
+        "swirlmote": 12,
+        "windstreak": 18
+      },
+      "trail": {
+        "windstreak": 2
+      }
+    },
     "ballistic": {
       "burst": {
+        "chip": 4,
+        "dust": 3,
         "smoke": 3,
         "spark": 14,
         "star": 2
@@ -10,10 +43,14 @@
         "spark": 2
       },
       "impact": {
+        "chip": 2,
+        "smoke": 1,
         "spark": 7,
         "star": 2
       },
       "super": {
+        "chip": 6,
+        "dust": 5,
         "smoke": 4,
         "spark": 20,
         "star": 6
@@ -24,45 +61,160 @@
     },
     "blade": {
       "burst": {
+        "chip": 4,
+        "dust": 3,
         "slash": 6,
+        "smoke": 2,
         "spark": 16
       },
       "charge": {
         "spark": 2
       },
       "impact": {
+        "chip": 2,
         "glow": 1,
         "slash": 2,
+        "smoke": 1,
         "spark": 8
       },
       "super": {
+        "chip": 6,
+        "dust": 5,
         "glow": 1,
         "slash": 12,
+        "smoke": 4,
         "spark": 24
       },
       "trail": {
         "slash": 1
       }
     },
+    "chrono": {
+      "burst": {
+        "chime": 4,
+        "chip": 4,
+        "dust": 3,
+        "glyph": 1,
+        "sand": 12,
+        "smoke": 2,
+        "wisp": 4
+      },
+      "charge": {
+        "chime": 1,
+        "sand": 2
+      },
+      "impact": {
+        "chime": 1,
+        "chip": 2,
+        "glyph": 1,
+        "sand": 4,
+        "smoke": 1
+      },
+      "super": {
+        "chime": 8,
+        "chip": 6,
+        "dust": 6,
+        "glyph": 2,
+        "sand": 20,
+        "smoke": 4,
+        "wisp": 8
+      },
+      "trail": {
+        "chime": 1,
+        "sand": 1
+      }
+    },
+    "comic": {
+      "burst": {
+        "chip": 4,
+        "dust": 3,
+        "glitchbit": 8,
+        "halftone": 5,
+        "paperbit": 6,
+        "smoke": 2
+      },
+      "charge": {
+        "halftone": 2,
+        "paperbit": 1
+      },
+      "impact": {
+        "chip": 2,
+        "glitchbit": 3,
+        "halftone": 2,
+        "paperbit": 2,
+        "smoke": 1
+      },
+      "super": {
+        "chip": 6,
+        "dust": 6,
+        "glitchbit": 16,
+        "halftone": 8,
+        "paperbit": 12,
+        "smoke": 4
+      },
+      "trail": {
+        "halftone": 1
+      }
+    },
+    "cosmos": {
+      "burst": {
+        "chip": 4,
+        "dust": 3,
+        "glow": 1,
+        "implode": 1,
+        "smoke": 2,
+        "stardust": 14,
+        "vortex": 1
+      },
+      "charge": {
+        "implode": 1,
+        "stardust": 3
+      },
+      "impact": {
+        "chip": 2,
+        "glow": 1,
+        "implode": 1,
+        "smoke": 1,
+        "stardust": 5
+      },
+      "super": {
+        "chip": 6,
+        "dust": 6,
+        "implode": 1,
+        "rock": 6,
+        "smoke": 4,
+        "stardust": 22,
+        "vortex": 1
+      },
+      "trail": {
+        "stardust": 2
+      }
+    },
     "earth": {
       "burst": {
+        "chip": 4,
         "dust": 8,
         "leaf": 4,
-        "rock": 12
+        "rock": 12,
+        "smoke": 2
       },
       "charge": {
         "dust": 1,
         "rock": 2
       },
       "impact": {
+        "chip": 2,
         "dust": 2,
         "rock": 5,
-        "shard": 2
+        "shard": 2,
+        "smoke": 1
       },
       "super": {
+        "chip": 6,
         "dust": 8,
         "leaf": 24,
-        "rock": 12
+        "rock": 12,
+        "smoke": 4
       },
       "trail": {
         "dust": 1,
@@ -71,8 +223,11 @@
     },
     "electric": {
       "burst": {
+        "chip": 4,
         "core": 1,
         "crackle": 6,
+        "dust": 3,
+        "smoke": 2,
         "spark": 24
       },
       "charge": {
@@ -80,13 +235,18 @@
         "spark": 3
       },
       "impact": {
+        "chip": 2,
         "crackle": 3,
         "glow": 1,
+        "smoke": 1,
         "spark": 10
       },
       "super": {
+        "chip": 6,
         "core": 1,
         "crackle": 8,
+        "dust": 5,
+        "smoke": 4,
         "spark": 30
       },
       "trail": {
@@ -96,7 +256,10 @@
     },
     "energy": {
       "burst": {
+        "chip": 4,
         "core": 1,
+        "dust": 3,
+        "smoke": 2,
         "vortex": 1,
         "wisp": 14
       },
@@ -104,11 +267,16 @@
         "wisp": 2
       },
       "impact": {
+        "chip": 2,
         "glow": 1,
+        "smoke": 1,
         "wisp": 5
       },
       "super": {
+        "chip": 6,
         "core": 1,
+        "dust": 5,
+        "smoke": 4,
         "vortex": 1,
         "wisp": 20
       },
@@ -116,9 +284,44 @@
         "wisp": 2
       }
     },
+    "feral": {
+      "burst": {
+        "chip": 4,
+        "core": 1,
+        "dust": 8,
+        "leaf": 4,
+        "slash": 10,
+        "smoke": 2
+      },
+      "charge": {
+        "dust": 1,
+        "slash": 1
+      },
+      "impact": {
+        "chip": 2,
+        "dust": 2,
+        "slash": 3,
+        "smoke": 1,
+        "star": 1
+      },
+      "super": {
+        "chip": 6,
+        "core": 1,
+        "dust": 12,
+        "leaf": 6,
+        "slash": 14,
+        "smoke": 4
+      },
+      "trail": {
+        "dust": 1,
+        "slash": 1
+      }
+    },
     "fire": {
       "burst": {
+        "chip": 4,
         "core": 1,
+        "dust": 3,
         "ember": 18,
         "flame": 8,
         "smoke": 5
@@ -128,12 +331,16 @@
         "flame": 1
       },
       "impact": {
+        "chip": 2,
         "ember": 8,
         "flame": 3,
-        "glow": 1
+        "glow": 1,
+        "smoke": 1
       },
       "super": {
+        "chip": 6,
         "core": 1,
+        "dust": 5,
         "ember": 30,
         "flame": 14,
         "smoke": 8
@@ -145,9 +352,11 @@
     },
     "force": {
       "burst": {
+        "chip": 4,
         "core": 1,
         "dust": 8,
         "rock": 4,
+        "smoke": 2,
         "spark": 12
       },
       "charge": {
@@ -155,15 +364,19 @@
         "glow": 1
       },
       "impact": {
+        "chip": 2,
         "dust": 1,
         "glow": 1,
+        "smoke": 1,
         "spark": 5,
         "star": 1
       },
       "super": {
+        "chip": 6,
         "core": 1,
         "dust": 14,
         "rock": 10,
+        "smoke": 4,
         "star": 3
       },
       "trail": {
@@ -172,22 +385,28 @@
     },
     "giant": {
       "burst": {
+        "chip": 4,
         "core": 1,
         "dust": 10,
-        "rock": 12
+        "rock": 12,
+        "smoke": 2
       },
       "charge": {
         "dust": 2,
         "rock": 1
       },
       "impact": {
+        "chip": 2,
         "dust": 2,
-        "rock": 4
+        "rock": 4,
+        "smoke": 1
       },
       "super": {
+        "chip": 6,
         "core": 1,
         "dust": 14,
-        "rock": 18
+        "rock": 18,
+        "smoke": 4
       },
       "trail": {
         "dust": 1
@@ -195,7 +414,10 @@
     },
     "gravity": {
       "burst": {
+        "chip": 4,
+        "dust": 3,
         "implode": 1,
+        "smoke": 2,
         "vortex": 1,
         "wisp": 14
       },
@@ -204,13 +426,17 @@
         "wisp": 2
       },
       "impact": {
+        "chip": 2,
         "glow": 1,
         "implode": 1,
+        "smoke": 1,
         "wisp": 4
       },
       "super": {
+        "chip": 6,
         "dust": 6,
         "implode": 1,
+        "smoke": 4,
         "vortex": 1,
         "wisp": 24
       },
@@ -218,8 +444,41 @@
         "wisp": 1
       }
     },
+    "hardlight": {
+      "burst": {
+        "chip": 4,
+        "core": 1,
+        "dust": 3,
+        "hardlight": 12,
+        "smoke": 2,
+        "spark": 8
+      },
+      "charge": {
+        "hardlight": 2
+      },
+      "impact": {
+        "chip": 2,
+        "glow": 1,
+        "hardlight": 4,
+        "smoke": 1,
+        "spark": 3
+      },
+      "super": {
+        "chip": 6,
+        "core": 1,
+        "dust": 5,
+        "hardlight": 20,
+        "smoke": 4,
+        "spark": 12
+      },
+      "trail": {
+        "hardlight": 1
+      }
+    },
     "ice": {
       "burst": {
+        "chip": 4,
+        "dust": 3,
         "flake": 10,
         "glow": 1,
         "shard": 20,
@@ -230,11 +489,15 @@
         "shard": 1
       },
       "impact": {
+        "chip": 2,
         "flake": 3,
         "glow": 1,
-        "shard": 8
+        "shard": 8,
+        "smoke": 1
       },
       "super": {
+        "chip": 6,
+        "dust": 5,
         "flake": 30,
         "glow": 1,
         "shard": 16,
@@ -245,8 +508,41 @@
         "shard": 1
       }
     },
+    "illusion": {
+      "burst": {
+        "chip": 4,
+        "dust": 3,
+        "glitter": 5,
+        "shard": 8,
+        "smoke": 6,
+        "wisp": 4
+      },
+      "charge": {
+        "glitter": 2,
+        "wisp": 1
+      },
+      "impact": {
+        "chip": 2,
+        "glitter": 2,
+        "shard": 3,
+        "smoke": 1,
+        "wisp": 2
+      },
+      "super": {
+        "chip": 6,
+        "dust": 5,
+        "glitter": 8,
+        "shard": 12,
+        "smoke": 8,
+        "wisp": 8
+      },
+      "trail": {
+        "glitter": 2
+      }
+    },
     "iron": {
       "burst": {
+        "chip": 4,
         "dust": 4,
         "smoke": 2,
         "spark": 16
@@ -256,11 +552,14 @@
         "spark": 1
       },
       "impact": {
+        "chip": 2,
         "glow": 1,
+        "smoke": 1,
         "spark": 10,
         "star": 2
       },
       "super": {
+        "chip": 6,
         "dust": 8,
         "smoke": 10,
         "spark": 20
@@ -272,8 +571,11 @@
     },
     "ki": {
       "burst": {
+        "chip": 4,
         "core": 1,
+        "dust": 3,
         "flame": 6,
+        "smoke": 2,
         "star": 3,
         "wisp": 12
       },
@@ -282,13 +584,18 @@
         "wisp": 2
       },
       "impact": {
+        "chip": 2,
         "glow": 1,
+        "smoke": 1,
         "star": 2,
         "wisp": 4
       },
       "super": {
+        "chip": 6,
         "core": 1,
+        "dust": 5,
         "flame": 12,
+        "smoke": 4,
         "star": 6,
         "wisp": 18
       },
@@ -297,9 +604,45 @@
         "wisp": 2
       }
     },
+    "kinetic": {
+      "burst": {
+        "chip": 4,
+        "dust": 3,
+        "glow": 1,
+        "hexmote": 6,
+        "plasma": 10,
+        "smoke": 2
+      },
+      "charge": {
+        "hexmote": 1,
+        "plasma": 3
+      },
+      "impact": {
+        "chip": 2,
+        "glow": 1,
+        "hexmote": 2,
+        "plasma": 4,
+        "smoke": 1
+      },
+      "super": {
+        "chip": 6,
+        "dust": 6,
+        "glow": 2,
+        "hexmote": 12,
+        "plasma": 20,
+        "rock": 6,
+        "smoke": 4
+      },
+      "trail": {
+        "plasma": 2
+      }
+    },
     "light": {
       "burst": {
+        "chip": 4,
         "core": 1,
+        "dust": 3,
+        "smoke": 2,
         "spark": 18,
         "star": 3,
         "wisp": 8
@@ -309,12 +652,17 @@
         "star": 1
       },
       "impact": {
+        "chip": 2,
         "glow": 1,
+        "smoke": 1,
         "spark": 6,
         "star": 2
       },
       "super": {
+        "chip": 6,
         "core": 1,
+        "dust": 5,
+        "smoke": 4,
         "spark": 24,
         "star": 8,
         "wisp": 10
@@ -324,9 +672,108 @@
         "star": 1
       }
     },
+    "magnetic": {
+      "burst": {
+        "chip": 4,
+        "dust": 3,
+        "filing": 10,
+        "polar": 6,
+        "smoke": 2
+      },
+      "charge": {
+        "filing": 3,
+        "polar": 1
+      },
+      "impact": {
+        "chip": 2,
+        "filing": 5,
+        "polar": 2,
+        "smoke": 1
+      },
+      "super": {
+        "chip": 8,
+        "dust": 6,
+        "filing": 18,
+        "polar": 10,
+        "rock": 6,
+        "smoke": 4
+      },
+      "trail": {
+        "filing": 2
+      }
+    },
+    "mimicry": {
+      "burst": {
+        "chip": 4,
+        "dust": 3,
+        "mirrorglint": 4,
+        "quickdrop": 10,
+        "scanpixel": 4,
+        "smoke": 2
+      },
+      "charge": {
+        "quickdrop": 2,
+        "scanpixel": 1
+      },
+      "impact": {
+        "chip": 2,
+        "glow": 1,
+        "mirrorglint": 2,
+        "quickdrop": 4,
+        "smoke": 1
+      },
+      "super": {
+        "chip": 6,
+        "dust": 6,
+        "mirrorglint": 8,
+        "quickdrop": 16,
+        "rock": 6,
+        "scanpixel": 8,
+        "smoke": 4
+      },
+      "trail": {
+        "quickdrop": 1,
+        "scanpixel": 1
+      }
+    },
+    "photon": {
+      "burst": {
+        "chip": 4,
+        "dust": 3,
+        "glow": 1,
+        "photon": 12,
+        "smoke": 2,
+        "star": 4
+      },
+      "charge": {
+        "photon": 2,
+        "star": 1
+      },
+      "impact": {
+        "chip": 2,
+        "glow": 1,
+        "photon": 5,
+        "smoke": 1,
+        "star": 2
+      },
+      "super": {
+        "chip": 6,
+        "dust": 6,
+        "photon": 20,
+        "rock": 6,
+        "smoke": 4,
+        "star": 6
+      },
+      "trail": {
+        "photon": 1
+      }
+    },
     "psychic": {
       "burst": {
+        "chip": 4,
+        "dust": 3,
         "glyph": 1,
+        "smoke": 2,
         "vortex": 1,
         "wisp": 12
       },
@@ -335,13 +782,18 @@
         "wisp": 2
       },
       "impact": {
+        "chip": 2,
         "glyph": 1,
+        "smoke": 1,
         "vortex": 1,
         "wisp": 3
       },
       "super": {
+        "chip": 6,
+        "dust": 5,
         "glyph": 1,
         "rock": 6,
+        "smoke": 4,
         "vortex": 1,
         "wisp": 20
       },
@@ -351,6 +803,8 @@
     },
     "shadow": {
       "burst": {
+        "chip": 4,
+        "dust": 3,
         "ink": 6,
         "smoke": 8,
         "vortex": 1,
@@ -361,11 +815,14 @@
         "wisp": 2
       },
       "impact": {
+        "chip": 2,
         "ink": 3,
         "smoke": 3,
         "wisp": 3
       },
       "super": {
+        "chip": 6,
+        "dust": 5,
         "ink": 16,
         "smoke": 12,
         "vortex": 1,
@@ -376,24 +833,98 @@
         "smoke": 1
       }
     },
+    "sonic": {
+      "burst": {
+        "chip": 4,
+        "dust": 3,
+        "eqspark": 10,
+        "ripple": 4,
+        "smoke": 2
+      },
+      "charge": {
+        "eqspark": 2,
+        "ripple": 1
+      },
+      "impact": {
+        "chip": 2,
+        "eqspark": 4,
+        "glow": 1,
+        "ripple": 2,
+        "smoke": 1
+      },
+      "super": {
+        "chip": 6,
+        "dust": 8,
+        "eqspark": 18,
+        "ripple": 6,
+        "rock": 6,
+        "smoke": 4
+      },
+      "trail": {
+        "ripple": 1
+      }
+    },
+    "soul": {
+      "burst": {
+        "chip": 4,
+        "dust": 3,
+        "glow": 1,
+        "glyph": 1,
+        "smoke": 2,
+        "soulfire": 10,
+        "spark": 6
+      },
+      "charge": {
+        "soulfire": 2,
+        "spark": 1
+      },
+      "impact": {
+        "chip": 2,
+        "glow": 1,
+        "smoke": 1,
+        "soulfire": 3,
+        "spark": 3
+      },
+      "super": {
+        "chip": 6,
+        "dust": 6,
+        "glow": 1,
+        "glyph": 1,
+        "smoke": 4,
+        "soulfire": 16,
+        "spark": 10
+      },
+      "trail": {
+        "soulfire": 1,
+        "wisp": 1
+      }
+    },
     "spirit": {
       "burst": {
+        "chip": 4,
+        "dust": 3,
         "flame": 4,
         "glow": 1,
+        "smoke": 2,
         "wisp": 16
       },
       "charge": {
         "wisp": 3
       },
       "impact": {
+        "chip": 2,
         "flame": 1,
         "glow": 1,
+        "smoke": 1,
         "wisp": 5
       },
       "super": {
+        "chip": 6,
+        "dust": 5,
         "flame": 8,
         "glow": 1,
         "glyph": 1,
+        "smoke": 4,
         "wisp": 24
       },
       "trail": {
@@ -402,18 +933,24 @@
     },
     "steel": {
       "burst": {
+        "chip": 4,
         "dust": 3,
+        "smoke": 2,
         "spark": 16
       },
       "charge": {
         "spark": 2
       },
       "impact": {
+        "chip": 2,
         "glow": 1,
+        "smoke": 1,
         "spark": 8
       },
       "super": {
-        "dust": 4,
+        "chip": 6,
+        "dust": 5,
+        "smoke": 4,
         "spark": 20
       },
       "trail": {
@@ -422,21 +959,29 @@
     },
     "tech": {
       "burst": {
+        "chip": 4,
         "core": 1,
+        "dust": 3,
         "hex": 10,
+        "smoke": 2,
         "spark": 14
       },
       "charge": {
         "hex": 2
       },
       "impact": {
+        "chip": 2,
         "glow": 1,
         "hex": 4,
+        "smoke": 1,
         "spark": 6
       },
       "super": {
+        "chip": 6,
         "core": 1,
+        "dust": 5,
         "hex": 24,
+        "smoke": 4,
         "spark": 16
       },
       "trail": {
@@ -444,46 +989,188 @@
         "spark": 1
       }
     },
+    "umbral": {
+      "burst": {
+        "chip": 4,
+        "dust": 3,
+        "gloom": 8,
+        "implode": 1,
+        "smoke": 2,
+        "spatter": 8,
+        "voidmote": 6
+      },
+      "charge": {
+        "gloom": 1,
+        "voidmote": 2
+      },
+      "impact": {
+        "chip": 2,
+        "gloom": 2,
+        "smoke": 1,
+        "spatter": 4,
+        "voidmote": 2
+      },
+      "super": {
+        "chip": 6,
+        "dust": 6,
+        "gloom": 16,
+        "implode": 1,
+        "smoke": 4,
+        "spatter": 12,
+        "voidmote": 12
+      },
+      "trail": {
+        "gloom": 1,
+        "voidmote": 1
+      }
+    },
+    "verdant": {
+      "burst": {
+        "chip": 4,
+        "dust": 4,
+        "leaf": 12,
+        "petal": 2,
+        "pollen": 2,
+        "rock": 6,
+        "smoke": 2
+      },
+      "charge": {
+        "leaf": 1,
+        "pollen": 2
+      },
+      "impact": {
+        "chip": 2,
+        "leaf": 4,
+        "pollen": 1,
+        "rock": 2,
+        "smoke": 1
+      },
+      "super": {
+        "chip": 6,
+        "dust": 8,
+        "leaf": 20,
+        "petal": 4,
+        "pollen": 4,
+        "rock": 14,
+        "smoke": 4
+      },
+      "trail": {
+        "leaf": 1,
+        "pollen": 1
+      }
+    },
     "water": {
       "burst": {
-        "bubble": 10,
-        "shard": 16,
-        "smoke": 4
+        "bubble": 3,
+        "chip": 4,
+        "dust": 3,
+        "shard": 22,
+        "smoke": 6
       },
       "charge": {
         "bubble": 3
       },
       "impact": {
-        "bubble": 4,
-        "shard": 6,
-        "smoke": 1
+        "bubble": 1,
+        "chip": 2,
+        "shard": 8,
+        "smoke": 2
       },
       "super": {
-        "bubble": 20,
-        "shard": 24,
-        "smoke": 8
+        "bubble": 6,
+        "chip": 6,
+        "dust": 5,
+        "shard": 32,
+        "smoke": 12
       },
       "trail": {
         "bubble": 1,
         "shard": 1
       }
+    },
+    "wildform": {
+      "burst": {
+        "chip": 4,
+        "dust": 3,
+        "feather": 2,
+        "fur": 8,
+        "puff": 5,
+        "slash": 3,
+        "smoke": 2
+      },
+      "charge": {
+        "fur": 2,
+        "puff": 1
+      },
+      "impact": {
+        "chip": 2,
+        "fur": 3,
+        "puff": 1,
+        "slash": 1,
+        "smoke": 1
+      },
+      "super": {
+        "chip": 6,
+        "dust": 10,
+        "feather": 4,
+        "fur": 12,
+        "puff": 8,
+        "rock": 10,
+        "smoke": 4
+      },
+      "trail": {
+        "fur": 1,
+        "puff": 1
+      }
     }
   },
   "kinds": {
+    "bolt": {
+      "file": "bolt.png",
+      "light": 0,
+      "size": [
+        0.55,
+        0.4
+      ]
+    },
     "bubble": {
       "file": "bubble.png",
-      "light": 0.3,
+      "light": 0.1,
       "size": [
-        0.5,
-        1.3
+        0.35,
+        0.8
+      ]
+    },
+    "chime": {
+      "file": "star.png",
+      "light": 1,
+      "size": [
+        0.7,
+        0
+      ]
+    },
+    "chip": {
+      "file": "chip.png",
+      "light": 0,
+      "size": [
+        1.5,
+        1.1
+      ]
+    },
+    "cloud": {
+      "file": "smoke_4x4.png",
+      "light": 0,
+      "size": [
+        5,
+        13
       ]
     },
     "core": {
       "file": "core.png",
       "light": 1,
       "size": [
-        2,
-        9
+        1.8,
+        6.2
       ]
     },
     "crackle": {
@@ -499,15 +1186,39 @@
       "light": 0,
       "size": [
         3,
-        9
+        10
       ]
     },
     "ember": {
       "file": "ember.png",
       "light": 1,
       "size": [
-        0.6,
+        0.5,
         0.1
+      ]
+    },
+    "eqspark": {
+      "file": "spark.png",
+      "light": 1,
+      "size": [
+        0.6,
+        0.15
+      ]
+    },
+    "feather": {
+      "file": "leaf.png",
+      "light": 0,
+      "size": [
+        0.9,
+        0.7
+      ]
+    },
+    "filing": {
+      "file": "chip.png",
+      "light": 0,
+      "size": [
+        0.35,
+        0.2
       ]
     },
     "flake": {
@@ -526,12 +1237,44 @@
         0.5
       ]
     },
+    "fur": {
+      "file": "spark.png",
+      "light": 0.2,
+      "size": [
+        0.4,
+        0.3
+      ]
+    },
+    "glitchbit": {
+      "file": "chip.png",
+      "light": 1,
+      "size": [
+        0.6,
+        0.6
+      ]
+    },
+    "glitter": {
+      "file": "star.png",
+      "light": 1,
+      "size": [
+        0.25,
+        0.03
+      ]
+    },
+    "gloom": {
+      "file": "smoke_4x4.png",
+      "light": 0,
+      "size": [
+        2.4,
+        5
+      ]
+    },
     "glow": {
       "file": "glow.png",
       "light": 1,
       "size": [
-        1.5,
-        7
+        1.2,
+        4.6
       ]
     },
     "glyph": {
@@ -542,12 +1285,53 @@
         8
       ]
     },
+    "halftone": {
+      "file": "glow.png",
+      "light": 0,
+      "size": [
+        0.6,
+        1.2
+      ]
+    },
+    "hardlight": {
+      "file": "hex.png",
+      "light": 1,
+      "size": [
+        0.9,
+        0.2
+      ]
+    },
     "hex": {
       "file": "hex.png",
       "light": 1,
       "size": [
         0.8,
         0.3
+      ]
+    },
+    "hexmote": {
+      "file": "hex.png",
+      "light": 1,
+      "size": [
+        0.7,
+        0.1
+      ]
+    },
+    "hitspark": {
+      "face": "streak",
+      "file": "spark.png",
+      "light": 1,
+      "size": [
+        0.6,
+        0
+      ]
+    },
+    "hitstar": {
+      "file": "hitstar.png",
+      "light": 0,
+      "size": [
+        1,
+        4
       ]
     },
     "implode": {
@@ -568,10 +1352,91 @@
     },
     "leaf": {
       "file": "leaf.png",
-      "light": 0.2,
+      "light": 0,
       "size": [
         0.9,
         0.7
+      ]
+    },
+    "mirrorglint": {
+      "file": "star.png",
+      "light": 1,
+      "size": [
+        0.8,
+        0.05
+      ]
+    },
+    "paperbit": {
+      "file": "chip.png",
+      "light": 0,
+      "size": [
+        0.9,
+        0.7
+      ]
+    },
+    "petal": {
+      "file": "leaf.png",
+      "light": 0,
+      "size": [
+        0.8,
+        0.6
+      ]
+    },
+    "photon": {
+      "face": "streak",
+      "file": "spark.png",
+      "light": 1,
+      "size": [
+        0.5,
+        0.05
+      ]
+    },
+    "plasma": {
+      "file": "glow.png",
+      "light": 1,
+      "size": [
+        0.8,
+        0.15
+      ]
+    },
+    "polar": {
+      "file": "spark.png",
+      "light": 1,
+      "size": [
+        0.9,
+        0.1
+      ]
+    },
+    "pollen": {
+      "file": "glow.png",
+      "light": 0.35,
+      "size": [
+        0.3,
+        0.12
+      ]
+    },
+    "puff": {
+      "file": "smoke_4x4.png",
+      "light": 0,
+      "size": [
+        1.6,
+        3.4
+      ]
+    },
+    "quickdrop": {
+      "file": "bubble.png",
+      "light": 0.4,
+      "size": [
+        0.55,
+        0.3
+      ]
+    },
+    "ripple": {
+      "file": "shock.png",
+      "light": 1,
+      "size": [
+        0.5,
+        5
       ]
     },
     "rock": {
@@ -580,6 +1445,40 @@
       "size": [
         1.3,
         0.9
+      ]
+    },
+    "rune": {
+      "face": "flat",
+      "file": "rune.png",
+      "light": 1,
+      "size": [
+        3,
+        9
+      ]
+    },
+    "sand": {
+      "file": "spark.png",
+      "light": 0.6,
+      "size": [
+        0.35,
+        0.25
+      ]
+    },
+    "scanpixel": {
+      "file": "hex.png",
+      "light": 1,
+      "size": [
+        0.35,
+        0.35
+      ]
+    },
+    "scorch": {
+      "face": "flat",
+      "file": "scorch.png",
+      "light": 0,
+      "size": [
+        5,
+        7
       ]
     },
     "shard": {
@@ -613,8 +1512,16 @@
       "file": "smoke_4x4.png",
       "light": 0,
       "size": [
-        2,
-        6
+        2.4,
+        8
+      ]
+    },
+    "soulfire": {
+      "file": "fire_4x4.png",
+      "light": 1,
+      "size": [
+        1.6,
+        0.2
       ]
     },
     "spark": {
@@ -622,15 +1529,48 @@
       "file": "spark.png",
       "light": 1,
       "size": [
-        0.5,
+        0.42,
         0
+      ]
+    },
+    "spatter": {
+      "face": "streak",
+      "file": "spark.png",
+      "light": 0,
+      "size": [
+        0.55,
+        0.2
       ]
     },
     "star": {
       "file": "star.png",
       "light": 1,
       "size": [
-        1.6,
+        1,
+        0
+      ]
+    },
+    "stardust": {
+      "file": "star.png",
+      "light": 1,
+      "size": [
+        0.4,
+        0.05
+      ]
+    },
+    "swirlmote": {
+      "file": "leaf.png",
+      "light": 0.2,
+      "size": [
+        0.6,
+        0.4
+      ]
+    },
+    "voidmote": {
+      "file": "glow.png",
+      "light": 1,
+      "size": [
+        0.45,
         0
       ]
     },
@@ -642,9 +1582,17 @@
         1
       ]
     },
+    "windstreak": {
+      "file": "glow.png",
+      "light": 0.6,
+      "size": [
+        1.3,
+        0
+      ]
+    },
     "wisp": {
       "file": "glow.png",
-      "light": 1,
+      "light": 0.55,
       "size": [
         1.2,
         0
@@ -652,25 +1600,65 @@
     }
   },
   "order": [
+    "Beast",
     "Blade",
     "Colossus",
+    "Dark",
     "Earth",
+    "Energy",
     "Fire",
     "Frost",
     "Gadgeteer",
+    "Gale",
     "Gunslinger",
     "Juggernaut",
     "Light",
+    "Magnet",
     "Martial",
+    "Mimic",
     "Mind",
+    "Morph",
+    "Nature",
     "Pulse",
+    "Reality",
     "Shadow",
+    "Sound",
     "Spirit",
     "Tide",
+    "Time",
     "Titan",
     "Volt"
   ],
   "paths": {
+    "Beast": {
+      "accent": [
+        255,
+        240,
+        190
+      ],
+      "cast": "snarl",
+      "color": [
+        160,
+        205,
+        55
+      ],
+      "element": "feral",
+      "head": "none",
+      "mark": "claw",
+      "piece": "spike",
+      "super": "rampage",
+      "superName": "Apex Rampage",
+      "tint": [
+        160,
+        205,
+        55
+      ],
+      "words": [
+        "RRAWR!",
+        "SKRATCH!",
+        "GRRRAAAH!"
+      ]
+    },
     "Blade": {
       "accent": [
         255,
@@ -729,6 +1717,35 @@
         "QUAAAKE!"
       ]
     },
+    "Dark": {
+      "accent": [
+        190,
+        110,
+        255
+      ],
+      "cast": "umbra",
+      "color": [
+        100,
+        40,
+        150
+      ],
+      "element": "umbral",
+      "head": "inkskim",
+      "mark": "inkspike",
+      "piece": "inkblot",
+      "super": "nightfall",
+      "superName": "Nightfall",
+      "tint": [
+        80,
+        30,
+        130
+      ],
+      "words": [
+        "SHLUK!",
+        "GLRRK!",
+        "KRA-THUMMM!"
+      ]
+    },
     "Earth": {
       "accent": [
         120,
@@ -756,6 +1773,35 @@
         "KRUNCH!",
         "THUD!",
         "KA-RUMBLE!"
+      ]
+    },
+    "Energy": {
+      "accent": [
+        255,
+        230,
+        250
+      ],
+      "cast": "plasmacore",
+      "color": [
+        250,
+        40,
+        225
+      ],
+      "element": "kinetic",
+      "head": "plasmaorb",
+      "mark": "kineticring",
+      "piece": "hexcell",
+      "super": "supernova",
+      "superName": "Go Nova",
+      "tint": [
+        250,
+        40,
+        225
+      ],
+      "words": [
+        "VWOMM!",
+        "FWASSH!",
+        "KA-THOOOOM!"
       ]
     },
     "Fire": {
@@ -822,27 +1868,56 @@
         255,
         240
       ],
-      "cast": "reticle",
+      "cast": "blueprint",
       "color": [
         90,
         230,
         160
       ],
-      "element": "tech",
-      "head": "plasma",
-      "mark": "hexes",
-      "piece": "plate",
-      "super": "mechdrop",
-      "superName": "Mech Suit",
+      "element": "hardlight",
+      "head": "rivet",
+      "mark": "panel",
+      "piece": "panel",
+      "super": "lightforge",
+      "superName": "Lightforge Mech",
       "tint": [
         90,
         230,
-        160
+        200
       ],
       "words": [
-        "VRRT!",
-        "PING!",
-        "KA-BLOOEY!"
+        "KLIK!",
+        "VMMM!",
+        "KA-CHUNNNK!"
+      ]
+    },
+    "Gale": {
+      "accent": [
+        235,
+        250,
+        255
+      ],
+      "cast": "windgather",
+      "color": [
+        170,
+        240,
+        200
+      ],
+      "element": "aero",
+      "head": "airdart",
+      "mark": "gustburst",
+      "piece": "gustcurl",
+      "super": "galefunnel",
+      "superName": "Howling Funnel",
+      "tint": [
+        170,
+        240,
+        200
+      ],
+      "words": [
+        "FWIP!",
+        "WHOOOSH!",
+        "HOOOWWL!"
       ]
     },
     "Gunslinger": {
@@ -851,27 +1926,27 @@
         250,
         220
       ],
-      "cast": "muzzle",
+      "cast": "lightrifle",
       "color": [
         255,
         200,
         70
       ],
-      "element": "ballistic",
-      "head": "tracer",
-      "mark": "ricochet",
+      "element": "photon",
+      "head": "lightround",
+      "mark": "scope",
       "piece": "ember",
-      "super": "highnoon",
-      "superName": "High Noon",
+      "super": "railbreaker",
+      "superName": "Railbreaker",
       "tint": [
         255,
-        200,
-        70
+        210,
+        90
       ],
       "words": [
-        "BLAM!",
-        "PEW!",
-        "BRAKKA-BLAM!"
+        "PSHEW!",
+        "ZAANG!",
+        "KRA-ZAAAAM!"
       ]
     },
     "Juggernaut": {
@@ -932,6 +2007,35 @@
         "SHA-BLAAAM!"
       ]
     },
+    "Magnet": {
+      "accent": [
+        60,
+        130,
+        255
+      ],
+      "cast": "poles",
+      "color": [
+        235,
+        45,
+        55
+      ],
+      "element": "magnetic",
+      "head": "lodestone",
+      "mark": "filings",
+      "piece": "scrap",
+      "super": "maelstrom",
+      "superName": "Iron Maelstrom",
+      "tint": [
+        235,
+        45,
+        55
+      ],
+      "words": [
+        "KLANK!",
+        "SHHNNK!",
+        "KRA-KRUNCH!"
+      ]
+    },
     "Martial": {
       "accent": [
         255,
@@ -961,6 +2065,35 @@
         "SHA-BOOM!"
       ]
     },
+    "Mimic": {
+      "accent": [
+        60,
+        240,
+        255
+      ],
+      "cast": "scanline",
+      "color": [
+        180,
+        192,
+        220
+      ],
+      "element": "mimicry",
+      "head": "stretchfist",
+      "mark": "mercurysplash",
+      "piece": "droplet",
+      "super": "grandmimic",
+      "superName": "Grand Mimicry",
+      "tint": [
+        180,
+        192,
+        220
+      ],
+      "words": [
+        "SHLINK!",
+        "BLOOP!",
+        "KA-SPLOOSH!"
+      ]
+    },
     "Mind": {
       "accent": [
         255,
@@ -978,7 +2111,7 @@
       "mark": "sigil",
       "piece": "tri",
       "super": "psistorm",
-      "superName": "Psychic Storm",
+      "superName": "Neural Storm",
       "tint": [
         255,
         110,
@@ -990,91 +2123,207 @@
         "BRAAAM!"
       ]
     },
+    "Morph": {
+      "accent": [
+        255,
+        120,
+        200
+      ],
+      "cast": "shift",
+      "color": [
+        20,
+        190,
+        160
+      ],
+      "element": "wildform",
+      "head": "lasher",
+      "mark": "chomp",
+      "piece": "curl",
+      "super": "chimera",
+      "superName": "Chimera Stampede",
+      "tint": [
+        20,
+        190,
+        160
+      ],
+      "words": [
+        "SPLORP!",
+        "CHOMP!",
+        "KA-STOMPP!"
+      ]
+    },
+    "Nature": {
+      "accent": [
+        255,
+        150,
+        200
+      ],
+      "cast": "bloom",
+      "color": [
+        60,
+        185,
+        80
+      ],
+      "element": "verdant",
+      "head": "thorn",
+      "mark": "thornburst",
+      "piece": "thorn",
+      "super": "elderwood",
+      "superName": "Elderwood Rising",
+      "tint": [
+        90,
+        200,
+        100
+      ],
+      "words": [
+        "THWIP!",
+        "SKRITCH!",
+        "KA-BLOOOM!"
+      ]
+    },
     "Pulse": {
       "accent": [
-        40,
-        20,
-        70
+        230,
+        240,
+        255
       ],
-      "cast": "rings",
+      "cast": "portal",
       "color": [
         190,
         120,
         255
       ],
-      "element": "gravity",
-      "head": "lens",
-      "mark": "warp",
-      "piece": "ring",
-      "super": "singularity",
-      "superName": "Singularity",
+      "element": "cosmos",
+      "head": "starshard",
+      "mark": "rift",
+      "piece": "star",
+      "super": "blackrift",
+      "superName": "Black Rift",
       "tint": [
-        110,
+        70,
         60,
         200
       ],
       "words": [
-        "WHUMM!",
-        "VWOOM!",
-        "THOOM!"
+        "VWIP!",
+        "SHHRAK!",
+        "KRA-THOOOM!"
+      ]
+    },
+    "Reality": {
+      "accent": [
+        255,
+        225,
+        40
+      ],
+      "cast": "pagepanel",
+      "color": [
+        240,
+        40,
+        140
+      ],
+      "element": "comic",
+      "head": "panelshot",
+      "mark": "halftone",
+      "piece": "comicpanel",
+      "super": "pagetear",
+      "superName": "Page Tear",
+      "tint": [
+        240,
+        40,
+        140
+      ],
+      "words": [
+        "CRACK!",
+        "SNAP!",
+        "RRRIP!"
       ]
     },
     "Shadow": {
       "accent": [
-        24,
-        18,
-        36
+        255,
+        230,
+        120
       ],
-      "cast": "smoke",
+      "cast": "flourish",
       "color": [
         120,
         80,
         200
       ],
-      "element": "shadow",
-      "head": "kunai",
-      "mark": "ink",
-      "piece": "kunai",
-      "super": "eclipse",
-      "superName": "Eclipse",
+      "element": "illusion",
+      "head": "knife",
+      "mark": "mirrorshard",
+      "piece": "card",
+      "super": "mirrorhall",
+      "superName": "Hall of Mirrors",
       "tint": [
-        60,
-        30,
-        110
+        150,
+        90,
+        230
       ],
       "words": [
-        "SHNK!",
-        "FWIP!",
-        "SHHHRAK!"
+        "GONE!",
+        "FWISH!",
+        "SHA-SHAAANG!"
+      ]
+    },
+    "Sound": {
+      "accent": [
+        170,
+        255,
+        80
+      ],
+      "cast": "eqbars",
+      "color": [
+        225,
+        70,
+        255
+      ],
+      "element": "sonic",
+      "head": "soundring",
+      "mark": "soundwave",
+      "piece": "note",
+      "super": "bassquake",
+      "superName": "Bassquake",
+      "tint": [
+        225,
+        70,
+        255
+      ],
+      "words": [
+        "BWOMP!",
+        "WUBB!",
+        "KA-BWOOOM!"
       ]
     },
     "Spirit": {
       "accent": [
-        230,
+        200,
         255,
-        250
+        245
       ],
-      "cast": "guardian",
+      "cast": "spectre",
       "color": [
         110,
         255,
         230
       ],
-      "element": "spirit",
-      "head": "wisp",
-      "mark": "soulflare",
-      "piece": "flame",
-      "super": "ascend",
-      "superName": "Ascended Guardian",
+      "element": "soul",
+      "head": "spiritcore",
+      "mark": "soulrend",
+      "piece": "soulcore",
+      "super": "colossus",
+      "superName": "Soul Colossus",
       "tint": [
         110,
         255,
         230
       ],
       "words": [
-        "WHOOSH!",
         "HWOOO!",
-        "SHA-WOOM!"
+        "SHRRIP!",
+        "WOOO-SLAM!"
       ]
     },
     "Tide": {
@@ -1104,6 +2353,35 @@
         "SPLOOSH!",
         "SPLASH!",
         "KER-SPLOOSH!"
+      ]
+    },
+    "Time": {
+      "accent": [
+        120,
+        230,
+        255
+      ],
+      "cast": "dial",
+      "color": [
+        225,
+        190,
+        110
+      ],
+      "element": "chrono",
+      "head": "clockhand",
+      "mark": "clockface",
+      "piece": "cog",
+      "super": "zerohour",
+      "superName": "Zero Hour",
+      "tint": [
+        225,
+        190,
+        110
+      ],
+      "words": [
+        "TIK!",
+        "TOK!",
+        "KLA-DONNNG!"
       ]
     },
     "Titan": {
@@ -1164,5 +2442,63 @@
         "BZZT!"
       ]
     }
+  },
+  "tone": {
+    "embers": {
+      "max": 40,
+      "share": {
+        "high": 1,
+        "low": 0.4,
+        "medium": 0.75
+      }
+    },
+    "greyBelow": 0.08,
+    "keep": 0.14,
+    "neon": 0.12,
+    "sat": 0.7,
+    "soot": {
+      "chip": [
+        104,
+        98,
+        90
+      ],
+      "cloud": [
+        120,
+        120,
+        122
+      ],
+      "dust": [
+        138,
+        128,
+        114
+      ],
+      "halftone": [
+        60,
+        56,
+        60
+      ],
+      "paperbit": [
+        66,
+        62,
+        62
+      ],
+      "puff": [
+        112,
+        106,
+        98
+      ],
+      "rock": [
+        112,
+        104,
+        94
+      ],
+      "smoke": [
+        58,
+        55,
+        54
+      ]
+    },
+    "value": 0.9,
+    "words": false
   }
 }

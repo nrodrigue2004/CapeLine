@@ -127,10 +127,10 @@ local function drawFrames(frame: Frame, p: any, sp: any)
 		if extra == "beard" then
 			piece(frame, 0.5, 0.76, 0.46, 0.18, hair, 0.45)
 		elseif extra == "scar" then
-			local s = piece(frame, 0.62, 0.52, 0.03, 0.18, Color3.fromRGB(170, 90, 80))
+			local s = piece(frame, 0.62, 0.52, 0.03, 0.18, Color3.fromRGB(137, 88, 81))
 			s.Rotation = 20
 		elseif extra == "star" then
-			local s = piece(frame, 0.22, 0.9, 0.12, 0.12, Color3.fromRGB(255, 200, 60))
+			local s = piece(frame, 0.22, 0.9, 0.12, 0.12, Color3.fromRGB(214, 180, 94))
 			s.Rotation = 45
 		elseif extra == "cap" then
 			piece(frame, 0.5, 0.26, 0.6, 0.14, rgb(sp.color):Lerp(dark, 0.3), 0.4)
@@ -140,14 +140,14 @@ local function drawFrames(frame: Frame, p: any, sp: any)
 			piece(frame, 0.32, 0.72, 0.2, 0.04, dark, 0.5)
 		elseif extra == "tie" then
 			piece(frame, 0.5, 0.92, 0.22, 0.14, Color3.fromRGB(245, 245, 245), 0.2)
-			piece(frame, 0.5, 0.95, 0.07, 0.16, Color3.fromRGB(170, 30, 40))
+			piece(frame, 0.5, 0.95, 0.07, 0.16, Color3.fromRGB(125, 39, 46))
 		elseif extra == "mask" then
-			piece(frame, 0.5, 0.55, 0.56, 0.12, Color3.fromRGB(230, 180, 40), 0.4)
+			piece(frame, 0.5, 0.55, 0.56, 0.12, Color3.fromRGB(192, 162, 76), 0.4)
 		elseif extra == "visor" then
-			piece(frame, 0.5, 0.55, 0.56, 0.1, Color3.fromRGB(255, 70, 70), 0.4)
+			piece(frame, 0.5, 0.55, 0.56, 0.1, Color3.fromRGB(192, 79, 79), 0.4)
 		elseif extra == "crown" then
 			-- the Harvest King's crown of wheat (chain 4): a gold band and three points
-			local gold = Color3.fromRGB(230, 190, 60)
+			local gold = Color3.fromRGB(195, 170, 91)
 			piece(frame, 0.5, 0.24, 0.5, 0.08, gold, 0.2)
 			for i = -1, 1 do
 				local pt = piece(frame, 0.5 + i * 0.17, 0.17, 0.08, 0.1, gold)
@@ -155,22 +155,22 @@ local function drawFrames(frame: Frame, p: any, sp: any)
 			end
 		elseif extra == "goggles" then
 			-- a diver's mask (the Underwater chain: Doc Pearl and Dace): a glass band over the eyes, its strap
-			local glass = Color3.fromRGB(150, 220, 255)
+			local glass = Color3.fromRGB(150, 193, 215)
 			piece(frame, 0.5, 0.52, 0.6, 0.06, dark, 0.5)
 			piece(frame, 0.4, 0.54, 0.16, 0.13, glass, 0.4)
 			piece(frame, 0.6, 0.54, 0.16, 0.13, glass, 0.4)
 		elseif extra == "strawhat" then
 			-- Farmer Dot's straw hat (chain 4): a wide brim and a crown with a band
-			local straw = Color3.fromRGB(230, 200, 120)
+			local straw = Color3.fromRGB(198, 180, 131)
 			piece(frame, 0.5, 0.3, 0.86, 0.07, straw, 0.5)
 			piece(frame, 0.5, 0.22, 0.46, 0.14, straw, 0.4)
-			piece(frame, 0.5, 0.27, 0.46, 0.04, Color3.fromRGB(170, 50, 40))
+			piece(frame, 0.5, 0.27, 0.46, 0.04, Color3.fromRGB(128, 55, 49))
 		elseif extra == "tophat" then
 			-- the Pitboss's showman's top hat (chain 6): a black brim, a tall crown and a red band
 			local black = Color3.fromRGB(24, 24, 28)
 			piece(frame, 0.5, 0.27, 0.72, 0.06, black, 0.5)
 			piece(frame, 0.5, 0.14, 0.44, 0.22, black, 0.1)
-			piece(frame, 0.5, 0.22, 0.44, 0.05, Color3.fromRGB(190, 40, 40))
+			piece(frame, 0.5, 0.22, 0.44, 0.05, Color3.fromRGB(141, 49, 49))
 		elseif extra == "moustache" then
 			-- a handlebar moustache in the hair colour (chain 6: the Pitboss)
 			for i = -1, 1, 2 do
@@ -179,7 +179,7 @@ local function drawFrames(frame: Frame, p: any, sp: any)
 			end
 		elseif extra == "bandage" then
 			-- a fighter's plaster across the nose (chain 6: Flint)
-			local tape = piece(frame, 0.5, 0.61, 0.2, 0.05, Color3.fromRGB(240, 220, 190), 0.3)
+			local tape = piece(frame, 0.5, 0.61, 0.2, 0.05, Color3.fromRGB(211, 199, 180), 0.3)
 			tape.Rotation = -8
 		elseif extra == "pearls" then
 			-- a string of pearls at the collar (the character lines: Duchess Vanta)
@@ -198,7 +198,7 @@ local function drawFrames(frame: Frame, p: any, sp: any)
 			-- a reporter's hand mic with a station flag on it (the character lines: Nora Bright)
 			piece(frame, 0.8, 0.86, 0.06, 0.2, Color3.fromRGB(40, 40, 46), 0.2)
 			piece(frame, 0.8, 0.74, 0.12, 0.12, Color3.fromRGB(70, 70, 80), 1)
-			piece(frame, 0.8, 0.84, 0.12, 0.05, Color3.fromRGB(230, 60, 50))
+			piece(frame, 0.8, 0.84, 0.12, 0.05, Color3.fromRGB(172, 68, 62))
 		elseif extra == "blackbar" then
 			-- a censor's black bar across the eyes (the character lines: the Censor)
 			piece(frame, 0.5, 0.53, 0.74, 0.12, Color3.fromRGB(12, 12, 14))
@@ -246,6 +246,7 @@ local function buildPortrait(who: string, sp: any): Frame
 		img.Size = UDim2.fromScale(1, 1)
 		img.BackgroundTransparency = 1
 		img.Image = art.image
+		img.ImageColor3 = Color3.fromRGB(table.unpack(Config.Cinema.comic.wash)) -- (tone pass) the pages' dusty wash
 		img.ImageRectOffset = Vector2.new(art.offset[1], art.offset[2])
 		img.ImageRectSize = Vector2.new(art.size[1], art.size[2])
 		img.Parent = frame
@@ -263,7 +264,7 @@ local function buildPortrait(who: string, sp: any): Frame
 		st.BackgroundTransparency = 1
 		st.Parent = frame
 		for i = 0, 4 do
-			local bar = piece(st, 0.5, 0.1 + i * 0.2, 1, 0.05, Color3.fromRGB(200, 240, 255))
+			local bar = piece(st, 0.5, 0.1 + i * 0.2, 1, 0.05, Color3.fromRGB(189, 213, 222))
 			bar.BackgroundTransparency = 0.8
 		end
 		statics[who] = st
@@ -389,7 +390,7 @@ local function show(e: GuidePlan.Entry)
 	local tag = G.tags[sp.style]
 	tagLabel.Visible = tag ~= nil
 	tagLabel.Text = tag or ""
-	tagLabel.TextColor3 = if sp.style == "broadcast" then Color3.fromRGB(255, 90, 80) else rgb(sp.color)
+	tagLabel.TextColor3 = if sp.style == "broadcast" then Color3.fromRGB(196, 95, 89) else rgb(sp.color)
 	textLabel.Text = e.text
 	local stroke = box:FindFirstChildOfClass("UIStroke")
 	if not stroke then

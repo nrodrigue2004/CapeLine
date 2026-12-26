@@ -1,5 +1,5 @@
 -- LoreCard: a lore page's comic caption card (side-content, 2026-11-19; Config.Lore): a cream caption box with an
--- ink stroke, the district tag, the page's title in Bangers, its lines and who says them. It waits its turn in
+-- ink stroke, the district tag, the page's title in Oswald, its lines and who says them. It waits its turn in
 -- the popup line (Ui.Popups "lorePage": its life, an X, a tap and Backspace close it). Controllers.LoreClient shows
 -- it on a pickup; the Journal's LORE tab shows it again for a page read.
 
@@ -74,7 +74,7 @@ local function buildCard()
 	cardTag = line("Tag", 16, 14, Kit.bodyFont, Kit.color.red, 1)
 	cardTitle = line("Title", 30, 28, Kit.font, Kit.color.ink, 2)
 	cardBody = line("Body", 20, 18, Kit.bodyFont, Kit.color.ink, 3)
-	cardBy = line("By", 18, 16, Kit.font, Color3.fromRGB(110, 80, 40), 4)
+	cardBy = line("By", 18, 16, Kit.font, Color3.fromRGB(92, 73, 49), 4)
 	if cardBy then
 		cardBy.TextXAlignment = Enum.TextXAlignment.Right
 	end

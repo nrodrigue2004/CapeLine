@@ -32,10 +32,10 @@ local MeshFix = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("M
 local EventFx = {}
 
 local folder: Instance
-local SEA = Color3.fromRGB(46, 128, 196)
+local SEA = Color3.fromRGB(58, 114, 160)
 local FOAM = Color3.fromRGB(236, 248, 255)
-local WATER = Color3.fromRGB(60, 140, 200)
-local EYE = Color3.fromRGB(90, 240, 230) -- the Maw's light (Config.BossArt.LumenMaw theme)
+local WATER = Color3.fromRGB(70, 125, 166)
+local EYE = Color3.fromRGB(108, 210, 203) -- the Maw's light (Config.BossArt.LumenMaw theme)
 local UP = Vector3.new(0, 1, 0)
 local SURGE = {
 	period = 9, -- seconds for one wave to cross the district
@@ -362,7 +362,7 @@ local function blackoutStep(ev: { [string]: any }?, now: number)
 		c.Saturation = c.Brightness * 1.6
 		c.Contrast = -c.Brightness * 0.4
 		c.TintColor = Color3.new(1, 1, 1)
-			:Lerp(Color3.fromRGB(150, 165, 255), math.clamp(-c.Brightness * 3, 0, 1))
+			:Lerp(Color3.fromRGB(143, 153, 214), math.clamp(-c.Brightness * 3, 0, 1))
 		if not dark and math.abs(c.Brightness) < 0.01 then
 			c:Destroy()
 			dim = nil
@@ -389,7 +389,7 @@ local function blackoutStep(ev: { [string]: any }?, now: number)
 		local e = eyes[math.random(1, #eyes)]
 		local from = hero + Vector3.new(math.random(-8, 8), math.random(1, 6), math.random(-8, 8))
 		FxLib.emit("wisp", EYE, from, 1, (e.at - from).Unit)
-		FxLib.emit("star", EYE, from, 1, (e.at - from).Unit)
+		FxLib.emit("spark", EYE, from, 1, (e.at - from).Unit)
 	end
 end
 

@@ -90,7 +90,7 @@ TweenService:Create(
 -- the logo pops in, then breathes
 card.pop.Scale = 0.6
 TweenService
-	:Create(card.pop, TweenInfo.new(0.45, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 })
+	:Create(card.pop, TweenInfo.new(0.45, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), { Scale = 1 })
 	:Play()
 task.delay(0.5, function()
 	TweenService:Create(

@@ -25,7 +25,7 @@ local FxLib = require(script.Parent.FxLib)
 local TimeFx = {}
 
 local A = Config.Abilities
-local BRASS = Color3.fromRGB(205, 160, 80)
+local BRASS = Color3.fromRGB(179, 148, 94)
 local WHITE = Color3.new(1, 1, 1)
 local UP = Vector3.new(0, 1, 0)
 local STASIS_MARK = -2 -- CombatService: an END record of a frozen moment breaking

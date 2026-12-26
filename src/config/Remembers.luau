@@ -87,15 +87,15 @@ return {
 				"The first thank-you notes are up on the Safehouse wall, %s. People noticed you.",
 				"Word on the street: %s is someone you can trust. I set you up a hacking rig.",
 				"We found an old hero's relics in the rubble, %s. They're in the Safehouse now. You earned it.",
-				"Half the city knows %s by name. Crane hates that. I love it.",
-				"%s, you're the heart of this city now. Don't let it go to your head.",
+				"Half the city knows %s by name. Crane hates that.",
+				"%s, you're the heart of this city now. Try to stay alive.",
 			},
 			villain = {
 				"Citizens cross the street when you pass, %s. Good start. Check the Foundry vault.",
 				"%s, the Foundry's got a proper trophy screen now. Fill it.",
-				"We hung a captured Crane robot in the Foundry, %s. Your idea of decor, I assume.",
+				"We hung a captured Crane robot in the Foundry, %s. Nobody's asked us for anything since.",
 				"Shopkeepers lock up when %s walks by. The vault got bigger to match.",
-				"%s, the whole city whispers your name. That's kingpin stuff.",
+				"%s, the whole city lowers its voice when you pass. That's power.",
 			},
 		},
 		about = {
@@ -125,11 +125,11 @@ return {
 		lines = {
 			[1] = {
 				hero = {
-					"My bus was on that bridge. You held it up. I'll never forget that!",
+					"My bus was on that bridge. You held it up. I'll never forget that.",
 					"You let the bridge go to catch that fake? Bold. Hope it was worth it.",
 				},
 				villain = {
-					"Word is you ripped the core right out of that fake hero. Yikes.",
+					"Word is you ripped the core right out of that fake hero.",
 					"You cracked an armored cash van? Somebody's spending big this week.",
 				},
 			},
@@ -139,8 +139,8 @@ return {
 					"You tested her, and the guards came running? Messy night, I bet.",
 				},
 				villain = {
-					"You put the truth feed on every screen, free. I watched the whole thing!",
-					"You held the city's feed for ransom? My TV was off for a whole night!",
+					"You put the truth feed on every screen, free. I watched the whole thing.",
+					"You held the city's feed for ransom. I thought it was a war.",
 				},
 			},
 			[3] = {
@@ -149,17 +149,17 @@ return {
 					"I saw sparks crackle round you. Is that what's left of your twin?",
 				},
 				villain = {
-					"Is that little drone following you? It looks just like you. Creepy.",
-					"Someone out there owns a robot with your face. Doesn't that bug you?",
+					"That drone following you. It moves like you. I don't like it.",
+					"Someone out there owns a robot with your face. I couldn't sleep.",
 				},
 			},
 			[4] = {
 				hero = {
 					"Crane said you grabbed that kid. I don't believe a word of it.",
-					"I saw you catch the news crew live on TV! You're the real deal!",
+					"I saw you catch the news crew live on TV. You're the real thing.",
 				},
 				villain = {
-					"You took Crane's own medal, right in front of the whole Hall!",
+					"You took Crane's own medal, right in front of the whole Hall.",
 					"Weren't you one of the victims at the Hall? Lucky you got away.",
 				},
 			},
@@ -170,33 +170,33 @@ return {
 				},
 				villain = {
 					"Working for the Chairman now? Keep your head down, friend.",
-					"I heard you asked the Chairman for a bigger cut. Brave. Or silly.",
+					"You asked the Chairman for a bigger cut. People vanish for less.",
 				},
 			},
 			[6] = {
 				hero = {
-					"I saw your real face on Live. You're just a person, like me!",
+					"I saw your real face on Live. You're just a person. That helped.",
 					"You kept your mask on at Live. Smart. Everyone's guessing who you are.",
 				},
 				villain = {
-					"You threatened Crane on every screen in town. My gran nearly fainted.",
+					"You threatened Crane on every screen. Nobody does that.",
 					"They replay that robot's fall every hour. And you got paid for it?",
 				},
 			},
 			[7] = {
 				hero = {
-					"My cousin's family came out through the tunnels with you. Thank you!",
-					"You took everyone over the roofs? My aunt still won't stop talking!",
+					"My cousin's family came out through the tunnels with you. Thank you.",
+					"You took everyone over the roofs. My aunt still can't look at a ladder.",
 				},
 				villain = {
 					"Those freed Sparks joined the Syndicate? The city's getting crowded.",
-					"You let the freed Sparks go, owing you? That's a lot of favours.",
+					"You let the freed Sparks go, owing you. That's a lot of favours.",
 				},
 			},
 			[8] = {
 				hero = {
 					"No more fakes from that copier plant. I can sleep at night again.",
-					"You left the copier line running? Bit risky, isn't it?",
+					"You left the copier line running? I hope you know what you're doing.",
 				},
 				villain = {
 					"The Chairman can build faces now? I'm checking everyone twice.",
@@ -205,7 +205,7 @@ return {
 			},
 			[9] = {
 				hero = {
-					"You told your mentor about June's file? Honesty's the best way.",
+					"You told your mentor about June's file. That can't have been easy.",
 					"You're sitting on something big. I can see it on your face.",
 				},
 				villain = {
@@ -215,11 +215,11 @@ return {
 			},
 			[10] = {
 				hero = {
-					"You saved June's record! Now everyone can see what really happened.",
+					"You saved June's record. Now everyone can see what really happened.",
 					"The old replay's gone dark for good. Some things are better buried.",
 				},
 				villain = {
-					"The Syndicate's got the old Vigil Spark tech now? That's scary.",
+					"The Syndicate has the old Vigil tech. I bought a second lock.",
 					"You wrecked the old Spark tech so nobody gets it. Fair enough.",
 				},
 			},
@@ -229,8 +229,8 @@ return {
 					"Taking a little time away from your mentor? We all need a break.",
 				},
 				villain = {
-					"You know something about the Vigil's leader, don't you? Spill!",
-					"It's on every channel! You leaked that? The whole city's talking!",
+					"You know something about the Vigil's leader. I won't ask.",
+					"It's on every channel. You leaked that? The whole city's talking.",
 				},
 			},
 			[12] = {
@@ -245,8 +245,8 @@ return {
 			},
 			[13] = {
 				hero = {
-					"My brother was one of those prisoners. He got out because of you!",
-					"I saw the Sparks fly home when you smashed the cells. Beautiful!",
+					"My brother was one of those prisoners. He got out because of you.",
+					"I saw the Sparks fly home when you smashed the cells. Beautiful.",
 				},
 				villain = {
 					"A whole van of Crane's Spark cells, gone? That was you, wasn't it?",
@@ -265,8 +265,8 @@ return {
 			},
 			[15] = {
 				hero = {
-					"The nurses at the hospital still talk about you. So do I!",
-					"My kid's school was safe because of you. She drew you a picture!",
+					"The nurses at the hospital still talk about you. So do I.",
+					"My kid's school was safe because of you. I don't have the words.",
 				},
 				villain = {
 					"Your hideout stood through all that? Tough place.",
@@ -289,7 +289,7 @@ return {
 					"You left his star where he stood. That was a kind thing to do.",
 				},
 				villain = {
-					"Is that a Spark humming in your pocket? Don't point it at me!",
+					"Is that a Spark humming in your pocket? Point it somewhere else.",
 					"You let the loose Spark fly home? Didn't think you had it in you.",
 				},
 			},
@@ -300,7 +300,7 @@ return {
 				},
 				villain = {
 					"The Crane name's still on the tower, but we all know who owns it.",
-					"Your name's up on Crane Tower now? The whole skyline's yours!",
+					"Your name's up on Crane Tower now. You can see it from my kitchen.",
 				},
 			},
 		},

@@ -140,7 +140,8 @@ return function(ctx: { [string]: any })
 			local all = table.concat(texts, " | ")
 			check(most <= Config.Ui.popups.maxToasts, "one toast on screen at a time (" .. most .. ")")
 			check(#texts == 2, "two lines in all, the level up and the new week (" .. all .. ")")
-			check(string.find(all, "LEVEL 5!", 1, true) ~= nil, "the level up shows: " .. all)
+			-- 2026-12-26: the tone pass took the "!" off the toasts
+			check(string.find(all, "LEVEL 5 ", 1, true) ~= nil, "the level up shows: " .. all)
 			check(string.find(all, "SKILL POINT", 1, true) ~= nil, "with its skill point on the same line")
 			check(string.find(all, "CREDITS", 1, true) == nil, "the mission's pay is left to its result card")
 			check(

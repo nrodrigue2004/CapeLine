@@ -254,7 +254,7 @@ return function(T: any)
 			K.attacks.grab.steal and K.attacks.grab.steal <= 6,
 			"SPARK GRAB steals a skill for a few seconds"
 		)
-		check(string.format(S.stealText, "Bolt") == "STOLEN: Bolt!", "the stolen skill's toast")
+		check(string.format(S.stealText, "Bolt") == "STOLEN: Bolt", "the stolen skill's toast")
 		check(
 			Remotes.CooldownLock and Remotes.CooldownLock.dir == "S2C",
 			"the device hears which skill was stolen"

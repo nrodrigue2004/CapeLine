@@ -100,7 +100,7 @@ local function buildArt()
 		local l = Instance.new("TextLabel")
 		l.BackgroundTransparency = 1
 		l.Size = UDim2.fromScale(1, 1)
-		l.Font = Enum.Font.Bangers
+		l.Font = Enum.Font.Oswald
 		l.TextScaled = true
 		l.TextColor3 = rgb(LK.pad)
 		l.TextStrokeTransparency = 0

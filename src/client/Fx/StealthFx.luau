@@ -8,7 +8,7 @@
 -- * Takedown (StealthEvent): your own is a camera beat (letterbox, the world drained of colour, a push and a small
 --   orbit), a short lunge to the robot's back, its own clip (StealthAnim takedown or takedownDrop), then the blow: hit
 --   stop, a shake, the impact frame, an ink swipe, sparks, a LIGHTS OUT! (down) or TAKEDOWN! (an elite, which then
---   reels with dizzy stars) word and the stamp. Everyone near sees the clip, the swipe, the sparks and the word.
+--   reels, head sparking) word and the stamp. Everyone near sees the clip, the swipe, the sparks and the word.
 -- * The Rogue's cloak: a heat-haze ring and shimmer burst, the cloakOn swirl, then the hero drawn see-through
 --   (StealthRules.cloakAlpha: yourself, squad, a flagged enemy near or far, anyone else) with a pale outline shimmer
 --   for those who should see it (PvP fairness: a flagged enemy within the shimmer range always does).
@@ -38,6 +38,7 @@ local CameraController = require(Controllers.CameraController)
 local MoveController = require(Controllers.MoveController)
 local PvpClient = require(Controllers.PvpClient)
 local SquadClient = require(Controllers.SquadClient)
+local FxLib = require(script.Parent.FxLib)
 local Juice = require(script.Parent.Juice)
 local JuiceFx = require(script.Parent.JuiceFx)
 local ImpactFrameFx = require(script.Parent.ImpactFrameFx)
@@ -51,12 +52,12 @@ local PATROL = 1
 local player = Players.LocalPlayer
 local folder: Folder
 
-local YELLOW = Color3.fromRGB(255, 214, 64)
-local RED = Color3.fromRGB(255, 70, 70)
+local YELLOW = Color3.fromRGB(224, 196, 94)
+local RED = Color3.fromRGB(204, 78, 78)
 local INK = Color3.fromRGB(17, 17, 17)
-local HAZE = Color3.fromRGB(170, 220, 255)
-local LIGHT = Color3.fromRGB(255, 240, 170)
-local WARM = Color3.fromRGB(255, 160, 60)
+local HAZE = Color3.fromRGB(166, 200, 224)
+local LIGHT = Color3.fromRGB(230, 220, 172)
+local WARM = Color3.fromRGB(216, 151, 83)
 
 local function part(props: { [string]: any }): Part
 	local p = Instance.new("Part")
@@ -74,7 +75,7 @@ local function part(props: { [string]: any }): Part
 	return p
 end
 
--- A comic word over a spot: Bangers, ink outline, scaled in
+-- A short word over a spot: plain capitals, dark outline, snapped in
 local function word(
 	adornee: Instance,
 	text: string,
@@ -93,7 +94,7 @@ local function word(
 	local l = Instance.new("TextLabel")
 	l.BackgroundTransparency = 1
 	l.Size = UDim2.fromScale(1, 1)
-	l.Font = Enum.Font.Bangers
+	l.Font = Enum.Font.Oswald
 	l.Text = text
 	l.TextScaled = true
 	l.TextColor3 = color
@@ -102,14 +103,14 @@ local function word(
 	l.Parent = bb
 	local st = Instance.new("UIStroke")
 	st.Color = INK
-	st.Thickness = 3
+	st.Thickness = 2
 	st.Parent = l
 	local sc = Instance.new("UIScale")
-	sc.Scale = 0.2
+	sc.Scale = 1.25
 	sc.Parent = bb
 	bb.Parent = folder
 	TweenService
-		:Create(sc, TweenInfo.new(0.18, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 })
+		:Create(sc, TweenInfo.new(0.12, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), { Scale = 1 })
 		:Play()
 	if life then
 		task.delay(life, function()
@@ -418,7 +419,7 @@ local function beatOn(on: boolean, time: number)
 	TweenService:Create(g, info, {
 		Saturation = if on then -0.55 else 0,
 		Contrast = if on then 0.12 else 0,
-		TintColor = if on then Color3.fromRGB(205, 215, 255) else Color3.new(1, 1, 1),
+		TintColor = if on then Color3.fromRGB(191, 198, 225) else Color3.new(1, 1, 1),
 	}):Play()
 end
 
@@ -466,7 +467,7 @@ local function takedown(data: any)
 		if h then
 			word(
 				h,
-				if data.kill then "LIGHTS OUT!" else "TAKEDOWN!",
+				if data.kill then "LIGHTS OUT" else "TAKEDOWN",
 				if data.kill then YELLOW else WARM,
 				6,
 				4.6,
@@ -480,41 +481,26 @@ local function takedown(data: any)
 			CameraController.punch(0.06)
 			ImpactFrameFx.cut(if data.kill then "finisher" else "crit", at)
 			JuiceFx.stamp(
-				if data.kill then "TAKEDOWN!" else "STAGGERED!",
+				if data.kill then "TAKEDOWN" else "STAGGERED",
 				YELLOW,
-				if data.kill then "Lights out" else "It's still up: finish it!"
+				if data.kill then "Lights out" else "It's still up. Finish it."
 			)
 			task.delay(0.32, function()
 				beatOn(false, 0.3)
 			end)
 		end
 		if not data.kill and h then
-			-- an elite that lives through it reels: three dizzy stars round its head
-			local stars = {}
-			for k = 1, 3 do
-				stars[k] = part({
-					Shape = Enum.PartType.Ball,
-					Size = Vector3.new(0.5, 0.5, 0.5),
-					Color = YELLOW,
-					Material = Enum.Material.Neon,
-				})
-			end
+			-- an elite that lives through it reels: its head spits sparks and soot until it finds its feet
 			local t0 = os.clock()
-			local conn
-			conn = RunService.Heartbeat:Connect(function()
-				local t = os.clock() - t0
-				local hh = EnemyRenderer.headOf(id)
-				if t > S.takedown.stun or not hh then
-					conn:Disconnect()
-					for _, s in stars do
-						s:Destroy()
+			task.spawn(function()
+				while os.clock() - t0 <= S.takedown.stun do
+					local hh = EnemyRenderer.headOf(id)
+					if not hh then
+						return
 					end
-					return
-				end
-				for k, s in stars do
-					local a = t * 6 + k * math.pi * 2 / 3
-					s.CFrame =
-						CFrame.new(hh.Position + Vector3.new(math.cos(a) * 1.4, 1.6, math.sin(a) * 1.4))
+					FxLib.emit("hitspark", Color3.fromRGB(222, 178, 130), hh.Position, 4, Vector3.yAxis)
+					FxLib.emit("smoke", Color3.fromRGB(58, 55, 54), hh.Position, 1)
+					task.wait(0.3)
 				end
 			end)
 		end
@@ -683,7 +669,7 @@ local function drawPools(spots: { { number } })
 				Shape = Enum.PartType.Cylinder,
 				Size = Vector3.new(0.06, r * 2 + 1, r * 2 + 1),
 				CFrame = CFrame.new(at - Vector3.new(0, 0.03, 0)) * CFrame.Angles(0, 0, math.rad(90)),
-				Color = Color3.fromRGB(90, 140, 255),
+				Color = Color3.fromRGB(94, 128, 207),
 				Material = Enum.Material.Neon,
 				Transparency = 0.82,
 			})
@@ -702,7 +688,7 @@ local function drawPools(spots: { { number } })
 							Shape = Enum.PartType.Ball,
 							Size = Vector3.new(0.5, 0.2, 0.5),
 							CFrame = CFrame.new(q),
-							Color = Color3.fromRGB(90, 140, 255),
+							Color = Color3.fromRGB(94, 128, 207),
 							Material = Enum.Material.Neon,
 							Transparency = 0.55,
 						})
@@ -739,7 +725,7 @@ function StealthFx.init()
 		elseif data.k == "ghost" then
 			Juice.fire("ghostRun", nil, { mine = true })
 			JuiceFx.stamp(
-				"GHOST RUN!",
+				"UNSEEN",
 				HAZE,
 				string.format("+%d Credits  +%d Renown", data.credits or 0, data.renown or 0)
 			)

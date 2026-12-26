@@ -133,7 +133,7 @@ return function(T: any)
 			end
 		end
 		check(c.count == 25, "the chain counts every hit")
-		check(#words == 3 and words[1] == "NICE!" and words[3] == "SUPER!", "each tier's word once")
+		check(#words == 3 and words[1] == "SOLID" and words[3] == "SAVAGE", "each tier's word once")
 		check(
 			not HitFeel.comboShown(F, F.combo.show - 1) and HitFeel.comboShown(F, F.combo.show),
 			"shows from show"

@@ -611,7 +611,7 @@ SIG.wall = function(x)
 			p,
 			0.16,
 			{ CFrame = stand * CFrame.new(0, 3, 0) * CFrame.Angles(math.rad(90), 0, 0) },
-			Enum.EasingStyle.Back,
+			Enum.EasingStyle.Quint,
 			f * 0.25
 		)
 		K.fade(p, 0.35, { CFrame = stand * CFrame.new(0, 0.4, 2) * CFrame.Angles(0, 0, 0) }, f * 0.25 + 0.6)
@@ -2020,7 +2020,7 @@ RECIPE.rampart = function(x)
 			p,
 			0.14,
 			{ Size = Vector3.new(2, 6, 0.3), CFrame = cf + UP * 3 },
-			Enum.EasingStyle.Back,
+			Enum.EasingStyle.Quint,
 			i * 0.03
 		)
 		K.fade(p, 0.3, { CFrame = cf }, dur)
@@ -2114,7 +2114,7 @@ RECIPE.fence = function(x)
 			p,
 			0.12,
 			{ Size = Vector3.new(size.X, 5, size.Z), CFrame = cf + UP * 2.5 },
-			Enum.EasingStyle.Back,
+			Enum.EasingStyle.Quint,
 			i * 0.02
 		)
 		K.fade(p, 0.3, { CFrame = cf + UP * 6 }, 0.5)
@@ -2497,7 +2497,7 @@ RECIPE.net = function(x)
 				local along = if horiz then flat(face.RightVector) else flat(face.LookVector)
 				local across = if horiz then flat(face.LookVector) else flat(face.RightVector)
 				local at = g + across * f * 3
-				tween(p, 0.35, { CFrame = CFrame.lookAt(at, at + along) }, Enum.EasingStyle.Bounce, 0.15)
+				tween(p, 0.35, { CFrame = CFrame.lookAt(at, at + along) }, Enum.EasingStyle.Quint, 0.15)
 			end
 		end
 		emitRow(x, to, UP)
@@ -2790,7 +2790,7 @@ RECIPE.fissure = function(x)
 		local cf = CFrame.lookAt(at, at + d) * CFrame.Angles(math.rad(70), math.rad((i % 2) * 30 - 15), 0)
 		local s = K.part(Vector3.new(2.2, 0.6, 3), cf - UP * 2, ROCK)
 		s.Material = Enum.Material.Slate
-		tween(s, 0.1, { CFrame = cf + UP * 1 }, Enum.EasingStyle.Back, f * 0.3)
+		tween(s, 0.1, { CFrame = cf + UP * 1 }, Enum.EasingStyle.Quint, f * 0.3)
 		K.fade(s, 0.4, { CFrame = cf - UP * 1 }, f * 0.3 + 0.7)
 	end
 	later(0.3, function()
@@ -2820,7 +2820,7 @@ RECIPE.pins = function(x)
 				s,
 				0.1,
 				{ Size = Vector3.new(0.9, 4.5, 0.9), CFrame = lean + UP * 1.5 },
-				Enum.EasingStyle.Back,
+				Enum.EasingStyle.Quint,
 				f * 0.25
 			)
 			K.fade(s, 0.35, nil, f * 0.25 + 0.6)
@@ -2940,20 +2940,15 @@ RHIT.burst = function(x, pos)
 	emitAll(x.s.hit, x, pos, UP)
 end
 
--- dizzy stars circling over the robot
+-- its bell rung: sparks and soot jump off the top of the robot in three bursts (was dizzy stars)
 RHIT.dizzy = function(x, pos)
-	local top = pos + UP * 2.4
-	local parts: { BasePart } = {}
-	for i = 1, 3 do
-		local a = i / 3 * math.pi * 2
-		table.insert(
-			parts,
-			ball(top + Vector3.new(math.cos(a), 0, math.sin(a)) * 1.2, 0.45, Color3.fromRGB(255, 236, 120))
-		)
+	local top = pos + UP * 1.8
+	for i = 0, 2 do
+		task.delay(i * 0.22, function()
+			FxLib.emit("hitspark", Color3.fromRGB(255, 190, 120), top, 5, UP)
+			FxLib.emit("smoke", Color3.fromRGB(58, 55, 54), top, 1)
+		end)
 	end
-	local root = hinged(CFrame.new(top), parts)
-	tween(root, 0.8, { CFrame = CFrame.new(top) * CFrame.Angles(0, math.pi * 4, 0) }, Enum.EasingStyle.Linear)
-	fadeAll(parts, 0.15, 0.8)
 	emitAll(x.s.hit, x, pos, UP)
 end
 

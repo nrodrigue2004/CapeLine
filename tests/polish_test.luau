@@ -166,7 +166,7 @@ return function(T: any)
 		function()
 			for _, chain in Config.SideQuests.chains do
 				local r = QuestJuice.result(Config, chain, 1234.6, 56)
-				check(r.title == string.upper(chain.name) .. " COMPLETE!", chain.id .. ": the card's title")
+				check(r.title == string.upper(chain.name) .. " COMPLETE", chain.id .. ": the card's title")
 				check(r.credits == 1234 and r.renown == 56, chain.id .. ": the pay")
 				local cos = SideQuestPlan.cosmetic(chain)
 				local n = 0

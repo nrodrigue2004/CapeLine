@@ -204,6 +204,9 @@ return {
 	-- TintColor, all 0-255; `rays` adds to the SunRays intensity (light shafts down the street canyons when the sun
 	-- is low; SunRays stay off on Low) and `haze` to the Atmosphere's Haze over the weather's own (a soft golden haze
 	-- at dawn and dusk). No new effect: the same cost on every preset (phones included).
+	-- (tone pass, nate 2026-12-24) less fill light and cooler, plainer days: OutdoorAmbient down by about a quarter, so
+	-- the sun carves real shadows between the towers; noon a touch green-grey instead of cream; nights stay at 62 to 98 so
+	-- a phone at low brightness still reads the street (tests/overhaul_tone_test.luau holds the floor)
 	light = {
 		-- `bloom` adds to the Bloom's Intensity and `glow` lowers its Threshold (EL 856, nate 2026-11-23 "more cinematic"):
 		-- at dusk and night the lit windows, neon signs and lamps glow; missing = 0 (day). Low has no Bloom.
@@ -211,19 +214,19 @@ return {
 		keys = {
 			{
 				at = 4.5,
-				ambient = { 70, 80, 120 },
+				ambient = { 62, 72, 98 },
 				shift = { 0, 0, 0 },
-				tint = { 238, 243, 255 },
+				tint = { 226, 234, 246 },
 				rays = 0,
 				haze = 0,
-				bloom = 0.5,
-				glow = 0.12,
+				bloom = 0.3,
+				glow = 0.08,
 			},
 			{
 				at = 5.7,
-				ambient = { 120, 104, 124 },
-				shift = { 150, 90, 100 },
-				tint = { 255, 240, 240 },
+				ambient = { 92, 84, 96 },
+				shift = { 120, 74, 62 },
+				tint = { 246, 234, 226 },
 				rays = 0.12,
 				haze = 0.6,
 				bloom = 0.2,
@@ -231,41 +234,41 @@ return {
 			},
 			{
 				at = 7.2,
-				ambient = { 133, 128, 143 },
-				shift = { 90, 70, 50 },
-				tint = { 255, 250, 242 },
+				ambient = { 98, 98, 106 },
+				shift = { 74, 56, 38 },
+				tint = { 246, 242, 232 },
 				rays = 0.06,
 				haze = 0.3,
 			},
 			{
 				at = 9.5,
-				ambient = { 133, 128, 143 },
+				ambient = { 98, 98, 106 },
 				shift = { 0, 0, 0 },
-				tint = { 255, 251, 244 },
+				tint = { 240, 243, 240 },
 				rays = 0,
 				haze = 0,
 			},
 			{
 				at = 15.3,
-				ambient = { 133, 128, 143 },
+				ambient = { 98, 98, 106 },
 				shift = { 0, 0, 0 },
-				tint = { 255, 251, 244 },
+				tint = { 240, 243, 240 },
 				rays = 0,
 				haze = 0,
 			},
 			{
 				at = 16.8,
-				ambient = { 145, 126, 112 },
-				shift = { 150, 100, 45 },
-				tint = { 255, 242, 222 },
+				ambient = { 104, 92, 82 },
+				shift = { 150, 92, 38 },
+				tint = { 250, 234, 210 },
 				rays = 0.14,
 				haze = 0.5,
 			},
 			{
 				at = 18.4,
-				ambient = { 128, 98, 110 },
-				shift = { 170, 70, 40 },
-				tint = { 255, 230, 220 },
+				ambient = { 92, 74, 80 },
+				shift = { 150, 62, 34 },
+				tint = { 248, 222, 206 },
 				rays = 0.1,
 				haze = 0.8,
 				bloom = 0.15,
@@ -273,9 +276,9 @@ return {
 			},
 			{
 				at = 19.4,
-				ambient = { 84, 92, 140 },
-				shift = { 30, 45, 110 },
-				tint = { 225, 232, 255 },
+				ambient = { 68, 78, 108 },
+				shift = { 24, 36, 78 },
+				tint = { 216, 226, 246 },
 				rays = 0,
 				haze = 0.4,
 				bloom = 0.35,
@@ -283,13 +286,13 @@ return {
 			},
 			{
 				at = 20.6,
-				ambient = { 70, 80, 120 },
+				ambient = { 62, 72, 98 },
 				shift = { 0, 0, 0 },
-				tint = { 238, 243, 255 },
+				tint = { 226, 234, 246 },
 				rays = 0,
 				haze = 0,
-				bloom = 0.5,
-				glow = 0.12,
+				bloom = 0.3,
+				glow = 0.08,
 			},
 		},
 	},

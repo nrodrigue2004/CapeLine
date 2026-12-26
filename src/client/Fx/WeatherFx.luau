@@ -217,7 +217,7 @@ local function bolt(window: number, cam: Vector3)
 		p.CanTouch = false
 		p.CastShadow = false
 		p.Material = Enum.Material.Neon
-		p.Color = Color3.fromRGB(215, 228, 255)
+		p.Color = Color3.fromRGB(201, 210, 228)
 		local w = if i == 1 then 3.2 else 2.4
 		p.Size = Vector3.new(w, w, (b - a).Magnitude + 1)
 		p.CFrame = CFrame.lookAt((a + b) / 2, b)

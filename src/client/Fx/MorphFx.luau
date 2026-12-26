@@ -320,7 +320,7 @@ local function burst(p: Player, at: Vector3, big: number)
 			Enum.PartType.Ball
 		)
 		puff.Material = Enum.Material.SmoothPlastic
-		TweenService:Create(puff, TweenInfo.new(B.time * 0.6, Enum.EasingStyle.Back), {
+		TweenService:Create(puff, TweenInfo.new(B.time * 0.6, Enum.EasingStyle.Quint), {
 			Size = Vector3.one * 2.6 * big,
 			CFrame = CFrame.new(at + off * 1.6 + Vector3.new(0, 0.6, 0)),
 		}):Play()

@@ -130,7 +130,7 @@ local function build()
 		AnchorPoint = Vector2.new(0.5, 0),
 		Size = UDim2.fromOffset(200, 26),
 		Position = UDim2.new(0.5, 0, 0, U.safe + 64),
-		TextColor3 = Color3.fromRGB(150, 220, 255),
+		TextColor3 = Color3.fromRGB(150, 193, 215),
 		TextStrokeTransparency = 0.2,
 		Visible = false,
 		maxText = 22,
@@ -142,7 +142,7 @@ local function build()
 		AnchorPoint = Vector2.new(0.5, 0),
 		Size = UDim2.fromOffset(420, 64),
 		Position = UDim2.new(0.5, 0, 0, U.safe + 96),
-		BackgroundColor3 = Color3.fromRGB(200, 40, 40),
+		BackgroundColor3 = Color3.fromRGB(148, 50, 50),
 		Visible = false,
 	})
 	Kit.stroke(craterBar, Kit.color.ink, 3)
@@ -279,7 +279,7 @@ local function build()
 	local holdFill = Instance.new("Frame")
 	holdFill.Name = "HoldFill"
 	holdFill.BorderSizePixel = 0
-	holdFill.BackgroundColor3 = Color3.fromRGB(255, 150, 120)
+	holdFill.BackgroundColor3 = Color3.fromRGB(207, 143, 125)
 	holdFill.BackgroundTransparency = 0.35
 	holdFill.Size = UDim2.fromScale(0, 1)
 	holdFill.ZIndex = giveUpButton.ZIndex
@@ -390,7 +390,7 @@ local function build()
 		AnchorPoint = Vector2.new(0, 1),
 		Size = UDim2.new(0, 0, 0, 6),
 		Position = UDim2.new(0, 0, 1, 0),
-		BackgroundColor3 = Color3.fromRGB(255, 240, 150),
+		BackgroundColor3 = Color3.fromRGB(224, 214, 159),
 		round = false,
 	})
 	reviveFill.Parent = reviveButton
@@ -445,7 +445,7 @@ local function buildRematch()
 		AnchorPoint = Vector2.new(0.5, 1),
 		Size = UDim2.fromOffset(s * 3, s),
 		Position = UDim2.new(0.5, 0, 1, -U.safe - 180),
-		BackgroundColor3 = Color3.fromRGB(255, 120, 110),
+		BackgroundColor3 = Color3.fromRGB(202, 119, 113),
 		Visible = false,
 	}, function()
 		PvpClient.askRematch()
@@ -461,7 +461,7 @@ local function buildRematch()
 		BackgroundColor3 = Kit.color.night,
 		Visible = false,
 	})
-	Kit.stroke(askCard, Color3.fromRGB(255, 120, 110), 3)
+	Kit.stroke(askCard, Color3.fromRGB(202, 119, 113), 3)
 	askCard.Parent = gui
 	askText = Kit.label({
 		Size = UDim2.new(1, -20, 0, 40),
@@ -473,7 +473,7 @@ local function buildRematch()
 	askBar = Kit.frame({
 		Size = UDim2.new(1, -20, 0, 4),
 		Position = UDim2.fromOffset(10, 50),
-		BackgroundColor3 = Color3.fromRGB(255, 120, 110),
+		BackgroundColor3 = Color3.fromRGB(202, 119, 113),
 		round = false,
 	})
 	askBar.Parent = askCard

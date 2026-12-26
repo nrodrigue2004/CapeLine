@@ -108,12 +108,12 @@ local function groundLook(c: CraterRules.Crater): (Color3, Enum.Material)
 	if hit and hit.Instance == Workspace.Terrain then
 		-- Terrain: the material's own colour (the park's grass, the seabed's sand, destroy-all round 3)
 		local ok, col = pcall(Workspace.Terrain.GetMaterialColor, Workspace.Terrain, hit.Material)
-		return if ok then col else Color3.fromRGB(150, 130, 100), hit.Material
+		return if ok then col else Color3.fromRGB(134, 120, 100), hit.Material
 	end
 	if hit and hit.Instance:IsA("BasePart") then
 		return hit.Instance.Color, hit.Instance.Material
 	end
-	return Color3.fromRGB(150, 130, 100), Enum.Material.Slate
+	return Color3.fromRGB(134, 120, 100), Enum.Material.Slate
 end
 
 -- A scorch: one flat see-through plate with the scorch sheet on top

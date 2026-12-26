@@ -341,7 +341,7 @@ local function onPlayerAdded(player: Player)
 			resume(player)
 			return
 		elseif reason == "locked" then
-			player:Kick("Your hero is still saving from your last server. Please rejoin in a moment!")
+			player:Kick("Your hero is still saving from your last server. Please rejoin in a moment.")
 			resume(player)
 			return
 		elseif profile == nil then

@@ -100,7 +100,7 @@ local function cacheMarker(adornee: BasePart, range: number): (TextLabel, ImageL
 	label.Size = UDim2.new(1, 0, 0, 20)
 	label.Position = UDim2.fromOffset(0, 84)
 	label.BackgroundTransparency = 1
-	label.Font = Enum.Font.Bangers
+	label.Font = Enum.Font.Oswald
 	label.TextScaled = true
 	label.TextColor3 = Color3.fromRGB(255, 247, 224)
 	label.TextStrokeColor3 = Color3.fromRGB(31, 42, 68)
@@ -212,7 +212,7 @@ local function buildMarkers()
 	for _, r in layout.rescues do
 		local m = commuter(Vector3.new(r.x, r.y, r.z), r.id)
 		commuterLabels[r.id] =
-			marker(m.PrimaryPart :: BasePart, "TRAPPED! SWIM CLOSE", Color3.fromRGB(255, 255, 255), 160)
+			marker(m.PrimaryPart :: BasePart, "TRAPPED. SWIM CLOSE", Color3.fromRGB(255, 255, 255), 160)
 		commuters[r.id] = m
 	end
 	-- the quay: where a carried commuter is set down

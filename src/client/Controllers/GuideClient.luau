@@ -405,7 +405,7 @@ local function memorial(parent: Instance, feet: CFrame): Model
 	local star = bit(
 		Vector3.new(1.8, 1.8, 0.3),
 		feet * CFrame.new(0, 4.6, 0) * CFrame.Angles(0, 0, math.rad(45)),
-		Color3.fromRGB(255, 214, 90),
+		Color3.fromRGB(225, 196, 110),
 		Enum.Material.Neon
 	)
 	local light = Instance.new("PointLight")

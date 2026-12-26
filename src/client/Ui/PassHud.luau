@@ -200,7 +200,7 @@ local function drawPass(d: { [string]: any })
 	local into = d.xp - d.tier * P.xpPerTier
 	line(
 		if d.tier >= P.tiers
-			then string.format("TIER %d  ·  the season is done!", d.tier)
+			then string.format("TIER %d  ·  the season is done.", d.tier)
 			else string.format(
 				"TIER %d  ·  %s / %s XP to tier %d",
 				d.tier,
@@ -314,7 +314,7 @@ local function drawEpisode(d: { [string]: any })
 		Kit.color.muted
 	)
 	if ep.done then
-		line("EPISODE DONE! See you next week.", 24, 16, Kit.color.gold, Kit.font)
+		line("EPISODE DONE. See you next week.", 24, 16, Kit.color.gold, Kit.font)
 	end
 	-- the week's own op (Everything Left 341): its own short mission, solo or with squadmates near you
 	if ep.op then
@@ -538,7 +538,7 @@ local function cardNow(title: string, sub: string, color: Color3, onView: (() ->
 		v.Parent = f
 	end
 	TweenService
-		:Create(f, TweenInfo.new(0.3, Enum.EasingStyle.Back), { Position = UDim2.new(0.5, 0, 1, -150) })
+		:Create(f, TweenInfo.new(0.3, Enum.EasingStyle.Quint), { Position = UDim2.new(0.5, 0, 1, -150) })
 		:Play()
 	task.delay(5, function()
 		if f.Parent then
@@ -776,7 +776,7 @@ function PassHud.init()
 		if d.tier > d.before then
 			Juice.fire("passTier", nil, { tier = d.tier, mine = true })
 			card(
-				string.format("HERO PASS TIER %d!", d.tier),
+				string.format("HERO PASS TIER %d", d.tier),
 				"A reward is ready to claim",
 				Kit.color.gold,
 				function()
@@ -801,7 +801,7 @@ function PassHud.init()
 					Kit.comma(d.xp - d.tier * P.xpPerTier),
 					Kit.comma(P.xpPerTier)
 				),
-				Color3.fromRGB(150, 210, 255),
+				Color3.fromRGB(149, 185, 213),
 				function()
 					PassHud.open("pass")
 				end

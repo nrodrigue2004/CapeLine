@@ -110,7 +110,7 @@ function Thumb.fill(b: GuiButton, pic: Pic, name: string, sub: string?, locked: 
 	if pic.catalog then
 		-- a catalog face is a decal on a clear background: show it on a skin-coloured head-shaped card
 		img.BackgroundTransparency = 0
-		img.BackgroundColor3 = Color3.fromRGB(240, 196, 150)
+		img.BackgroundColor3 = Color3.fromRGB(206, 179, 151)
 		local c = Instance.new("UICorner")
 		c.CornerRadius = UDim.new(0.2, 0)
 		c.Parent = img

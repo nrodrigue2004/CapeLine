@@ -6,7 +6,7 @@
 --    (CameraController.bossShot "intro": skippable by any key or tap, wall-safe, waits for a cutscene to end);
 -- 2. every wind-up: the boss glows hotter (a Highlight) and a rising whine plays while the telegraph fills (the
 --    telegraph itself is BossTelegraph's); the strike thuds near it;
--- 3. the opening after a big move: gold dazed stars round its head and a gold outline while it lasts; your hits on it
+-- 3. the opening after a big move: its head spits sparks and a gold outline while it lasts; your hits on it
 --    hold a hit stop, flinch it and read bigger (CombatClient.bossOf);
 -- 4. a stagger at each phase line (the finisher's bossPhase beat is FinisherFx's): Lane B's bossStagger sting, a camera
 --    punch and shake, shell chunks flung off it; a boss with no phases of its own (the evil twin) staggers here at
@@ -18,7 +18,6 @@
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local MeshFix = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("MeshFix"))
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local Debris = game:GetService("Debris")
@@ -251,28 +250,19 @@ end
 -- 3. The opening
 ---------------------------------------------------------------------------
 
+-- one hot sliver off the overloaded machine (tone pass, nate 2026-12-24: the opening's marks were gold cartoon stars
+-- circling its head; now its head spits sparks for as long as it stands open)
 local function starPart(): BasePart
-	local art = ReplicatedStorage:FindFirstChild("Art")
-	local set = art and art:FindFirstChild("Juice")
-	local src = set and set:FindFirstChild("JuiceStar", true)
 	local size = CB.opening.starSize
-	local p: BasePart
-	if src and src:IsA("MeshPart") then
-		p = MeshFix.clone(src)
-		p.Size = Vector3.new(size, size, size * 0.4)
-	else
-		local b = Instance.new("Part")
-		b.Shape = Enum.PartType.Ball
-		b.Size = Vector3.one * size * 0.7
-		p = b
-	end
+	local p: BasePart = Instance.new("Part")
+	p.Size = Vector3.new(size * 0.16, size * 0.16, size * 1.1)
 	p.Anchored = true
 	p.CanCollide = false
 	p.CanQuery = false
 	p.CanTouch = false
 	p.CastShadow = false
 	p.Material = Enum.Material.Neon
-	p.Color = GOLD
+	p.Color = Color3.fromRGB(219, 165, 111)
 	p.Parent = folder
 	return p
 end
@@ -325,9 +315,13 @@ local function starStep(now: number)
 			local r = math.max(2, h * 0.18)
 			local top = (at :: Vector3) + Vector3.new(0, h + 1, 0)
 			for k, p in s.parts do
-				local a = now * CB.opening.spin * math.pi * 2 + k / n * math.pi * 2
-				local pos = top + Vector3.new(math.cos(a) * r, math.sin(a * 2) * 0.4, math.sin(a) * r)
-				p.CFrame = CFrame.lookAt(pos, top) * CFrame.Angles(0, 0, a)
+				-- each flies out of the head, arcs over and starts again, in turn (spin: how many a second)
+				local t = (now * CB.opening.spin * 1.5 + k / n) % 1
+				local a = k / n * math.pi * 2 + math.floor(now * CB.opening.spin * 1.5 + k / n) * 1.7
+				local dir = Vector3.new(math.cos(a), 0, math.sin(a))
+				local pos = top + dir * r * 2.4 * t + Vector3.new(0, r * (2.4 * t - 3.4 * t * t), 0)
+				local way = dir * 2.4 + Vector3.new(0, 2.4 - 6.8 * t, 0)
+				p.CFrame = CFrame.lookAt(pos, pos + way)
 			end
 		end
 	end
@@ -461,7 +455,7 @@ local function finish(ev: { [string]: any })
 		AudioController.play(CB.finish.sting)
 		local cfg = key and key ~= WORLD and EnemyRenderer.cfgOf(key)
 		if not (cfg and cfg.fake) then -- a fake's crack has its own unmask moment
-			CombatFx.banner("BOSS DEFEATED!", GOLD, State.hero.fxStyle or "Comic")
+			CombatFx.banner("BOSS DEFEATED", GOLD, State.hero.fxStyle or "Comic")
 		end
 	end
 	local spot, height = at0 :: Vector3, h0
