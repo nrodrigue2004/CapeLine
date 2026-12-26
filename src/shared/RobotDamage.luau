@@ -41,6 +41,21 @@ function RobotDamage.count(health: number, n: number, stripBy: number): number
 	return math.clamp(math.floor(lost / stripBy * n + 1e-6), 0, n)
 end
 
+-- (nate's overhaul doc 3D, 2026-12-25: "skin tears off: robots look human until the fight peels them down to metal, more
+-- with every hit") the same, and at least `perHit` pieces for every hit seen landing on it, until only `keep` are left for
+-- its health to take. A device that saw fewer hits (it came late) shows a piece or two more on, never the wrong end state.
+function RobotDamage.peel(
+	health: number,
+	n: number,
+	stripBy: number,
+	hits: number,
+	perHit: number,
+	keep: number
+): number
+	local by = RobotDamage.count(health, n, stripBy)
+	return math.max(by, math.clamp(math.floor(hits * perHit), 0, math.max(0, n - keep)))
+end
+
 -- The set of broken pieces at this health, from an order made by RobotDamage.order
 function RobotDamage.broken(order: { string }, health: number, stripBy: number): { [string]: boolean }
 	local out = {}

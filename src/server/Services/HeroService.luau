@@ -47,6 +47,10 @@ export type Hero = {
 	player: Player?,
 	bot: any?,
 	name: string,
+	brawl: string?, -- (2026-12-25, BrawlKit) held in a scene: a finisher, a clash, thrown by a friend
+	brawlUntil: number?,
+	brawlSafe: number?, -- nothing hurts them until then
+	lastBlow: { share: number, source: any, at: number }?, -- RagdollService: how a beaten hero is thrown
 	level: number,
 	side: string, -- "hero" (the Vigil) or "villain" (the Dread Syndicate)
 	classId: string, -- the archetype (Elemental, Rogue, Powerhouse, Mystic)
@@ -388,6 +392,7 @@ end
 function HeroService.disabled(hero: Hero): boolean
 	local now = os.clock()
 	return hero.downed == true
+		or hero.brawl ~= nil -- (2026-12-25) in a finisher, a clash, or thrown by a friend (BrawlKit)
 		or Status.has(hero.status, "stun", now)
 		or Status.has(hero.status, "knockup", now)
 		or Status.has(hero.status, "float", now)
@@ -832,6 +837,9 @@ function HeroService.damage(hero: Hero, amount: number, source: any?)
 		return 0
 	end
 	local now = os.clock()
+	if hero.brawlSafe and now < hero.brawlSafe and source and (source.enemy or source.pvp or source.boss) then
+		return 0 -- (2026-12-25) in a finisher or locked in a power clash: nothing else reaches them (BrawlKit.begin)
+	end
 	if HeroService.creatorSafe(hero, now) then
 		return 0 -- in the character creator: god mode (EL 893, CreatorService.open)
 	end
@@ -914,6 +922,8 @@ function HeroService.damage(hero: Hero, amount: number, source: any?)
 			HeroService.RageFull:Fire(hero)
 		end
 	end
+	-- (2026-12-25) the last blow, for how a beaten hero is thrown (RagdollService): its share of their health and its source
+	hero.lastBlow = { share = amount / math.max(1, hero.maxHealth), source = source, at = now }
 	hero.health = math.max(0, hero.health - amount)
 	if hero.floor and hero.health < hero.maxHealth * hero.floor then
 		hero.health = math.ceil(hero.maxHealth * hero.floor) -- a story beat that never defeats its hero

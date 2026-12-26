@@ -65,6 +65,8 @@ return {
 		order = { "tick", "light", "heavy", "launch", "juggle", "finisher" },
 		-- the knock kinds (Config.Combat.knock.kinds) that throw a robot: a hit of one of them reads as a launch
 		launchKinds = { heavy = true, charged = true, super = true, swing = true, thrown = true },
+		-- (2026-12-25) and the ones too big to hold up an air combo: they throw the robot away as they always did
+		slams = { charged = true, super = true, thrown = true },
 		-- caps: one hit-stop is at most `stop` s; hit-stops spend from a bucket of `bucket` s that refills `refill` s a
 		-- second, so a hail of multi-hits never freezes the game (a stop under `minStop` is skipped); the kick at most
 		-- `kick` studs, the punch at most `punch`, the shake at most `shake`

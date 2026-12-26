@@ -69,6 +69,10 @@ local NpcAnim = require(Shared:WaitForChild("NpcAnim"))
 local QualityController = require(script.Parent.QualityController)
 local NpcLoco = require(script.Parent.NpcLoco)
 local DebrisBudget = require(script.Parent.Parent.Fx.DebrisBudget)
+local LimbFx = require(script.Parent.Parent.Fx.LimbFx) -- (2026-12-25) torn limbs
+local FlopFx = require(script.Parent.Parent.Fx.FlopFx) -- (2026-12-25) loose limbs on a thrown body
+local CripplePose = require(Shared:WaitForChild("CripplePose"))
+local LimbRules = require(Shared:WaitForChild("LimbRules"))
 local Kit = require(script.Parent.Parent.Ui.Kit)
 
 local EnemyRenderer = {}
@@ -236,6 +240,14 @@ type Body = {
 	-- event (a reliable remote, which can arrive after the unreliable packet) still finds the body to throw
 	goneAt: number?,
 	hairlines: number?, -- a masked fake's hairline cracks shown (FakeRules.hairlines)
+	-- (2026-12-25, Config.Brawl) the limbs it has lost and how it moves without them, its flop while it is thrown, the
+	-- hits it has taken here (each peels a piece of its skin), when it was first drawn
+	limbs: number?,
+	gait: string?,
+	rising: boolean?,
+	flop: FlopFx.Flop?,
+	hitsSeen: number?,
+	bornAt: number?,
 }
 
 -- The citizens' uploaded street clothes and faces (as CitizenRenderer picks them), so a disguised Mimic wears
@@ -1645,6 +1657,8 @@ local function assign(body: Body, id: number)
 	body.order = RobotDamage.order(id, body.shell, LOOK.spread)
 	body.broken = {}
 	body.brokenN = -1 -- set without chips on the first frame (a robot can arrive already hurt)
+	body.hitsSeen, body.bornAt = 0, os.clock()
+	body.limbs, body.gait, body.rising, body.flop = 0, nil, false, nil
 	body.turned = false
 	body.sparks.Enabled = false
 	body.unmasked = false
@@ -1737,6 +1751,8 @@ local function release(body: Body)
 	body.sparks.Enabled = false
 	body.reactKind = nil
 	body.squash = nil
+	LimbFx.clear(body)
+	body.limbs, body.gait, body.rising, body.flop = 0, nil, false, nil
 	-- (polish pass 4) a pooled body comes back fresh: no clip, strip, tell, freeze or old speed from its last robot
 	body.goneAt = nil
 	body.actClip = nil
@@ -2111,7 +2127,17 @@ local function updateShell(body: Body, near: boolean)
 			body.lastFlags = -1
 		end
 	end
-	local n = RobotDamage.count(shellHealth, #body.order, LOOK.stripBy)
+	-- (2026-12-25) every hit peels a piece as well as the health it took (a fake keeps its face: its cracks tell it)
+	local n = if body.fake or body.creature
+		then RobotDamage.count(shellHealth, #body.order, LOOK.stripBy)
+		else RobotDamage.peel(
+			shellHealth,
+			#body.order,
+			LOOK.stripBy,
+			body.hitsSeen or 0,
+			Config.Brawl.limbs.peel.perHit,
+			Config.Brawl.limbs.peel.keep
+		)
 	if n == body.brokenN then
 		return
 	end
@@ -2224,6 +2250,7 @@ function EnemyRenderer.impact(id: number, dir: Vector3, heavy: boolean, freeze: 
 	end
 	local W = Config.Combat.weight
 	local now = os.clock()
+	body.hitsSeen = (body.hitsSeen or 0) + 1 -- (2026-12-25) each hit peels a piece of its skin (updateShell)
 	local fair = body.cfg.fair
 	if fair and body.cfg.sea and now >= (body.dazeReady or 0) then
 		-- (Lane B, after polish pass 44) a Diver stalls in the water on a hit: it reads dazed (the stun's reel and ring)
@@ -2298,6 +2325,9 @@ end
 local REACT_TIME = { splat = 0.8, bounce = 0.35, slide = 0.4 }
 local GET_UP = 0.35
 local function reactTime(kind: string): number
+	if kind == "rise" then
+		return CripplePose.RISE
+	end
 	if kind == "down" then
 		return Config.Combat.feel.land.down.time + GET_UP
 	end
@@ -2345,7 +2375,7 @@ local function pieces(body: Body, dir: Vector3)
 			break
 		end
 		local src = body.rig.parts[name]
-		if src and src:IsA("BasePart") and src.Transparency < 1 then
+		if src and src:IsA("BasePart") and src.Transparency < 1 and src.LocalTransparencyModifier < 1 then
 			made += 1
 			local p = MeshFix.clone(src)
 			for _, c in p:GetChildren() do
@@ -2542,6 +2572,14 @@ local function stepFlung(dt: number)
 		root.CFrame = CFrame.new(p)
 			* f.from.Rotation
 			* CFrame.Angles(f.spin.X * t, f.spin.Y * t, f.spin.Z * t)
+		if FlopFx.allow((p - Workspace.CurrentCamera.CFrame.Position).Magnitude) then
+			local flop = f.body.flop or FlopFx.new()
+			f.body.flop = flop
+			FlopFx.step(flop, root.CFrame, dt * EnemyRenderer.timeScale)
+			FlopFx.write(flop, function(joint: string, cf: CFrame)
+				NpcRig.turn(f.body.rig, joint, cf)
+			end)
+		end
 		if stop or t >= FL.life or (t > 0.25 and p.Y < f.from.Position.Y - 6) then
 			table.remove(flung, i)
 			local metal = f.body.metal
@@ -2797,6 +2835,12 @@ function EnemyRenderer.extra(id: number): number
 	return if body then body.extra else 0
 end
 
+-- the limbs it has lost (LimbRules bits; 0: whole or not drawn)
+function EnemyRenderer.limbsOf(id: number): number
+	local body = live[id]
+	return if body then body.limbs or 0 else 0
+end
+
 -- A drawn robot's state on the wire (EnemySim: 1 Patrol, 2 Chase, 3 Attack, 4 Flee, 5 Dead), 0 when not drawn
 -- (stealth, 2026-11-21: StealthClient offers a takedown only on an unaware one)
 function EnemyRenderer.stateOf(id: number): number
@@ -2854,6 +2898,9 @@ local function onFoot(body: Body): boolean
 	if bit32.band(flags, BITS.lifted) ~= 0 then
 		return false
 	end
+	if body.gait == "crawl" or body.gait == "hop" then
+		return false -- (2026-12-25) dragging itself or hopping: no walk cycle for that
+	end
 	if body.reactKind then
 		return false -- (polish pass 4) splatted, skidding on its back or knocked flat: no walk cycle under it
 	end
@@ -2884,6 +2931,7 @@ local NPC_LEGS = {
 }
 local NPC_OWN = { Neck = true, LeftWrist = true, RightWrist = true } -- joints the code pose never writes
 local npcScratch: { [string]: { number } } = {}
+local crippleScratch: { [string]: { number } } = {}
 local RADS = math.rad
 local function npcLayer(
 	body: Body,
@@ -3045,11 +3093,21 @@ local function pose(
 			local total = reactTime(react)
 			local fall = math.clamp(rt / 0.15, 0, 1)
 			local up = if react == "down" then math.clamp((rt - (total - GET_UP)) / GET_UP, 0, 1) else 0
+			if react == "rise" then
+				fall, up = 1, math.clamp(rt / total, 0, 1) -- (2026-12-25) pushing itself back up
+			end
 			local lie = fall * (1 - up * up * (3 - 2 * up))
 			root = base * CFrame.new(0, -L.height * 0.4 * lie, 0) * CFrame.Angles(math.rad(85 * lie), 0, 0)
 		end
 	elseif lifted then
 		root *= CFrame.Angles(math.rad((now * 540) % 360), 0, math.rad(25)) -- tumble
+	elseif body.gait then
+		-- (2026-12-25) torn, and still coming: crawling, hopping, reeling blind (Shared.CripplePose)
+		local dy, pitch, roll = CripplePose.body(body.gait, body.phase, now + id * 0.61, L.height)
+		root *= CFrame.new(0, dy, 0) * CFrame.Angles(math.rad(pitch), 0, math.rad(roll))
+		if stunned then
+			root *= CFrame.Angles(0, math.sin(now * 3 + id) * math.rad(20), 0)
+		end
 	elseif stunned then
 		-- dazed: it reels round on its feet (EL 839: the stun spin) as well as the wobble
 		root *= CFrame.Angles(0, math.sin(now * 3 + id) * math.rad(25), math.rad(math.sin(now * 14) * 10))
@@ -3057,6 +3115,22 @@ local function pose(
 	local up = if flyer and not held then L.hip else L.ground - L.height * 0.5
 	table.insert(roots, rig.root)
 	table.insert(cframes, root * CFrame.new(0, up, 0))
+	-- (2026-12-25) thrown, tumbling or in someone's hands: its limbs flop, the nearest few by the preset
+	local loose = (lifted or held ~= nil or react == "splat" or react == "slide")
+		and not body.creature
+		and FlopFx.allow((body.pos - Workspace.CurrentCamera.CFrame.Position).Magnitude)
+	if loose then
+		local flop = body.flop or FlopFx.new()
+		body.flop = flop
+		FlopFx.step(flop, root, dt, react ~= nil)
+		FlopFx.write(flop, function(joint: string, cf: CFrame)
+			NpcRig.turn(rig, joint, cf)
+		end)
+		return
+	elseif body.flop then
+		body.flop = nil
+		NpcRig.rest(rig) -- (the joints no walk or clip writes go back to where they belong)
+	end
 	if not joints then
 		return
 	end
@@ -3176,6 +3250,23 @@ local function pose(
 		NpcRig.turn(rig, name .. "Hip", CFrame.Angles(thighA, 0, 0))
 		NpcRig.turn(rig, name .. "Knee", CFrame.Angles(-kneeA, 0, 0))
 	end
+	if body.gait and not (lifted or react) then
+		for joint, a in
+			CripplePose.joints(
+				body.gait,
+				body.phase,
+				now + id * 0.61,
+				body.limbs or 0,
+				swinging,
+				crippleScratch
+			)
+		do
+			put(rig, joint, CFrame.Angles(math.rad(a[1]), math.rad(a[2]), math.rad(a[3])))
+		end
+		if body.gait == "crawl" or swinging then
+			return -- the clips are for a standing robot
+		end
+	end
 	-- the attack, hit, stagger and wind-up clips (NpcAnim) over it all; a lunge, its coil and a tumble keep
 	-- their code poses
 	local clip, t, w = nil, 0, 0
@@ -3291,6 +3382,7 @@ local function render()
 	end
 
 	local roots, cframes = scratchRoots, scratchFrames
+	FlopFx.frame()
 	table.clear(roots)
 	table.clear(cframes)
 	for id in keep do
@@ -3332,6 +3424,28 @@ local function render()
 		body.state = rb.state
 		body.flags = rb.flags
 		body.extra = rb.extra or 0
+		-- (2026-12-25) what it has lost, and is it getting up (Shared.EnemyBuffer's trailer)
+		local lb = rb.limbs or 0
+		local limbs, rising = bit32.band(lb, 31), bit32.band(lb, 32) ~= 0
+		if limbs ~= body.limbs then
+			LimbFx.set(
+				body,
+				id,
+				limbs,
+				now - (body.bornAt or 0) > 0.3 and (pos - cam).Magnitude < Config.Brawl.limbs.piece.near,
+				folder
+			)
+			body.limbs = limbs
+			body.gait = LimbRules.gait(limbs)
+			body.lastFlags = -1
+		end
+		if rising ~= body.rising then
+			body.rising = rising
+			if rising and not body.reactKind and body.cfg.ai ~= "flyer" and body.gait ~= "crawl" then
+				body.reactKind, body.reactAt = "rise", now
+				body.reactDir = -Vector3.new(-math.sin(rb.yaw), 0, -math.cos(rb.yaw))
+			end
+		end
 		if body.flashUntil > 0 and now >= body.flashUntil then
 			body.flashUntil = 0
 			body.lastFlags = -1

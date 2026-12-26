@@ -86,8 +86,8 @@ function ThrowFx.throwLand(at: Vector3, weight: string, mine: boolean, thrown: I
 	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
 	if weight ~= "light" and root and (root.Position - at).Magnitude < 60 then
 		CameraController.shake(
-			if weight == "heavy" then 0.25 else 0.12,
-			if weight == "heavy" then 0.6 else 0.3
+			if weight == "huge" then 0.4 elseif weight == "heavy" then 0.25 else 0.12,
+			if weight == "huge" then 1.1 elseif weight == "heavy" then 0.6 else 0.3
 		)
 	end
 	Juice.fire("throwLand", at, { mine = mine })
@@ -320,7 +320,10 @@ function ThrowFx.init()
 				peak = peak or 0,
 				t0 = os.clock(),
 				turn = if flat.Magnitude > 0.1 then CFrame.lookAt(Vector3.zero, flat) else CFrame.identity,
-				spin = if weightOf(m) == "heavy" then math.pi else math.pi * 3,
+				spin = if weightOf(m) == "huge"
+					then math.pi * 0.6
+					elseif weightOf(m) == "heavy" then math.pi
+					else math.pi * 3,
 				mine = by == player.UserId,
 				hit = by ~= 0, -- props knocked aside by a landing just tip over, no crash of their own
 			}

@@ -93,6 +93,21 @@ return {
 			wallRadius = 10,
 			knockKind = "charged",
 		},
+		-- (2026-12-25) a bus: slower and shorter, it hits like a wrecking ball and takes a storey with it
+		huge = {
+			coeff = 4.2,
+			knock = 20,
+			radius = 17,
+			struct = 2600,
+			structKind = 1,
+			range = 48,
+			speed = 55,
+			arc = 0.32,
+			breaker = true,
+			wall = 4600,
+			wallRadius = 15,
+			knockKind = "super",
+		},
 	},
 	-- what each liftable kind is (props are built by ThrowService; vehicles come from VehicleService).
 	-- size: the prop's box (x, y, z studs). The server's plain box; each device dresses it (`dress` below).
@@ -156,6 +171,17 @@ return {
 		robot = { weight = "medium", robot = true },
 		car = { weight = "heavy", vehicle = true }, -- VehicleService's cars
 		truck = { weight = "heavy", vehicle = true }, -- VehicleService's trucks (the spec's van)
+		bus = { weight = "huge", vehicle = true }, -- a city bus (nate, 2026-12-23: "throw a bus")
+		-- a robot's arm torn off in your hands (Config.Brawl.rip): swung as a club, or a gunner's cannon fired, then thrown.
+		-- Drawn from the robot's own arm (Fx.BrawlFx); this is the server's box
+		arm = {
+			weight = "light",
+			grip = "hand",
+			size = { 0.9, 3.2, 0.9 },
+			color = { 120, 124, 134 },
+			material = "Metal",
+			arm = true,
+		},
 		-- trams stay on their lines (34 studs long): they only flip
 	},
 	-- where props stand: each Downtown sidewalk along the north-south streets gets `perSide` props, drawn
@@ -171,7 +197,7 @@ return {
 			{ "mailbox", 2 },
 			{ "sign", 2 },
 			{ "rubble", 1 },
-			{ "lampPost", 1 },
+			{ "lampPost", 3 },
 			{ "dumpster", 2 },
 			{ "vending", 2 },
 			{ "slab", 1 },
@@ -222,7 +248,11 @@ return {
 		-- too (a tap of attack swings, a hold throws, the last swing used throws), with the same arc and hits
 		-- (gaps134, nate: "for the grab objects. swing still doesnt work and we've been trying so long. just stick to
 		-- throw"): off. A carried object throws on Basic (tap or hold); robots and wrecks still swing
+		-- (2026-12-25, nate's overhaul doc: "City as a weapon: swing lampposts") poles swing again, their own way
+		-- (Config.Brawl.pole: the arc is drawn and hit from the swing itself, not from the arm's clip); a torn arm is a
+		-- club. Everything else in your hands stays throw only
 		props = false,
+		kinds = { lampPost = "pole", sign = "pole", arm = "club" },
 	},
 	-- Titan's Lift and Throw stays the strong version: it lifts any weight from further, with a bigger nova
 	titan = { reach = 20, radiusMult = 1.4 },

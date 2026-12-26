@@ -57,6 +57,14 @@ local cutLeft, cutNext = 0, 0
 -- finisher's orbit round it, blended over the follow camera, skipped by any key or tap, never through a wall
 type BossShot = { kind: string, t: number, at: Vector3, height: number, yaw0: number }
 local bossShot: BossShot? = nil
+local fightShot: {
+	at: (t: number, cam: CFrame) -> (Vector3?, Vector3?),
+	t: number,
+	time: number,
+	blend: number,
+	loose: boolean, -- looking round or acting ends it
+}? =
+	nil
 -- the Swing's speed feel (2026-11-19, Config.Move.mobility.swing.feel): FOV wider and the camera pulled back with
 -- the swing's speed, both scaled by Camera motion (Off: none)
 local SWING = Config.Move.mobility.swing.feel
@@ -146,7 +154,30 @@ end
 
 -- gaps122: is a super cut-in or a boss shot on screen now? (LockClient leaves the camera to it meanwhile)
 function CameraController.shotActive(): boolean
-	return cutLeft > 0 or bossShot ~= nil
+	return cutLeft > 0 or bossShot ~= nil or fightShot ~= nil
+end
+
+-- A fight's own short shot (2026-12-25, Config.Brawl: a finisher's close camera, the follow of someone you sent through a
+-- building): at(t, cam) gives the eye and what it looks at (no eye: it stays where the player's camera is and only turns);
+-- blended in and out over `blend` s. False when none may start now (Camera motion Off, Reduce flashing, another shot)
+function CameraController.brawlShot(
+	at: (t: number, cam: CFrame) -> (Vector3?, Vector3?),
+	time: number,
+	blend: number,
+	loose: boolean?
+): boolean
+	if bossShot or cutLeft > 0 or not shotFree() then
+		return false
+	end
+	fightShot = { at = at, t = 0, time = time, blend = math.max(0.05, blend), loose = loose == true }
+	return true
+end
+
+function CameraController.endBrawlShot()
+	local f = fightShot
+	if f then
+		f.time = math.min(f.time, f.t + f.blend) -- it eases out from here
+	end
 end
 
 -- Is a boss shot (or a cutscene's camera) free to start now? (Fx.BossFightFx waits for a cutscene to end)
@@ -232,6 +263,7 @@ end
 -- it. The FOV punches only ease back, so they may stay.
 function CameraController.resetShots()
 	bossShot = nil
+	fightShot = nil
 	cutLeft = 0
 	blendLeft, blendCf = 0, nil
 	orbitLeft = 0
@@ -324,6 +356,9 @@ function CameraController.init()
 		then
 			cutLeft = 0
 			bossShot = nil -- and a boss's entrance or finisher shot (EL 884)
+			if fightShot and fightShot.loose then
+				CameraController.endBrawlShot()
+			end
 		end
 	end)
 	local player = Players.LocalPlayer
@@ -621,6 +656,24 @@ function CameraController.init()
 					local fx = Workspace:FindFirstChild("WorldFx")
 					eye = CamClear.spot(aim, eye, if fx then { fx } else nil)
 					cam.CFrame = cam.CFrame:Lerp(CFrame.lookAt(eye, aim), k)
+				end
+			end
+			local fs = fightShot
+			if fs then
+				fs.t += dt
+				if fs.t >= fs.time then
+					fightShot = nil
+				elseif cam.CameraType ~= Enum.CameraType.Scriptable then
+					local eye, look = fs.at(fs.t, cam.CFrame)
+					if look then
+						local a = math.clamp(fs.t / fs.blend, 0, 1)
+						local z = math.clamp((fs.time - fs.t) / (fs.blend * 1.6), 0, 1)
+						local k = math.min(a * a * (3 - 2 * a), z * z * (3 - 2 * z))
+						local from = if eye then CamClear.spot(look, eye) else cam.CFrame.Position
+						if (look - from).Magnitude > 1 then
+							cam.CFrame = cam.CFrame:Lerp(CFrame.lookAt(from, look), k)
+						end
+					end
 				end
 			end
 			if shakeLeft > 0 then

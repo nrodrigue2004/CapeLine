@@ -3,6 +3,7 @@
 -- Decisions.md). Each player gets the visible citizens within Destruction.citizens.relevance.
 -- Header 6 bytes: u32 sequence, u16 count. Then 9 bytes a citizen: id u8, packed u8 = state (2 bits) +
 -- colour set (3 bits) + carries a shopping bag (1 bit, Everything Left 275) + sits on a bench (1 bit), x/y/z signed 16-bit in 0.1 stud steps, yaw u8. Hidden citizens are not sent.
+-- After them (2026-12-25): 2 bytes for each who films, cheers or was knocked over (which row, u8; its act, u8: 1, 2, 3).
 
 local CitizenBuffer = {}
 
@@ -28,7 +29,13 @@ function CitizenBuffer.encodeFor(
 			table.insert(picked, c)
 		end
 	end
-	local b = buffer.create(HEADER + PER * #picked)
+	local acts = 0
+	for _, c in picked do
+		if c.act then
+			acts += 1
+		end
+	end
+	local b = buffer.create(HEADER + PER * #picked + 2 * acts)
 	buffer.writeu32(b, 0, sequence % 4294967296)
 	buffer.writeu16(b, 4, #picked)
 	local o = HEADER
@@ -46,6 +53,13 @@ function CitizenBuffer.encodeFor(
 		buffer.writeu8(b, o + 8, math.floor((yaw % (2 * math.pi)) / (2 * math.pi) * 256) % 256)
 		o += PER
 	end
+	for i, c in picked do
+		if c.act then
+			buffer.writeu8(b, o, i % 256)
+			buffer.writeu8(b, o + 1, c.act)
+			o += 2
+		end
+	end
 	return b
 end
 
@@ -59,6 +73,7 @@ export type Row = {
 	yaw: number,
 	bag: boolean?,
 	sit: boolean?,
+	act: number?,
 }
 
 function CitizenBuffer.decode(b: buffer): (number, { Row })
@@ -86,6 +101,13 @@ function CitizenBuffer.decode(b: buffer): (number, { Row })
 			yaw = buffer.readu8(b, o + 8) / 256 * 2 * math.pi,
 		})
 		o += PER
+	end
+	while o + 2 <= buffer.len(b) do
+		local row = rows[buffer.readu8(b, o)]
+		if row then
+			row.act = buffer.readu8(b, o + 1)
+		end
+		o += 2
 	end
 	return seq, rows
 end

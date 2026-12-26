@@ -22,8 +22,14 @@ CarryCard.yes = nil :: TextButton?
 CarryCard.no = nil :: TextButton?
 
 -- the card's words for a squadmate's display name (fixed text around the Roblox name)
-function CarryCard.line(name: string?, corner: boolean?): string
+function CarryCard.line(name: string?, corner: boolean?, throw: boolean?): string
 	local who = name or "A squadmate"
+	if throw then
+		-- (2026-12-25, the team throw: Config.Brawl.team)
+		return if corner
+			then string.format("%s wants to throw you!", who)
+			else string.format("%s wants to throw you at them. Ready?", who)
+	end
 	return if corner
 		then string.format("%s wants to carry you", who)
 		else string.format("%s wants to carry you. Hang on?", who)
@@ -119,17 +125,21 @@ function CarryCard.init(answer: (number) -> ())
 end
 
 -- Put the card up for a squadmate's ask (Popups owns when; RideClient calls this from its show)
-function CarryCard.show(name: string?)
+function CarryCard.show(name: string?, throw: boolean?)
 	local card, text = CarryCard.card, CarryCard.text
 	if not (card and text) then
 		return
 	end
-	text.Text =
-		CarryCard.line(name, card:GetAttribute("Corner") == true and card:GetAttribute("Stacked") ~= true)
+	text.Text = CarryCard.line(
+		name,
+		card:GetAttribute("Corner") == true and card:GetAttribute("Stacked") ~= true,
+		throw
+	)
 	local yes = CarryCard.yes
 	if yes then
 		local k = if InputController.device == "gamepad" then InputController.padHints.Catch else nil
-		yes.Text = if k then "HANG ON (" .. k .. ")" else "HANG ON"
+		local word = if throw then "THROW ME" else "HANG ON"
+		yes.Text = if k then word .. " (" .. k .. ")" else word
 	end
 	card.Visible = true
 	Kit.bounce(card)

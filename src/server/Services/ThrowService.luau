@@ -48,13 +48,18 @@ local ThrowMath = require(Shared:WaitForChild("ThrowMath"))
 local MagnetRules = require(Shared:WaitForChild("MagnetRules")) -- Magnetism's street metal (2026-11-21)
 local KnockRules = require(Shared:WaitForChild("KnockRules"))
 local Status = require(Shared:WaitForChild("Status"))
+local LimbRules = require(Shared:WaitForChild("LimbRules")) -- 2026-12-25: which arm a rip takes
+local GrowthRules = require(Shared:WaitForChild("GrowthRules")) -- 2026-12-25: how far a hero's level throws
 local WreckArtKit = require(Shared:WaitForChild("WreckArtKit"))
 local CarryPose = require(Shared:WaitForChild("CarryPose"))
+local WeaponThrow = require(Shared:WaitForChild("WeaponThrow"))
 local RigJoints = require(Shared:WaitForChild("RigJoints"))
 local HeroAnim = require(Shared:WaitForChild("HeroAnim"))
 local MeshFix = require(Shared:WaitForChild("MeshFix"))
 
 local BlockService = require(script.Parent.BlockService)
+local BrawlKit = require(script.Parent.BrawlKit)
+local BuildingService = require(script.Parent.BuildingService)
 local CombatService = require(script.Parent.CombatService)
 local EnemyService = require(script.Parent.EnemyService)
 local HeroService = require(script.Parent.HeroService)
@@ -68,6 +73,7 @@ local ThrowService = {}
 local T = Config.Throw
 local VEH_BASE = 1000 -- item ids above this are VehicleService's vehicles (id - VEH_BASE)
 local WRECK_BASE = 3000 -- downed robots' wrecks take ids WRECK_BASE + 1 .. WRECK_BASE + 999 (WP6)
+local ARM_BASE = 5000 -- arms torn off robots take ids ARM_BASE + 1 .. ARM_BASE + 499 (2026-12-25)
 local ROBOT_HOLD = 65000 -- ThrowState's id while a live robot is held (it is no item: hero.carry.robot)
 local W = T.wreck
 
@@ -90,6 +96,8 @@ type It = {
 	wreck: boolean?, -- a downed robot's wreck (WP6): it never goes home, it falls apart at endsAt
 	born: number?,
 	endsAt: number?,
+	arm: boolean?, -- a robot's torn arm (2026-12-25): gone for good once thrown, set down or spent
+	gun: boolean?, -- ... with a cannon in it
 }
 
 local items: { [number]: It } = {}
@@ -354,7 +362,8 @@ local function sendState(hero: any)
 			id = if c and c.robot then ROBOT_HOLD elseif c then c.id else 0,
 			kind = kind,
 			since = c and c.since,
-			swings = if c then T.swing.max - (c.swings or 0) else 0,
+			swings = if c then ThrowMath.swingRow(T, Config.Brawl, kind).max - (c.swings or 0) else 0,
+			shots = c and c.shots or nil,
 		})
 		-- the grip picks the hold pose every device shows (HeroAnimator: carry, carryHand, carryMind) and, for a
 		-- live robot, where each device draws it (CarryRobot: its id; ThrowClient)
@@ -371,6 +380,7 @@ local function release(hero: any)
 end
 
 -- Set down in front of the hero (Grab again, the 8 s limit, a stun, death or travel)
+local removeArm: (It) -> ()
 local function setDown(hero: any)
 	local c = hero.carry
 	if c and c.robot then
@@ -381,6 +391,7 @@ local function setDown(hero: any)
 		if root and EnemyService.alive(id) then
 			EnemyService.place(id, root.Position + root.CFrame.LookVector * 4)
 			EnemyService.applyStatus(id, "stun", 0.6)
+			EnemyService.settle(id) -- (2026-12-25) never left standing in a wall
 		end
 		release(hero)
 		return
@@ -403,7 +414,9 @@ local function setDown(hero: any)
 	it.busy = false
 	place(it, at, false)
 	it.model:SetAttribute("ThrowBusy", nil)
-	if it.wreck then
+	if it.arm then
+		removeArm(it)
+	elseif it.wreck then
 		wreckTimer(it, true)
 	elseif not it.vehicle then
 		it.landedAt = os.clock() -- out of place: it goes home later, once nobody is near
@@ -432,7 +445,9 @@ local function fly(
 		it.busy = false
 		it.model:SetAttribute("ThrowBusy", nil)
 		place(it, to, true, to - from)
-		if it.wreck then
+		if it.arm then
+			removeArm(it)
+		elseif it.wreck then
 			wreckTimer(it, true)
 		elseif not it.vehicle then
 			it.landedAt = os.clock()
@@ -619,8 +634,38 @@ local function throwRobot(hero: any, aim: Vector3)
 			e.x, e.y, e.z = from.X, from.Y, from.Z
 		end
 		local plan = KnockRules.plan(Config.Combat.knock, "thrown")
-		EnemyService.launch(id, dir.Unit, plan.dist, plan.lift, plan.speed, hero.id)
-		EnemyService.applyStatus(id, "stun", plan.dist / math.max(plan.speed, 1) + 0.5)
+		local G = Config.Brawl.growth
+		local dist = plan.dist * GrowthRules.mult(G, "throw", hero.level)
+		-- (2026-12-25, nate's overhaul doc: "throw them through a window") a wall in the way close enough: it goes in through
+		-- the glass and further on inside, and it costs it
+		local Wn = Config.Brawl.grab.window
+		local bid, _, hit = BuildingService.wallOnPath(from, dir.Unit * math.min(Wn.reach, dist))
+		if bid and hit and BuildingService.breakable(bid) then
+			dist *= Wn.carry
+			BrawlKit.near(hit, EnemyService.soloKey(hero), {
+				k = "window",
+				x = hit.X,
+				y = hit.Y,
+				z = hit.Z,
+				dx = dir.Unit.X,
+				dz = dir.Unit.Z,
+			})
+			if e then
+				EnemyService.damage(id, e.maxHealth * Wn.self, hero.id, nil)
+			end
+		end
+		if EnemyService.alive(id) then
+			EnemyService.launch(
+				id,
+				dir.Unit,
+				dist,
+				plan.lift,
+				plan.speed,
+				hero.id,
+				GrowthRules.buildings(G, hero.level, true)
+			)
+			EnemyService.applyStatus(id, "stun", dist / math.max(plan.speed, 1) + 0.5)
+		end
 	end
 	ThrowService.Thrown:Fire(hero, "robot", "medium", 0)
 end
@@ -645,7 +690,9 @@ local function throw(hero: any, aim: Vector3)
 	HeroService.applyWalkSpeed(hero)
 	sendState(hero)
 	hero.lastCast = os.clock()
-	local to, time, peak, wallAt = landing(it, from, aim)
+	-- (2026-12-25) a veteran throws further (Config.Brawl.growth.throw)
+	local to, time, peak, wallAt =
+		landing(it, from, aim, GrowthRules.mult(Config.Brawl.growth, "throw", hero.level))
 	fly(it, from, to, time, peak, hero, function()
 		if wallAt then
 			ImpactService.throwWall(hero, it.weight, wallAt, wallAt - from) -- it smashes into the wall it met
@@ -685,6 +732,7 @@ end
 ---------------------------------------------------------------------------
 
 local S = T.swing
+local BR = Config.Brawl
 local swinging: { [any]: { start: number, yaw: number } } = {} -- hero -> the swing being drawn (a live robot's whirl)
 
 -- Grab a live robot that is stunned (or flying from a hit): it is held overhead and thinks no more
@@ -845,6 +893,307 @@ function ThrowService.yank(
 	return false
 end
 
+---------------------------------------------------------------------------
+-- The interactive fighting pass (2026-12-25, nate's overhaul doc 3D; Config.Brawl): rip and use, the car slam, the wall
+-- drag, cars that fly off a veteran's blow, lamp posts a finisher bends
+---------------------------------------------------------------------------
+
+removeArm = function(it: It)
+	items[it.id] = nil
+	it.model:SetAttribute("ArmGone", true) -- (its last sparks: Fx.BrawlFx)
+	local m = it.model
+	task.delay(0.1, function()
+		m:Destroy()
+	end)
+end
+
+local armSeq = 0
+-- Tear an arm off a staggered (or stunned) robot in reach: it is in your hands at once, a club or, off a gunner, its
+-- cannon. Returns why not
+function ThrowService.rip(hero: any, id: number): string?
+	local R = BR.rip
+	local why = grabBlock(hero)
+	if why then
+		return why
+	end
+	local e, pos, at = BrawlKit.robot(hero, id, R.reach + 3)
+	local root = HeroService.rootPart(hero)
+	if not e or not pos or not at or not root then
+		return "far"
+	end
+	local now = EnemyService.now()
+	local dazed = Status.has(e.status, "stun", now) or e.launch ~= nil or (e.flinchUntil or 0) > now
+	if e.held or not dazed then
+		return "awake"
+	end
+	local mask = e.limbs or 0
+	local bits = if not LimbRules.has(mask, LimbRules.ARM_R)
+		then LimbRules.ARM_R
+		elseif not LimbRules.has(mask, LimbRules.ARM_L) then LimbRules.ARM_L
+		else 0
+	if bits == 0 then
+		return "gone"
+	end
+	local gunAi = e.cfg.ai
+	local got = EnemyService.tear(id, bits, hero.id)
+	if got == 0 then
+		return "big"
+	end
+	local gun = R.gunners[gunAi] == true and bits == LimbRules.ARM_R
+	hero.lastCast = os.clock()
+	EnemyService.damage(id, e.maxHealth * R.self, hero.id, Vector3.new(pos.X, pos.Y, pos.Z))
+	if e.alive then
+		EnemyService.applyStatus(id, "stun", R.stun, { src = hero.id })
+	end
+	-- the arm: a plain box in the hands for the server, the robot's own arm on every device
+	for _ = 1, 499 do
+		armSeq = armSeq % 499 + 1
+		if not items[ARM_BASE + armSeq] then
+			break
+		end
+	end
+	local aid = ARM_BASE + armSeq
+	local old = items[aid]
+	if old then
+		return "busy"
+	end
+	local K = T.kinds.arm
+	local h = (e.cfg.body and e.cfg.body.height) or 6
+	local size = Vector3.new(K.size[1] * h / 6, K.size[2] * h / 6, K.size[3] * h / 6)
+	local m = Instance.new("Model")
+	m.Name = "Throwable_arm"
+	local p = Instance.new("Part")
+	p.Name = "Body"
+	p.Anchored = true
+	p.CanTouch = false
+	p.CanCollide = false
+	p.Size = size
+	p.Material = Enum.Material.Metal
+	local metal = e.cfg.body and e.cfg.body.metal or K.color
+	p.Color = Color3.fromRGB(metal[1], metal[2], metal[3])
+	p.CFrame = CFrame.new(at)
+	p.Parent = m
+	m.PrimaryPart = p
+	m:SetAttribute("ThrowId", aid)
+	m:SetAttribute("ThrowKind", "arm")
+	m:SetAttribute("ThrowBusy", true)
+	m:SetAttribute("ArmOf", e.kind)
+	m:SetAttribute("ArmGun", gun or nil)
+	m.Parent = folder
+	local it: It = {
+		id = aid,
+		kind = "arm",
+		weight = K.weight,
+		x = at.X,
+		y = at.Y,
+		z = at.Z,
+		busy = true,
+		model = m,
+		home = p.CFrame,
+		arm = true,
+		gun = gun,
+	}
+	items[aid] = it
+	local grip = attach(it, hero, root)
+	hero.carry = {
+		id = aid,
+		since = os.clock() - T.liftTime, -- it is in the hand already
+		grip = grip,
+		swings = 0,
+		shots = if gun then R.gun.shots else nil,
+		untilT = os.clock() + R.life,
+	}
+	HeroService.applyWalkSpeed(hero)
+	sendState(hero)
+	BrawlKit.near(at, EnemyService.soloKey(hero), {
+		k = "rip",
+		u = BrawlKit.uid(hero),
+		e = id,
+		x = at.X,
+		y = at.Y,
+		z = at.Z,
+		gun = gun or nil,
+		px = pos.X,
+		pz = pos.Z,
+	})
+	ThrowService.Grabbed:Fire(hero, "arm")
+	return nil
+end
+
+-- One shot of a torn arm cannon along the aim: the first robot on the line (and a flagged player at half)
+local function fireArm(hero: any, c: any, center: Vector3, aim: Vector3)
+	local G = BR.rip.gun
+	c.shots -= 1
+	local from = center + Vector3.new(0, 1.5, 0)
+	local dir = aim - from
+	dir = if dir.Magnitude > 0.5 then dir.Unit else Vector3.new(0, 0, -1)
+	local range = CombatService.clearTo(from, dir, G.range)
+	local to = from + dir * range
+	local swept = WeaponThrow.sweep(
+		{ x = from.X, y = from.Y, z = from.Z },
+		{ x = to.X, y = to.Y, z = to.Z },
+		G.radius,
+		CombatService.brawlCands(hero)
+	)
+	local first = swept[1]
+	if first then
+		to = Vector3.new(first.c.x, first.c.y, first.c.z)
+		CombatService.strikeIds(hero, { first.c.id }, G.coeff, from, "strike", 0.5)
+	end
+	BrawlKit.near(from, EnemyService.soloKey(hero), {
+		k = "armShot",
+		u = BrawlKit.uid(hero),
+		x = from.X,
+		y = from.Y,
+		z = from.Z,
+		tx = to.X,
+		ty = to.Y,
+		tz = to.Z,
+		left = c.shots,
+	})
+	sendState(hero)
+end
+
+-- The nearest free thing of these kinds round a point: its id, the flat distance and where it stands
+function ThrowService.nearestFree(
+	at: Vector3,
+	kinds: { [string]: boolean },
+	reach: number
+): (number?, number, Vector3?)
+	local best, bestD, where = nil, reach, nil
+	for id, it in items do
+		if kinds[it.kind] and not busy(it) and math.abs(it.y - at.Y) < reach then
+			local d = math.sqrt((it.x - at.X) ^ 2 + (it.z - at.Z) ^ 2)
+			if d <= bestD then
+				best, bestD, where = id, d, Vector3.new(it.x, at.Y, it.z)
+			end
+		end
+	end
+	return best, bestD, where
+end
+
+-- A prop goes over along dir (a finisher bent it)
+function ThrowService.topple(id: number, dir: Vector3)
+	local it = items[id]
+	if it and not busy(it) and not it.vehicle then
+		local from = Vector3.new(it.x, it.y + 2, it.z)
+		fly(it, from, Vector3.new(it.x, it.y, it.z) + dir * 5, 0.35, 1, nil)
+	end
+end
+
+-- The held robot goes into the car beside the hero: the car folds and goes over, the robots round it take the blast
+function ThrowService.carSlam(hero: any): string?
+	local c = hero.carry
+	local pos = HeroService.position(hero)
+	local C = BR.grab.car
+	if not c or not c.robot or not pos or HeroService.disabled(hero) or hero.phase then
+		return "hands"
+	end
+	local id, _, at = ThrowService.nearestFree(pos, { car = true, truck = true, bus = true }, C.reach + 3)
+	local it = id and items[id]
+	if not it or not at then
+		return "far"
+	end
+	local robot = c.robot
+	EnemyService.hold(robot, nil)
+	release(hero)
+	hero.lastCast = os.clock()
+	local dir = BrawlKit.flat(at - pos)
+	local hit = Vector3.new(at.X, it.y + 3, at.Z) - dir * 2
+	EnemyService.place(robot, hit)
+	local e = EnemyService.get(robot)
+	if e then
+		EnemyService.damage(robot, e.maxHealth * C.self, hero.id, nil)
+		if e.alive then
+			EnemyService.launch(robot, -dir, 10, 5, 40, hero.id)
+			EnemyService.applyStatus(robot, "stun", C.stun, { src = hero.id })
+		end
+	end
+	CombatService.strikeArea(hero, hit, C.radius, C.coeff, "strike", nil, robot, true)
+	VehicleService.hit(Vector3.new(at.X, it.y + 2, at.Z) - dir * 3, 6)
+	BrawlKit.near(hit, EnemyService.soloKey(hero), {
+		k = "carSlam",
+		u = BrawlKit.uid(hero),
+		e = robot,
+		x = hit.X,
+		y = hit.Y,
+		z = hit.Z,
+		dx = dir.X,
+		dz = dir.Z,
+	})
+	ThrowService.Thrown:Fire(hero, "robot", "medium", 1)
+	return nil
+end
+
+-- A veteran's heavy hit beside a car: it flies off the way the blow went and through what it meets (Config.Brawl.growth)
+function ThrowService.flingCar(hero: any, at: Vector3, dir: Vector3): boolean
+	local id =
+		ThrowService.nearestFree(at, { car = true, truck = true }, Config.Destruction.vehicles.hitRadius + 5)
+	local it = id and items[id]
+	if not it or not it.vehicle or not VehicleService.take(it.vehicle) then
+		return false
+	end
+	local from = Vector3.new(it.x, it.y + 2, it.z)
+	local to, time, peak, wallAt =
+		landing(it, from, from + dir * 200, GrowthRules.mult(BR.growth, "throw", hero.level))
+	fly(it, from, to, time, peak, hero, function()
+		if wallAt then
+			ImpactService.throwWall(hero, it.weight, wallAt, wallAt - from)
+		end
+		land(hero, it, from, to)
+	end)
+	return true
+end
+
+-- Dragged along a wall (Config.Brawl.grab.drag): flying past one with a robot in the hands grinds it down the face
+local function dragStep(hero: any, c: any, root: BasePart, now: number)
+	local D = BR.grab.drag
+	if now < (c.dragAt or 0) or (c.drags or 0) >= D.max then
+		return
+	end
+	c.dragAt = now + D.every
+	local v = root.AssemblyLinearVelocity
+	if v.Magnitude < D.minSpeed or hero.player == nil then
+		return
+	end
+	local side = Vector3.new(v.X, 0, v.Z)
+	local ways = if side.Magnitude > 3
+		then { Vector3.new(-side.Z, 0, side.X).Unit, Vector3.new(side.Z, 0, -side.X).Unit }
+		else {
+			root.CFrame.LookVector,
+			-root.CFrame.LookVector,
+			root.CFrame.RightVector,
+			-root.CFrame.RightVector,
+		}
+	for _, w in ways do
+		local id, _, at = BuildingService.wallOnPath(root.Position, w * D.reach)
+		if id and at then
+			c.drags = (c.drags or 0) + 1
+			local e = EnemyService.get(c.robot)
+			if BuildingService.breakable(id) and hero.scene == nil then
+				BuildingService.smash(id, at, D.struct, D.radius, w)
+			end
+			BrawlKit.near(at, EnemyService.soloKey(hero), {
+				k = "drag",
+				u = BrawlKit.uid(hero),
+				e = c.robot,
+				x = at.X,
+				y = at.Y,
+				z = at.Z,
+				nx = -w.X,
+				nz = -w.Z,
+				vx = v.X,
+				vy = v.Y,
+				vz = v.Z,
+			})
+			if e then
+				EnemyService.damage(c.robot, e.maxHealth * D.self, hero.id, nil)
+			end
+			return
+		end
+	end
+end
+
 -- One swing of what the hero holds toward the aim: hits and throws the robots in the arc, breaks the wall in reach
 local function swing(hero: any, aim: Vector3)
 	local c = hero.carry
@@ -857,9 +1206,10 @@ local function swing(hero: any, aim: Vector3)
 		return
 	end
 	local now = os.clock()
+	local row = ThrowMath.swingRow(T, BR, kind)
 	if
 		not ThrowMath.lifted(T, c.since, now)
-		or not ThrowMath.swingReady(T, c.swings or 0, c.swingAt or -math.huge, now)
+		or not ThrowMath.swingReady(T, c.swings or 0, c.swingAt or -math.huge, now, row)
 	then
 		return
 	end
@@ -872,8 +1222,33 @@ local function swing(hero: any, aim: Vector3)
 		dir = root.CFrame.LookVector
 	end
 	dir = Vector3.new(dir.X, 0, dir.Z).Unit
-	CombatService.swung(hero, center, dir, S.arc, S.radius, S.coeff, c.robot)
-	ImpactService.swingWall(hero, center + Vector3.new(0, 1.5, 0), dir, S.radius, S.struct)
+	local held = items[c.id]
+	if held and held.gun and (c.shots or 0) > 0 then
+		c.swings -= 1
+		fireArm(hero, c, center, aim)
+		return
+	end
+	if row.hitAt > 0 then
+		-- a pole or a club: the hits land as it comes round, not as the button goes down
+		CombatService.after(row.time * row.hitAt, function()
+			local r = HeroService.rootPart(hero)
+			if hero.alive and r then
+				CombatService.swung(hero, r.Position, dir, row.arc, row.radius, row.coeff, nil)
+				if row.struct > 0 then
+					ImpactService.swingWall(
+						hero,
+						r.Position + Vector3.new(0, 1.5, 0),
+						dir,
+						row.radius,
+						row.struct
+					)
+				end
+			end
+		end)
+	else
+		CombatService.swung(hero, center, dir, S.arc, S.radius, S.coeff, c.robot)
+		ImpactService.swingWall(hero, center + Vector3.new(0, 1.5, 0), dir, S.radius, S.struct)
+	end
 	if c.robot then
 		local e = EnemyService.get(c.robot)
 		if e and e.alive then
@@ -899,11 +1274,12 @@ local function swing(hero: any, aim: Vector3)
 				z = center.Z,
 				dx = dir.X,
 				dz = dir.Z,
-				arc = S.arc,
-				r = S.radius,
-				t = S.time,
+				arc = row.arc,
+				r = row.radius,
+				t = row.time,
+				style = row.style,
 				n = c.swings, -- the swing count, for the alternating swing clips
-				slam = c.swings >= T.swing.max or nil, -- the last swing brings it down overhead
+				slam = (row.style == "robot" and c.swings >= row.max) or nil, -- the last swing brings it down overhead
 			})
 		end
 	end
@@ -937,6 +1313,7 @@ local function holdStep()
 					end
 				end
 				e.x, e.y, e.z = pos.X, pos.Y, pos.Z
+				dragStep(hero, c, root, now)
 			end
 		end
 	end
@@ -959,7 +1336,7 @@ local function step()
 				or not hero.alive
 				or hero.traveling
 				or HeroService.disabled(hero)
-				or ThrowMath.carryOver(T, c.since, now)
+				or (if c.untilT then now >= c.untilT else ThrowMath.carryOver(T, c.since, now))
 			then
 				setDown(hero)
 			end

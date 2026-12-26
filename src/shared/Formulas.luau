@@ -120,7 +120,9 @@ end
 -- Enemy HP x the level scale (Formulas.robotScale: 6% a level to 15, then the heroes' damage curve)
 function Formulas.enemyHealth(config: any, kind: string, zoneLevel: number): number
 	local e = config.Enemies[kind]
-	return math.floor(e.hp * Formulas.robotScale(config, zoneLevel) + 0.5)
+	-- (2026-12-25, nate's overhaul doc 3H: "weak robots break in one or two hits in crowds") the rank and file's share
+	local fodder = config.Brawl and config.Brawl.fodder.hp[kind] or 1
+	return math.floor(e.hp * fodder * Formulas.robotScale(config, zoneLevel) + 0.5)
 end
 
 -- Enemy damage = (20 + 4 x level) x coeff

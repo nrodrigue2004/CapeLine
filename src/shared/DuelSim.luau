@@ -68,6 +68,10 @@ local function duelEvent(
 	r: number?,
 	t: number?
 )
+	-- (2026-12-25) a cast, a super or a counter is a big one: a hero's big hit meeting it locks both up (ClashService)
+	if sub == 1 or sub == DuelSim.SUB.cast or sub == DuelSim.SUB.super or sub == DuelSim.SUB.counter then
+		e.duel.heavyAt = sim.now
+	end
 	ev(sim, {
 		k = "duel",
 		e = e.id,

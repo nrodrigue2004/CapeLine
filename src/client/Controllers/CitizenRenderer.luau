@@ -115,6 +115,9 @@ type Body = {
 	animated: boolean, -- the clips play on it this frame
 	bag: BasePart?, -- the shopping bag in its right hand (Everything Left 275)
 	sit: boolean, -- sits on a street bench (Everything Left 275)
+	act: number?, -- (2026-12-25) films a hero 1, cheers one 2, knocked over 3 (Shared.CrowdMood, CitizenBuffer)
+	downAt: number?,
+	upAt: number?, -- getting up since
 }
 
 local snapshots: { { t: number, rows: { [number]: CitizenBuffer.Row } } } = {}
@@ -252,6 +255,7 @@ end
 local function release(body: Body)
 	setBag(body, nil)
 	unanimate(body)
+	body.act, body.downAt, body.upAt = nil, nil, nil
 	body.model.Parent = nil
 	pool[body.key] = pool[body.key] or {}
 	table.insert(pool[body.key], body)
@@ -412,20 +416,25 @@ local function reactionAt(pos: Vector3, fleeing: boolean, key: number?): string?
 	return (best and RepTiers.reaction(Config, best.side, best.tier, bestD, fleeing)) or lookAt(pos, key or 0)
 end
 
+-- (2026-12-25) what a citizen watching a hero does (CitizenBuffer's act)
+local ACT: { [number]: string } = { [1] = "photo", [2] = "cheer" }
+
 -- The living world's point and photo poses over a walk or a clip (`over`: write over Roblox's clips)
 local flashAt: { [any]: number } = {}
 local function lifePose(body: any, react: string, over: boolean)
 	local rig = body.rig
 	local set = if over then NpcRig.over else NpcRig.turn
 	if react == "point" then
-		set(rig, "RightShoulder", CFrame.Angles(math.rad(-100), 0, math.rad(8)))
+		-- (2026-12-25: a positive turn swings an arm forward, as in Shared.NpcAnim; it pointed out behind them)
+		set(rig, "RightShoulder", CFrame.Angles(math.rad(100), 0, math.rad(8)))
 		set(rig, "RightElbow", CFrame.Angles(math.rad(5), 0, 0))
 	elseif react == "photo" then
 		-- both hands up in front of the face, a phone between them; a flash now and then
 		for _, side in SIDES do
 			local name, sign = side[1], side[2]
-			set(rig, name .. "Shoulder", CFrame.Angles(math.rad(-95), 0, -sign * 0.5))
-			set(rig, name .. "Elbow", CFrame.Angles(math.rad(70), 0, 0))
+			-- (2026-12-25: out in front, hands together at the eyes; they were held out behind the back)
+			set(rig, name .. "Shoulder", CFrame.Angles(0, sign * 0.55, 0) * CFrame.Angles(math.rad(78), 0, 0))
+			set(rig, name .. "Elbow", CFrame.Angles(math.rad(42), 0, 0))
 		end
 		local now = os.clock()
 		local hand = rig.parts and rig.parts.RightHand
@@ -586,9 +595,48 @@ local function pose(
 		end
 		return
 	end
+	-- (2026-12-25, nate's overhaul doc 3D and 3E) knocked over: flat on their back, then up on their own
+	local lie = 0
+	if body.act == 3 then
+		lie = math.clamp((os.clock() - (body.downAt or 0)) / 0.18, 0, 1)
+	elseif body.upAt then
+		local u = (os.clock() - body.upAt) / 0.6
+		if u >= 1 then
+			body.upAt = nil
+			NpcRig.rest(body.rig)
+		else
+			lie = 1 - u * u * (3 - 2 * u)
+		end
+	end
+	if lie > 0 then
+		local L = body.rig.layout
+		table.insert(roots, body.rig.root)
+		table.insert(
+			cframes,
+			CFrame.new(body.pos + Vector3.new(0, L.ground * (1 - lie) + 0.7 * lie, 0))
+				* CFrame.Angles(0, body.yaw, 0)
+				* CFrame.Angles(math.rad(86 * lie), 0, 0)
+		)
+		if joints then
+			for _, side in SIDES do
+				local name, sign = side[1], side[2]
+				NpcRig.turn(
+					body.rig,
+					name .. "Shoulder",
+					CFrame.Angles(math.rad(40 * lie), 0, sign * 0.9 * lie)
+				)
+				NpcRig.turn(body.rig, name .. "Elbow", CFrame.Angles(math.rad(25 * lie), 0, 0))
+				NpcRig.turn(body.rig, name .. "Hip", CFrame.Angles(math.rad((14 + 12 * sign) * lie), 0, 0))
+				NpcRig.turn(body.rig, name .. "Knee", CFrame.Angles(math.rad(-(24 + 14 * sign) * lie), 0, 0))
+			end
+		end
+		return
+	end
 	local moving = body.speed > 0.8
 	local fleeing = body.state == FLEE
-	local react = if joints or animated then reactionAt(body.pos, fleeing, body.key) else nil
+	local react = if joints or animated
+		then ACT[body.act or 0] or reactionAt(body.pos, fleeing, body.key)
+		else nil
 	body.phase += dt * (if fleeing then 14 else 8) * (if moving then 1 else 0)
 	-- (Lane B polish 2026-11-23) a posed body's step bob comes from its motion-captured gait (the Root's lift)
 	local bob = if moving and not animated and not joints then math.abs(math.sin(body.phase)) * 0.15 else 0
@@ -782,7 +830,15 @@ local function render()
 		local moved = Vector3.new(pos.X - body.pos.X, 0, pos.Z - body.pos.Z)
 		body.speed += (moved.Magnitude / math.max(dt, 1e-3) - body.speed) * math.min(1, dt * 8)
 		body.pos = pos
-		local chatYaw = partner[id]
+		if rb.act ~= body.act then
+			if rb.act == 3 then
+				body.downAt = now
+			elseif body.act == 3 then
+				body.upAt = now
+			end
+			body.act = rb.act
+		end
+		local chatYaw = if rb.act then nil else partner[id]
 		body.yaw = if chatYaw
 			then lerpAngle(body.yaw, chatYaw, math.min(1, dt * 4))
 			else lerpAngle(body.yaw, rbb.yaw, math.min(1, dt * 10))
@@ -806,6 +862,9 @@ local function render()
 			end
 		end
 		local animated = false
+		if body.act == 3 or body.upAt then
+			anim[id] = nil -- (2026-12-25) knocked over: no clip stands it up
+		end
 		if anim[id] and not body.sit then
 			if not body.loco and not body.locoTried then
 				body.locoTried = true

@@ -6,6 +6,9 @@
 -- y = 3,000), health fraction u8, packed u8 = state (3 bits) + typeId (5 bits), flags u8 (Status.BITS:
 -- stun, root, slow, lifted, cloak, windup, shield, guard broken), yaw u8 (256 steps, for the robot bodies),
 -- extra u8 (EnemySim.EXTRA: aim, rally, disguise, mend, lunge, hooked; 13 bytes each since the 9 new types).
+-- After the robots: 2 bytes for each that lost a limb or is getting up (2026-12-25, nate's overhaul doc 3D: which row, u8;
+-- its limb byte, u8: Shared.LimbRules bits + 32 while it gets up), so the packet of a whole pack costs what it did. A full
+-- packet leaves out its farthest robot for every seven torn ones, never the limbs.
 -- The whole relevant list goes every packet, so a lost packet costs nothing.
 
 local EnemyBuffer = {}
@@ -14,6 +17,9 @@ local HEADER = 10
 local PER = 13
 EnemyBuffer.HEADER = HEADER
 EnemyBuffer.PER = PER
+local TORN = 2 -- bytes for a robot that lost a limb or is getting up
+EnemyBuffer.TORN = TORN
+EnemyBuffer.RISING = 32
 
 local function i16(value: number): number
 	return math.clamp(math.floor(value * 10 + 0.5), -32768, 32767)
@@ -70,6 +76,12 @@ function EnemyBuffer.healthByte(health: number, maxHealth: number): number
 	return math.clamp(math.floor(f * 255), 1, 254)
 end
 
+-- a robot's limb byte (0: whole and on its feet)
+local function limbByte(e: any): number
+	local l = e.launch
+	return (e.limbs or 0) + (if l and l.rise then 32 else 0)
+end
+
 -- enemies: EnemySim list. Only those within `radius` of (px, py, pz), nearest first, at most maxCount (and
 -- never more than MAX). key: the player's hero's solo key (EnemySim.sees; a private mission run's phase,
 -- Shared.PhaseRules): only robots with the same key are sent (nil, the open world, gets only open-world robots).
@@ -104,7 +116,19 @@ function EnemyBuffer.encodeFor(
 		nearestFirst(n)
 	end
 	local count = math.min(n, cap)
-	local b = buffer.create(HEADER + PER * count)
+	local torn = 0
+	for i = 1, count do
+		if limbByte(inReach[order[i]]) ~= 0 then
+			torn += 1
+		end
+	end
+	while torn > 0 and HEADER + PER * count + TORN * torn > EnemyBuffer.LIMIT - EnemyBuffer.MARGIN do
+		if limbByte(inReach[order[count]]) ~= 0 then
+			torn -= 1
+		end
+		count -= 1
+	end
+	local b = buffer.create(HEADER + PER * count + TORN * torn)
 	buffer.writeu32(b, 0, sequence % 4294967296)
 	buffer.writef32(b, 4, time)
 	buffer.writeu16(b, 8, count)
@@ -121,6 +145,16 @@ function EnemyBuffer.encodeFor(
 		buffer.writeu8(b, offset + 11, math.floor(((e.yaw or 0) % (2 * math.pi)) / (2 * math.pi) * 256) % 256)
 		buffer.writeu8(b, offset + 12, (e.extra or 0) % 256)
 		offset += PER
+	end
+	if torn > 0 then
+		for i = 1, count do
+			local l = limbByte(inReach[order[i]])
+			if l ~= 0 then
+				buffer.writeu8(b, offset, i)
+				buffer.writeu8(b, offset + 1, l % 256)
+				offset += TORN
+			end
+		end
 	end
 	-- drop the references so a removed robot is not held until the next call
 	for i = 1, n do
@@ -140,6 +174,7 @@ export type Row = {
 	flags: number,
 	yaw: number,
 	extra: number,
+	limbs: number?, -- the limb byte (nil or 0: whole)
 }
 
 function EnemyBuffer.decode(b: buffer): (number, number, { Row })
@@ -168,6 +203,13 @@ function EnemyBuffer.decode(b: buffer): (number, number, { Row })
 			extra = buffer.readu8(b, offset + 12),
 		})
 		offset += PER
+	end
+	while offset + TORN <= len do
+		local row = rows[buffer.readu8(b, offset)]
+		if row then
+			row.limbs = buffer.readu8(b, offset + 1)
+		end
+		offset += TORN
 	end
 	return seq, time, rows
 end
@@ -203,12 +245,23 @@ function EnemyBuffer.decodeInto(b: buffer, map: { [number]: Row }, spare: { Row 
 		r.flags = buffer.readu8(b, offset + 10)
 		r.yaw = buffer.readu8(b, offset + 11) / 256 * 2 * math.pi
 		r.extra = buffer.readu8(b, offset + 12)
+		r.limbs = nil
 		local old = map[id]
 		if old then
 			table.insert(spare, old) -- (an id twice in one packet: the last row wins, as decode's map did)
 		end
 		map[id] = r
 		offset += PER
+	end
+	while offset + TORN <= len do
+		local i = buffer.readu8(b, offset)
+		if i >= 1 and i <= count then
+			local row = map[buffer.readu16(b, HEADER + (i - 1) * PER)]
+			if row then
+				row.limbs = buffer.readu8(b, offset + 1)
+			end
+		end
+		offset += TORN
 	end
 	return seq, time, count
 end

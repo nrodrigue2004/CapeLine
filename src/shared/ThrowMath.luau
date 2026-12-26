@@ -43,7 +43,7 @@ function ThrowMath.canLift(
 	if not w then
 		return false
 	end
-	if w ~= "heavy" or titan then
+	if (w ~= "heavy" and w ~= "huge") or titan then
 		return true
 	end
 	return awakened or (classId ~= nil and T.heavyFor[classId] == true)
@@ -197,8 +197,75 @@ function ThrowMath.canHoldRobot(T: any, cfg: any, stunLeft: number): boolean
 end
 
 -- May the holder swing again? (swings so far, the last swing's time)
-function ThrowMath.swingReady(T: any, swings: number, last: number, now: number): boolean
-	return swings < T.swing.max and now - last >= T.swing.gap
+-- row (2026-12-25): the thing's own swing (ThrowMath.swingRow), else a robot's
+function ThrowMath.swingReady(T: any, swings: number, last: number, now: number, row: any?): boolean
+	local S = row or T.swing
+	return swings < S.max and now - last >= S.gap
+end
+
+-- How a thing swings (2026-12-25, nate's overhaul doc 3D; Config.Brawl): "robot" (a robot or its wreck: Config.Throw
+-- .swing), "pole" (a lamp post or a street sign: wide and slow) or "club" (a robot's torn arm), each { style, max, gap,
+-- arc, radius, coeff, struct, time, hitAt }
+function ThrowMath.swingRow(T: any, B: any, kind: string?): any
+	local S = T.swing
+	local style = kind and S.kinds and S.kinds[kind]
+	if style == "pole" then
+		local P = B.pole
+		return {
+			style = "pole",
+			max = P.swings,
+			gap = P.gap,
+			arc = P.arc,
+			radius = P.radius,
+			coeff = P.coeff,
+			struct = P.struct,
+			time = P.time,
+			hitAt = P.hitAt,
+		}
+	elseif style == "club" then
+		local C = B.rip.club
+		return {
+			style = "club",
+			max = C.swings,
+			gap = C.gap,
+			arc = C.arc,
+			radius = C.radius,
+			coeff = C.coeff,
+			struct = 0,
+			time = 0.3,
+			hitAt = 0.4,
+		}
+	end
+	return {
+		style = "robot",
+		max = S.max,
+		gap = S.gap,
+		arc = S.arc,
+		radius = S.radius,
+		coeff = S.coeff,
+		struct = S.struct,
+		time = S.time,
+		hitAt = 0,
+	}
+end
+
+-- The swing drawn (every device, from the swing itself: 2026-12-25, nate: "swing still doesnt work" was a pole that
+-- stayed in a hand whose clip did not show). A held pole's or arm's middle and its lean `u` (0..1) of the way through a
+-- swing toward `yaw` (radians from the root's front), in the root's frame: x, y, z, the angle it points out at, and how
+-- far it is laid over (1 flat out, 0 upright). `half`: half its length
+function ThrowMath.sweepAt(
+	row: any,
+	yaw: number,
+	u: number,
+	half: number
+): (number, number, number, number, number)
+	u = math.clamp(u, 0, 1)
+	local k = u * u * (3 - 2 * u)
+	local a = yaw + math.rad(row.arc / 2) * (1 - 2 * k)
+	-- it comes down flat in the first tenth and rises back at the end
+	local lay = math.clamp(math.min(u / 0.12, (1 - u) / 0.15), 0, 1)
+	local r = (0.8 + half * 0.8) * lay
+	return -math.sin(a) * r, 0.6 + (1 - lay) * half, -math.cos(a) * r, a, lay
 end
 
 -- Can a held thing be swung? A robot's wreck or a live robot, and (nate's playtest 2026-11-21: "swing doesnt work
@@ -206,7 +273,13 @@ end
 -- a car swings in the same wide arc before it is thrown
 function ThrowMath.swingable(T: any, kind: string?): boolean
 	local k = kind and T.kinds[kind]
-	return k ~= nil and (k.wreck == true or k.robot == true or T.swing.props == true)
+	return k ~= nil
+		and (
+			k.wreck == true
+			or k.robot == true
+			or T.swing.props == true
+			or (T.swing.kinds ~= nil and T.swing.kinds[kind :: string] ~= nil)
+		)
 end
 
 -- Can it be thrown yet (the 0.3 s lift)?

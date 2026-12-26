@@ -190,6 +190,7 @@ local Remotes: { [string]: RemoteDef } = {
 	CraterAdd = { dir = "S2C" }, -- crater
 	CraterGone = { dir = "S2C" }, -- { id, ... } healed
 	VehicleFlip = { dir = "S2C" }, -- vehicle id, push x, push z
+	VehicleRock = { dir = "S2C" }, -- vehicle id, push x, push z, hop (studs): it rocks and dents, or jumps and drops back
 	VehicleReset = { dir = "S2C" }, -- vehicle id
 	CitizenDelta = { dir = "S2C", unreliable = true }, -- CitizenBuffer packet, 4 Hz
 
@@ -444,6 +445,42 @@ local Remotes: { [string]: RemoteDef } = {
 	WorldSwing = { dir = "C2S", schema = { V3 }, rate = 4, burst = 4 },
 	WorldGrabRobot = { dir = "C2S", schema = { n(1, 65535) }, rate = 4, burst = 4 }, -- a stunned robot's id
 	SwingFx = { dir = "S2C" },
+	-- The interactive fighting pass (2026-12-25, nate's overhaul doc 3D and 3E; BrawlService and its neighbours).
+	-- BrawlAct: what (BrawlService.ACTS), a robot's or player's id (0: none), an aim point. "rip" tear an arm off robot id,
+	-- "car" slam the held robot into the car beside you, "finish" robot id, "follow" robot id up into the air, "spike" it,
+	-- "wthrow" throw your weapon at the aim, "wcall" call it back, "mateAsk" player id: may I throw you?, "mateThrow" the
+	-- friend in your hands at the aim. ClashPush in a power clash: 0 a press, 1 holding, 2 let go (Shared.PowerClash caps
+	-- what counts). BrawlFx to players near (same phase): { k = kind, ... } (Fx.BrawlFx lists them). BrawlState to one
+	-- player: { k = "clash" | "clashEnd" | "weapon" | "follow" | "refused", ... }. RagdollFx: a beaten hero's throw
+	-- { u, vx, vy, vz, at }
+	BrawlAct = {
+		dir = "C2S",
+		schema = {
+			{
+				t = "string",
+				max = 10,
+				oneOf = {
+					"rip",
+					"car",
+					"finish",
+					"follow",
+					"spike",
+					"wthrow",
+					"wcall",
+					"mateAsk",
+					"mateThrow",
+				},
+			},
+			n(0, 2 ^ 53),
+			{ t = "Vector3", optional = true },
+		},
+		rate = 8,
+		burst = 8,
+	},
+	ClashPush = { dir = "C2S", schema = { n(0, 2) }, rate = 12, burst = 12 },
+	BrawlFx = { dir = "S2C" },
+	BrawlState = { dir = "S2C" },
+	RagdollFx = { dir = "S2C" },
 	ThrowFly = { dir = "S2C" },
 	ThrowBack = { dir = "S2C" },
 	-- H4: task forces (spec: TaskForce.List / TaskForce.Join / TaskForce.Look 1/s). TaskForceList: ask for

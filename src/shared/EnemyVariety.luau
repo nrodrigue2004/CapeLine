@@ -76,4 +76,28 @@ function EnemyVariety.squad(config: any, list: { Row }, level: number, rand: () 
 	return out
 end
 
+-- (2026-12-25, nate's overhaul doc 3H) more of the rank and file at once: a row of `from`+ weak robots brings `more` of its
+-- number on top while the server has room (Config.Brawl.fodder). A new list; the one given is left alone
+function EnemyVariety.crowd(config: any, rows: { Row }, alive: number): { Row }
+	local F = config.Brawl and config.Brawl.fodder
+	if not F then
+		return rows
+	end
+	local left = F.room - alive
+	local out = {}
+	for _, r in rows do
+		left -= r.n
+	end
+	for _, r in rows do
+		local n = r.n
+		if F.hp[r.kind] and n >= F.from and left > 0 then
+			local add = math.min(math.floor(n * F.more + 0.5), left)
+			n += add
+			left -= add
+		end
+		table.insert(out, { kind = r.kind, n = n })
+	end
+	return out
+end
+
 return EnemyVariety

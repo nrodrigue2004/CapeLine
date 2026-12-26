@@ -46,6 +46,9 @@ local function hold(hero: any, which: number)
 	if hero.held == held then
 		return
 	end
+	if which == 2 and hero.weaponOut then
+		return -- (2026-12-25) it is stuck in a wall somewhere: it comes back first (WeaponThrowService)
+	end
 	local w = hero.windup
 	if w and not w.cancelled and w.untilT > os.clock() then
 		-- (polish pass 28) a swap waits for a wind-up on its way (the device queues it the same way): the strike landed
@@ -75,6 +78,8 @@ local function hold(hero: any, which: number)
 	WeaponService.showHeld(hero)
 	HeroService.sendState(hero)
 end
+
+WeaponService.hold = hold -- (WeaponThrowService puts the hands on the power while the weapon is out)
 
 local function addMastery(hero: any, weaponId: number, points: number)
 	local player = hero.player

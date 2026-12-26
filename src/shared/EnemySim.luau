@@ -57,6 +57,9 @@ local HitFeel = if script then require(script.Parent.HitFeel) else (require :: a
 -- the smart hero-fighter brain for enemy heroes (2026-12-18; Config.Duel): a robot with e.duel fights through it
 local DuelSim = if script then require(script.Parent.DuelSim) else (require :: any)("./DuelSim")
 local SquadSim = if script then require(script.Parent.SquadSim) else (require :: any)("./SquadSim")
+-- robots that lost limbs keep coming (2026-12-25, nate's overhaul doc 3D; Config.Brawl.limbs)
+local LimbSim = if script then require(script.Parent.LimbSim) else (require :: any)("./LimbSim")
+local GetUp = if script then require(script.Parent.GetUp) else (require :: any)("./GetUp")
 local EnemySim = {}
 
 EnemySim.PATROL, EnemySim.CHASE, EnemySim.ATTACK, EnemySim.FLEE, EnemySim.DEAD = 1, 2, 3, 4, 5
@@ -238,6 +241,15 @@ export type Enemy = {
 	-- an enemy hero on the duel brain (Shared.DuelSim, Config.Duel) and its damage over its robot's
 	duel: any?,
 	duelPower: number?,
+	-- limbs lost (Shared.LimbRules bits; LimbSim), who tore them, what that costs its damage and speed
+	limbs: number?,
+	limbBy: number?,
+	limbDmg: number?,
+	limbSpeed: number?,
+	-- the last floor it stood on in good order (Shared.GetUp: a thrown robot always gets back up somewhere it can stand)
+	okX: number?,
+	okY: number?,
+	okZ: number?,
 }
 
 -- A robot flying from a hit: along (dx, dz) for `total` studs at `speed`, `lift` high at the middle, from the
@@ -262,6 +274,12 @@ export type Launch = {
 	y0: number?,
 	pops: number?,
 	stage: number?,
+	-- getting up (2026-12-25, Shared.GetUp): it scrambles from where it came down to a floor it can stand on
+	rise: { fx: number, fy: number, fz: number, tx: number, ty: number, tz: number, t: number }?,
+	age: number?, -- seconds in the air (a throw always ends: Config.Brawl.ragdoll)
+	through: number?, -- buildings it went through this throw
+	maxThrough: number?, -- the most it may (a hero's level: Config.Brawl.growth.buildings); nil: THROUGH_MAX
+	spike: boolean?, -- driven straight down (an air finish): the landing is the spike's
 }
 
 -- A plain strike on its way (EL 839): lands `at` on hero `hero` if it is still in `reach`; back: a Sneak Bot's stab
@@ -367,6 +385,8 @@ export type Sim = {
 	-- (robot, x, feetY, z, speed) a launched robot came down on open ground (not stopped by a wall), speed the faster
 	-- of its throw and its fall (2026-11-21: the server marks the ground, CraterService; tests fake it)
 	landHit: ((Enemy, number, number, number, number) -> ())?,
+	-- (robot, x, feetY, z, src) a robot spiked out of the air hit the ground (2026-12-25, Config.Brawl.air.spike)
+	spikeHit: ((Enemy, number, number, number, number?) -> ())?,
 	launched: { Enemy },
 	-- plain strikes showing their wind-up before they land (Config.Enemies.melee.tell, EL 839)
 	tells: { Tell },
@@ -433,6 +453,7 @@ function EnemySim.new(config: any, opts: { [string]: any }?): Sim
 		rngNext = o.random or lcg,
 		ticksLastStep = 0,
 		wallHit = o.wallHit,
+		spikeHit = o.spikeHit,
 		landHit = o.landHit,
 		launched = {},
 		tells = {},
@@ -744,14 +765,15 @@ end
 
 -- The rally on a robot: (damage, speed) multipliers
 local function rallied(sim: Sim, e: Enemy): (number, number)
+	local d0, s0 = e.limbDmg or 1, e.limbSpeed or 1 -- (a robot short of a limb hits and moves for less: LimbRules.mult)
 	if e.rallyUntil > sim.now and e.rallyBy then
 		local cap = sim.byId[e.rallyBy]
 		local r = if cap then cap.cfg.rally else nil
 		if r then
-			return r.damage, r.speed
+			return r.damage * d0, r.speed * s0
 		end
 	end
-	return 1, 1
+	return d0, s0
 end
 
 -- A Mimic drops its disguise
@@ -1078,7 +1100,8 @@ function EnemySim.launch(
 	distance: number,
 	lift: number,
 	speed: number,
-	src: number?
+	src: number?,
+	maxThrough: number? -- buildings it may go through (the thrower's level)
 ): boolean
 	local e = sim.byId[id]
 	if not e or not e.alive or distance <= 0 or e.held or e.untouchable then
@@ -1117,6 +1140,9 @@ function EnemySim.launch(
 		y0 = e.y, -- (EL 839) from where it is: a robot hit again in the air never snaps back down to its floor
 		pops = if prior then prior.pops else 0,
 		stage = 0,
+		age = if prior then prior.age else 0,
+		through = if prior then prior.through else 0,
+		maxThrough = maxThrough or (if prior then prior.maxThrough else nil),
 	}
 	e.windupUntil = 0 -- a launch interrupts a wind-up, an aim, a beam and a hook like any crowd control
 	e.aimUntil = 0
@@ -1131,14 +1157,26 @@ end
 -- A juggle (EL 839, Config.Combat.feel.juggle): a hit on a robot already thrown pops it up again from where it is,
 -- along (dx, dz). Past the pops cap it does not pop (the hit spikes it: its arc ends and it falls). Returns true
 -- when it popped.
-function EnemySim.juggle(sim: Sim, id: number, dx: number, dz: number, src: number?): boolean
+-- air (2026-12-25, Config.Brawl.air): the hero hitting it is up there too: a longer hang with less lift each time, for
+-- more hits (Shared.AirCombo.pop), then the spike
+function EnemySim.juggle(sim: Sim, id: number, dx: number, dz: number, src: number?, air: boolean?): boolean
 	local e = sim.byId[id]
 	local L = e and e.launch
 	local F = sim.config.Combat and sim.config.Combat.feel
-	if not e or not L or not F or e.held then
+	if not e or not L or not F or e.held or L.rise or L.spike then
 		return false
 	end
 	local dist, lift, speed = HitFeel.juggle(F, L.pops or 0)
+	if air then
+		local A = sim.config.Brawl.air
+		lift = A.lift[(L.pops or 0) + 1]
+		dist = if lift then A.drift else nil
+		speed = A.drift / A.pop
+		if not lift then
+			EnemySim.spike(sim, id, A.spike.speed, src)
+			return false
+		end
+	end
 	if not dist then
 		if not L.fall and L.ghost <= 0 then
 			L.total = L.moved -- spiked: the arc ends here and it drops
@@ -1153,6 +1191,28 @@ function EnemySim.juggle(sim: Sim, id: number, dx: number, dz: number, src: numb
 	end
 	local N = e.launch :: Launch
 	N.pops = pops
+	if air then
+		N.base = math.max(N.base, e.y - 1.5) -- it hangs where it is instead of easing down to its floor
+		N.stage = 1 -- (no bounce once it does come down: the combo is over)
+	end
+	return true
+end
+
+-- Drive a robot in the air straight down at `speed` (the end of an air combo): its landing is sim.spikeHit's (the crater,
+-- the shock on the robots round it), it does not bounce. False when it is not in the air
+function EnemySim.spike(sim: Sim, id: number, speed: number, src: number?): boolean
+	local e = sim.byId[id]
+	if not e or not e.alive or e.held or e.untouchable then
+		return false
+	end
+	local L = e.launch
+	if not L or L.rise or L.ghost > 0 then
+		return false
+	end
+	L.total, L.moved, L.lift = 0, 0, 0
+	L.fall = speed
+	L.spike = true
+	L.src = src or L.src
 	return true
 end
 
@@ -1217,6 +1277,65 @@ function EnemySim.launching(sim: Sim, id: number): boolean
 	return e ~= nil and e.launch ~= nil
 end
 
+-- (2026-12-25, nate: robots knocked down "must get back up properly") where it came to rest is checked by the get-up
+-- planner (Shared.GetUp): inside a wall, in the water, in a pit or on no floor at all, it scrambles to the nearest floor
+-- it can stand on. Returns how ("here" when it is fine where it lies).
+local RISE = 0.45 -- seconds the scramble takes
+local function settle(sim: Sim, e: Enemy): string
+	if e.ai == "flyer" or e.held or e.cfg.sea or not e.alive then
+		return "here"
+	end
+	local B = sim.config.Brawl
+	if not B then
+		return "here"
+	end
+	local half = halfHeight(e.cfg)
+	local o = sim :: any
+	local env = o.upEnv
+	if not env then
+		env = { heightAt = sim.heightAt, water = sim.water, waterTop = sim.waterTop }
+		o.upEnv = env
+	end
+	env.bounds = e.bounds
+	local last = if e.okX then { x = e.okX, y = (e.okY :: number) - half, z = e.okZ :: number } else nil
+	local spot = GetUp.plan(
+		B.ragdoll.getUp,
+		env,
+		e.x,
+		e.y - half,
+		e.z,
+		math.min(bodyRadius(e), 2),
+		last,
+		{ x = e.homeX, y = e.homeY - half, z = e.homeZ }
+	)
+	if spot.how == "here" then
+		e.y = spot.y + half
+		e.okX, e.okY, e.okZ = e.x, e.y, e.z
+		return "here"
+	end
+	e.launch = {
+		dx = 1,
+		dz = 0,
+		total = 0,
+		moved = 0,
+		lift = 0,
+		speed = 0,
+		base = e.y,
+		ghost = 0,
+		pops = 0,
+		stage = 3,
+		rise = { fx = e.x, fy = e.y, fz = e.z, tx = spot.x, ty = spot.y + half, tz = spot.z, t = 0 },
+	}
+	table.insert(sim.launched, e) -- (its old flight's entry goes as stepLaunch ends)
+	return spot.how
+end
+
+-- A robot set down by a hero or a scene may stand in a wall: put it somewhere it can stand
+function EnemySim.settle(sim: Sim, id: number): string
+	local e = sim.byId[id]
+	return if e and not e.launch then settle(sim, e) else "here"
+end
+
 -- landed: it came down on open ground at the end of its arc or fall (sim.landHit hears it)
 local function endLaunch(sim: Sim, e: Enemy, landed: boolean?)
 	local L = e.launch
@@ -1224,9 +1343,18 @@ local function endLaunch(sim: Sim, e: Enemy, landed: boolean?)
 	e.vx, e.vy, e.vz = 0, 0, 0
 	if e.ai ~= "flyer" then
 		local ground = sim.heightAt(e.x, e.z, e.y)
-		e.y = ground + halfHeight(e.cfg)
+		if ground <= e.y + 3 then
+			e.y = ground + halfHeight(e.cfg) -- (a taller column is a wall it is in: the get-up below climbs it out)
+		else
+			ground = e.y - halfHeight(e.cfg)
+		end
 		local speed = if L then math.max(L.speed, L.fall or 0) else 0
-		if landed and L and sim.landHit and (L.stage or 0) == 0 then
+		if landed and L and L.spike then
+			L.stage = 2 -- (straight into the ground: no bounce, no skid, it lies there)
+			if sim.spikeHit then
+				sim.spikeHit(e, e.x, ground, e.z, L.src)
+			end
+		elseif landed and L and sim.landHit and (L.stage or 0) == 0 then
 			sim.landHit(e, e.x, ground, e.z, speed)
 		end
 		-- hit feel (EL 839, Config.Combat.feel.land): a hard landing bounces once, skids on along the ground, then
@@ -1253,6 +1381,7 @@ local function endLaunch(sim: Sim, e: Enemy, landed: boolean?)
 			end
 			if go then
 				local N = e.launch :: Launch
+				N.through, N.maxThrough = L.through, L.maxThrough -- (the bounce is the same throw: no fresh walls)
 				N.stage = if what == "bounce" then 1 else 2
 				N.pops = L.pops
 			elseif what == "down" or (what ~= nil) then
@@ -1266,6 +1395,9 @@ local function endLaunch(sim: Sim, e: Enemy, landed: boolean?)
 				)
 			end
 		end
+		if not e.launch and e.alive then
+			settle(sim, e)
+		end
 	end
 end
 
@@ -1277,11 +1409,35 @@ local function splat(sim: Sim, e: Enemy, L: Launch)
 	)
 end
 
+local THROUGH_MAX = 3 -- buildings a throw may go through when nobody's level says fewer
+
 -- One launched robot's flight this step (a stud at a time, so a thin wall is never skipped)
 local function stepLaunch(sim: Sim, e: Enemy, dt: number): boolean
 	local L = e.launch :: Launch
 	local K = sim.config.Combat and sim.config.Combat.knock
 	local half = if e.ai == "flyer" then 2 else halfHeight(e.cfg)
+	local up = L.rise
+	if up then
+		-- getting up: a short scramble to a floor it can stand on, through whatever it lay in
+		up.t += dt
+		local u = math.clamp(up.t / RISE, 0, 1)
+		local k = u * u * (3 - 2 * u)
+		e.x, e.z = up.fx + (up.tx - up.fx) * k, up.fz + (up.tz - up.fz) * k
+		e.y = up.fy + (up.ty - up.fy) * k + 2 * 4 * u * (1 - u)
+		if u >= 1 then
+			e.launch = nil
+			e.y = up.ty
+			e.vx, e.vy, e.vz = 0, 0, 0
+			e.okX, e.okY, e.okZ = e.x, e.y, e.z
+			return false
+		end
+		return true
+	end
+	L.age = (L.age or 0) + dt
+	if (L.age :: number) > 9 then
+		endLaunch(sim, e) -- no throw lasts for ever
+		return false
+	end
 	if L.fall then
 		-- the arc ended above the ground (off a roof's edge): fall to it
 		L.fall += ((K and K.gravity) or 120) * dt
@@ -1333,7 +1489,10 @@ local function stepLaunch(sim: Sim, e: Enemy, dt: number): boolean
 				return false
 			end
 		elseif blocked then
+			-- (2026-12-25) at most a few buildings a throw, by the hero's level (Config.Brawl.growth.buildings): each one
+			-- it broke gave it more room, so a row of them could carry a robot across the whole city
 			local broke = not c
+				and (L.through or 0) < (L.maxThrough or THROUGH_MAX)
 				and sim.wallHit ~= nil
 				and sim.wallHit(e, ax, y, az, L.dx, L.dz, L.total, false)
 			if not broke then
@@ -1344,6 +1503,7 @@ local function stepLaunch(sim: Sim, e: Enemy, dt: number): boolean
 			end
 			-- through the hole with part of the rest of the throw
 			local T = (K and K.through) or { max = 40, keep = 0.6 }
+			L.through = (L.through or 0) + 1
 			L.entryX, L.entryZ = e.x, e.z
 			local rest = (L.total - L.moved) * T.keep
 			L.total = L.moved + math.max(rest, T.max)
@@ -1645,11 +1805,19 @@ end
 -- its arm back and a glint), and the blow lands `tell` s later on the hero if it is still within reach + slack and
 -- the robot is still free to swing (a stun, a throw or a hold in the meantime cancels it: an interrupt). No tell
 -- configured: it lands at once as before.
-local function tellMelee(sim: Sim, e: Enemy, h: Hero, coeff: number, reach: number, back: boolean?)
+local function tellMelee(
+	sim: Sim,
+	e: Enemy,
+	h: Hero,
+	coeff: number,
+	reach: number,
+	back: boolean?,
+	cc: { [string]: any }? -- a crowd control the blow carries (a crawler's ankle grab)
+)
 	local M = sim.config.Enemies.melee
 	local t = M and M.tell or 0
 	if t <= 0 then
-		melee(sim, e, h, coeff)
+		melee(sim, e, h, coeff, cc)
 		table.insert(sim.events, { k = "swing", e = e.id, back = back })
 		return
 	end
@@ -1660,6 +1828,7 @@ local function tellMelee(sim: Sim, e: Enemy, h: Hero, coeff: number, reach: numb
 		e = e,
 		hero = h.id,
 		coeff = coeff,
+		cc = cc,
 		at = sim.now + t,
 		reach = reach + (M.slack or 0),
 		back = back,
@@ -1694,7 +1863,7 @@ local function stepTells(sim: Sim, heroes: { Hero })
 		for _, h in heroes do
 			if h.id == t.hero then
 				if h.alive and dist2(e.x, e.z, h.x, h.z) <= t.reach and math.abs(h.y - e.y) < 8 then
-					melee(sim, e, h, t.coeff)
+					melee(sim, e, h, t.coeff, t.cc)
 				end
 				break
 			end
@@ -3401,7 +3570,11 @@ local function updateFlags(sim: Sim, e: Enemy)
 	if e.cfg.guard and not guardUp(sim, e) then
 		f += B.guardBroken
 	end
-	if (e.launch or e.held) and bit32.band(f, B.lifted) == 0 then
+	if
+		((e.launch and not e.launch.rise) or e.held)
+		and not (e :: any).posed -- (a finisher or a clash holds it on its feet: FinisherService, ClashService)
+		and bit32.band(f, B.lifted) == 0
+	then
 		f += B.lifted -- launched or swung: the drawn robot tumbles (EnemyRenderer)
 	end
 	e.flags = f
@@ -3994,6 +4167,15 @@ local function think(sim: Sim, e: Enemy, heroes: { Hero }, dt: number)
 		return
 	end
 
+	if e.ai ~= "flyer" then
+		e.okX, e.okY, e.okZ = e.x, e.y, e.z -- on its feet here: a thrown robot can always get back up at this spot
+	end
+
+	-- (2026-12-25) a robot that lost its legs or its head leaks out: it always goes down on its own
+	if e.limbs and LimbSim.leak(sim, e) then
+		return
+	end
+
 	local canMove = Status.canMove(st, now) and not (e.braceUntil ~= nil and now < e.braceUntil)
 	local _, rallySpeed = rallied(sim, e)
 	local speed = (e.cfg.speed or 0) * Status.speedMult(st, now) * rallySpeed
@@ -4013,6 +4195,10 @@ local function think(sim: Sim, e: Enemy, heroes: { Hero }, dt: number)
 	elseif investigate(sim, e, speed, canMove, dt) then
 		return
 	elseif e.waitHero and waitTurn(sim, e, e.waitHero, speed, canMove, dt) then
+		return
+	end
+	-- (2026-12-25) short of legs, a head or both arms: it crawls, reels or kicks (Shared.LimbSim)
+	if e.limbs and LimbSim.think(sim, e, target, heroes, speed, canMove, dt) then
 		return
 	end
 	-- an enemy hero on the duel brain (Config.Duel): it fights like a player locked on with the duel camera
@@ -4758,6 +4944,55 @@ function EnemySim.drainEvents(sim: Sim): { any }
 	sim.events = {}
 	return ev
 end
+
+-- Limbs (2026-12-25, Shared.LimbSim): roll for one on a hit, or tear `bits` off now (a rip, a finisher)
+function EnemySim.limbHit(
+	sim: Sim,
+	id: number,
+	kind: string,
+	dealt: number,
+	last: boolean?,
+	src: number?
+): number
+	local e = sim.byId[id]
+	return if e then LimbSim.hit(sim, e, kind, dealt, last, src) else 0
+end
+function EnemySim.tear(sim: Sim, id: number, bits: number, src: number?): number
+	local e = sim.byId[id]
+	return if e then LimbSim.tear(sim, e, bits, src) else 0
+end
+
+LimbSim.bind({
+	walk = walk,
+	moveToward = moveToward,
+	tellMelee = tellMelee,
+	yawTo = yawTo,
+	cutHook = cutHook,
+	damage = function(sim: Sim, id: number, amount: number, attacker: number?, fx: number?, fz: number?)
+		return EnemySim.damage(sim, id, amount, attacker, fx, fz)
+	end,
+	knock = function(sim: Sim, id: number, dx: number, dz: number, dist: number)
+		return EnemySim.knock(sim, id, dx, dz, dist)
+	end,
+	-- a flyer whose jets went falls to the ground under it (the fall launch floorGone uses)
+	dropDown = function(sim: Sim, e: Enemy)
+		e.launch = {
+			dx = 1,
+			dz = 0,
+			total = 0,
+			moved = 0,
+			lift = 0,
+			speed = 0,
+			base = e.y,
+			ghost = 0,
+			y0 = e.y,
+			fall = 0,
+			pops = 0,
+			stage = 0,
+		}
+		table.insert(sim.launched, e)
+	end,
+})
 
 -- The duel brain (Shared.DuelSim) moves and hits through the same helpers every brain here uses
 DuelSim.bind({

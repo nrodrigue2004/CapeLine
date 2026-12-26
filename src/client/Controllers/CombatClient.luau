@@ -99,6 +99,7 @@ CombatClient.bossImpact = nil :: ((id: number, at: Vector3, dir: Vector3, heavy:
 local bossStopAt = 0
 -- H1: BlockClient sets this (no casting while Block is held)
 CombatClient.blocked = nil :: (() -> boolean)?
+CombatClient.myHits = {} :: { [number]: number } -- robot id -> when a hit of yours last landed on it
 
 local book = Cooldowns.new()
 local recast: AbilityRules.RecastState = {}
@@ -1133,6 +1134,11 @@ local function drawHits(r: any, row: any, style: string, mine: boolean)
 				EnemyRenderer.position(hits[1][1]) or Vector3.new(hits[1][5], hits[1][6], hits[1][7]),
 				row and row.id -- a move with its own hit row (the Sound path: Config.Audio.moves)
 			)
+		end
+		for _, h in hits do
+			if type(h[1]) == "number" then
+				CombatClient.myHits[h[1]] = os.clock() -- (2026-12-25) whom you just hit (BrawlClient: chasing it up)
+			end
 		end
 		CombatClient.HitConfirm:Fire(anyCrit)
 	end

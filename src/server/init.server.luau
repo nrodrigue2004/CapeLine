@@ -42,6 +42,9 @@ local MinionService = require(Services.MinionService) -- summoned minions (the N
 local TimeService = require(Services.TimeService) -- the Time path's Rewind trail (2026-11-21)
 local PortalService = require(Services.PortalService) -- Space's Portal Gate (the rework, 2026-11-21)
 local BlockService = require(Services.BlockService)
+local BrawlService = require(Services.BrawlService) -- 2026-12-25: limbs, finishers, clashes, air combos (Duet doc 3D)
+local SignService = require(Services.SignService) -- 2026-12-25: billboards come down when their supports break
+local RagdollService = require(Services.RagdollService) -- 2026-12-25: beaten heroes fall like bodies (Duet doc 3E)
 local ThrowService = require(Services.ThrowService)
 local MoveActService = require(Services.MoveActService)
 local AbilityService = require(Services.AbilityService)
@@ -265,6 +268,9 @@ boot("FavoriteService", FavoriteService.init)
 boot("BoardService", BoardService.init) -- WP2: the weekly boards (before DataService: the claim on join)
 boot("RideService", RideService.init) -- EL 879: after SquadService and FlagService (the carry's rules)
 boot("TrialService", TrialService.init) -- EL 879: after RideService (it chains MoveGuard.onReset) and BoardService
+boot("BrawlService", BrawlService.init) -- 2026-12-25: after Combat, Throw, Citizen, Impact, Building and Ride (it sets their hooks)
+boot("SignService", SignService.init) -- 2026-12-25: after CityBuilder, Building and Combat
+boot("RagdollService", RagdollService.init) -- 2026-12-25: after DeathService and SafehouseService
 boot("DataService", DataService.init) -- last of the game services: profile loads fire into the handlers above
 boot("LoadBots", LoadBots.init)
 boot("DevService", DevService.init)

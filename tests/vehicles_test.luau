@@ -141,6 +141,11 @@ return function(T: any)
 				check(look == "Tram", "a tram is a Tram")
 			elseif v.kind == "truck" then
 				check(look == "DockTruck", "a Docks truck is a DockTruck")
+			elseif v.kind == "bus" then
+				check(
+					look == "FieldTripBus",
+					"a bus is the school bus (2026-12-25: something bigger to throw)"
+				)
 			elseif v.district == "OldTown" then
 				check(look == "CarBubble", "Old Town's cars are the little round car")
 			else
@@ -159,7 +164,10 @@ return function(T: any)
 				local want = VehicleKit.PAINT[v.color] or P[v.color]
 				check(paint == want, "vehicle " .. v.id .. " is painted its own colour " .. v.color)
 			else
-				check(look == "CarTaxi" and pl.tint == nil, "only the taxi keeps its own colour")
+				check(
+					(look == "CarTaxi" or look == "FieldTripBus") and pl.tint == nil,
+					"only the taxi and the bus keep their own colour"
+				)
 			end
 			for key in VehicleKit.PAINT do
 				check(P[key] ~= nil, key .. " is a palette colour")
