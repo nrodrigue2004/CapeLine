@@ -785,6 +785,7 @@ local function robots(run: Run, track: Track)
 			if K then
 				track.fb = FakeBoss.new(Config, os.clock(), K)
 				track.fb.gapMult, track.fb.hurtMult = DifficultyRules.script(Config, run.foeLevel)
+				track.fb.chain = DifficultyRules.share(Config, run.foeLevel) > 0
 				EnemyService.holdDash(track.bossId, true) -- no sidestepping away mid-combo
 			end
 			-- Act 3: a boss in its own look, name and title (Config.Story.dress: the gatekeepers' Mk II, Crane)
@@ -1418,6 +1419,7 @@ local function startStep(run: Run, track: Track)
 			if K then
 				track.fb = FakeBoss.new(Config, os.clock(), K)
 				track.fb.gapMult, track.fb.hurtMult = DifficultyRules.script(Config, run.foeLevel)
+				track.fb.chain = DifficultyRules.share(Config, run.foeLevel) > 0
 				EnemyService.holdDash(track.fakeId, true)
 			end
 			bossIntro(run, track, track.fakeId)

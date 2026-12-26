@@ -1503,7 +1503,17 @@ return function(T: any)
 						street = function() end,
 						smash = function(id, at, dmg, r)
 							W.smashed = (W.smashed or 0) + 1
-							BuildingState.blast(Config.Destruction, W.book, id, at.X, at.Y, at.Z, r, dmg, W.now)
+							BuildingState.blast(
+								Config.Destruction,
+								W.book,
+								id,
+								at.X,
+								at.Y,
+								at.Z,
+								r,
+								dmg,
+								W.now
+							)
 						end,
 					},
 					EnemyService = {
@@ -1557,11 +1567,11 @@ return function(T: any)
 						Loaded = quiet(),
 					},
 					IncidentService = { Cleared = quiet(), Rescued = quiet(), prep = false },
-				EconomyService = {
-					friendsHere = function()
-						return {}
-					end,
-				},
+					EconomyService = {
+						friendsHere = function()
+							return {}
+						end,
+					},
 				}
 				W.book = stubs.BuildingService.book
 				local node: any
@@ -1777,6 +1787,65 @@ return function(T: any)
 					end
 				end
 			end
+		end
+	)
+
+	test(
+		"Boss overhaul: a mission boss's moves have an aftermath from phase 2, with time to get out, never in the prologue",
+		function()
+			local FakeBoss = require("../src/shared/FakeBoss")
+			local function run(K: any, chain: boolean?, frac: number): any
+				local st = FakeBoss.new(Config, 0, K)
+				st.chain = chain
+				local seen, t, bad = {}, 0, 0
+				local boss, hero = { 0, 0 }, { 30, 0 }
+				while t < 90 do
+					t += 0.1
+					for _, ev in FakeBoss.step(Config, st, t, frac, boss[1], boss[2], hero[1], hero[2], 0.4) do
+						local a = ev.attack
+						if ev.kind == "warn" then
+							seen[a.id] = (seen[a.id] or 0) + 1
+							if a.after and a.warn < 1 then
+								bad += 1
+							end
+							if a.after and a.id == "FloorBreak" then
+								-- the boss is stuck at its lane's end: a hero at its far side is out of the break
+								for _, p in a.points do
+									if (p[1] - 36) ^ 2 + p[2] ^ 2 < (a.r + 3) ^ 2 then
+										bad += 1
+									end
+								end
+							end
+						end
+					end
+				end
+				return seen, bad
+			end
+			for name, K in Config.Story.bossScripts do
+				local calm = run(K, nil, 0.5)
+				check(calm.FloorBreak == nil and calm.GroundBurst == nil, name .. ": quiet without the curve")
+				local one = run(K, true, 1)
+				check(one.FloorBreak == nil and one.GroundBurst == nil, name .. ": phase 1 stays as it was")
+				local two, bad = run(K, true, K.phases[2] + 0.02)
+				local three, bad3 = run(K, true, 0.02)
+				check(bad + bad3 == 0, name .. ": a second or more to get out, and the opening stays safe")
+				check(
+					(two.FloorBreak or 0) + (three.FloorBreak or 0) + (three.GroundBurst or 0) > 0,
+					name .. ": its later phases have an aftermath"
+				)
+				local kinds = 0
+				for _ in three do
+					kinds += 1
+				end
+				check(kinds >= 3, name .. ": " .. kinds .. " different things to read in phase 3")
+			end
+			local p = run(nil, nil, 0.1)
+			check(p.FloorBreak == nil and p.GroundBurst == nil, "the prologue is untouched")
+			local src = fs.readFile("src/server/Services/MissionService.luau")
+			check(
+				string.find(src, "track.fb.chain = DifficultyRules.share", 1, true) ~= nil,
+				"MissionService turns it on by level"
+			)
 		end
 	)
 end
