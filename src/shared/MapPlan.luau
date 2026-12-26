@@ -89,6 +89,10 @@ local function zoneKey(w: any, t: WorldGen.Tile): string?
 		return "suburbs"
 	elseif t.zone == Z.farmland then
 		return "farmland"
+	elseif t.zone == Z.wild then
+		return "wild"
+	elseif t.zone == Z.blocks then
+		return "blocks"
 	elseif t.zone == Z.coast then
 		return "coast"
 	elseif t.zone == Z.landmark then
@@ -215,6 +219,8 @@ end
 
 -- The names on the map: the four districts at their centres, the landmarks, and the outskirts rings once each
 -- (west of the hub, in the middle of each ring)
+MapPlan.ZONE_NAMES =
+	{ suburbs = "SUBURBS", farmland = "FARMLAND", wild = "THE WILDS", blocks = "CITY BLOCKS" }
 function MapPlan.labels(cityCfg: any, w: any, names: { [string]: string }): { Label }
 	local out: { Label } = {}
 	for id, d in cityCfg.districts do
@@ -234,28 +240,78 @@ function MapPlan.labels(cityCfg: any, w: any, names: { [string]: string }): { La
 		local s = lm.size * cityCfg.tile
 		table.insert(out, { text = string.upper(lm.name), x = x0 + s / 2, z = z0 + s, kind = "landmark" })
 	end
-	-- the outskirts rings once each, where nothing else is named: suburbs east of the hub, farmland further out
-	-- to the south-east, the coast on the east edge
-	local t = cityCfg.tile
-	table.insert(out, {
-		text = "SUBURBS",
-		x = cityCfg.hub.max + (w.rings.suburbsTo / 2) * t,
-		z = cityCfg.hub.max * 0.4,
-		kind = "zone",
-	})
-	table.insert(out, {
-		text = "FARMLAND",
-		x = cityCfg.hub.max + ((w.rings.suburbsTo + w.rings.farmlandTo) / 2) * t,
-		z = cityCfg.hub.max + (w.rings.suburbsTo + 2) * t,
-		kind = "zone",
-	})
+	-- each outskirts zone once, in the middle of its biggest merged rectangle (the coast on the east edge)
+	local big: { [string]: Zone } = {}
+	for _, r in MapPlan.zones(cityCfg, w, WorldGen.tiles(cityCfg, w, 0)) do
+		local b = big[r.zone]
+		-- (at least two tiles deep, so a name never sits on a sliver)
+		if
+			not b
+			or math.min(r.x1 - r.x0, 900) * (r.z1 - r.z0) > math.min(b.x1 - b.x0, 900) * (b.z1 - b.z0)
+		then
+			big[r.zone] = r
+		end
+	end
+	for _, zone in { "suburbs", "farmland", "wild", "blocks" } do
+		local r = big[zone]
+		if r then
+			table.insert(out, {
+				text = MapPlan.ZONE_NAMES[zone],
+				x = (r.x0 + r.x1) / 2,
+				z = (r.z0 + r.z1) / 2,
+				kind = "zone",
+			})
+		end
+	end
 	table.insert(out, {
 		text = "COAST",
-		x = cityCfg.mapSize / 2 - t,
+		x = cityCfg.mapSize / 2 - cityCfg.tile,
 		z = -cityCfg.hub.max * 0.5,
 		kind = "zone",
 	})
 	return out
+end
+
+-- The 3x map's districts (2026-12-25) for the map screen: each district's ground, then its buildings' footprints
+-- from above, { x0, z0, x1, z1, shade } (shade 1 low to 4 tower), the biggest `cap` of them. Written into
+-- Config.MapGrown by art/map/grown.luau, so a device never builds a district to draw the map.
+function MapPlan.footprints(cityCfg: any, boxes: { any }, cap: number): { { number } }
+	local list: { { number } } = {}
+	for _, b in boxes do
+		local min = math.min(b.sx, b.sz)
+		if not b.ghost and (b.kind == "building" and min >= 18 or b.kind == "prop" and min >= 24) then
+			local top = b.cy + b.sy / 2 - cityCfg.ground.y
+			table.insert(list, {
+				math.floor(b.cx - b.sx / 2 + 0.5),
+				math.floor(b.cz - b.sz / 2 + 0.5),
+				math.floor(b.cx + b.sx / 2 + 0.5),
+				math.floor(b.cz + b.sz / 2 + 0.5),
+				if top >= 260 then 4 elseif top >= 130 then 3 elseif top >= 50 then 2 else 1,
+			})
+		end
+	end
+	table.sort(list, function(a, b)
+		local sa, sb = (a[3] - a[1]) * (a[4] - a[2]), (b[3] - b[1]) * (b[4] - b[2])
+		if sa ~= sb then
+			return sa > sb
+		elseif a[1] ~= b[1] then
+			return a[1] < b[1]
+		end
+		return a[2] < b[2]
+	end)
+	while #list > cap do
+		table.remove(list)
+	end
+	-- low ones first, so towers draw on top
+	table.sort(list, function(a, b)
+		if a[5] ~= b[5] then
+			return a[5] < b[5]
+		elseif a[1] ~= b[1] then
+			return a[1] < b[1]
+		end
+		return a[2] < b[2]
+	end)
+	return list
 end
 
 -- What the city pictures draw (art/map/layout.luau): the boxes of the fixed city seen from above, those that

@@ -717,18 +717,18 @@ return function(T: any)
 		-- beaten
 		mate.lastBlow = { share = 0.5, at = W.sim.now, source = { at = V3.new(20, 3, 0) } }
 		W.S.DeathService.Downed:Fire(mate)
-		check(mate.player:GetAttribute("Ragdoll") == true, "a beaten hero goes limp")
+		check(mate.player:GetAttribute("Ragdolled") == true, "a beaten hero goes limp")
 		local fly = W.last("RagdollFx")
 		check(fly ~= nil and fly.u == 2 and fly.vx < -20 and fly.vy > 0, "away from the blow")
 		mate.alive = false
 		W.run(B.ragdoll.hero.time + 0.3)
-		check(mate.player:GetAttribute("Ragdoll") == nil, "and is let up on time")
+		check(mate.player:GetAttribute("Ragdolled") == nil, "and is let up on time")
 		W.S.DeathService.PvpDefeat:Fire(mate, h)
 		W.run(5)
-		check(mate.player:GetAttribute("Ragdoll") == true, "a PvP defeat lasts until the new body")
+		check(mate.player:GetAttribute("Ragdolled") == true, "a PvP defeat lasts until the new body")
 		mate.alive = true
 		W.S.HeroService.Spawned:Fire(mate)
-		check(mate.player:GetAttribute("Ragdoll") == nil, "which starts clean")
+		check(mate.player:GetAttribute("Ragdolled") == nil, "which starts clean")
 		W.S.HeroService.Removed:Fire(mate)
 		table.remove(W.heroes, 2)
 		W.run(1)

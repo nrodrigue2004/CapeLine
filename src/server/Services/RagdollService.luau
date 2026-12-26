@@ -14,7 +14,7 @@ local Workspace = game:GetService("Workspace")
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local FrameProf = require(Shared:WaitForChild("FrameProf"))
-local Ragdoll = require(Shared:WaitForChild("Ragdoll"))
+local Ragdoll = require(Shared:WaitForChild("RagdollRules"))
 
 local BrawlKit = require(script.Parent.BrawlKit)
 local DeathService = require(script.Parent.DeathService)
@@ -36,7 +36,7 @@ local function stop(hero: any)
 	if untilT[hero] then
 		untilT[hero] = nil
 		if hero.player then
-			hero.player:SetAttribute("Ragdoll", nil)
+			hero.player:SetAttribute("Ragdolled", nil)
 		end
 	end
 end
@@ -80,7 +80,7 @@ function RagdollService.start(hero: any, time: number?)
 	local vx, vy, vz = Ragdoll.throw(H, dir.X, dir.Z, share, boss)
 	untilT[hero] = if time then os.clock() + time else math.huge
 	MoveGuard.grant(hero, math.sqrt(vx * vx + vy * vy + vz * vz) * 1.6 + 30)
-	hero.player:SetAttribute("Ragdoll", true)
+	hero.player:SetAttribute("Ragdolled", true)
 	BrawlKit.near(pos, EnemyService.soloKey(hero), {
 		u = hero.player.UserId,
 		vx = vx,

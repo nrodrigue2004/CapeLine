@@ -2840,7 +2840,10 @@ local world = WorldMap.build(Config, 202647)
 
 test("M4: same seed, same tile hash on two servers; other seeds differ; the hub never changes", function()
 	local again = WorldMap.build(Config, 202647)
-	check(buffer.len(world.tiles) == W.tiles * W.tiles * 2 and buffer.len(world.tiles) == 4608, "4,608 bytes")
+	check(
+		buffer.len(world.tiles) == W.tiles * W.tiles * 2 and buffer.len(world.tiles) == 14112,
+		"14,112 bytes"
+	)
 	check(again.hash == world.hash and #world.hash == 8, "same seed, same hash: " .. world.hash)
 	check(again.parts.total == world.parts.total, "same seed, same part count")
 	local other = WorldMap.build(Config, 202648)
@@ -2883,6 +2886,11 @@ test("M4: zones: hub 16 to 31, suburbs then farmland, a 2-tile coast, 3 landmark
 				return true
 			end
 		end
+		for _, d in Config.City.bay.rects do -- (2026-12-25: the Bay's water)
+			if x0 < d.maxX and x0 + s > d.minX and z0 < d.maxZ and z0 + s > d.minZ then
+				return true
+			end
+		end
 		-- the city park between Downtown and Uptown (2026-11-20) is hub ground too
 		local p = Config.City.park
 		return p ~= nil and x0 < p.maxX and x0 + s > p.minX and z0 < p.maxZ and z0 + s > p.minZ
@@ -2898,32 +2906,42 @@ test("M4: zones: hub 16 to 31, suburbs then farmland, a 2-tile coast, 3 landmark
 			if ring == 0 and t.zone ~= Z.hub and t.zone ~= Z.hubFill then
 				ringsOk = false
 			end
-			if ring >= 15 and t.zone ~= Z.coast then
+			if (ring > W.rings.farmlandTo) ~= (t.zone == Z.coast) and not inDistrict(tx, tz) then
 				ringsOk = false
 			end
 			if ring > 0 and (t.zone == Z.hub) ~= inDistrict(tx, tz) then
 				ringsOk = false
 			end
-			if
-				ring >= 1
-				and ring <= 6
-				and t.zone ~= Z.suburbs
-				and t.zone ~= Z.landmark
-				and not inDistrict(tx, tz)
-			then
-				ringsOk = false
+			-- away from the painted regions (2026-12-25) the rings decide, and a painted tile wears its region's zone
+			local painted = nil
+			for _, r in W.regions do
+				local x, z =
+					(tx + 0.5) * Config.City.tile - Config.City.mapSize / 2,
+					(tz + 0.5) * Config.City.tile - Config.City.mapSize / 2
+				if x >= r.x0 and x < r.x1 and z >= r.z0 and z < r.z1 then
+					painted = Z[r.zone]
+				end
 			end
 			if
-				ring >= 9
-				and ring <= 14
-				and t.zone ~= Z.farmland
+				ring >= 1
+				and ring <= W.rings.farmlandTo
 				and t.zone ~= Z.landmark
 				and not inDistrict(tx, tz)
 			then
-				ringsOk = false
+				if painted then
+					ringsOk = ringsOk and t.zone == painted
+				elseif ring <= W.rings.suburbsTo - 1 then
+					ringsOk = ringsOk and t.zone == Z.suburbs
+				elseif ring >= W.rings.suburbsTo + 2 then
+					ringsOk = ringsOk and t.zone == Z.farmland
+				end
 			end
 			if (t.zone == Z.suburbs or t.zone == Z.farmland) and t.variant ~= W.special then
 				if (tx % 6 == 0) ~= t.hwyNS or (tx % 3 == 0) ~= t.roadNS or (tz % 3 == 0) ~= t.roadEW then
+					roadsOk = false
+				end
+			elseif t.zone == Z.wild then -- only the highways cross the wild
+				if (tx % 6 == 0) ~= t.roadNS or (tz % 6 == 0) ~= t.roadEW then
 					roadsOk = false
 				end
 			elseif t.roadNS or t.roadEW then
@@ -2931,7 +2949,7 @@ test("M4: zones: hub 16 to 31, suburbs then farmland, a 2-tile coast, 3 landmark
 			end
 		end
 	end
-	check(outside == 2048, "2,048 non-hub tiles")
+	check(outside == W.tiles ^ 2 - 256, "every tile past the 16 x 16 hub")
 	check(ringsOk, "zones follow the rings (the suburb edge may wobble one tile)")
 	check(roadsOk, "highways every 6 tiles, local roads every 3, none on the coast or hub")
 	check(counts[Z.landmark] == 48, "3 landmarks of 4 x 4 tiles")
@@ -2954,12 +2972,12 @@ test("M4: parts: 25 or fewer per outskirts tile on average, every part legal, bu
 		end
 	end
 	outskirtsParts += world.parts.landmarks
-	outskirtsTiles = 2048
+	outskirtsTiles = W.tiles * W.tiles - 256
 	local avg = outskirtsParts / outskirtsTiles
 	check(avg <= W.partsPerTile, string.format("%.1f parts per outskirts tile (max %d)", avg, W.partsPerTile))
 	check(
-		outskirtsParts + world.parts.base <= 51000,
-		string.format("outskirts %d parts within 51,000", outskirtsParts)
+		outskirtsParts + world.parts.base <= W.partsMax,
+		string.format("outskirts %d parts within %d", outskirtsParts, W.partsMax)
 	)
 	check(world.parts.hub <= 55000, string.format("hub %d parts within 55,000", world.parts.hub))
 	local legal = true
@@ -3003,7 +3021,10 @@ test("M4: heights: roofs, the Beacon Tower, the outskirts, the sea past the edge
 	local bt = world.downtown.beacon
 	check(WorldMap.heightAt(world, bt.x, bt.z) >= Config.City.downtown.beacon.height, "Beacon Tower")
 	check(WorldMap.heightAt(world, 9999, 0) == W.coast.waterY, "past the edge is the sea")
-	check(WorldMap.heightAt(world, -2399, -2399) < 2, "the coast corner is low")
+	check(
+		WorldMap.heightAt(world, 1 - Config.City.mapSize / 2, 1 - Config.City.mapSize / 2) < 2,
+		"the coast corner is low"
+	)
 	local roofs = 0
 	for tz = 0, 47 do
 		for tx = 0, 47 do
@@ -3047,7 +3068,7 @@ test("M4: 16 safehouses with 3 terminals and 3 respawn points, nothing built on 
 		local half = Config.City.mapSize / 2
 		check(math.abs(s.x) < half and math.abs(s.z) < half, s.name .. " is on the map")
 	end
-	check(hub == 12 and out == 4, "12 in the hub and 4 in the outskirts")
+	check(hub == 18 and out == 4, "12 in the hub, 1 in each new district and 4 in the outskirts")
 	-- no building, roof or prop touches a pad
 	local blocked = {}
 	local function scan(list: { any })
@@ -3116,7 +3137,7 @@ test("M4: 12 beacons on their roofs and landmarks, under the ceiling, reachable"
 		check(math.abs(h - b.y) < 3, string.format("%s stands on top (%.0f vs %.0f)", b.name, b.y, h))
 		check(W.beacons[id].name == b.name, b.name .. " id")
 	end
-	check(n == 12, "12 beacons")
+	check(n == 18, "18 beacons (12 and one in each of the 3x map's districts)")
 	check(world.beacons[1].y > Config.City.downtown.beacon.height, "Beacon Tower's beacon is on its top")
 	check(world.beacons[5].y >= W.crater.rimHeight, "the Crater beacon is on the rim")
 end)
@@ -3136,7 +3157,7 @@ test("M4: fast travel rules, the flight arc, the bank and respawn choices", func
 		return reason
 	end
 	check(why({}, 4) == "undiscovered", "undiscovered")
-	check(why({}, 13) == "no beacon", "no such beacon")
+	check(why({}, 99) == "no beacon", "no such beacon")
 	check(why({ inCombat = true }, 3) == "combat", "not in combat")
 	check(why({ readyAt = 110 }, 3) == "cooldown", "20 s cooldown")
 	check(why({ traveling = true }, 3) == "traveling", "one trip at a time")
@@ -3174,7 +3195,7 @@ test("M4: profile version 2 adds beacons and safehouses; a v1 save keeps its las
 		characters = { { beacons = -4, safehouses = 2 ^ 40, lastSafehouse = 99 } },
 	})
 	local b = bad.characters[1]
-	check(b.beacons == 0 and b.safehouses == 65535 and b.lastSafehouse == 16, "bad masks are clamped")
+	check(b.beacons == 0 and b.safehouses == 2 ^ 24 - 1 and b.lastSafehouse == 24, "bad masks are clamped")
 	local view = ProfileSchema.clientView(p)
 	check(view.beacons == 0 and view.lastSafehouse == 5, "the client sees beacons and safehouses")
 end)
@@ -6975,7 +6996,7 @@ test("Underwater: areas, floors, water checks and the world cut around them", fu
 	check(a == nil and not u, "the street over the tunnel is land")
 	a, f, u = at(0, -20, half + 300)
 	check(a == "shelf" and f and f < -20 and u, "the Coral Shelf off the south beach")
-	a, f, u = at(0, -100, 3300)
+	a, f, u = at(0, -100, (D.trench.minZ + D.trench.maxZ) / 2)
 	check(a == "trench" and f == D.trench.floor and u, "the Trench")
 	a, _, u = at(half + 100, -5, 0)
 	check(a == "sea" and u, "the rest of the ring is open sea")
@@ -7044,7 +7065,10 @@ test("Underwater: areas, floors, water checks and the world cut around them", fu
 		"a hole in the middle: 4 pieces"
 	)
 	check(#BoxKit.around(0, 0, 10, 10, { x0 = 20, z0 = 20, x1 = 30, z1 = 30 }) == 1, "no overlap: whole")
-	check(DeepLayout.zoneLevel(Config, 0, -100, 3300, 1) == D.zoneFloor.trench, "the trench has a zone floor")
+	check(
+		DeepLayout.zoneLevel(Config, 0, -100, (D.trench.minZ + D.trench.maxZ) / 2, 1) == D.zoneFloor.trench,
+		"the trench has a zone floor"
+	)
 end)
 
 test("Underwater: sea robots stay in the water, land robots stay out, torpedoes turn", function()
@@ -15385,7 +15409,7 @@ do
 		) ~= nil, "an unknown lot kind")
 		check(string.find(
 			problems(function(s)
-				s.rings = { 2, 9 }
+				s.rings = { 2, Config.World.rings.farmlandTo + 1 }
 			end),
 			"rings inside the Suburbs",
 			1,
@@ -18418,15 +18442,16 @@ do
 					local g = SideQuestPlan.goal(H.steps[3], "hero") :: any
 					local path = SideQuestSites.roadPath(Config, wd, road.x, road.z, g.goal * 1.15, 7)
 					check(path ~= nil and #path >= 2, seed .. ": the truck has a road")
+					local from, to = (path :: any)[1], (path :: any)[#(path :: any)]
+					check(
+						flat(to[1], to[3], 0, 0) < flat(from[1], from[3], 0, 0),
+						seed .. ": the road heads toward town (it may bend round a district or the Bay)"
+					)
 					local len = 0
 					for i = 2, #(path or {}) do
 						local p, q = (path :: any)[i - 1], (path :: any)[i]
 						len += flat(p[1], p[3], q[1], q[3])
 						check(p[1] == q[1] or p[3] == q[3], "a straight road")
-						check(
-							flat(q[1], q[3], 0, 0) < flat(p[1], p[3], 0, 0),
-							seed .. ": leg " .. i .. " heads toward town"
-						)
 						local tx, tz = WorldGen.tileOf(Config.City, q[1], q[3])
 						local qt = WorldGen.get(W, wd.tiles, tx, tz)
 						check(
@@ -21934,7 +21959,13 @@ do
 					local b = SideQuestSites.place(Old, w2, id)
 					check(
 						(a == nil) == (b == nil) and (a == nil or (a.x == b.x and a.z == b.z)),
-						seed .. ": " .. id .. " stays where it was"
+						seed
+							.. ": "
+							.. id
+							.. " stays where it was "
+							.. (if a then a.x .. "," .. a.z else "nil")
+							.. " vs "
+							.. (if b then b.x .. "," .. b.z else "nil")
 					)
 				end
 				for cid, crs in SQ.courses do

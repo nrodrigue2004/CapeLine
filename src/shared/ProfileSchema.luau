@@ -213,8 +213,8 @@ function ProfileSchema.newCharacter(side: string?, classId: string?): { [string]
 		sq = { at = {}, done = words(ProfileSchema.SMALL_WORDS), retired = 0, owed = 0, settled = 1 },
 		contracts = {},
 		lastSafehouse = 0, -- 0 = none yet: the home safehouse (Config.World.safehouse.homeSafehouse)
-		beacons = 0, -- fast-travel beacons discovered, a 12-bit mask (bit id - 1)
-		safehouses = 0, -- safehouses visited, a 16-bit mask (respawn choices)
+		beacons = 0, -- fast-travel beacons discovered, a 24-bit mask (bit id - 1)
+		safehouses = 0, -- safehouses visited, a 24-bit mask (respawn choices)
 		respecAt = 0, -- os.time() when respec is free again
 		secondWindAt = 0,
 		-- Hero MMO features (H4 on): tfWeek = the week number (TaskForcePlan.week) of each task force's last
@@ -838,9 +838,9 @@ local function repair(p: any): any
 				c.level = num(c.level, 1, ProfileSchema.LEVEL_CAP, 1)
 				c.xp = num(c.xp, 0, 2 ^ 31, 0)
 				c.loadoutIndex = num(c.loadoutIndex, 1, 2, 1)
-				c.lastSafehouse = num(c.lastSafehouse, 0, 16, 0)
-				c.beacons = num(c.beacons, 0, 4095, 0)
-				c.safehouses = num(c.safehouses, 0, 65535, 0)
+				c.lastSafehouse = num(c.lastSafehouse, 0, 24, 0)
+				c.beacons = num(c.beacons, 0, 2 ^ 24 - 1, 0) -- (room for 24: 12 until the 3x map)
+				c.safehouses = num(c.safehouses, 0, 2 ^ 24 - 1, 0) -- (room for 24: 16 until the 3x map)
 				local st = c.story
 				-- WP11: the act, mission bits and choice slots have room for later acts (additive: every older
 				-- value is in range, and a newer build's later-act clears and picks are kept)

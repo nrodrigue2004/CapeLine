@@ -98,7 +98,7 @@ return function(T: any)
 	end)
 
 	test("Deep art: the hit boxes are unchanged and every hidden box is under its look", function()
-		-- the layout before the art pass: 338 boxes, this checksum of their places, sizes and turns
+		-- the layout before the art pass: 338 boxes (moved south with the coast by the 3x map, 2026-12-25), this checksum of their places, sizes and turns
 		local s = 0
 		for i, b in lay.boxes do
 			s = (s + i * (b.cx * 3 + b.cy * 5 + b.cz * 7 + b.sx * 11 + b.sy * 13 + b.sz * 17 + (b.ry or 0)))
@@ -106,12 +106,12 @@ return function(T: any)
 		end
 		check(#lay.boxes == 338, "338 boxes (" .. #lay.boxes .. ")")
 		check(
-			string.format("%.4f", s) == "90021458.2875",
+			string.format("%.4f", s) == "791249258.2875",
 			"the boxes sit where they always did (" .. s .. ")"
 		)
 		check(
-			#lay.terrain == 51 and #lay.caches == 10 and #lay.rescues == 4,
-			"fills, caches and rescues unchanged"
+			#lay.terrain == 63 and #lay.caches == 10 and #lay.rescues == 4,
+			"fills, caches and rescues unchanged (" .. #lay.terrain .. ")"
 		)
 		local bad = DeepArtKit.check(Config, lay)
 		for i = 1, math.min(#bad, 40) do

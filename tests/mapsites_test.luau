@@ -172,6 +172,11 @@ return function(T: any)
 				end
 				local ts, td = l.points.trainStart, l.points.trainDir
 				if ts and td then
+					local st = Config.MapSites.sites[name]
+					check(
+						math.abs(ts[1] - st.x) < 320 and math.abs(ts[3] - st.z) < 320,
+						string.format("%s's train starts at its site (%.0f, %.0f)", name, ts[1], ts[3])
+					)
 					local blocked = nil
 					for d = 0, td[3], 5 do
 						local x, z = ts[1] + td[1] * d, ts[3] + td[2] * d

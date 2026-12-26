@@ -167,7 +167,7 @@ return {
 		{
 			title = "MOVE",
 			lines = {
-				"Space: Leap (hold it falling to glide). F: Fly or Swing. Left Shift: Boost. Left Ctrl: Down.",
+				"Space: Leap, then hold to glide. F: Fly or Swing. Left Shift: Boost. Left Ctrl: Down.",
 				"Keep moving out of a fight and you get faster and faster. A fight slows you back down.",
 				"Gamepad: A Leap, Y Fly or Swing, LT Boost, B Down.",
 				"Touch a beacon to find it, then fly across the city from the MAP.",

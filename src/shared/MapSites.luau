@@ -399,7 +399,8 @@ function MapSites.layout(Config: any, world: any, name: string): Layout?
 	local at = site.at or {}
 	for key, p0 in pl.points do
 		-- `at`: a point the site puts somewhere else in the pocket's own studs (Most Wanted's tram on the street)
-		local p = if at[key] then { at[key][1], p0[2], at[key][2] } else p0
+		-- (2026-12-25) from the pocket's centre, as Config.MapSites writes it: without it the tram started 1,500 studs away
+		local p = if at[key] then { pl.cx + at[key][1], p0[2], pl.cz + at[key][2] } else p0
 		if key == "trainDir" then
 			-- a direction (x, z) and a length, not a place: turned, the length scaled along it
 			local c, s = turn(site)

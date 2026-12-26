@@ -17,6 +17,9 @@ local Rng = if script then require(script.Parent.Rng) else (require :: any)("./R
 local CityKit = if script then require(script.Parent.CityKit) else (require :: any)("./CityKit")
 local ParkLayout = if script then require(script.Parent.ParkLayout) else (require :: any)("./ParkLayout")
 local LifeKit = if script then require(script.Parent.LifeKit) else (require :: any)("./LifeKit")
+local GrownDistricts = if script
+	then require(script.Parent.GrownDistricts)
+	else (require :: any)("./GrownDistricts")
 local MapSites = if script then require(script.Parent.MapSites) else (require :: any)("./MapSites")
 
 local WorldMap = {}
@@ -67,7 +70,7 @@ export type World = {
 	open: { { id: string, x: number, z: number, size: number } }, -- open squares kept for the lore thread
 	hubBoxes: { Box }, -- Downtown, the Docks, Old Town, Uptown, safehouses and beacons: built at boot
 	baseBoxes: { Box }, -- ground, sand, ocean and road strips: built at boot
-	tilePlans: { { tx: number, tz: number, boxes: { Box } } }, -- hub filler and outskirts, built in batches
+	tilePlans: { { tx: number, tz: number, boxes: { Box }, district: string? } }, -- hub filler and outskirts, built in batches
 	landmarks: { WorldGen.Landmark },
 	safehouses: { [number]: Safehouse },
 	beacons: { [number]: Beacon },
@@ -214,7 +217,7 @@ local function safehouseSpots(
 			local x0, z0 = WorldGen.tileOrigin(city, s.tile[1], s.tile[2])
 			safeSpots[s.id] = { x = x0 + city.tile / 2, z = z0 + city.tile / 2, gy = gy }
 		else
-			safeSpots[s.id] = { x = s.x, z = s.z, gy = gy }
+			safeSpots[s.id] = { x = s.x, z = s.z, gy = s.y or gy }
 		end
 	end
 	local clear: { BoxKit.Circle } = {}
@@ -315,6 +318,18 @@ function WorldMap.build(Config: any, seed: number, opts: { props: boolean? }?): 
 			end
 		end
 	end
+	-- (2026-12-25) the 3x map's districts (Shared.GrownDistricts): their boxes join the tiles they stand on, so they
+	-- build, stream and break like the outskirts. Named spots join world.spots
+	local grown = GrownDistricts.build(Config, clear)
+	for _, plan in grown.plans do
+		table.insert(tilePlans, plan)
+		outskirtsParts += #plan.boxes
+	end
+	if tileProps then
+		for _, p in grown.props do
+			table.insert(props, p)
+		end
+	end
 	if Config.Destruction.everywhere then
 		WorldMap.outskirtsBuildings(Config, buildings, tilePlans) -- 2026-11-19: every outskirts building body
 	end
@@ -342,6 +357,9 @@ function WorldMap.build(Config: any, seed: number, opts: { props: boolean? }?): 
 	for k, v in oldTown.spots do
 		spots[k] = v
 	end
+	for k, v in grown.spots do
+		spots[k] = v
+	end
 	local beacons: { [number]: Beacon } = {}
 	for _, b in w.beacons do
 		local p: Point
@@ -367,8 +385,8 @@ function WorldMap.build(Config: any, seed: number, opts: { props: boolean? }?): 
 					buildings[host].fixed = true
 				end
 			end
-		elseif b.at == "crane" or b.at == "clock" then
-			p = spots[b.at]
+		elseif b.at == "crane" or b.at == "clock" or b.at == "spot" then
+			p = spots[b.spot or b.at]
 		elseif b.at == "safehouse" then
 			local s = safehouses[b.safehouse]
 			p = { x = s.x, y = s.roofY, z = s.z - w.safehouse.pad / 2 + 10 }
@@ -475,7 +493,7 @@ export type PropsJob = {
 	Config: any,
 	seed: number,
 	props: { CityKit.Prop },
-	stage: number, -- 1 Downtown, 2 the Docks, 3 Old Town, 4 Uptown, 5 the tile array, 6 the tiles, 7 done
+	stage: number, -- 1 Downtown, 2 the Docks, 3 Old Town, 4 Uptown, 5 the tile array, 6 the tiles, 7 on the grown districts, then done
 	clear: { BoxKit.Circle },
 	tiles: buffer?,
 	next: number, -- the next tile, tz * n + tx
@@ -487,7 +505,7 @@ function WorldMap.propsJob(Config: any, seed: number): PropsJob
 		Config = Config,
 		seed = seed,
 		props = {},
-		stage = if Config.City.kit then 1 else 7,
+		stage = if Config.City.kit then 1 else 99,
 		clear = {},
 		tiles = nil,
 		next = 0,
@@ -564,9 +582,17 @@ function WorldMap.propsStep(job: PropsJob, tiles: number?): boolean
 			return false
 		end
 		job.tiles = nil
+	elseif stage >= 7 then
+		-- the 3x map's districts, one a step
+		local id = Config.City.grown[stage - 6]
+		if id then
+			for _, p in GrownDistricts.props(Config, id, job.clear) do
+				table.insert(job.props, p)
+			end
+		end
 	end
 	job.stage = stage + 1
-	job.done = job.stage >= 7
+	job.done = job.stage >= 7 + (if Config.City.grown then #Config.City.grown else 0)
 	return job.done
 end
 
@@ -725,7 +751,7 @@ function WorldMap.outskirtsBuildings(Config: any, list: { Building }, tilePlans:
 					z = snap(b.cz),
 					sx = snap(fx),
 					sz = snap(fz),
-				}, "Outskirts", snap(b.cy - b.sy / 2), snap(b.cy + b.sy / 2))
+				}, plan.district or "Outskirts", snap(b.cy - b.sy / 2), snap(b.cy + b.sy / 2))
 				rec.more = true
 				if round then
 					rec.round = true

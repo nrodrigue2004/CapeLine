@@ -198,7 +198,7 @@ return {
 				["prop:steel"] = METAL,
 				["plaza:sidewalk"] = { kit = "Concrete", tint = "pkTunnelFloor" },
 			},
-			signs = { front = { text = "TOLLIVER CLOCKWORKS", board = "pkToyTrim", ink = "pkSignCream" } },
+			signs = { front = { text = "TOLLIVER CLOCKS", board = "pkToyTrim", ink = "pkSignCream" } },
 		},
 		-- Captain Brine's sea cave
 		seacave = {

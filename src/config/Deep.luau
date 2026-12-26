@@ -6,7 +6,7 @@
 --   Coral Shelf      the shallow sea off the south beach: reef, shipwrecks, sunken cargo caches
 --   The Trench       the deep sea past the shelf: a sunken factory (the Act 2 mission pocket) and the
 --                    Leviathan Engine's arena
--- Coordinates: the map runs -2,400 to 2,400 (City.mapSize); the water surface is World.coast.waterY.
+-- Coordinates: the map runs -4,200 to 4,200 (the south sea moved out by 1,800 with the 3x map, 2026-12-25) (City.mapSize); the water surface is World.coast.waterY.
 return {
 	-- the swimmable ring of sea all around the coast, sloping from `shore` deep at the beach to `outer`
 	fillChunk = 512, -- the largest Terrain FillBlock side; bigger fills are split (DeepLayout.chunks)
@@ -35,13 +35,13 @@ return {
 	trench = {
 		minX = -450,
 		maxX = 450,
-		minZ = 3000,
-		maxZ = 3600,
+		minZ = 4800,
+		maxZ = 5400,
 		floor = -240,
 		deepBelow = -160, -- below this y the Trench's depths run at zoneFloor.trenchDeep
 		wall = 12,
-		factory = { x = 0, z = 3430, sx = 180, sy = 70, sz = 110, chimneys = 4 },
-		arena = { x = 0, z = 3260, radius = 240 }, -- where the Leviathan Engine surfaces
+		factory = { x = 0, z = 5230, sx = 180, sy = 70, sz = 110, chimneys = 4 },
+		arena = { x = 0, z = 5060, radius = 240 }, -- where the Leviathan Engine surfaces
 	},
 	-- sunken cargo caches on the shelf and in the trench: swim close to open one (once per hero per cooldown)
 	caches = {
@@ -70,7 +70,7 @@ return {
 	stuck = { below = 30, up = 6 },
 	-- zone level floors underwater (ZoneLevel: rewards follow the area, not the hero)
 	-- (trenchDeep: the Trench below trench.deepBelow, added with the level cap at 50 on 2026-11-17)
-	zoneFloor = { basin = 3, line = 6, shelf = 12, sea = 10, trench = 25, trenchDeep = 35 },
+	zoneFloor = { basin = 3, bay = 6, line = 6, shelf = 12, sea = 10, trench = 25, trenchDeep = 35 },
 	-- underwater robots spawn only around heroes who are underwater (EnemySim.populate); weights
 	mix = { Diver = 5, Anchor = 2, TorpedoSentry = 1.5 },
 	-- (polish pass 44) the open Deep's sea robots: M6 turned the ambient spawner (EnemyService.populate) off when

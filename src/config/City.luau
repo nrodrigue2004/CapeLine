@@ -22,7 +22,10 @@ local GROW = { north = 1, south = 2, west = 2, east = 0 }
 local UPTOWN = { minX = -850, maxX = -100, minZ = -1850, maxZ = -1100, grow = { west = 1, north = 1 } }
 
 return {
-	mapSize = 4800,
+	-- (2026-12-25, nate: "Let's do 3x our map") 4,800 x 4,800 studs = 23.0 million until now; 8,400 x 8,400 = 70.6
+	-- million, 3.06 times the area. The first hub keeps its coordinates in the middle; the new districts stand round it
+	-- (`grown` below) and the coast moved out to 4,200.
+	mapSize = 8400,
 	tile = 100,
 	hub = { min = -800, max = 800 },
 	ground = { y = 0, thickness = 4 },
@@ -42,6 +45,31 @@ return {
 			maxX = UPTOWN.maxX,
 			minZ = UPTOWN.minZ,
 			maxZ = UPTOWN.maxZ,
+		},
+		-- (2026-12-25) the 3x map's districts, each laid out by its own module (Shared.GrownDistricts, `grown` below) and
+		-- built with the outskirts, tile by tile. `grown`: which one. Bounds sit on the 100-stud tile grid.
+		-- Midtown: the glass canyon west of the park and Uptown, supertalls to fly and swing through
+		Midtown = { minX = -2400, maxX = -1100, minZ = -1900, maxZ = -600, grown = true },
+		-- the Old Quarter: Old Town's cramped lanes, courtyards and roofs, grown north and east of Clock Square's blocks
+		OldQuarter = { minX = 100, maxX = 1300, minZ = -1300, maxZ = -700, grown = true },
+		-- the Harbor: the Docks grown into a working port on a bay that opens to the sea in the east
+		Harbor = { minX = 800, maxX = 2600, minZ = 300, maxZ = 1500, grown = true },
+		-- the Ironworks: furnaces, stacks, conveyors and tank farms
+		Ironworks = { minX = -2200, maxX = -600, minZ = 1000, maxZ = 2200, grown = true },
+		-- Crestline: the rich hillside, terraces and mansions over the city
+		Crestline = { minX = 1900, maxX = 3500, minZ = -2800, maxZ = -1300, grown = true },
+		-- the Boardwalk: the beach, its hotels and the pier out over the sea
+		Boardwalk = { minX = -1300, maxX = 1300, minZ = 3300, maxZ = 4200, grown = true },
+	},
+	-- the order the grown districts are laid out in (building ids follow it, so only ever add at the end)
+	grown = { "Midtown", "OldQuarter", "Harbor", "Ironworks", "Crestline", "Boardwalk" },
+	-- the Bay: the Harbor's water and its channel to the eastern sea, dug and filled like the Docks' basin
+	-- (Shared.DeepLayout). x, z rectangles; floor under the water's surface
+	bay = {
+		floor = -44,
+		rects = {
+			{ minX = 1000, maxX = 2600, minZ = 800, maxZ = 1400 },
+			{ minX = 2600, maxX = 4200, minZ = 900, maxZ = 1300 },
 		},
 	},
 	-- the city park between Downtown and Uptown (2026-11-20; Config.Park, Shared.ParkLayout): its whole rectangle, so
@@ -922,6 +950,7 @@ return {
 		nightTransparency = 0.1,
 		build = 160,
 		every = 0.5,
+		grownFrom = 180, -- a building of the 3x map's districts gets a far stand-in from this height (2026-12-25)
 	},
 	-- Muted building colours so saturated hero colours pop (spec: Style guide)
 	-- (tone pass, nate 2026-12-24: "maybe the city look" feels kiddish) every colour is grimy now: soot-stained concrete,

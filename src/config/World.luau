@@ -1,16 +1,33 @@
 -- World: the seeded outskirts, landmarks, safehouses and fast-travel beacons (spec: Map layout; Procedural
 -- outskirts; Movement kit > Fast travel; Defeat and death > Banking; Server lifecycle step 3). Tile (tx, tz)
--- covers x = -2,400 + tx * 100 to +100 (and the same for z); -z is north. The hub is tiles 16 to 31 on both
+-- covers x = -4,200 + tx * 100 to +100 (and the same for z); -z is north. The hub is tiles 34 to 49 on both
 -- axes and never changes with the weekly seed. (tune)
 return {
-	tiles = 48, -- 48 x 48 tiles of Config.City.tile (100) studs
-	hubFirst = 16,
-	hubLast = 31,
-	-- Zone rings, counted in tiles out from the hub edge (1 = the first tile outside the hub, 16 = the map
-	-- edge). Suburbs 1 to 7, farmland 8 to 14, coast the last 2 (spec: "Coast: last 2 tiles").
-	rings = { suburbsTo = 7, farmlandTo = 14 },
-	zones = { hub = 0, suburbs = 1, farmland = 2, coast = 3, landmark = 4, hubFill = 5 },
-	variants = { suburbs = 12, farmland = 10, coast = 4, hubFill = 6 },
+	tiles = 84, -- 84 x 84 tiles (48 until the 3x map, 2026-12-25) of Config.City.tile (100) studs
+	hubFirst = 34,
+	hubLast = 49,
+	-- Zone rings, counted in tiles out from the hub edge (1 = the first tile outside the hub, 34 = the map
+	-- edge). Suburbs 1 to 14, farmland 15 to 32, coast the last 2 (spec: "Coast: last 2 tiles").
+	rings = { suburbsTo = 14, farmlandTo = 32 },
+	zones = { hub = 0, suburbs = 1, farmland = 2, coast = 3, landmark = 4, hubFill = 5, wild = 6, blocks = 7 },
+	variants = { suburbs = 12, farmland = 10, coast = 4, hubFill = 6, wild = 6, blocks = 8 },
+	-- (2026-12-25, the 3x map) painted over the ring rules, in studs, the last that covers a tile's middle wins: `wild` pine
+	-- forest, moor and lakes; `blocks` dense mid-rise city streets, so the city itself grew with the map
+	regions = {
+		{ zone = "suburbs", x0 = -2000, z0 = -4000, x1 = 1900, z1 = -2000 }, -- the north towns
+		{ zone = "suburbs", x0 = -3300, z0 = -2100, x1 = -2400, z1 = 1400 }, -- the west towns, over the forest's foot
+		{ zone = "suburbs", x0 = -2200, z0 = 2200, x1 = 2600, z1 = 3300 }, -- the south towns, down to the Boardwalk
+		{ zone = "wild", x0 = -4000, z0 = -4000, x1 = -2000, z1 = -2100 }, -- the north-west forest
+		{ zone = "wild", x0 = 400, z0 = -4000, x1 = 4000, z1 = -2800 }, -- the ridge behind Crestline
+		{ zone = "wild", x0 = 3500, z0 = -2800, x1 = 4000, z1 = -400 },
+		{ zone = "wild", x0 = -4000, z0 = 2400, x1 = -2400, z1 = 4000 }, -- the south-west marsh
+		{ zone = "blocks", x0 = -2400, z0 = -600, x1 = -1000, z1 = 1000 }, -- the west side, round Radio Hill
+		{ zone = "blocks", x0 = -100, z0 = -2000, x1 = 1000, z1 = -1300 }, -- the north side
+		{ zone = "blocks", x0 = 800, z0 = -700, x1 = 1900, z1 = 300 }, -- the east side
+		{ zone = "blocks", x0 = -600, z0 = 800, x1 = 800, z1 = 1400 }, -- the south side
+		{ zone = "blocks", x0 = -1300, z0 = 2900, x1 = 1300, z1 = 3300 }, -- the streets behind the Boardwalk's hotels
+		{ zone = "blocks", x0 = 1900, z0 = -1300, x1 = 2800, z1 = -500 }, -- the foot of Crestline
+	},
 	special = 31, -- variant 31 marks a hand-placed tile (an outskirts safehouse or the windmill beacon)
 	roads = {
 		highwayEvery = 6, -- a tile column or row whose index is a multiple of 6 carries a highway
@@ -20,13 +37,14 @@ return {
 		lineWidth = 1,
 	},
 	partsPerTile = 25, -- the average a tile may create (spec: about 51,000 parts for the outskirts)
+	partsMax = 165000, -- (2026-12-25, the 3x map) every part past the hub: the tiles and the 6 new districts
 	buildPerFrame = 40, -- tiles built per server frame (spec: Server lifecycle step 3)
 	buildBudget = 20, -- seconds the whole outskirts may take
 	-- Landmarks at fixed tiles (4 x 4 tiles each). The Crater is the forced PvP zone in M8.
 	landmarks = {
-		{ id = "CometCrater", name = "The Crater", tx = 36, tz = 6, size = 4 }, -- northeast
-		{ id = "RadioHill", name = "Radio Hill", tx = 4, tz = 22, size = 4 }, -- west
-		{ id = "OldQuarry", name = "Old Quarry", tx = 22, tz = 38, size = 4 }, -- south
+		{ id = "CometCrater", name = "The Crater", tx = 54, tz = 24, size = 4 }, -- northeast
+		{ id = "RadioHill", name = "Radio Hill", tx = 22, tz = 40, size = 4 }, -- west
+		{ id = "OldQuarry", name = "Old Quarry", tx = 40, tz = 56, size = 4 }, -- south
 	},
 	-- The Crater (nate's lore, build plan step 9): where a Crane Industries research lab blew up in the battle where
 	-- the old heroes fell. The blast ring (rim) and floor stay as they were (zone bounds, the beacon on the south
@@ -126,7 +144,7 @@ return {
 	quarry = { wallHeight = 60, terraces = 3, terraceWidth = 24 },
 	coast = { sandWidth = 200, oceanWidth = 2000, waterY = -1 },
 	weekSeed = { epochNote = "ISO year x 100 + ISO week; changes Monday 00:00 UTC" },
-	-- Safehouses: 12 in the hub and 4 in the outskirts. Each has a bank, a loadout and a respawn terminal and
+	-- Safehouses: 12 in the hub, 4 in the outskirts and 1 in each of the 3x map's 6 districts. Each has a bank, a loadout and a respawn terminal and
 	-- 3 respawn points; PvP is off within safeRadius (M8). Downtown ones sit on a reserved lot
 	-- (block x, block z, lot x, lot z of the Downtown grid); the rest are at fixed points.
 	safehouses = {
@@ -142,10 +160,17 @@ return {
 		{ id = 10, name = "Mill Bridge", district = "OldTown", x = 200, z = -640 },
 		{ id = 11, name = "North Park", district = "Hub", x = -400, z = -600 },
 		{ id = 12, name = "South Park", district = "Hub", x = -400, z = 720 }, -- z 620 until 2026-11-19 (Downtown grew south)
-		{ id = 13, name = "Northgate", district = "Outskirts", tile = { 23, 11 } },
-		{ id = 14, name = "Eastfield", district = "Outskirts", tile = { 35, 23 } },
-		{ id = 15, name = "Southmoor", district = "Outskirts", tile = { 23, 35 } },
-		{ id = 16, name = "Westbrook", district = "Outskirts", tile = { 11, 23 } },
+		{ id = 13, name = "Northgate", district = "Outskirts", tile = { 41, 29 } },
+		{ id = 14, name = "Eastfield", district = "Outskirts", tile = { 53, 41 } },
+		{ id = 15, name = "Southmoor", district = "Outskirts", tile = { 41, 53 } },
+		{ id = 16, name = "Westbrook", district = "Outskirts", tile = { 29, 41 } },
+		-- (2026-12-25, the 3x map) one in each new district; `y`: the ground under its pad when that is not the street
+		{ id = 17, name = "Glass Row", district = "Midtown", x = -1750, z = -1250 },
+		{ id = 18, name = "Candle Court", district = "OldQuarter", x = 700, z = -1000 },
+		{ id = 19, name = "Breakwater", district = "Harbor", x = 1060, z = 420 },
+		{ id = 20, name = "Furnace Gate", district = "Ironworks", x = -1400, z = 1060 },
+		{ id = 21, name = "Crestline Gate", district = "Crestline", x = 2700, z = -1350 },
+		{ id = 22, name = "Saltwalk", district = "Boardwalk", x = 320, z = 3700 },
 	},
 	-- (polish pass 2, 2026-11-23) a hero below this height has fallen out of the world (through a healing hole, off
 	-- the map's edge): below every floor there is (the Trench's is -240) and above Roblox's -500 part kill, so they are
@@ -175,7 +200,14 @@ return {
 		{ id = 9, name = "Eastfield", at = "safehouse", safehouse = 14 },
 		{ id = 10, name = "Southmoor", at = "safehouse", safehouse = 15 },
 		{ id = 11, name = "Westbrook", at = "safehouse", safehouse = 16 },
-		{ id = 12, name = "Windmill", at = "tile", tile = { 40, 40 } },
+		{ id = 12, name = "Windmill", at = "tile", tile = { 72, 60 } },
+		-- (2026-12-25, the 3x map) one in each new district, at the spot its module names (else its tallest roof)
+		{ id = 13, name = "Midtown Spire", at = "spot", spot = "MidtownBeacon" },
+		{ id = 14, name = "Old Quarter", at = "spot", spot = "OldQuarterBeacon" },
+		{ id = 15, name = "Harbor Bridge", at = "spot", spot = "HarborBeacon" },
+		{ id = 16, name = "The Ironworks", at = "spot", spot = "IronworksBeacon" },
+		{ id = 17, name = "Crestline", at = "spot", spot = "CrestlineBeacon" },
+		{ id = 18, name = "The Boardwalk", at = "spot", spot = "BoardwalkBeacon" },
 	},
 	beacon = {
 		touchRadius = 14, -- discovered when a hero comes this close
@@ -308,6 +340,14 @@ return {
 		CometCrater = 10,
 		RadioHill = 1,
 		OldQuarry = 20,
+		wild = 14,
+		blocks = 3,
+		Midtown = 3,
+		OldQuarter = 3,
+		Harbor = 6,
+		Ironworks = 10,
+		Crestline = 14,
+		Boardwalk = 18,
 		Uptown = 5, -- the second business district sits among the first suburbs, so it starts at their floor
 	},
 }

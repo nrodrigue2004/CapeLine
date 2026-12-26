@@ -372,6 +372,9 @@ return function(T: any)
 			maxP = math.max(maxP, #Structure.build(DS, b).pieces)
 		end
 		check(maxP <= 256, "at most 256 pieces (" .. maxP .. ")")
-		check(#world.buildings <= 4096, "the snapshot's building count fits applySnapshot's clamp")
+		check(
+			#world.buildings <= require("../src/shared/BuildingState").MAX,
+			"the snapshot's building count fits applySnapshot's clamp"
+		)
 	end)
 end

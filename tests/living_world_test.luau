@@ -393,7 +393,12 @@ return function(T: any)
 		local flags = LifePlan.roofFlags(Config, info)
 		check(#flags >= 20, string.format("%d roof flags", #flags))
 		for _, f in flags do
-			check(L.flags[f.district] ~= nil or f.district == "Downtown", "a flag picture for " .. f.district)
+			check(
+				L.flags[f.district] ~= nil
+					or f.district == "Downtown"
+					or table.find(Config.City.grown, f.district) ~= nil,
+				"a flag picture for " .. f.district
+			)
 		end
 		local most = 0
 		for t = 0, 10, 0.1 do

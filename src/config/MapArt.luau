@@ -19,8 +19,8 @@ return {
 	-- the layout the pictures were drawn from (art/map/layout.luau's box count), so a test notices a stale picture
 	boxes = 4255,
 	margin = 240, -- studs of sea drawn round the map's edge
-	maxZoom = 4, -- the map zooms in this far (pinch, wheel or the + and - buttons)
-	openZoom = 2, -- the first open shows the map this far in, centred on you
+	maxZoom = 7, -- the map zooms in this far (pinch, wheel or the + and - buttons)
+	openZoom = 3.5, -- the first open shows the map this far in, centred on you
 	iconsFull = 640, -- icons are full size once the map is this many pixels across; smaller maps shrink them
 	iconsMin = 0.5, -- to no less than this (zoom in to tap)
 	namesFrom = 520, -- the small names (beacons, HQs, landmarks, the rings) show once the map is this many pixels across

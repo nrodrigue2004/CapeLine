@@ -77,16 +77,24 @@ end
 
 -- Every hub building's far pieces from a world (WorldMap.build): the outskirts are left out (low houses and barns,
 -- 2,000+ of them, each an Atomic tile model of its own). Ordered by id.
-function SkylinePlan.collect(_Config: any, world: any): { Rec }
+function SkylinePlan.collect(Config: any, world: any): { Rec }
 	local recs: { [number]: Rec } = {}
 	local round: { [number]: boolean } = {}
+	-- (2026-12-25) the 3x map's districts count too, their towers only: from far away the low blocks are under the haze
+	local grown: { [string]: boolean } = {}
+	for _, id in Config.City.grown or {} do
+		grown[id] = true
+	end
 	for _, b in world.buildings do
-		if b.district ~= "Outskirts" then
+		if
+			b.district ~= "Outskirts"
+			and (not grown[b.district] or b.top - b.base >= Config.City.far.grownFrom)
+		then
 			recs[b.id] = { id = b.id, base = b.base, top = b.top, peak = b.top, pieces = {} }
 			round[b.id] = b.round == true
 		end
 	end
-	for _, b in world.hubBoxes do
+	local function take(b: any)
 		local r = b.bid and recs[b.bid]
 		if r and isPiece(b, round[b.bid]) then
 			local flags = 0
@@ -113,6 +121,16 @@ function SkylinePlan.collect(_Config: any, world: any): { Rec }
 				flags = flags,
 			})
 			r.peak = math.max(r.peak, b.cy + b.sy / 2)
+		end
+	end
+	for _, b in world.hubBoxes do
+		take(b)
+	end
+	for _, plan in world.tilePlans do
+		if plan.district and grown[plan.district] then
+			for _, b in plan.boxes do
+				take(b)
+			end
 		end
 	end
 	local out = {}

@@ -156,9 +156,27 @@ local function touchesDistrict(cityCfg: any, tx: number, tz: number): boolean
 			return true
 		end
 	end
+	-- the Bay (2026-12-25): water, dug and filled by DeepLayout
+	for _, r in if cityCfg.bay then cityCfg.bay.rects else {} do
+		if x0 < r.maxX and x1 > r.minX and z0 < r.maxZ and z1 > r.minZ then
+			return true
+		end
+	end
 	-- the city park (2026-11-20; Shared.ParkLayout builds it): its tiles stay empty like a district's
 	local p = cityCfg.park
 	return p ~= nil and x0 < p.maxX and x1 > p.minX and z0 < p.maxZ and z1 > p.minZ
+end
+
+-- The painted zone over a tile's middle (Config.World.regions, 2026-12-25), nil where the ring rules stand
+local function regionAt(cityCfg: any, w: any, tx: number, tz: number): number?
+	local x, z = WorldGen.tileOrigin(cityCfg, tx + 0.5, tz + 0.5)
+	local found: number? = nil
+	for _, r in w.regions or {} do
+		if x >= r.x0 and x < r.x1 and z >= r.z0 and z < r.z1 then
+			found = w.zones[r.zone]
+		end
+	end
+	return found
 end
 
 -- The whole map as a packed tile array for this seed
@@ -195,6 +213,9 @@ function WorldGen.tiles(cityCfg: any, w: any, seed: number): buffer
 				else
 					zone = Z.farmland
 				end
+				if zone ~= Z.coast then
+					zone = regionAt(cityCfg, w, tx, tz) or zone
+				end
 				local rng = Rng.new(Rng.hash(seed, tx, tz, 2))
 				if specialAt(w, tx, tz) then
 					variant = w.special
@@ -202,15 +223,21 @@ function WorldGen.tiles(cityCfg: any, w: any, seed: number): buffer
 					variant = rng:int(0, w.variants.coast - 1)
 				elseif zone == Z.suburbs then
 					variant = rng:int(0, w.variants.suburbs - 1)
+				elseif zone == Z.wild then
+					variant = rng:int(0, w.variants.wild - 1)
+				elseif zone == Z.blocks then
+					variant = rng:int(0, w.variants.blocks - 1)
 				else
 					variant = rng:int(0, w.variants.farmland - 1)
 				end
 				rot = rng:int(0, 3)
-				if zone ~= Z.coast and variant ~= w.special then
-					if tx % roads.localEvery == 0 then
+				-- (a city-block tile is streets all round already; the wild has only the highways through it)
+				if zone ~= Z.coast and zone ~= Z.blocks and variant ~= w.special then
+					local every = if zone == Z.wild then roads.highwayEvery else roads.localEvery
+					if tx % every == 0 then
 						flags += ROAD_NS
 					end
-					if tz % roads.localEvery == 0 then
+					if tz % every == 0 then
 						flags += ROAD_EW
 					end
 					if tx % roads.highwayEvery == 0 then
@@ -485,6 +512,76 @@ LOTS.court = function(list, rng, x0, z0, x1, z1, gy)
 	box(list, "prop", cx, gy + 5, z1 - 4, 1, 10, 1, "white").look = "HoopPost"
 end
 
+-- (2026-12-25, the 3x map) dense city blocks: plain bodies with a cornice and window bands under the kit's fronts
+local function tallLot(
+	list: { Box },
+	rng: Rng.Rng,
+	x0: number,
+	z0: number,
+	x1: number,
+	z1: number,
+	gy: number,
+	low: number,
+	high: number,
+	color: string
+)
+	local cx, cz, w, d = centre(x0, z0, x1, z1)
+	local sx, sz = w - rng:range(2, 6), d - rng:range(2, 6)
+	local h = math.floor(rng:range(low, high) / 12) * 12
+	box(list, "building", cx, gy + h / 2, cz, sx, h, sz, color)
+	for y = 18, h - 6, 24 do
+		box(list, "band", cx, gy + y, cz, sx + 0.4, 4, sz + 0.4, "window")
+	end
+	box(list, "ledge", cx, gy + h + 1, cz, sx + 1, 2, sz + 1, "roof")
+end
+
+LOTS.walkup = function(list, rng, x0, z0, x1, z1, gy)
+	tallLot(list, rng, x0, z0, x1, z1, gy, 36, 61, if rng:chance(0.7) then "brick" else "sand")
+end
+
+LOTS.midrise = function(list, rng, x0, z0, x1, z1, gy)
+	tallLot(list, rng, x0, z0, x1, z1, gy, 72, 121, if rng:chance(0.5) then "concrete" else "brick")
+end
+
+LOTS.highrise = function(list, rng, x0, z0, x1, z1, gy)
+	tallLot(list, rng, x0, z0, x1, z1, gy, 156, 253, if rng:chance(0.6) then "glass" else "concrete")
+end
+
+LOTS.garage = function(list, rng, x0, z0, x1, z1, gy)
+	tallLot(list, rng, x0, z0, x1, z1, gy, 36, 49, "concrete")
+end
+
+LOTS.pines = function(list, rng, x0, z0, x1, z1, gy)
+	for _ = 1, 4 do
+		local x, z = rng:range(x0 + 5, x1 - 5), rng:range(z0 + 5, z1 - 5)
+		BoxKit.tree(list, x, gy, z, rng:range(14, 26))
+	end
+end
+
+LOTS.clearing = function(list, rng, x0, z0, x1, z1, gy)
+	BoxKit.tree(list, rng:range(x0 + 5, x1 - 5), gy, rng:range(z0 + 5, z1 - 5), rng:range(12, 18))
+end
+
+LOTS.rocks = function(list, rng, x0, z0, x1, z1, gy)
+	for _ = 1, 2 do
+		local s = rng:range(8, 18)
+		box(
+			list,
+			"prop",
+			rng:range(x0 + 10, x1 - 10),
+			gy + s * 0.25,
+			rng:range(z0 + 10, z1 - 10),
+			s * 1.3,
+			s,
+			s,
+			"rock",
+			{ shape = "ball" }
+		).look =
+			"Rock"
+	end
+	BoxKit.tree(list, rng:range(x0 + 5, x1 - 5), gy, rng:range(z0 + 5, z1 - 5), rng:range(12, 20))
+end
+
 -- Each variant names its 4 lots in clockwise order from the north-west; rotation shifts that order
 local VARIANTS = {
 	suburbs = {
@@ -512,6 +609,26 @@ local VARIANTS = {
 		{ "silo", "barn", "pasture", "fieldGreen" },
 		{ "fieldGreen", "fieldGreen", "fieldGreen", "pond" },
 		{ "windmillSmall", "field", "field", "field" },
+	},
+	-- (2026-12-25, the 3x map) the wild: pine forest, clearings, lakes, rock
+	wild = {
+		{ "pines", "pines", "pines", "pines" },
+		{ "pines", "pines", "clearing", "pines" },
+		{ "clearing", "rocks", "pines", "clearing" },
+		{ "pond", "pines", "rocks", "pines" },
+		{ "pines", "rocks", "rocks", "pines" },
+		{ "clearing", "clearing", "pines", "pines" },
+	},
+	-- dense city blocks: walk-ups, mid-rises, a tower, a garage, a court
+	blocks = {
+		{ "walkup", "walkup", "walkup", "shop" },
+		{ "midrise", "walkup", "shop", "midrise" },
+		{ "midrise", "midrise", "midrise", "midrise" },
+		{ "garage", "walkup", "midrise", "shop" },
+		{ "highrise", "shop", "walkup", "park" },
+		{ "walkup", "court", "walkup", "parking" },
+		{ "midrise", "highrise", "midrise", "shop" },
+		{ "apt", "apt", "walkup", "apt" },
 	},
 	hubFill = {
 		{ "park", "park", "park", "park" },
@@ -575,7 +692,17 @@ end
 
 -- The kit's dressing for one built lot (after its random draws): its building's front and tint, tiled roofs,
 -- and a few props by what stands there (all placed from the building's own box, so they stay in its yard)
-local FRONT_GROUP = { house = "house", bighouse = "house", shop = "shop", apt = "apt", barn = "barn" }
+local FRONT_GROUP = {
+	house = "house",
+	bighouse = "house",
+	shop = "shop",
+	apt = "apt",
+	barn = "barn",
+	walkup = "apt",
+	midrise = "apt",
+	highrise = "apt",
+	garage = "apt",
+}
 
 local function dressLot(
 	kit: any,
@@ -602,7 +729,7 @@ local function dressLot(
 		end
 		-- window rows give way once the body's own front (its windows drawn in) is in; a shop's front band
 		-- (colour "window") is its real shop front, so it stays (EL 263 houses and shops, 2026-11-23)
-		if front and (kind == "apt" or kind == "house" or kind == "bighouse" or kind == "shop") then
+		if front and (group == "apt" or kind == "house" or kind == "bighouse" or kind == "shop") then
 			for k = first, #list do
 				local b = list[k]
 				if b.kind == "band" and not (kind == "shop" and b.color == "window") then
@@ -937,9 +1064,13 @@ local function tilePlan(
 	if t.zone == Z.hub or t.zone == Z.landmark then
 		return list
 	end
-	if t.zone == Z.hubFill then
-		local rng = Rng.new(Rng.hash(cityCfg.hubFill.seed, tx, tz, 3))
-		local kinds = VARIANTS.hubFill[t.variant + 1]
+	if t.zone == Z.hubFill or (t.zone == Z.blocks and t.variant ~= w.special) then
+		local rng = Rng.new(
+			if t.zone == Z.blocks
+				then Rng.hash(seed, tx, tz, 3)
+				else Rng.hash(cityCfg.hubFill.seed, tx, tz, 3)
+		)
+		local kinds = (if t.zone == Z.blocks then VARIANTS.blocks else VARIANTS.hubFill)[t.variant + 1]
 		local street = cityCfg.hubFill.street
 		local park = kinds[1] == "park" and kinds[2] == "park"
 		box(list, "road", x0 + size / 2, gy + 0.1, z0 + size / 2, size, 0.2, size, "road").kit = kit
@@ -1015,6 +1146,7 @@ local function tilePlan(
 	end
 	local kinds = if t.zone == Z.suburbs
 		then VARIANTS.suburbs[t.variant + 1]
+		elseif t.zone == Z.wild then VARIANTS.wild[t.variant + 1]
 		else VARIANTS.farmland[t.variant + 1]
 	lots(list, rng, lotRects(w, x0, z0, size, t, 3), kinds, t.rot, gy, clear, kit, props)
 	if kit and props then
@@ -1068,15 +1200,20 @@ function WorldGen.base(cityCfg: any, w: any, tiles: buffer, deep: any?, holes: {
 	local basinHole: BoxKit.Rect? = if deep
 		then { x0 = bs.minX, z0 = bs.minZ, x1 = bs.maxX, z1 = bs.maxZ }
 		else nil
-	-- ground: 3 x 3 squares of 1,600 studs (the middle one is the hub)
-	local third = cityCfg.mapSize / 3
-	for i = 0, 2 do
-		for j = 0, 2 do
+	-- ground: squares of at most 1,600 studs (3 x 3 until the 3x map: the Roblox part limit is 2,048)
+	local cells = math.ceil(cityCfg.mapSize / 1600)
+	local third = cityCfg.mapSize / cells
+	local cuts: { BoxKit.Rect } = table.clone(holes or {})
+	for _, r in if deep and cityCfg.bay then cityCfg.bay.rects else {} do
+		table.insert(cuts, { x0 = r.minX, z0 = r.minZ, x1 = r.maxX, z1 = r.maxZ })
+	end
+	for i = 0, cells - 1 do
+		for j = 0, cells - 1 do
 			local x0, z0 = -half + third * i, -half + third * j
 			local rects = if basinHole
 				then BoxKit.around(x0, z0, x0 + third, z0 + third, basinHole)
 				else { { x0 = x0, z0 = z0, x1 = x0 + third, z1 = z0 + third } }
-			for _, hole in holes or {} do
+			for _, hole in cuts do
 				local cut = {}
 				for _, r in rects do
 					for _, q in BoxKit.around(r.x0, r.z0, r.x1, r.z1, hole) do
@@ -1091,12 +1228,46 @@ function WorldGen.base(cityCfg: any, w: any, tiles: buffer, deep: any?, holes: {
 		end
 	end
 	-- coast sand over the last 2 tile rings
+	local beachCuts: { any } = {}
+	for _, r in if deep and cityCfg.bay then cityCfg.bay.rects else {} do
+		table.insert(beachCuts, r)
+	end
+	for _, id in cityCfg.grown or {} do
+		table.insert(beachCuts, cityCfg.districts[id])
+	end
 	local c = w.coast
 	local s = c.sandWidth
-	strip(list, "sand", -half, -half, half, -half + s, gy + 0.15, 0.3, "sand")
-	strip(list, "sand", -half, half - s, half, half, gy + 0.15, 0.3, "sand")
-	strip(list, "sand", -half, -half + s, -half + s, half - s, gy + 0.15, 0.3, "sand")
-	strip(list, "sand", half - s, -half + s, half, half - s, gy + 0.15, 0.3, "sand")
+	for _, r in
+		{
+			{ -half, -half, half, -half + s },
+			{ -half, half - s, half, half },
+			{ -half, -half + s, -half + s, half - s },
+			{ half - s, -half + s, half, half - s },
+		}
+	do
+		-- (the Bay's mouth cuts the east beach, and the Boardwalk lays its own)
+		local rects = { { x0 = r[1], z0 = r[2], x1 = r[3], z1 = r[4] } }
+		for _, hole in beachCuts do
+			local cut = {}
+			for _, q in rects do
+				for _, p in
+					BoxKit.around(
+						q.x0,
+						q.z0,
+						q.x1,
+						q.z1,
+						{ x0 = hole.minX, z0 = hole.minZ, x1 = hole.maxX, z1 = hole.maxZ }
+					)
+				do
+					table.insert(cut, p)
+				end
+			end
+			rects = cut
+		end
+		for _, q in rects do
+			strip(list, "sand", q.x0, q.z0, q.x1, q.z1, gy + 0.15, 0.3, "sand")
+		end
+	end
 	-- the ocean past the edge (past the swimmable ring when there is one)
 	local o = c.oceanWidth
 	local wy = c.waterY - 1

@@ -36,7 +36,9 @@ return function(T: any)
 		end
 		local towers, crowned = 0, 0
 		for _, b in world.buildings do
-			if b.district ~= "Outskirts" then
+			-- (2026-12-25) the 3x map's districts: their towers from Config.City.far.grownFrom up
+			local grown = table.find(Config.City.grown, b.district) ~= nil
+			if b.district ~= "Outskirts" and (not grown or b.top - b.base >= Config.City.far.grownFrom) then
 				hub += 1
 				local r = byId[b.id]
 				check(r ~= nil and #r.pieces > 0, "building " .. b.id .. " has far pieces")

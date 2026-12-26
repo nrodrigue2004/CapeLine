@@ -2242,7 +2242,7 @@ function BuildingFx.init()
 		end
 		-- the outskirts buildings' boxes come with the snapshot (2026-11-19: too many for WorldInfo)
 		if type(data.o) == "buffer" and type(data.o1) == "number" and data.o1 >= 1 then
-			for id, rec in BuildingState.unpackBoxes(data.o, data.o1, 4096) do
+			for id, rec in BuildingState.unpackBoxes(data.o, data.o1, BuildingState.MAX) do
 				records[id] = rec
 			end
 			for _, id in (if type(data.rd) == "table" then data.rd else {}) :: { any } do

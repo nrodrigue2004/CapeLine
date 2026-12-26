@@ -64,7 +64,7 @@ end
 local function busy(): boolean
 	return player:GetAttribute("Brawl") ~= nil
 		or player:GetAttribute("Downed") == true
-		or player:GetAttribute("Ragdoll") == true
+		or player:GetAttribute("Ragdolled") == true
 		or player:GetAttribute("CarriedBy") ~= nil
 		or InputController.frozen
 end
@@ -718,7 +718,7 @@ function BrawlClient.init()
 	end
 	local before = CombatClient.blocked
 	CombatClient.blocked = function(): boolean
-		if clash or player:GetAttribute("Brawl") ~= nil or player:GetAttribute("Ragdoll") == true then
+		if clash or player:GetAttribute("Brawl") ~= nil or player:GetAttribute("Ragdolled") == true then
 			return true
 		end
 		if type(player:GetAttribute("Carrying")) == "number" then

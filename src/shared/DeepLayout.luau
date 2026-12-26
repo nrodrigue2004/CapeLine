@@ -157,6 +157,11 @@ function DeepLayout.area(Config: any, x: number, z: number, y: number?): string?
 	if inRect(x, z, b.minX, b.maxX, b.minZ, b.maxZ) then
 		return "basin"
 	end
+	for _, r in if Config.City.bay then Config.City.bay.rects else {} do
+		if inRect(x, z, r.minX, r.maxX, r.minZ, r.maxZ) then
+			return "bay"
+		end
+	end
 	local L = D.sunkenLine
 	if y and y < L.floor + L.height then
 		local st = L.station
@@ -198,6 +203,8 @@ function DeepLayout.floorAt(Config: any, x: number, z: number, y: number?): numb
 	local D = Config.Deep
 	if area == "basin" then
 		return D.basin.floor
+	elseif area == "bay" then
+		return Config.City.bay.floor
 	elseif area == "line" then
 		local L = D.sunkenLine
 		local st = L.station
@@ -386,6 +393,7 @@ end
 
 DeepLayout.NAMES = {
 	basin = "Harbour Basin",
+	bay = "The Bay",
 	line = "The Sunken Line",
 	shelf = "Coral Shelf",
 	trench = "The Trench",
@@ -430,6 +438,29 @@ local function ring(Config: any, terrain: { Fill })
 	fill(terrain, "rock", -o - w, deepest, -o - w, o + w, -3, -o)
 	fill(terrain, "rock", o, deepest, -o, o + w, -3, o)
 	fill(terrain, "rock", -o - w, deepest, -o, -o, -3, o)
+end
+
+-- The Bay (2026-12-25): the Harbor's water and its channel to the eastern sea. Rock walls under the shore first, then
+-- the bed and the water over them, so where two rectangles (or the sea) meet there is no wall
+local function bay(Config: any, terrain: { Fill })
+	local B = Config.City.bay
+	if not B then
+		return
+	end
+	local wy = waterY(Config)
+	local w = Config.Deep.ring.wall
+	for _, r in B.rects do
+		fill(terrain, "rock", r.minX - w, B.floor - 6, r.minZ - w, r.maxX + w, -4, r.minZ)
+		fill(terrain, "rock", r.minX - w, B.floor - 6, r.maxZ, r.maxX + w, -4, r.maxZ + w)
+		fill(terrain, "rock", r.minX - w, B.floor - 6, r.minZ, r.minX, -4, r.maxZ)
+		fill(terrain, "rock", r.maxX, B.floor - 6, r.minZ, r.maxX + w, -4, r.maxZ)
+	end
+	for _, r in B.rects do
+		fill(terrain, "sand", r.minX, B.floor - 6, r.minZ, r.maxX, B.floor, r.maxZ)
+		-- (one wall's width past a side that opens on more water, so no wall stands in the mouth)
+		local x1 = if r.maxX >= Config.City.mapSize / 2 then r.maxX + w else r.maxX
+		fill(terrain, "water", r.minX, B.floor, r.minZ, x1, wy, r.maxZ)
+	end
 end
 
 local function trench(
@@ -834,6 +865,7 @@ function DeepLayout.build(Config: any): Layout
 	local rescues: { Spot } = {}
 	local cacheSpots: { Spot } = {}
 	ring(Config, terrain)
+	bay(Config, terrain)
 	local factory = trench(Config, terrain, boxes, rng)
 	basin(Config, terrain, boxes)
 	sunkenLine(Config, terrain, boxes, rescues)

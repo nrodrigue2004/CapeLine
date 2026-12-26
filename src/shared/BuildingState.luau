@@ -983,11 +983,14 @@ function BuildingState.takeFixed(book: Book): { number }
 	return list
 end
 
+-- The most buildings a snapshot may name (4,096 until the 3x map)
+BuildingState.MAX = 16384
+
 -- The device's copy (BuildingFx): view = { state = { [id] = state }, gone = { [id] = { [piece] = true } } }.
 -- A snapshot replaces all of it; count(id) is the building's piece count, or nil when it is unknown.
 function BuildingState.applySnapshot(view: any, data: any, count: (number) -> number?)
 	table.clear(view.gone)
-	local list = BuildingState.unpack(data.s, math.clamp(tonumber(data.n) or 0, 0, 4096))
+	local list = BuildingState.unpack(data.s, math.clamp(tonumber(data.n) or 0, 0, BuildingState.MAX))
 	for id, s in list do
 		view.state[id] = s
 	end

@@ -6,7 +6,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
-local Ragdoll = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Ragdoll"))
+local Ragdoll = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("RagdollRules"))
 local QualityController = require(script.Parent.Parent.Controllers.QualityController)
 
 local FlopFx = {}

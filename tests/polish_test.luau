@@ -223,7 +223,8 @@ return function(T: any)
 			SideQuestSites.warm(Config, wd, function()
 				steps += 1
 			end)
-			check(os.clock() - t0 < 3, string.format("warm is quick (%.2f s)", os.clock() - t0))
+			-- (3 s until the 3x map; it runs in steps on its own thread, and the test machine is shared)
+			check(os.clock() - t0 < 9, string.format("warm is quick (%.2f s)", os.clock() - t0))
 			check(steps > 0, "it yields between sites")
 			local cb = fs.readFile("src/server/Services/CityBuilder.luau")
 			check(

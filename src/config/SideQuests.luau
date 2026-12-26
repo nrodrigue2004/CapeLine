@@ -247,7 +247,7 @@ return {
 			district = "Suburbs",
 			lot = "shop",
 			near = { 1150, 450 }, -- east of the hub, between Eastfield and the Southmoor road
-			rings = { 2, 5 },
+			rings = { 1, 30 },
 			height = { 10, 20 }, -- a one-storey shop front
 			away = { pad = 150, beacon = 150, landmark = 300, district = 200, site = 400 },
 		},
@@ -262,7 +262,7 @@ return {
 			name = "FURROW FARM",
 			district = "Farmland",
 			farm = "barn",
-			near = { 1700, 300 }, -- east of the hub, in the middle of the Farmland rings
+			near = { 2350, 50 }, -- east of the hub, the nearest farms north of the Bay
 			reach = 700,
 			away = { safehouse = 160, beacon = 160, landmark = 450, site = 0 },
 		},
@@ -297,7 +297,7 @@ return {
 			name = "THE KING'S ACRE",
 			district = "Farmland",
 			farm = "barn",
-			near = { 2000, 800 },
+			near = { 3400, 500 },
 			reach = 700,
 			apart = { "Homestead" },
 			away = { safehouse = 160, beacon = 160, landmark = 450, site = 400 },
@@ -314,8 +314,8 @@ return {
 			name = "GULL POINT PIER",
 			district = "Coast",
 			shore = "pier",
-			near = { -2350, 450 }, -- the west shore, south of Radio Hill
-			rings = { 16, 16 }, -- piers stand on the edge ring only (their deck runs out over the sea)
+			near = { -4150, 450 }, -- the west shore, south of Radio Hill
+			rings = { 34, 34 }, -- piers stand on the edge ring only (their deck runs out over the sea)
 			away = { pad = 150, beacon = 150, landmark = 300, district = 200, site = 400 },
 		},
 		-- The Underwater chain (The Sunken City): three spots on the Coral Shelf's sea floor, picked by rule from
@@ -329,7 +329,7 @@ return {
 			name = "REEF STATION",
 			district = "Underwater",
 			deep = "shelf",
-			near = { -760, 2470 },
+			near = { -760, 4270 },
 			reach = 400,
 			grid = 8,
 			depth = { 8, 14 }, -- the shallows: the first band off the beach
@@ -340,7 +340,7 @@ return {
 			name = "THE DROWNED GATE",
 			district = "Underwater",
 			deep = "shelf",
-			near = { -620, 2930 },
+			near = { -620, 4730 },
 			reach = 400,
 			grid = 8,
 			depth = { 36, 46 }, -- the shelf's deepest band, over the city
@@ -351,7 +351,7 @@ return {
 			name = "THE TIDE SPIRE",
 			district = "Underwater",
 			deep = "shelf",
-			near = { -1080, 2850 },
+			near = { -1080, 4650 },
 			reach = 400,
 			grid = 8,
 			depth = { 28, 46 },
@@ -481,8 +481,8 @@ return {
 			name = "WILLOW STREET DOJO",
 			district = "Suburbs",
 			lot = "shop",
-			near = { -1150, 600 },
-			rings = { 2, 5 },
+			near = { -400, 2050 },
+			rings = { 1, 30 },
 			height = { 10, 20 },
 			away = { pad = 150, beacon = 150, landmark = 300, district = 200, site = 400 },
 		},
@@ -492,7 +492,7 @@ return {
 			district = "Suburbs",
 			lot = "house",
 			near = { 700, 1250 },
-			rings = { 2, 5 },
+			rings = { 1, 30 },
 			height = { 6, 30 },
 			away = { pad = 150, beacon = 150, landmark = 300, district = 200, site = 400 },
 		},
@@ -567,7 +567,7 @@ return {
 			district = "Suburbs",
 			lot = "house",
 			near = { -700, -1250 }, -- north-west of the hub, far from the toy shop, the dojo and the garage
-			rings = { 2, 5 },
+			rings = { 1, 30 },
 			height = { 6, 30 },
 			away = { pad = 150, beacon = 150, landmark = 300, district = 200, site = 400 },
 		},
@@ -577,8 +577,8 @@ return {
 			name = "SANDPIPER PIER",
 			district = "Coast",
 			shore = "pier",
-			near = { 2350, -450 }, -- the east shore, far from Gull Point
-			rings = { 16, 16 },
+			near = { 4150, -450 }, -- the east shore, far from Gull Point
+			rings = { 34, 34 },
 			away = { pad = 150, beacon = 150, landmark = 300, district = 200, site = 400 },
 		},
 		-- 2026-11-23 (Lane B, Everything Left 54: a second Farmland chain): the Old Grange, a barn lot on the west
@@ -587,7 +587,7 @@ return {
 			name = "THE OLD GRANGE",
 			district = "Farmland",
 			farm = "barn",
-			near = { -1700, -300 }, -- west of the hub, far from Furrow Farm and the King's Acre
+			near = { -3600, -300 }, -- west of the hub, far from Furrow Farm and the King's Acre
 			reach = 700,
 			apart = { "Homestead", "KingsAcre" },
 			away = { safehouse = 160, beacon = 160, landmark = 450, site = 400 },
@@ -617,7 +617,7 @@ return {
 			name = "JUNO'S SALVAGE BUOY",
 			district = "Underwater",
 			deep = "shelf",
-			near = { -900, 2650 },
+			near = { -900, 4450 },
 			reach = 400,
 			grid = 8,
 			depth = { 14, 30 },
@@ -669,8 +669,8 @@ return {
 			name = "PAWPRINT VETS",
 			district = "Suburbs",
 			lot = "shop",
-			near = { 1100, -1000 }, -- north-east of the hub, far from the toy shop, the dojo, the garage and Maple Close
-			rings = { 2, 5 },
+			near = { 1900, 1950 }, -- south-east, past the Bay, far from the toy shop, the dojo, the garage and Maple Close
+			rings = { 1, 30 },
 			height = { 10, 20 },
 			away = { pad = 150, beacon = 150, landmark = 300, district = 200, site = 400 },
 		},
@@ -680,8 +680,8 @@ return {
 			name = "GANNET PIER",
 			district = "Coast",
 			shore = "pier",
-			near = { -450, -2350 }, -- the north shore, far from Gull Point and Sandpiper
-			rings = { 16, 16 },
+			near = { -450, -4150 }, -- the north shore, far from Gull Point and Sandpiper
+			rings = { 34, 34 },
 			away = { pad = 150, beacon = 150, landmark = 300, district = 200, site = 400 },
 		},
 		-- 2026-11-23 (Lane B, Everything Left 54: a third Farmland chain): Thistledown Farm, Farmer Clem's barn on the
@@ -690,7 +690,7 @@ return {
 			name = "THISTLEDOWN FARM",
 			district = "Farmland",
 			farm = "barn",
-			near = { 300, 1800 }, -- south of the hub, far from Furrow Farm, the King's Acre and the Old Grange
+			near = { 3300, 3200 }, -- the far south-east, far from Furrow Farm, the King's Acre and the Old Grange
 			reach = 900,
 			apart = { "Homestead", "KingsAcre", "ZoneGrange" },
 			away = { safehouse = 160, beacon = 160, landmark = 450, site = 400 },
@@ -711,7 +711,7 @@ return {
 			name = "THE GLOW REEF",
 			district = "Underwater",
 			deep = "shelf",
-			near = { -1250, 2600 },
+			near = { -1250, 4400 },
 			reach = 400,
 			grid = 8,
 			depth = { 14, 30 },
@@ -762,8 +762,8 @@ return {
 			name = "TURTLE COVE PIER",
 			district = "Coast",
 			shore = "pier",
-			near = { 450, 2350 }, -- the south shore, far from the other three piers
-			rings = { 16, 16 },
+			near = { 450, 4150 }, -- the south shore, far from the other three piers
+			rings = { 34, 34 },
 			away = { pad = 150, beacon = 150, landmark = 300, district = 200, site = 400 },
 		},
 		-- 2026-11-24 (Lane B, Everything Left 54: a fourth Farmland chain): the county fairground, a crop field on
@@ -774,7 +774,7 @@ return {
 			district = "Farmland",
 			farm = "field",
 			set = "fair", -- its field set (Shared.SideQuestSets, 2026-11-27)
-			near = { -300, -1800 }, -- north of the hub, far from the other Farmland chains' farms
+			near = { 3300, -200 }, -- north of the hub, far from the other Farmland chains' farms
 			reach = 900,
 			apart = { "Homestead", "KingsAcre", "ZoneGrange", "ZoneThistle" },
 			away = { safehouse = 160, beacon = 160, landmark = 450, site = 400 },
@@ -787,7 +787,7 @@ return {
 			district = "Suburbs",
 			lot = "house",
 			near = { -1200, -900 }, -- north-west of the hub, clear of the dojo, Maple Close and the Old Orchard point
-			rings = { 2, 5 },
+			rings = { 1, 30 },
 			height = { 6, 30 },
 			away = { pad = 150, beacon = 150, landmark = 300, district = 200, site = 400 },
 		},
@@ -808,7 +808,7 @@ return {
 			name = "THE LISTENING BELL",
 			district = "Underwater",
 			deep = "shelf",
-			near = { -1300, 2400 },
+			near = { -1300, 4200 },
 			reach = 400,
 			grid = 8,
 			depth = { 14, 30 },
@@ -830,8 +830,8 @@ return {
 			name = "CASTLE BEACH PIER",
 			district = "Coast",
 			shore = "pier",
-			near = { -2350, -1500 }, -- the north-west shore, far from the other four piers
-			rings = { 16, 16 },
+			near = { -4150, -1500 }, -- the north-west shore, far from the other four piers
+			rings = { 34, 34 },
 			away = { pad = 150, beacon = 150, landmark = 300, district = 200, site = 400 },
 		},
 		-- 2026-11-25 (Lane B, Everything Left 54: a fifth Farmland chain): Clover Hill Apiary, Abe's bee farm on the
@@ -841,7 +841,7 @@ return {
 			name = "CLOVER HILL APIARY",
 			district = "Farmland",
 			farm = "barn",
-			near = { 1800, -600 }, -- east of the hub, far from the other Farmland chains' farms
+			near = { 3000, -750 }, -- east of the hub, under Crestline, far from the other Farmland chains' farms
 			reach = 900,
 			apart = { "Homestead", "KingsAcre", "ZoneGrange", "ZoneThistle", "ZoneFairground" },
 			away = { safehouse = 160, beacon = 160, landmark = 450, site = 400 },
@@ -854,7 +854,7 @@ return {
 			district = "Suburbs",
 			lot = "shop",
 			near = { 1300, 300 }, -- east of the hub, clear of the garage, the dojo and every control point
-			rings = { 2, 5 },
+			rings = { 1, 30 },
 			height = { 10, 20 },
 			away = { pad = 150, beacon = 150, landmark = 300, district = 200, site = 400 },
 		},
@@ -883,7 +883,7 @@ return {
 			name = "ISLA'S KELP FARM",
 			district = "Underwater",
 			deep = "shelf",
-			near = { 800, 2550 },
+			near = { 800, 4350 },
 			reach = 400,
 			grid = 8,
 			depth = { 14, 30 },
@@ -896,8 +896,8 @@ return {
 			name = "SEAL ROCK PIER",
 			district = "Coast",
 			shore = "pier",
-			near = { 2350, 1500 }, -- the south-east shore, far from the other five piers
-			rings = { 16, 16 },
+			near = { 4150, 1500 }, -- the south-east shore, far from the other five piers
+			rings = { 34, 34 },
 			away = { pad = 150, beacon = 150, landmark = 300, district = 200, site = 400 },
 		},
 		-- 2026-11-26 (Lane B, Everything Left 54: a sixth Farmland chain): Peggy's corn maze, a field on the west
@@ -907,7 +907,7 @@ return {
 			name = "PEGGY'S CORN MAZE",
 			district = "Farmland",
 			farm = "field",
-			near = { -1800, 700 }, -- west of the hub, far from the other Farmland chains' farms
+			near = { -3600, 600 }, -- west of the hub, far from the other Farmland chains' farms
 			reach = 900,
 			apart = { "Homestead", "KingsAcre", "ZoneGrange", "ZoneThistle", "ZoneFairground", "ZoneApiary" },
 			away = { safehouse = 160, beacon = 160, landmark = 450, site = 400 },
@@ -939,8 +939,8 @@ return {
 			name = "ZEPHYR POINT PIER",
 			district = "Coast",
 			shore = "pier",
-			near = { 1500, -2350 }, -- the north-east shore, far from the other six piers
-			rings = { 16, 16 },
+			near = { 1500, -4150 }, -- the north-east shore, far from the other six piers
+			rings = { 34, 34 },
 			away = { pad = 150, beacon = 150, landmark = 300, district = 200, site = 400 },
 		},
 		-- 2026-11-26 (Lane B, Everything Left 54: the Coast's eighth chain): the Zinc Wharf, an old fishing wharf on
@@ -951,8 +951,8 @@ return {
 			name = "ZINC WHARF NIGHT MARKET",
 			district = "Coast",
 			shore = "pier",
-			near = { -1500, 2350 }, -- the south-west shore, far from the other seven piers
-			rings = { 16, 16 },
+			near = { -1500, 4150 }, -- the south-west shore, far from the other seven piers
+			rings = { 34, 34 },
 			away = { pad = 150, beacon = 150, landmark = 300, district = 200, site = 400 },
 		},
 		-- 2026-11-27 (Lane B, Everything Left 54: a sixth Underwater chain): Delphine's sub dock, a glass-bottom tour
@@ -963,7 +963,7 @@ return {
 			name = "REEF TOURS SUB DOCK",
 			district = "Underwater",
 			deep = "shelf",
-			near = { 150, 2600 },
+			near = { 150, 4400 },
 			reach = 400,
 			grid = 8,
 			depth = { 14, 30 },
@@ -977,7 +977,7 @@ return {
 			district = "Farmland",
 			farm = "field",
 			set = "fold", -- its field set (Shared.SideQuestSets, 2026-11-27)
-			near = { -1300, 1300 }, -- south-west of the hub, far from the other Farmland chains' farms
+			near = { -3500, 1700 }, -- south-west of the hub, far from the other Farmland chains' farms
 			reach = 900,
 			apart = {
 				"Homestead",
@@ -1009,7 +1009,7 @@ return {
 			district = "Farmland",
 			farm = "field",
 			set = "rink", -- its field set (Shared.SideQuestSets, 2026-11-27)
-			near = { 1300, -1300 }, -- north-east of the hub, far from the other Farmland chains' farms
+			near = { -3600, -1200 }, -- north-east of the hub, far from the other Farmland chains' farms
 			reach = 900,
 			apart = {
 				"Homestead",
@@ -1031,7 +1031,7 @@ return {
 			name = "KAILANI'S PEARL FARM",
 			district = "Underwater",
 			deep = "shelf",
-			near = { 480, 2800 },
+			near = { 480, 4600 },
 			reach = 400,
 			grid = 8,
 			depth = { 14, 30 },
@@ -1045,7 +1045,7 @@ return {
 			district = "Farmland",
 			farm = "field",
 			set = "paddock", -- its field set (Shared.SideQuestSets, 2026-11-27)
-			near = { -1300, -1300 }, -- north-west of the hub, far from the other Farmland chains' farms
+			near = { 3200, 2200 }, -- north-west of the hub, far from the other Farmland chains' farms
 			reach = 900,
 			apart = {
 				"Homestead",

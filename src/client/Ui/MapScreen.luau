@@ -323,13 +323,17 @@ local function draw()
 end
 
 -- The fallback for a city picture not uploaded yet: today's flat district squares (PLACEHOLDER ART)
-local DISTRICT_NAMES = { Downtown = "DOWNTOWN", Docks = "DOCKS", OldTown = "OLD TOWN", Uptown = "UPTOWN" } -- UPTOWN: PLACEHOLDER NAME
+local DISTRICT_NAMES: { [string]: string } =
+	{ Downtown = "DOWNTOWN", Docks = "DOCKS", OldTown = "OLD TOWN", Uptown = "UPTOWN" } -- UPTOWN: PLACEHOLDER NAME
+for _, id in C.grown or {} do
+	DISTRICT_NAMES[id] = string.upper((C.districts[id] :: any).name or id)
+end
 local function flatCity(which: string)
 	if which == "Hub" then
 		rect("Hub", C.hub.min, C.hub.min, C.hub.max, C.hub.max, rgb(C.palette.sidewalk))
 	end
 	for id, d in C.districts do
-		if (id == "Uptown") == (which == "Uptown") then
+		if not d.grown and (id == "Uptown") == (which == "Uptown") then
 			rect(id, d.minX, d.minZ, d.maxX, d.maxZ, rgb(C.palette.slate))
 		end
 	end
@@ -339,7 +343,25 @@ local ZONE_COLORS = {
 	suburbs = C.palette.grass,
 	farmland = C.palette.crop,
 	coast = { 150, 176, 110 },
+	wild = { 74, 112, 62 },
+	blocks = { 150, 152, 158 },
 	landmark = C.palette.rock,
+}
+
+-- The 3x map's districts from above: their ground, and a building's footprint by height (low to tower)
+local MAP_GROUND: { [string]: any } = {
+	Midtown = { 58, 62, 74 },
+	OldQuarter = { 126, 104, 88 },
+	Harbor = { 118, 120, 124 },
+	Ironworks = { 96, 88, 82 },
+	Crestline = { 112, 146, 92 },
+	Boardwalk = { 224, 204, 158 },
+}
+local FOOTPRINT = {
+	Color3.fromRGB(172, 158, 146),
+	Color3.fromRGB(188, 184, 182),
+	Color3.fromRGB(204, 210, 220),
+	Color3.fromRGB(226, 236, 248),
 }
 
 -- The arrow you are: a paper disc in your volt ring with a nose that points where you face
@@ -420,6 +442,22 @@ local function buildBase()
 			picture("city", r, id).Name = which
 		else
 			flatCity(which)
+		end
+	end
+	-- the 3x map's districts (2026-12-25): the Bay, then each district's ground and its buildings from above
+	for _, r in (C :: any).bay and (C :: any).bay.rects or {} do
+		plain("city", { x0 = r.minX, z0 = r.minZ, x1 = r.maxX, z1 = r.maxZ }, rgb(C.palette.sea), "Bay")
+	end
+	for _, id in C.grown or {} do
+		local d = C.districts[id] :: any
+		plain(
+			"ground",
+			{ x0 = d.minX, z0 = d.minZ, x1 = d.maxX, z1 = d.maxZ },
+			rgb(MAP_GROUND[id] or C.palette.sidewalk),
+			id
+		)
+		for _, b in Config.MapGrown[id] or {} do
+			plain("city", { x0 = b[1], z0 = b[2], x1 = b[3], z1 = b[4] }, FOOTPRINT[b[5]], "Block")
 		end
 	end
 	-- the landmarks: the Crater's blast ring in red, the others a rock badge

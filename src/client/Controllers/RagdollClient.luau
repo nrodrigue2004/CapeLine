@@ -28,7 +28,7 @@ local flops: { [Player]: FlopFx.Flop } = {}
 local thrown: { v: Vector3, at: number }? = nil
 
 local function mine()
-	return player:GetAttribute("Ragdoll") == true
+	return player:GetAttribute("Ragdolled") == true
 end
 
 local function letGo()
@@ -46,7 +46,7 @@ end
 
 -- HeroAnimator asks for each hero it poses: true when the limbs are loose now (it wrote them)
 local function pose(p: Player, root: BasePart, dt: number, put: (string, CFrame) -> ()): boolean
-	if p:GetAttribute("Ragdoll") ~= true then
+	if p:GetAttribute("Ragdolled") ~= true then
 		if flops[p] then
 			flops[p] = nil
 		end
@@ -90,7 +90,7 @@ function RagdollClient.init()
 			letGo()
 		end
 	end)
-	player:GetAttributeChangedSignal("Ragdoll"):Connect(function()
+	player:GetAttributeChangedSignal("Ragdolled"):Connect(function()
 		if mine() then
 			letGo() -- (the attribute and the throw come in either order)
 		else

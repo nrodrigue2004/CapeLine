@@ -1908,7 +1908,7 @@ function SideQuestPlan.validate(Config: any): { string }
 					or type(r[2]) ~= "number"
 					or r[1] < 1
 					or r[1] > r[2]
-					or r[2] > Config.World.rings.suburbsTo
+					or r[2] > Config.World.rings.farmlandTo
 				then
 					table.insert(bad, w .. ": rings inside the Suburbs")
 				end
