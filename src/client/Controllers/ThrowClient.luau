@@ -101,6 +101,11 @@ local function free(): boolean
 end
 
 -- Is something in your hands now (B sets it down before anything else uses it)?
+-- something in reach to pick up (a pad's B on the ground takes it first; Controllers.TitanClient)
+function ThrowClient.near(): boolean
+	return held == nil and target ~= nil
+end
+
 function ThrowClient.holding(): boolean
 	return held ~= nil
 end

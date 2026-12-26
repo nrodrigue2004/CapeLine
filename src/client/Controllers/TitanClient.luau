@@ -1,6 +1,6 @@
 -- TitanClient: climbing the giants, tearing them apart and the finish on this device (nate 2026-12-25; Config.Titan,
 -- Shared.TitanParts, TitanService on the server, Fx.TitanFx the looks).
--- * Getting on: near its body CLIMB shows (B, the pad's X, a tap); in the air every pick but Flight takes hold by itself
+-- * Getting on: near its body CLIMB shows (B on a keyboard and on a pad, a tap); in the air every pick but Flight takes hold by itself
 --   when it comes close (a leap, a glide, a swing, a bound), a flying hero presses CLIMB.
 -- * On it: the body follows its posed body (MoveController.follow): the stick climbs along the hold lines as they look on
 --   this screen, Boost scurries, Leap kicks off, Fly lets go into flight, Down is HOLD ON.
@@ -549,7 +549,13 @@ local function step(dt: number)
 		show(nil, nil, "")
 		return
 	end
-	show("climb", at + UP * 5, "CLIMB" .. key("Catch"))
+	-- (a pad's X is Skill 1 too: it climbs with B, the button that holds on, so Skill 1 still hits beside its legs)
+	local pad = InputController.device == "gamepad"
+	if pad and MoveController.mode == "ground" and ThrowClient.near() then
+		show(nil, nil, "") -- B picks up the thing at their feet, as its own prompt says
+		return
+	end
+	show("climb", at + UP * 5, "CLIMB" .. key(if pad then "Down" else "Catch"))
 end
 
 ---------------------------------------------------------------------------
@@ -750,12 +756,27 @@ function TitanClient.init()
 	CombatClient.blocked = function(): boolean
 		return inside ~= nil
 			or player:GetAttribute("TitanGun") ~= nil
-			-- (a pad's X is Skill 1 too: with a loose part in hand it tears)
-			or (promptDo == "rip" and InputController.device == "gamepad")
+			-- (a pad's X is Skill 1 too: while it tears, picks the cannon up or dives in, it casts nothing)
+			or (
+				InputController.device == "gamepad"
+				and gui.Enabled
+				and (promptDo == "rip" or promptDo == "gun" or promptDo == "dive")
+			)
 			or (blocked ~= nil and blocked())
 	end
 	InputController.Pressed:Connect(function(action: string)
-		if action == "Catch" and gui.Enabled and promptDo and not ThrowClient.holding() then
+		local pad = InputController.device == "gamepad"
+		if action == "Down" and pad and gui.Enabled and promptDo == "climb" then
+			if not ThrowClient.holding() then
+				press()
+			end
+		elseif
+			action == "Catch"
+			and gui.Enabled
+			and promptDo
+			and not (pad and promptDo == "climb")
+			and not ThrowClient.holding()
+		then
 			press()
 		elseif action == "Basic" then
 			if inside then

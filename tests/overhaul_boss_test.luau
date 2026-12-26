@@ -969,6 +969,43 @@ return function(T: any)
 		return W
 	end
 
+	test("Boss overhaul: a pad climbs with B, and X hits, tears or picks up but never two at once", function()
+		if not placePath then
+			return
+		end
+		local C = client()
+		local s = C.sim
+		local sim = BossSim.new(Config, "RustjawPrime", 0, 0, 0, 60000, 20, 0, Rng.new(3))
+		BossSim.step(sim, 6, {})
+		C.state(packet("RustjawPrime", sim))
+		C.frames(3)
+		C.put(V3.new(-20, 4, -28))
+		C.IC.device = "gamepad"
+		C.frames(0.2)
+		local Combat = s:require("Client.Controllers.CombatClient")
+		local prompt = s.player.PlayerGui:FindFirstChild("TitanPrompt")
+		check(prompt ~= nil and prompt.Enabled, "CLIMB shows on a pad")
+		check(not Combat.blocked(), "Skill 1 still hits beside its legs")
+		C.IC.set("Catch", true)
+		C.IC.set("Catch", false)
+		check(C.took("TitanClimb") == 0, "X does not climb")
+		C.IC.set("Down", true)
+		C.IC.set("Down", false)
+		check(C.took("TitanClimb") == 1 and C.at ~= nil, "B does")
+		-- the cannon on the street: X picks it up and casts nothing
+		C.MC.unfollow(V3.zero)
+		local g = packet("RustjawPrime", sim)
+		g.objectives[3] = 0
+		g.gun = { 90, 0, -80, 6, 0 }
+		C.put(V3.new(94, 3, -82))
+		C.state(g)
+		C.frames(1)
+		check(Combat.blocked(), "X casts nothing by the cannon")
+		C.IC.set("Catch", true)
+		C.IC.set("Catch", false)
+		check(C.took("TitanGun") == 1, "and picks it up")
+	end)
+
 	test("Boss overhaul: the server decides who climbs, tears and is flung off", function()
 		local W = server()
 		local sim = W.sim
