@@ -41,7 +41,11 @@ return function(T: { [string]: any })
 			"the list counts in the fight only (a stale tier never brings the banner)"
 		)
 		local src = fs.readFile("src/client/Ui/Radar.luau")
-		check(string.find(src, "BOSS FIGHT!", 1, true) ~= nil, "the radar keeps the corner timer")
+		-- 2026-12-26: the tone pass took the "!" off; read the line that sets the text, not a comment
+		check(
+			string.find(src, 'bossText.Text = "◆ BOSS FIGHT"', 1, true) ~= nil,
+			"the radar keeps the corner timer"
+		)
 	end)
 
 	test("fix-hud: Settings Popups (All, Important only, Off) and every card has a life or its X", function()
