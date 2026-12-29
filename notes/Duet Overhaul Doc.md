@@ -270,6 +270,7 @@ nate's words: "some of our powers could have more variety or like cinematic/inte
 
 **Shape of every set:** a quick hit (the basic), something you control while it happens, a movement or defence move, a crowd move, and a super. A sixth move only where the set's theme needs it (forms, summons, a parry, a heal, size change). The steered beams go in the front slots: Searing Gaze, Rime Breath, Prism Beam, Shatter Shriek and Energy Lance become their set's starter skills (free at level 1).
 **All 10 ride moves are cut** (the "ride some object really fast" ones): Flame Jets (Fire), Rock Ride (Earth), Wave Surf (Tide), Hoverboard (Gadgeteer), Petal Glide (Nature), Psi Platform (Mind), Spirit Ride (Soul), Light Rail (Light), Scrap Surf (Magnetism), Jet Stream (Gale). Travel stays with the five mobility picks (3G), which are being made great.
+**Update 06:36Z (3W):** each set's basic (its first "quick" move below) moves to the weapon, so power sets end at 125 moves.
 **Result:** 153 moves kept of 226 (15 sets keep 5, 13 keep 6), 73 benched. "Folds in" means the benched move's best part becomes a rank-3 mod pick or the rank-5 capstone of the kept move named.
 
 | Set | Keep (role) | Folds in | Benched |
