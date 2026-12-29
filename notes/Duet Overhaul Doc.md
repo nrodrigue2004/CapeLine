@@ -422,7 +422,7 @@ nate's words: "our combat can be like Arkham and marvel spider man. The counters
 - **Order:** 1, 2, 3 and 5 go into the steps before the feel test (3O steps 1-3, section 6); 4, 6 and 7 come in step 5 with every mobility.
 - **Done when:** each works on PC, phone and pad from every mobility pick; the PvP caps hold in a test; the server checks every speed hit, dive and chase with its own numbers.
 
-### Y. Better capes: real cloth like Arkham (nate, 2026-12-29 07:02Z: "I think we need better capes too", "Like actual capes like Arkham")
+### Y. Better capes and things that move: real cloth like Arkham (nate, 2026-12-29 07:02Z: "I think we need better capes too", "Like actual capes like Arkham"; 07:03Z "Dope")
 **APPROVED:** better capes with a real cloth look and motion, the Batman Arkham cape as the feel reference (feel only; original cape designs, no copied cut or logo).
 **Today (Duet's branch):** 13 styles (short, classic, collar, long, tattered, split, comet, mantle, hood, feather, star, night, tide) from `art/blender/capes.py` into `art/export/Capes.fbx` and `Config.CapeArt`; each cape is a few **rigid** mesh pieces (drape, yoke, clasp) that `LookKit` welds to the UpperTorso. `Fx.CapeSway` swings each drape piece from one hinge at the collar on each device (lifts with speed and falls, swings with sideways moves, ripples, breathes when still; numbers in `Config.Fx.cape`, nearest heroes only, up to `Config.Fx.cape.count`). So a cape moves as a stiff board on a hinge: no bending, no folds moving, and it can pass through the legs.
 **What Roblox supports (checked 12-29):** skinned MeshParts with Bones (imported from Blender with an armature) whose `Bone.Transform` a script can set every frame, so a cape can bend smoothly along bone chains; there is no built-in cloth simulation, so the motion is our own spring sim. Community modules do exactly this (for example SmartBone on the Roblox DevForum, https://devforum.roblox.com/t/smartbone-an-optimized-module-for-dynamically-simulated-bones/2087131); if one is used, check its licence and note it in `notes/Tools.md` (CLAUDE.md rule 5), else write our own in the same way.
@@ -433,6 +433,11 @@ nate's words: "our combat can be like Arkham and marvel spider man. The counters
 - **Styles:** long, short, torn and high-collar cuts at least, with today's 13 styles remade on the new rig where they fit.
 - **Cheaper far away and on phones:** full sim for your own hero and the nearest few; fewer bones simulated (or every other frame) at mid range; far heroes and phones' low preset get today's CapeSway hinge on the skinned mesh. Caps per preset like `Config.Fx.cape.count`; all looks only, nothing on the server.
 - **Fits the gear refit** in 3O step 5 (bodies): capes are rebuilt there with the new bodies.
+**More things that move instead of sitting stiff (APPROVED, nate 07:03Z: "Dope" to the coordinator's list):** coats, scarves, hoods and belts that trail behind you; the swing line (sags, snaps tight and whips); chain weapons (Chain Whip, Rope Dart, Yo-yo) that wrap around things; Morph's tentacles and Dark's ink grabs that coil and squeeze; the city's flags, banners, awnings and hanging cables that whip as you fly past; damage details (broken wires swinging and sparking, glass and paper drifting). **Order (the coordinator's): swing line and chain weapons first** (in your hands all the time), then coats and scarves with the capes, then tentacles and ink, then the city and damage details.
+- **Build on what exists:** `Fx.SwingFx` draws everyone's swing lines; `Fx.CityLife` already waves roof flags (`flagSegs` per preset); coats and scarves are rigid meshes from `coats.py` (`Config.CoatArt`); the chain weapons' meshes come from `WeaponMesh`; `Fx.MorphFx` and `Fx.DarkFx` draw the tentacles and ink.
+- **One shared spring-chain engine** with the capes (same sim, chains of bones or segments, collision capsules), so every item reuses it. Lines and chains: a rope sim of segments (sag, tension snap, whip on release, wrap around a target). Looks only on each device; the server keeps its own hit checks.
+- **Budgets:** own hero full detail; others near the camera by preset count; far ones still or simple; city flags and cables only near the camera, within `Config.Life.budget`; damage details within `DebrisBudget`. Phone FPS measured with 30 players.
+
 **Done when:** a cape bends and folds with running, turning, falling, landing, flying and swinging; never passes through the body on any of the four builds; own-hero cape at full detail and 30 heroes nearby keep the phone preset's frame budget; before/after clip of the same moves.
 
 ## 4. Cut by nate (do not build)
@@ -456,7 +461,7 @@ Everything nate decided is marked APPROVED or DECIDED in its section. What's lef
 - Citizens (3S): the new cap and district densities, impostors on phones, fade timings, the Fame and Infamy amounts, the extra interactions.
 - Living city (3U): the seeded design, distance bands, caps and the order of the move; numbers to be measured.
 - Robux sets (3V): the second gate kind, migration, free try and price numbers.
-- Capes (3Y): bone counts, the spring sim (own or a licensed module), collision capsules, per-preset caps.
+- Capes and moving things (3Y): the order after swing line and chain weapons, bone counts, the spring sim (own or a licensed module), collision capsules, per-preset caps.
 - Movement and combat (3X): the PvP caps for speed hits, dodge and chase.
 - Combat (3W): the Mastery level for the second special slot; each family's combo, counter and finisher set, the counter window, the final key layout on PC, phone and pad.
 - Body-size movement (3N): how feel differs per build while speeds and the collider stay equal.
