@@ -506,6 +506,22 @@ nate (07:07Z): "That's a big problem with our story too. No cool cutscenes and l
 **Order:** with the prologue rebuild and story adjustments in section 6 step 8 (after the feel test); the first set piece is the prologue's.
 **Done when:** every Act 1 story beat that was a comic page or a standing shot is either an in-engine scene starring the player's hero or a playable moment; each act has one big playable set piece; every scene is skippable once seen and hands control back without a fade; phones hold 30 FPS through them; before/after clips.
 
+### AD. Powers that change the world and the body (nate, 2026-12-29 07:11Z: "Good ideas")
+**APPROVED, all four** (the coordinator's list): 1 **the city reacts** (fire spreads, ice freezes streets you can slide on, lightning jumps through water); 2 **combos between powers** (freeze then shatter, lift cars with gravity and set them on fire); 3 **your body shows the power** (glowing eyes, frost on your arms, sparks while charging); 4 **supers feel huge** (the camera pulls back, the whole block feels it).
+**What exists (Duet's branch), build on it:**
+- 1: Rime Breath already lays slippery ice patches and freezes open water into walkable slabs, and Searing Gaze burns robots and scorches roads (`Config.Combat.sweep`); `Config.Deep.reactions` has element reactions when casting underwater; CraterRules marks the ground. No fire that spreads or lightning through puddles yet.
+- 2: Rime Breath's frozen robots shatter on a hard hit; Awakening's team-up combo (two supers within 3 s and 30 studs, `Shared.Awakening`); `Shared.AirCombo`. No general cross-element combos.
+- 3: `Fx.AuraFx` shows buffs and Awakening on every hero (outlines, bubble, sparks); Searing Gaze glows the eyes. No per-power body look while idle or charging.
+- 4: supers have the biggest knockback kind (`Config.Combat` knock kinds: super 64 studs) and the most particles; camera pull-back and block-wide effects are not there.
+**Design (PITCHED):**
+- **World states as a small shared system:** burning, frozen, wet and charged, on ground patches, robots and props, with simple rules (fire spreads to nearby burnables up to a cap and goes out; water conducts lightning to everything wet nearby; ice is slippery and shatters; fire melts ice, ice puts out fire). Server owns the states and damage (like the ice patches now); each device draws them. Caps per hero and per server like `Config.Combat.sweep.ice`.
+- **Combos come from the states:** freeze then a heavy hit shatters (exists, widened to every frost move); a lifted or thrown car (3T) set on fire explodes on landing; lightning on a wet crowd chains; wind spreads fire. Works across players too (one hero freezes, a friend shatters), giving team play without a menu.
+- **Body look per power set:** an idle look (embers on Fire's hands, frost on Frost's arms, Volt crackle, Dark's ink drip) that grows while charging and peaks in Awakening, through AuraFx; own hero full, others by preset count.
+- **Supers feel huge:** the camera pulls back and slows a beat on your screen (others see it from their own camera), the block reacts (windows burst, cars jump, lights flicker, citizens and traffic react through 3U's shared events), a short sound drop then a hit; one such moment at a time per area so screens don't stack.
+- **Budgets:** world states and spread capped per area and per server; phone presets draw fewer state effects; super block reactions use DebrisBudget.
+**Order:** 3 and 4 in the steps before the feel test (with 3O step 3, impact and tone); 1 and 2 with every power in step 5.
+**Done when:** fire spreads and goes out within caps, ice slides and shatters, lightning chains through water; two players can combo across elements; every set has a body look that grows with charge; a super makes the block react and the camera pull back; phone FPS holds with several heroes using states at once.
+
 ## 4. Cut by nate (do not build)
 - Boss signature tricks for every other boss, and boss drops/trophy parts (cut 12-25). The general boss overhaul and the giant robot stay.
 - Flop button and best dive replay (Slowdraw ideas, cut 12-24).
@@ -527,6 +543,7 @@ Everything nate decided is marked APPROVED or DECIDED in its section. What's lef
 - Citizens (3S): the new cap and district densities, impostors on phones, fade timings, the Fame and Infamy amounts, the extra interactions.
 - Living city (3U): the seeded design, distance bands, caps and the order of the move; numbers to be measured.
 - Robux sets (3V): the second gate kind, migration, free try and price numbers.
+- Powers and the world (3AD): the world-state rules and caps, which combos, the body looks.
 - Story (3AC): which beats become scenes or playable moments, the set piece list per mission (show nate in pictures), the Crane Tower floors, which choices carry which of the four approved effects.
 - Fights that move (3AB): which missions and bosses, the catch-up rule.
 - Enemies (3AA): the named enemy supers' crews and names, attack tokens, learning numbers.
@@ -550,9 +567,9 @@ Steps 1-7 are section 3O; each step's design, risks and "done when" are there.
 0. Section 3A: suite green with the bench. Keep what Duet already built (grey 3x map, fight pass, bosses, tone pass) working while the steps below change the base under it.
 1. **Movement and animation base** (3O step 1).
 2. **Combat** (3O step 2), with movement-and-combat ideas 1, 2, 3 and 5 (3X), enemy warnings, hit reactions and jobs (3AA 1, 3, 4), weapons owning the basic attack and Arkham and Spider-Man counters (3W).
-3. **Impact and tone** (3O step 3; also the not-kiddish items in 3B), plus the **first pass of HUD and lighting** (3Q).
+3. **Impact and tone** (3O step 3; body looks per power and huge supers from 3AD; also the not-kiddish items in 3B), plus the **first pass of HUD and lighting** (3Q).
 4. **FEEL-TEST BUILD for nate** (about 10 minutes of moving and fighting). Judged on his bar: power, nasty, fluid, fun (section 1). Fix what he reports before going on. This is the only build before the end.
-5. **Every mobility and power** up to that level (3O step 4; 3X ideas 4, 6 and 7; swinging per 3G; power interactivity per 3R, starting with Searing Gaze and Rime Breath).
+5. **Every mobility and power** up to that level (3O step 4; 3X ideas 4, 6 and 7; world states and power combos from 3AD; swinging per 3G; power interactivity per 3R, starting with Searing Gaze and Rime Breath).
 6. **Bodies** (3O step 5, 3M), with the new Arkham-style cloth capes (3Y): all 8 sets, before/after picture to nate before fitting powers.
 7. **Interiors and world events** (3O step 6, 3L), the citizen greet button (3L), more and attackable citizens (3S), more throwables (3T), the living city with seeded citizens and traffic (3U), city showdowns and event balance (3J), rampage timer, escalating response, bigger scale moments, private servers (3D).
 8. **Map, quests and bosses on top** (3O step 7): district detail and set pieces (3F), new side quests and main quest adjustments, prologue rebuild (3C), ragdoll and combat ideas finished (3D, 3E), bosses and difficulty (3I), the rest of the enemy overhaul and the named enemy supers (3AA), fights that move in story fights (3AB), story cutscenes and one big set piece per act (3AC). Then the barren moons (3P, 3O step 7b).
@@ -568,6 +585,7 @@ Steps 1-7 are section 3O; each step's design, risks and "done when" are there.
 - **Ragdoll:** players never ragdoll before defeat; an automated test knocks robots into ground, walls and ledges and they always get up.
 - **Giant robot:** each part ripped off removes its attack; 3 phases trigger; solo and crowd fights land in the pinned time windows; it isn't won by standing still.
 - **Not kiddish:** before/after pictures of effects, UI stamps, NPCs, city and bosses; no confetti, stars or cartoon pops left; benched chains stay benched.
+- **Powers and the world:** per 3AD's done line.
 - **Enemies:** per 3AA's done line. **Fights that move:** per 3AB's done line. **Story:** per 3AC's done line.
 - **Capes:** per 3Y's done line. (Incursion, 3Z, is the first update after launch: not checked in this build.)
 - **Combat:** per 3W's done line. **Movement and combat:** per 3X's done line. **Body-size movement:** Small to Titan each feel different in the feel test while a PvP test shows equal speed and hit capsule.
