@@ -11,6 +11,7 @@ Read first: `CLAUDE.md`, `notes/Overhaul Plan.md` (12-24, older than the map, mo
 ---
 
 ## 1. nate's rules for this work
+- **TONE (nate, 2026-12-29):** "our game needs to feel weighty and impacty like think of making a game about the boys and how raunchy that is, now take out all the gore. thats our game." = weighty, impactful, The Boys without the gore, with original characters only. Near all ages and no blood still stand. (Coordinator's reading, not nate's words: Roblox rules out sexual content and strong swearing, so the edge comes from attitude, dark humour, corrupt celebrity heroes and consequences.)
 - **Main pillar:** get players and keep them. Near all ages, but **not kiddish**: a power fantasy where you really feel how much destruction your character causes. Fair, fluid and fun for everyone.
 - **"Especially the kiddish part of Capeline"** is the top priority.
 - **Audit every aspect:** gameplay, currency, combat, PvP, camera, bugs, online, quests, cutscenes, animations, UI, 3D models, particles, effects, sound, "literally everything". Improve, add or remove where it helps.
@@ -36,7 +37,7 @@ Update tests that count chains and pages (tests/rogues_test.luau, first30_test, 
 ### B. Not kiddish (top priority)
 nate (12-24): it feels kiddish because of **the cutscenes, the sound effects, the visual effects, the NPCs, maybe the city look**.
 - From `notes/Overhaul Plan.md` (part of the approved audit): JuiceFx confetti, coin bursts, dazed stars, medal stamps and word pops become embers, dust and sparks; heavier sounds; shorter, darker cutscenes; adult voices; robot uniforms, trees and city palette muted; darken the lines of kept chains that read young (Wind-Up Lane, Fan Mail, Perfect Street); Rustjaw Prime and the other bosses' looks darkened.
-- PITCHED tone (12-24, nate didn't confirm or reject): "a serious superhero movie that still has some fun in it", blood-free. Cutscenes shorter, darker, lower camera, fewer lines, cut to gameplay mid-punch; heavy low hits with metal and concrete, a split second of quiet before the biggest; less glow, more dust, sparks, debris, smoke, cracks that stay; NPCs in normal clothes who talk like adults, dry jokes; muted grimy city, wet streets, stronger shadows, damage that sticks around.
+- **Tone DECIDED (12-29), replacing the 12-24 pitch:** The Boys without the gore: weighty and impactful, raunchy in attitude, original characters, no blood, near all ages (see section 1). The details below were pitched on 12-24 and still fit as ways to get there: Cutscenes shorter, darker, lower camera, fewer lines, cut to gameplay mid-punch; heavy low hits with metal and concrete, a split second of quiet before the biggest; less glow, more dust, sparks, debris, smoke, cracks that stay; NPCs in normal clothes who talk like adults, dry jokes; muted grimy city, wet streets, stronger shadows, damage that sticks around.
 
 ### C. Prologue rebuild (approved 12-24 on a voice call: "Yeah, I'm fine with that change")
 nate: "Entire prologue scene needs a lot of work." Rebuild, don't patch:
@@ -144,7 +145,7 @@ nate also said: **"our combat can take ideas from arkham games too actually"** (
 - Swing lines that only grab buildings (air grabs required).
 
 ## 5. PITCHED, never approved (ask before building)
-- The tone line in 3B, the cinematic list in 3H, the mobility details in 3G, the example side quests and story route in 3F.
+- The cinematic list in 3H, the mobility details in 3G, the example side quests and story route in 3F.
 - Phone ragdoll limit; real playtests with 5-10 friends and target numbers before ads.
 - Hero vs villain events "every ~10 minutes" (nate approved showdowns but asked to balance; follow 3J, not a fixed 10 minutes).
 
