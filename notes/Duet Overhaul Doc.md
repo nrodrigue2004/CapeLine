@@ -183,7 +183,7 @@ nate asked: "how will we implement every thing i talked about with you ... with 
 - Done when: nate's picks exist; part budget per tile holds; a 30-player server runs an event without a frame drop on a low phone.
 
 **Step 7: map, quests and bosses on top**
-- Duet already built the grey 3x map (six new districts, re-placed side quests checked in eight weeks), the giant robot (TitanService) and the boss and difficulty pass. Finish district detail, set pieces, new side quests, main quest adjustments and bosses on the new feel, then the full audits in 3K and the one build.
+- Duet already built the grey 3x map (six new districts, re-placed side quests checked in eight weeks), climbing the giants (TitanService), the giant robot redesign and the boss and difficulty pass. Finish district detail, set pieces, new side quests, main quest adjustments and bosses on the new feel, then the full audits in 3K and the one build.
 - Done when: section 7 checks pass and nate gets one build.
 
 ## 4. Cut by nate (do not build)
