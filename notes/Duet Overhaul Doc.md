@@ -475,6 +475,23 @@ nate's words: "It's just kinda lame and boring they don't really feel like enemy
 **Where first (PITCHED):** the rebuilt prologue's fight (3C), the giant robot's three phases (3I), two or three main missions per act, and the named enemy supers' story fights (3AA).
 **Done when:** a story fight crosses at least three spots in one run on PC, phone and pad, squadmates all arrive at each spot, collapses stay inside the caps, and the mission resumes correctly after a leave and rejoin.
 
+### AC. Story cutscenes and set pieces (nate, 2026-12-29 07:07Z: "That's a big problem with our story too. No cool cutscenes and lame set pieces.")
+**APPROVED as a problem to fix:** the story needs cool cutscenes and set pieces. Goes with the prologue rebuild (3C, already approved), the redo of every set piece (3F: "All the set pieces are bad"), tone (section 1) and fights that move (3AB).
+**What exists (Duet's branch):**
+- `Config.Cinema` + `Shared.CinemaPlan` + `CinemaClient` + `Ui.CinemaHud`: in-engine scenes of camera shots (5-20 s each) with letterbox, subtitles and SKIP once seen (`profile.seen` bits, never reused); boss name cards; mission beats per stage (`missionBits`).
+- `Fx.IntroFilm`: a new account's first 45 s as an in-engine film in the real city (Lodestar smashing through the tower, Crane Troopers, Silas Crane, the three fakes); `Fx.PrologueFx` the Ceremony prologue's stage and camera beats.
+- Motion comic pages (`Shared.ComicMotion`, `Config.ComicArt`) for flashbacks and side quest twists; the rendered cold open video (blocked on nate's ID check for video upload).
+- Set pieces: `SideQuestSets` (the open squares), `StoryProps` (a mission's break targets and runaway train), `PocketLayout` (mission pockets).
+- What's weak (nate's view plus the code): scenes are camera shots of figures standing or posing, the player's hero is rarely the star, most story beats are comic pages or text, and set pieces are a handful of breakable props in pockets.
+**Design (the coordinator's, PITCHED):**
+- **In-engine cutscenes starring the player's own hero** (their look, body, cape and power effects via `LookKit`, posed with `HeroAnim` clips), short (under 20 s, most under 10), skippable, and **flowing straight into control** (the camera hands back mid-action, no fade to black).
+- **One big playable set piece per act:** for example a collapsing skyscraper you run up and out of, a runaway train you stop or derail, a villain tearing up a bridge while you hold it and save people. Built from the world event pieces (3L: train, bridge, tower) and fights that move (3AB), so each is both a story beat and reused tech.
+- **Slow-mo moments you press into:** at a peak (catching a falling car, a counter on a boss) time slows on your screen and one press or direction makes it happen; never a long button-prompt sequence (nate cut tap-only cutscenes on 12-24).
+- **Tone:** The Boys without gore (section 1): heavier, darker, shorter lines, cuts mid-punch, damage that stays.
+- **Phones:** cutscenes use the same preset budgets as play (no extra rigs past the cap); set pieces stream in ahead with a short in-world lead-up rather than a loading screen.
+**Order:** with the prologue rebuild and story adjustments in section 6 step 8 (after the feel test); the first set piece is the prologue's.
+**Done when:** every Act 1 story beat that was a comic page or a standing shot is either an in-engine scene starring the player's hero or a playable moment; each act has one big playable set piece; every scene is skippable once seen and hands control back without a fade; phones hold 30 FPS through them; before/after clips.
+
 ## 4. Cut by nate (do not build)
 - Boss signature tricks for every other boss, and boss drops/trophy parts (cut 12-25). The general boss overhaul and the giant robot stay.
 - Flop button and best dive replay (Slowdraw ideas, cut 12-24).
@@ -496,6 +513,7 @@ Everything nate decided is marked APPROVED or DECIDED in its section. What's lef
 - Citizens (3S): the new cap and district densities, impostors on phones, fade timings, the Fame and Infamy amounts, the extra interactions.
 - Living city (3U): the seeded design, distance bands, caps and the order of the move; numbers to be measured.
 - Robux sets (3V): the second gate kind, migration, free try and price numbers.
+- Story (3AC): which beats become scenes or playable moments, the set piece per act.
 - Fights that move (3AB): which missions and bosses, the catch-up rule.
 - Enemies (3AA): the named enemy supers' crews and names, attack tokens, learning numbers.
 - Capes and moving things (3Y): the order after swing line and chain weapons, bone counts, the spring sim (own or a licensed module), collision capsules, per-preset caps.
@@ -523,7 +541,7 @@ Steps 1-7 are section 3O; each step's design, risks and "done when" are there.
 5. **Every mobility and power** up to that level (3O step 4; 3X ideas 4, 6 and 7; swinging per 3G; power interactivity per 3R, starting with Searing Gaze and Rime Breath).
 6. **Bodies** (3O step 5, 3M), with the new Arkham-style cloth capes (3Y): all 8 sets, before/after picture to nate before fitting powers.
 7. **Interiors and world events** (3O step 6, 3L), the citizen greet button (3L), more and attackable citizens (3S), more throwables (3T), the living city with seeded citizens and traffic (3U), city showdowns and event balance (3J), rampage timer, escalating response, bigger scale moments, private servers (3D).
-8. **Map, quests and bosses on top** (3O step 7): district detail and set pieces (3F), new side quests and main quest adjustments, prologue rebuild (3C), ragdoll and combat ideas finished (3D, 3E), bosses and difficulty (3I), the rest of the enemy overhaul and the named enemy supers (3AA), fights that move in story fights (3AB). Then the barren moons (3P, 3O step 7b).
+8. **Map, quests and bosses on top** (3O step 7): district detail and set pieces (3F), new side quests and main quest adjustments, prologue rebuild (3C), ragdoll and combat ideas finished (3D, 3E), bosses and difficulty (3I), the rest of the enemy overhaul and the named enemy supers (3AA), fights that move in story fights (3AB), story cutscenes and one big set piece per act (3AC). Then the barren moons (3P, 3O step 7b).
 9. Robux power sets (3V: Time, Gravity, Reality, Magnetism, Morph); PvP, camera, currency, purchases, saves, cheating, server sizes, controller, funnel, phone speed (3K).
 10. UI on phone and PC (rest of 3Q: every screen on the token set, city look), thumbnails and icon.
 11. Notes (Decisions.md, Tasks.md Studio list, Everything Left), lint, full suite, ONE final build with before and after pictures.
@@ -536,7 +554,7 @@ Steps 1-7 are section 3O; each step's design, risks and "done when" are there.
 - **Ragdoll:** players never ragdoll before defeat; an automated test knocks robots into ground, walls and ledges and they always get up.
 - **Giant robot:** each part ripped off removes its attack; 3 phases trigger; solo and crowd fights land in the pinned time windows; it isn't won by standing still.
 - **Not kiddish:** before/after pictures of effects, UI stamps, NPCs, city and bosses; no confetti, stars or cartoon pops left; benched chains stay benched.
-- **Enemies:** per 3AA's done line. **Fights that move:** per 3AB's done line.
+- **Enemies:** per 3AA's done line. **Fights that move:** per 3AB's done line. **Story:** per 3AC's done line.
 - **Capes:** per 3Y's done line. (Incursion, 3Z, is the first update after launch: not checked in this build.)
 - **Combat:** per 3W's done line. **Movement and combat:** per 3X's done line. **Body-size movement:** Small to Titan each feel different in the feel test while a PvP test shows equal speed and hit capsule.
 - **Robux sets:** per 3V's done line (the five: Time, Gravity, Reality, Magnetism, Morph).
