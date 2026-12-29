@@ -120,6 +120,22 @@ Then: "the inside of the buildings have things in them when you break in."
 ### M. Player models (nate, 2026-12-29: "maybe our player models could look better too, especially larger ones idk.")
 A direction, not a spec: he is unsure. How bodies are made today: one blocky R15 hero body (`art/blender/hero.py`, `art/models/Hero.rbxm`); the 8 sets (Male/Female x Small, Medium, Large, Titan) have their own reshaped torso, arm and leg meshes from `art/blender/bodies.py` (`art/models/Bodies.rbxm`; head, hands and feet always shared), and every part is then scaled by `Config.Creator` build factors through `Shared.BodyShape` (Titan: 1.6 wide, 1.4 deep, limbs 1.5, head 0.9, 1.15 tall; Large 1.25 / 1.15 / 1.2 / 1.0 / 1.05). The collider never changes size. So large bodies are their own meshes, still blocky, stretched by those factors. nate then (00:27Z): "but they need to work with all the other powers/abilities/etc. i think the body shape" = it is the **body shape** of larger heroes that looks off, and any new shape must work with every power, ability, weapon, cape, gear piece, emote, animation and Morph/Mimic form. **Style is OPEN:** on 2026-11-16 he chose the standard R15 rig with the blocky classic look, not a smooth muscular body; he has been asked whether that still holds for big heroes. Don't pick a style until he answers. Show before and after pictures of the large builds.
 
+### N. Feel targets, fluid movement, Arkham combat (nate, 2026-12-29)
+The coordinator suggested a reference per system; nate answered "genius" and swapped none, so these are the **feel targets**. Take the feel only: looks, moves, animations, characters and code stay original.
+| System | Feel target |
+|---|---|
+| Swing | Marvel's Spider-Man (PS4) (nate's own pick; breakdown in 3G) |
+| Leap | The Incredible Hulk: Ultimate Destruction (targeted, heavy jumps, 3G) |
+| Flight | Superman in the Man of Steel movie: speed and sonic booms |
+| Super-speed | Quicksilver's slow-mo scenes in the X-Men films |
+| Acrobat | Batman: Arkham mixed with Mirror's Edge |
+| Punches and hits | Invincible, for the weight, with no blood |
+| Destruction | Red Faction Guerrilla |
+| City events | Superhero Sim (3L) |
+
+nate also said: **"our combat can take ideas from arkham games too actually"** (approved: fold Arkham-style combat ideas into the combat overhaul) and **"our movement has to be 10x more fluid than it is now"** (approved goal for every mobility type and the base movement). He observed: "its like they're building their characters animations/movement/fluidity/combat and then building the game around it."
+- **PITCHED (asked, no answer yet): "character feel first" build order:** do movement, animation, combat and camera feel before the map detail, events and content, so the rest is built around it. Until nate answers, keep the order in section 6.
+
 ## 4. Cut by nate (do not build)
 - Boss signature tricks for every other boss, and boss drops/trophy parts (cut 12-25). The general boss overhaul and the giant robot stay.
 - Flop button and best dive replay (Slowdraw ideas, cut 12-24).
