@@ -1,6 +1,6 @@
 # Capeline: full audit and overhaul (doc for Claude Duet)
 
-Written 2026-12-25 and updated through 2026-12-29 (final pass 12-29 00:55Z, greet button, HUD notes, the powers review (3R), citizens (3S), throwables (3T) and the living city (3U) added later on 12-29; 3R rewritten as a keep, merge or cut list plus weapons (3R2) at 01:20Z) from nate's own messages in the Roblox Games project (22 to 29 Dec 2026), the project notes and this repo. It is self-contained: Duet cannot see that project, so everything nate asked for, approved or cut is here. Where something was only suggested to him and never approved, it is marked **PITCHED**; section 5 says which of those Duet settles itself and which need nate.
+Written 2026-12-25 and updated through 2026-12-29 (final pass 12-29 00:55Z, greet button, HUD notes, the powers review (3R), citizens (3S), throwables (3T) and the living city (3U) added later on 12-29; 3R rewritten as a keep, merge or cut list plus weapons (3R2) at 01:20Z; Robux power sets (3V) at 05:40Z) from nate's own messages in the Roblox Games project (22 to 29 Dec 2026), the project notes and this repo. It is self-contained: Duet cannot see that project, so everything nate asked for, approved or cut is here. Where something was only suggested to him and never approved, it is marked **PITCHED**; section 5 says which of those Duet settles itself and which need nate.
 
 **Branch:** `claude/project-thread-sqowtx` in `nrodrigue2004/CapeLine`. It is the overhaul branch `claude/project-thread-v9rg83` (commit 75388aa3, from gaps156) plus this doc. **Duet's own work is on `claude/capeline-overhaul-if89fv`** (42 commits past this doc by 12-26: fight pass, bosses and giant robot, tone pass, grey 3x map with six new districts and every side quest re-placed); merge this branch into it for the 12-29 doc updates (doc and Everything Left only, no code). Newest build nate has is **gaps155**. Next build number **gaps157**, next Studio check number **4451**.
 
@@ -381,6 +381,17 @@ nate's words: "yeah more interactive npcs and traffic fs. game needs to feel mor
 **Numbers to test (targets, not measurements):** phone (low preset) holds **30 FPS** (the studio playbook's target) in the busiest downtown street with 30 players and a fight going on; ambient life (CityLife plus citizens) costs at most **~2 ms** a frame on the low preset in FrameProf; two test clients side by side see the same 20 people and 10 cars within ~1 stud; a late joiner matches within one second; 1,000 fake claim requests from a test client are refused past the caps; network use for citizens drops from today's `Citizen.Delta` to claims only.
 **Order:** build the seeded module and draw it beside today's system, prove the two-client match and phone numbers, then move citizens over (CitizenSim's behaviours kept), then traffic, then the hand-over. Today's server citizens stay until the new path passes.
 
+### V. Five existing power sets become Robux sets (nate, 2026-12-29 05:36Z; the five DECIDED 05:37Z)
+nate's words: "I don't wanna add new powers just turn like 5 of our cool ones to Robux ones." **APPROVED: no new power sets; about five existing sets are sold for Robux.** Any earlier idea of new paid sets is dropped. **DECIDED (nate's card "These five", 05:37Z): Time, Gravity (shown as Space), Reality, Magnetism and Morph.** The other 23 sets stay free.
+- **Fair:** a paid set is a sidegrade, never stronger than the free ones (same rule as the Exotic weapons). It plays differently, not harder-hitting. Record in Decisions.md as nate's call (it is a second exception to "nothing sold changes stats", like the Exotics). Add a test that compares each paid set's damage, crowd control and cooldown totals (after the 3R cut) with the free sets' range and fails if a paid set is above it.
+- **The code already has the gate:** `Config.Abilities.passPaths` (Gale, from the Hero Pass season 2 free track) plus `AbilityRules.pathOwned`: a gated path can't be picked in the creator or borrowed until owned, and a hero already on it keeps it. Add a second gate kind for Robux sets (for example `robuxPaths = { Time = "pathTime", Pulse = "pathSpace", Reality = "pathReality", Magnet = "pathMagnet", Morph = "pathMorph" }` (Gravity's id is `Pulse`, Magnetism's `Magnet`)) that reads the same owned list, filled by `PurchaseService` from receipts and saved in the profile like weapons and pass paths.
+- **Players who already use one (PITCHED):** anyone whose main path is a set that becomes paid, or who has learned any of its skills, keeps it free forever (the same as Trick Cards when it moved to Exotic: `weaponsOwned`). A migration marks them as owners before the gate turns on.
+- **Borrowed skills:** borrowing from a paid set needs ownership (pathOwned already blocks it). Skills borrowed before the change are kept under the rule above.
+- **Robux product ids:** five new products (one per set) that nate makes on the Creator Dashboard, kind "path" in `Config.Shop.products`, one-time grants recorded in the profile (Capeline's one-time items are developer products, handled like the Exotic weapons). Until an id is filled the shop shows the item and Studio's dev button grants it, as the shop does today. Price PITCHED: in line with the Exotics (199 Robux each).
+- **Free try (PITCHED):** each paid set can be tried for free on the HQ training dummies and in a short timed trial in the city (for example 10 minutes once a day), with a clear "Keep it" button at the end; the creator shows paid sets with their price and a Try button. Analytics events for tries and buys (AnalyticsSchema).
+- **Other places to check:** the creator's path picker and previews, bots and LoadBots (bots may use paid sets, which shows them off), story or tutorial steps that hand out a skill from one of the five, team-up combos and Mimic copies (copying a paid set's look in a fight is fine; it doesn't grant the set), the Hero Pass (Gale stays a free-track path), and the shop's existing items.
+- **Done when:** a new player can't pick or borrow a paid set without buying it, can try it, and gets it at once after buying, even after a rejoin; an old save on one of the five keeps it; the fairness test passes; every product grants once.
+
 ## 4. Cut by nate (do not build)
 - Boss signature tricks for every other boss, and boss drops/trophy parts (cut 12-25). The general boss overhaul and the giant robot stay.
 - Flop button and best dive replay (Slowdraw ideas, cut 12-24).
@@ -401,6 +412,7 @@ Everything nate decided is marked APPROVED or DECIDED in its section. What's lef
 - The six engines' numbers in 3R (PvP turn cap, dwell, meters, follow speeds) and the migration details.
 - Citizens (3S): the new cap and district densities, impostors on phones, fade timings, the Fame and Infamy amounts, the extra interactions.
 - Living city (3U): the seeded design, distance bands, caps and the order of the move; numbers to be measured.
+- Robux sets (3V): the second gate kind, migration, free try and price numbers.
 - Throwables (3T): which new kinds and their weight classes, live caps.
 - Which greet reactions exist and the shake-down caps (3L greet button; the hero and villain button itself is approved).
 - Phone ragdoll limit (3E); how muscle is carved into the meshes (3M).
@@ -411,8 +423,8 @@ Everything nate decided is marked APPROVED or DECIDED in its section. What's lef
 2. **Body outline:** inked shading lines only (coordinator's pick), or a full outline round each body as he floated ("maybe added outlines")?
 3. **Moon core break:** should enough damage crack a whole moon apart (everyone flung into orbit, a rare server-wide event, then it reforms), or should moons only take craters?
 4. Later, before ads (not part of the build): friend playtests and target numbers.
-5. **Rating:** re-answer Roblox's maturity questionnaire on the final build now that citizens can be knocked out (3S), and record the answer in Decisions.md (no answers are recorded in the repo today).
 6. **Powers and weapons lists (3R, 3R2):** nate to look at the keep/merge/cut lists (about 5-6 moves a set, rides cut; 30 of 40 weapons, all Exotics kept) before anything is benched.
+5. **Rating:** re-answer Roblox's maturity questionnaire on the final build now that citizens can be knocked out (3S), and record the answer in Decisions.md (no answers are recorded in the repo today).
 
 ## 6. Build order (approved 12-29: character first, one feel test)
 Steps 1-7 are section 3O; each step's design, risks and "done when" are there.
@@ -425,7 +437,7 @@ Steps 1-7 are section 3O; each step's design, risks and "done when" are there.
 6. **Bodies** (3O step 5, 3M): all 8 sets, before/after picture to nate before fitting powers.
 7. **Interiors and world events** (3O step 6, 3L), the citizen greet button (3L), more and attackable citizens (3S), more throwables (3T), the living city with seeded citizens and traffic (3U), city showdowns and event balance (3J), rampage timer, escalating response, bigger scale moments, private servers (3D).
 8. **Map, quests and bosses on top** (3O step 7): district detail and set pieces (3F), new side quests and main quest adjustments, prologue rebuild (3C), ragdoll and combat ideas finished (3D, 3E), bosses and difficulty (3I). Then the barren moons (3P, 3O step 7b).
-9. PvP, camera, currency, purchases, saves, cheating, server sizes, controller, funnel, phone speed (3K).
+9. Robux power sets (3V: Time, Gravity, Reality, Magnetism, Morph); PvP, camera, currency, purchases, saves, cheating, server sizes, controller, funnel, phone speed (3K).
 10. UI on phone and PC (rest of 3Q: every screen on the token set, city look), thumbnails and icon.
 11. Notes (Decisions.md, Tasks.md Studio list, Everything Left), lint, full suite, ONE final build with before and after pictures.
 
@@ -437,6 +449,7 @@ Steps 1-7 are section 3O; each step's design, risks and "done when" are there.
 - **Ragdoll:** players never ragdoll before defeat; an automated test knocks robots into ground, walls and ledges and they always get up.
 - **Giant robot:** each part ripped off removes its attack; 3 phases trigger; solo and crowd fights land in the pinned time windows; it isn't won by standing still.
 - **Not kiddish:** before/after pictures of effects, UI stamps, NPCs, city and bosses; no confetti, stars or cartoon pops left; benched chains stay benched.
+- **Robux sets:** per 3V's done line (the five: Time, Gravity, Reality, Magnetism, Morph).
 - **Power interactivity:** per 3R's done line. **Weapons:** per 3R2's done line.
 - **Citizens:** a hero's victim always gets up; a villain's victim is knocked out, never shown dead or bloody, fades out when nobody is near or after the timer; no ambulance; quest givers and mission people can't be hit; phone FPS holds with 30 players in the busiest street.
 - **Throwables:** per 3T's done line.
