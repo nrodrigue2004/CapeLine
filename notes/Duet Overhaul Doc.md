@@ -1,6 +1,6 @@
 # Capeline: full audit and overhaul (doc for Claude Duet)
 
-Written 2026-12-25 and updated through 2026-12-29 (final pass 12-29 00:55Z) from nate's own messages in the Roblox Games project (22 to 29 Dec 2026), the project notes and this repo. It is self-contained: Duet cannot see that project, so everything nate asked for, approved or cut is here. Where something was only suggested to him and never approved, it is marked **PITCHED**, and it is not a decision.
+Written 2026-12-25 and updated through 2026-12-29 (final pass 12-29 00:55Z) from nate's own messages in the Roblox Games project (22 to 29 Dec 2026), the project notes and this repo. It is self-contained: Duet cannot see that project, so everything nate asked for, approved or cut is here. Where something was only suggested to him and never approved, it is marked **PITCHED**; section 5 says which of those Duet settles itself and which need nate.
 
 **Branch:** `claude/project-thread-sqowtx` in `nrodrigue2004/CapeLine`. It is the overhaul branch `claude/project-thread-v9rg83` (commit 75388aa3, from gaps156) plus this doc. **Duet's own work is on `claude/capeline-overhaul-if89fv`** (42 commits past this doc by 12-26: fight pass, bosses and giant robot, tone pass, grey 3x map with six new districts and every side quest re-placed); merge this branch into it for the 12-29 doc updates (doc and Everything Left only, no code). Newest build nate has is **gaps155**. Next build number **gaps157**, next Studio check number **4451**.
 
