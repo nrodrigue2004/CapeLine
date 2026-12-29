@@ -185,6 +185,7 @@ nate asked: "how will we implement every thing i talked about with you ... with 
 **Step 5: bodies** (3M; style decided 12-29: Roblox avatar look, muscular comic-book definition, all sizes)
 - Today: own blocky meshes per set from `art/blender/bodies.py`, stretched by `BodyShape` factors; collider never changes.
 - Design: per 3M, all 8 sets get muscle definition (more on bigger builds) and maybe inked outlines; reshape the Large and Titan sets (and any new clips they need) so they read heavy, keeping the R15 joints, attachments and collider so every power, weapon, cape, gear piece, emote and form still fits.
+- **Capes rebuilt as real cloth** (3Y, nate 12-29: "Like actual capes like Arkham"): skinned mesh with bone chains and a spring sim, body collision per build, cheaper far away and on phones.
 - **Refit every gear piece** to the new bodies (nate 12-29: "would have to fix gear prolly but its ok"): suits' Shirt/Pants overlays, capes, masks and helmets, gloves, boots, coats, belts, shoulders, backs, hats, hair, eyes and trinkets (the `art/blender/*.py` and `art/clothes/*.py` sets), weapons' grips and holds.
 - Done when: front/side pictures of all 8 sets before and after; a test equips every gear piece, kit and weapon on every set with nothing floating or clipping past limits.
 
@@ -421,6 +422,19 @@ nate's words: "our combat can be like Arkham and marvel spider man. The counters
 - **Order:** 1, 2, 3 and 5 go into the steps before the feel test (3O steps 1-3, section 6); 4, 6 and 7 come in step 5 with every mobility.
 - **Done when:** each works on PC, phone and pad from every mobility pick; the PvP caps hold in a test; the server checks every speed hit, dive and chase with its own numbers.
 
+### Y. Better capes: real cloth like Arkham (nate, 2026-12-29 07:02Z: "I think we need better capes too", "Like actual capes like Arkham")
+**APPROVED:** better capes with a real cloth look and motion, the Batman Arkham cape as the feel reference (feel only; original cape designs, no copied cut or logo).
+**Today (Duet's branch):** 13 styles (short, classic, collar, long, tattered, split, comet, mantle, hood, feather, star, night, tide) from `art/blender/capes.py` into `art/export/Capes.fbx` and `Config.CapeArt`; each cape is a few **rigid** mesh pieces (drape, yoke, clasp) that `LookKit` welds to the UpperTorso. `Fx.CapeSway` swings each drape piece from one hinge at the collar on each device (lifts with speed and falls, swings with sideways moves, ripples, breathes when still; numbers in `Config.Fx.cape`, nearest heroes only, up to `Config.Fx.cape.count`). So a cape moves as a stiff board on a hinge: no bending, no folds moving, and it can pass through the legs.
+**What Roblox supports (checked 12-29):** skinned MeshParts with Bones (imported from Blender with an armature) whose `Bone.Transform` a script can set every frame, so a cape can bend smoothly along bone chains; there is no built-in cloth simulation, so the motion is our own spring sim. Community modules do exactly this (for example SmartBone on the Roblox DevForum, https://devforum.roblox.com/t/smartbone-an-optimized-module-for-dynamically-simulated-bones/2087131); if one is used, check its licence and note it in `notes/Tools.md` (CLAUDE.md rule 5), else write our own in the same way.
+**Design (the coordinator's, PITCHED):**
+- **One skinned mesh per cape** with a grid of bone chains (for example 3-5 chains across, 4-6 bones down), made in `capes.py` with an armature and weights, replacing the rigid drape pieces (yoke and clasp stay rigid).
+- **Spring physics per bone on each device** (Verlet or damped springs, gravity, drag, a length constraint per link), driven by the body's speed, turns, falls and landings, with wind at high speed and during flight; it settles and breathes when still.
+- **Body collision:** a few simple capsules (back, hips, upper legs) the bones are pushed out of, so the cape never passes through the body; capsules scale with the build (`Shared.BodyShape`: Small to Titan), so no clipping on any body size.
+- **Styles:** long, short, torn and high-collar cuts at least, with today's 13 styles remade on the new rig where they fit.
+- **Cheaper far away and on phones:** full sim for your own hero and the nearest few; fewer bones simulated (or every other frame) at mid range; far heroes and phones' low preset get today's CapeSway hinge on the skinned mesh. Caps per preset like `Config.Fx.cape.count`; all looks only, nothing on the server.
+- **Fits the gear refit** in 3O step 5 (bodies): capes are rebuilt there with the new bodies.
+**Done when:** a cape bends and folds with running, turning, falling, landing, flying and swinging; never passes through the body on any of the four builds; own-hero cape at full detail and 30 heroes nearby keep the phone preset's frame budget; before/after clip of the same moves.
+
 ## 4. Cut by nate (do not build)
 - Boss signature tricks for every other boss, and boss drops/trophy parts (cut 12-25). The general boss overhaul and the giant robot stay.
 - Flop button and best dive replay (Slowdraw ideas, cut 12-24).
@@ -442,6 +456,7 @@ Everything nate decided is marked APPROVED or DECIDED in its section. What's lef
 - Citizens (3S): the new cap and district densities, impostors on phones, fade timings, the Fame and Infamy amounts, the extra interactions.
 - Living city (3U): the seeded design, distance bands, caps and the order of the move; numbers to be measured.
 - Robux sets (3V): the second gate kind, migration, free try and price numbers.
+- Capes (3Y): bone counts, the spring sim (own or a licensed module), collision capsules, per-preset caps.
 - Movement and combat (3X): the PvP caps for speed hits, dodge and chase.
 - Combat (3W): the Mastery level for the second special slot; each family's combo, counter and finisher set, the counter window, the final key layout on PC, phone and pad.
 - Body-size movement (3N): how feel differs per build while speeds and the collider stay equal.
@@ -465,7 +480,7 @@ Steps 1-7 are section 3O; each step's design, risks and "done when" are there.
 3. **Impact and tone** (3O step 3; also the not-kiddish items in 3B), plus the **first pass of HUD and lighting** (3Q).
 4. **FEEL-TEST BUILD for nate** (about 10 minutes of moving and fighting). Judged on his bar: power, nasty, fluid, fun (section 1). Fix what he reports before going on. This is the only build before the end.
 5. **Every mobility and power** up to that level (3O step 4; 3X ideas 4, 6 and 7; swinging per 3G; power interactivity per 3R, starting with Searing Gaze and Rime Breath).
-6. **Bodies** (3O step 5, 3M): all 8 sets, before/after picture to nate before fitting powers.
+6. **Bodies** (3O step 5, 3M), with the new Arkham-style cloth capes (3Y): all 8 sets, before/after picture to nate before fitting powers.
 7. **Interiors and world events** (3O step 6, 3L), the citizen greet button (3L), more and attackable citizens (3S), more throwables (3T), the living city with seeded citizens and traffic (3U), city showdowns and event balance (3J), rampage timer, escalating response, bigger scale moments, private servers (3D).
 8. **Map, quests and bosses on top** (3O step 7): district detail and set pieces (3F), new side quests and main quest adjustments, prologue rebuild (3C), ragdoll and combat ideas finished (3D, 3E), bosses and difficulty (3I). Then the barren moons (3P, 3O step 7b).
 9. Robux power sets (3V: Time, Gravity, Reality, Magnetism, Morph); PvP, camera, currency, purchases, saves, cheating, server sizes, controller, funnel, phone speed (3K).
@@ -480,6 +495,7 @@ Steps 1-7 are section 3O; each step's design, risks and "done when" are there.
 - **Ragdoll:** players never ragdoll before defeat; an automated test knocks robots into ground, walls and ledges and they always get up.
 - **Giant robot:** each part ripped off removes its attack; 3 phases trigger; solo and crowd fights land in the pinned time windows; it isn't won by standing still.
 - **Not kiddish:** before/after pictures of effects, UI stamps, NPCs, city and bosses; no confetti, stars or cartoon pops left; benched chains stay benched.
+- **Capes:** per 3Y's done line.
 - **Combat:** per 3W's done line. **Movement and combat:** per 3X's done line. **Body-size movement:** Small to Titan each feel different in the feel test while a PvP test shows equal speed and hit capsule.
 - **Robux sets:** per 3V's done line (the five: Time, Gravity, Reality, Magnetism, Morph).
 - **Power interactivity:** per 3R's done line. **Weapons:** per 3R2's done line (all 40 kept).
