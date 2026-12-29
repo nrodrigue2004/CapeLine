@@ -452,6 +452,22 @@ nate wants an incursion event, prompted by the buzz around the upcoming Avengers
 **Timing DECIDED (nate, 07:05Z: "Sure"):** the **first big update after launch**, not part of the launch build. It is the one agreed exception to "no holding content back for updates" (12-25). Duet does not build it in this overhaul; keep the systems it reuses (twins, events, falling pieces) ready for it.
 **Done when:** the event starts on the schedule, never overlaps another big event or a mission, invaders and chunks stay within caps, a phone holds 30 FPS, and it closes cleanly with rewards.
 
+### AA. Enemies that feel like enemy superheroes (nate, 2026-12-29 07:06Z)
+nate's words: "It's just kinda lame and boring they don't really feel like enemy superhero's. These are good ideas." **APPROVED, all 7** (the coordinator's list): 1 **clear warnings** (a flash before a hit you can counter, red for one you must dodge); 2 **they take turns, mostly** (a few attack while the rest circle and close in); 3 **every hit shows** (they stagger, fly, lose arms, crawl and keep coming); 4 **different jobs** (shields you break, snipers you rush, flyers you yank down, brutes you can't stagger until you rip armour off); 5 **they fight dirty** (throw cars, grab civilians, team up to pin you); 6 **they learn** (spam one move and they start blocking it); 7 **some match you** (rare enemies that fly, swing or run after you, for real chases). Coordinator's order: 1, 3 and 4 first.
+**What exists today (Duet's branch), improve rather than rebuild:**
+- `Shared.EnemySim`: robot AIs as plain data at 10 Hz on the server, at most 40 AI updates a frame, `EnemyBuffer` to devices: flyer, thief, sneak (cloak, lane lunge), brute (warning ring, slam), sentry, guard and Shield Bearer (front block, flank to break), plus sea robots. Jobs (4) partly exist.
+- **Enemy heroes already exist:** `Shared.DuelSim` and `Shared.DuelBrain` (nate 2026-12-18: "should fight like they have the camera too ... make them smart"; numbers in `Config.Duel`) run hero-like robots that circle, close in, combo with a strike tell and a counter cue, block, dodge, counter, use their power path's real abilities and supers, rush lanes and break walls. Warnings (1) and counters partly exist here.
+- `NemesisService` (H5): a personal nemesis from level 8 that ambushes you, taunts, escapes at 30% gaining traits, and returns tougher; Showdown pocket mission. "Come back stronger" exists.
+- `RobotDamage` and the shell pieces: robots lose parts by health; dismemberment and rip-and-use (3D) build on it for 3.
+**Added design (the coordinator's, PITCHED): named enemy supers.** A rival crew for heroes and one for villains: original named characters (with personalities, intros, taunts and team-ups) who use our own player power sets and movement through DuelSim/DuelBrain, with robots as the fodder under them. They show up in incidents, events and the story, remember you (built on NemesisService's traits and returns) and come back stronger. Original names and designs only (CLAUDE.md rule 5); no blood (they're beaten, never killed on screen).
+- **Crowd fairness (2):** a token system: only a few enemies may attack one hero at once, the rest circle (Arkham's rule), scaled by difficulty and player count; ranged enemies take turns firing.
+- **Learning (6):** per-encounter memory of the hero's last moves (DuelBrain already reads attacks); spam raises the block chance for that move for a short while; never a permanent counter.
+- **Fight dirty (5):** throws use ThrowService kinds (3T); grabbing a civilian reuses rescues (the hero frees them); pins are a short shared-hold move with a breakout prompt.
+- **Matching movers (7):** rare enemies with a mobility pick (flyer, swinger, speedster) using MoveActs' rules, for chases across the 3x map.
+- **Budgets:** EnemySim's 40-AI-a-frame cap and the robot counts per area stay; enemy supers count as several robots; phone presets cap how many full enemy rigs animate (like citizens). PvP is untouched: these are AI only.
+**Order:** 1, 3 and 4 in the steps before the feel test (3O steps 2-3, with 3W and 3X); then 2, 5, 6, 7 and the named enemy supers with the bosses and difficulty pass (3I, section 6 step 8).
+**Done when:** in the feel test every counterable hit flashes and every must-dodge hit shows red; no more than the set number attack one hero at once; each job needs its own answer; spam gets blocked within a few tries; a named enemy super fights with a player power set and comes back stronger; server heartbeat and phone FPS hold in a 30-player fight.
+
 ## 4. Cut by nate (do not build)
 - Boss signature tricks for every other boss, and boss drops/trophy parts (cut 12-25). The general boss overhaul and the giant robot stay.
 - Flop button and best dive replay (Slowdraw ideas, cut 12-24).
@@ -473,6 +489,7 @@ Everything nate decided is marked APPROVED or DECIDED in its section. What's lef
 - Citizens (3S): the new cap and district densities, impostors on phones, fade timings, the Fame and Infamy amounts, the extra interactions.
 - Living city (3U): the seeded design, distance bands, caps and the order of the move; numbers to be measured.
 - Robux sets (3V): the second gate kind, migration, free try and price numbers.
+- Enemies (3AA): the named enemy supers' crews and names, attack tokens, learning numbers.
 - Capes and moving things (3Y): the order after swing line and chain weapons, bone counts, the spring sim (own or a licensed module), collision capsules, per-preset caps.
 - Movement and combat (3X): the PvP caps for speed hits, dodge and chase.
 - Combat (3W): the Mastery level for the second special slot; each family's combo, counter and finisher set, the counter window, the final key layout on PC, phone and pad.
@@ -492,13 +509,13 @@ Everything nate decided is marked APPROVED or DECIDED in its section. What's lef
 Steps 1-7 are section 3O; each step's design, risks and "done when" are there.
 0. Section 3A: suite green with the bench. Keep what Duet already built (grey 3x map, fight pass, bosses, tone pass) working while the steps below change the base under it.
 1. **Movement and animation base** (3O step 1).
-2. **Combat** (3O step 2), with movement-and-combat ideas 1, 2, 3 and 5 (3X), weapons owning the basic attack and Arkham and Spider-Man counters (3W).
+2. **Combat** (3O step 2), with movement-and-combat ideas 1, 2, 3 and 5 (3X), enemy warnings, hit reactions and jobs (3AA 1, 3, 4), weapons owning the basic attack and Arkham and Spider-Man counters (3W).
 3. **Impact and tone** (3O step 3; also the not-kiddish items in 3B), plus the **first pass of HUD and lighting** (3Q).
 4. **FEEL-TEST BUILD for nate** (about 10 minutes of moving and fighting). Judged on his bar: power, nasty, fluid, fun (section 1). Fix what he reports before going on. This is the only build before the end.
 5. **Every mobility and power** up to that level (3O step 4; 3X ideas 4, 6 and 7; swinging per 3G; power interactivity per 3R, starting with Searing Gaze and Rime Breath).
 6. **Bodies** (3O step 5, 3M), with the new Arkham-style cloth capes (3Y): all 8 sets, before/after picture to nate before fitting powers.
 7. **Interiors and world events** (3O step 6, 3L), the citizen greet button (3L), more and attackable citizens (3S), more throwables (3T), the living city with seeded citizens and traffic (3U), city showdowns and event balance (3J), rampage timer, escalating response, bigger scale moments, private servers (3D).
-8. **Map, quests and bosses on top** (3O step 7): district detail and set pieces (3F), new side quests and main quest adjustments, prologue rebuild (3C), ragdoll and combat ideas finished (3D, 3E), bosses and difficulty (3I). Then the barren moons (3P, 3O step 7b).
+8. **Map, quests and bosses on top** (3O step 7): district detail and set pieces (3F), new side quests and main quest adjustments, prologue rebuild (3C), ragdoll and combat ideas finished (3D, 3E), bosses and difficulty (3I), the rest of the enemy overhaul and the named enemy supers (3AA). Then the barren moons (3P, 3O step 7b).
 9. Robux power sets (3V: Time, Gravity, Reality, Magnetism, Morph); PvP, camera, currency, purchases, saves, cheating, server sizes, controller, funnel, phone speed (3K).
 10. UI on phone and PC (rest of 3Q: every screen on the token set, city look), thumbnails and icon.
 11. Notes (Decisions.md, Tasks.md Studio list, Everything Left), lint, full suite, ONE final build with before and after pictures.
@@ -511,6 +528,7 @@ Steps 1-7 are section 3O; each step's design, risks and "done when" are there.
 - **Ragdoll:** players never ragdoll before defeat; an automated test knocks robots into ground, walls and ledges and they always get up.
 - **Giant robot:** each part ripped off removes its attack; 3 phases trigger; solo and crowd fights land in the pinned time windows; it isn't won by standing still.
 - **Not kiddish:** before/after pictures of effects, UI stamps, NPCs, city and bosses; no confetti, stars or cartoon pops left; benched chains stay benched.
+- **Enemies:** per 3AA's done line.
 - **Capes:** per 3Y's done line. (Incursion, 3Z, is the first update after launch: not checked in this build.)
 - **Combat:** per 3W's done line. **Movement and combat:** per 3X's done line. **Body-size movement:** Small to Titan each feel different in the feel test while a PvP test shows equal speed and hit capsule.
 - **Robux sets:** per 3V's done line (the five: Time, Gravity, Reality, Magnetism, Morph).
