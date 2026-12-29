@@ -234,7 +234,7 @@ Steps 1-7 are section 3O; each step's design, risks and "done when" are there.
 5. **Every mobility and power** up to that level (3O step 4; swinging per 3G).
 6. **Bodies** (3O step 5, 3M): all 8 sets, before/after picture to nate before fitting powers.
 7. **Interiors and world events** (3O step 6, 3L), city showdowns and event balance (3J), rampage timer, escalating response, bigger scale moments, private servers (3D).
-8. **Map, quests and bosses on top** (3O step 7): district detail and set pieces (3F), new side quests and main quest adjustments, prologue rebuild (3C), ragdoll and combat ideas finished (3D, 3E), bosses and difficulty (3I).
+8. **Map, quests and bosses on top** (3O step 7): district detail and set pieces (3F), new side quests and main quest adjustments, prologue rebuild (3C), ragdoll and combat ideas finished (3D, 3E), bosses and difficulty (3I). Then the barren moons (3P, 3O step 7b).
 9. PvP, camera, currency, purchases, saves, cheating, server sizes, controller, funnel, phone speed (3K).
 10. UI on phone and PC, thumbnails and icon.
 11. Notes (Decisions.md, Tasks.md Studio list, Everything Left), lint, full suite, ONE final build with before and after pictures.
