@@ -475,7 +475,8 @@ nate's words: "It's just kinda lame and boring they don't really feel like enemy
 **Where first (PITCHED):** the rebuilt prologue's fight (3C), the giant robot's three phases (3I), two or three main missions per act, and the named enemy supers' story fights (3AA).
 **Done when:** a story fight crosses at least three spots in one run on PC, phone and pad, squadmates all arrive at each spot, collapses stay inside the caps, and the mission resumes correctly after a leave and rejoin.
 
-### AC. Story cutscenes and set pieces (nate, 2026-12-29 07:07Z: "That's a big problem with our story too. No cool cutscenes and lame set pieces.")
+### AC. Story: cutscenes, set pieces, choices that matter, Crane Tower (nate, 2026-12-29 07:07Z and 07:10Z)
+nate (07:07Z): "That's a big problem with our story too. No cool cutscenes and lame set pieces."
 **APPROVED as a problem to fix:** the story needs cool cutscenes and set pieces. Goes with the prologue rebuild (3C, already approved), the redo of every set piece (3F: "All the set pieces are bad"), tone (section 1) and fights that move (3AB).
 **What exists (Duet's branch):**
 - `Config.Cinema` + `Shared.CinemaPlan` + `CinemaClient` + `Ui.CinemaHud`: in-engine scenes of camera shots (5-20 s each) with letterbox, subtitles and SKIP once seen (`profile.seen` bits, never reused); boss name cards; mission beats per stage (`missionBits`).
@@ -489,6 +490,18 @@ nate's words: "It's just kinda lame and boring they don't really feel like enemy
 - **Slow-mo moments you press into:** at a peak (catching a falling car, a counter on a boss) time slows on your screen and one press or direction makes it happen; never a long button-prompt sequence (nate cut tap-only cutscenes on 12-24).
 - **Tone:** The Boys without gore (section 1): heavier, darker, shorter lines, cuts mid-punch, damage that stays.
 - **Phones:** cutscenes use the same preset budgets as play (no extra rigs past the cap); set pieces stream in ahead with a short in-world lead-up rather than a loading screen.
+**More from nate (07:10Z):** "Crane tower should be huge and idk maybe you fight through a bunch of floors. think of the opening for spider man 2. All of our story stuff is just in game combat and a cutscene with two choices that don't feel like the matter. Need to matter more and our cutscenes need a lot of work. More missions should have cool set pieces or cooler areas to fight in, maybe cool qtes like punching someone through every floor of crane tower." (Reference: the opening of Marvel's Spider-Man 2, the game; feel only.)
+**APPROVED goals:** Crane Tower huge, with a fight floor by floor; a press-moment of punching someone down through every floor of the tower; more missions with set pieces or cooler arenas; **choices that matter**; cutscenes reworked.
+**What exists:** Crane Tower is a permanent landmark in the hub (`Config.MapSites.tower`, its lobby a hangout in `Config.Hangouts`), not a playable multi-floor space. **Choices today** (`Config.Story.choices`, `Shared.StoryPlan`): 18 choices across the acts, each with two options per side (heroes and villains differ), picked once; a pick sets a story flag, grants Skill Points, adds reputation (`rep`), shows "later" lines in following missions and switches some mission steps (`branches`). So a choice mostly changes text, reputation and a step or two; nothing big (who lives, who you fight, how the city looks) changes.
+**Design (the coordinator's, PITCHED):**
+- **A huge opening boss fight** across the city (the Spider-Man 2 opening's scale: a giant threat, many spots, the camera pulling wide), as the prologue's climax or Act 1's first mission, built with fights that move (3AB) and the giant robot tech (3I).
+- **Crane Tower rebuilt as a huge tower you fight up through,** floor by floor (offices, labs, a server floor, a gala hall, the penthouse), each floor a different arena with the interiors of 3O step 6 and breakable everything, ending in a press-moment where you punch Crane's champion down through every floor to the lobby (slow-mo, one press per floor, no long prompt chains). Keep the landmark's spot and pins; the inside is a mission pocket or streamed floors.
+- **Choices that matter:** each act has at least one choice that changes who's alive or allied (a character who helps you later or turns on you), which finale and boss you fight, how the city and citizens treat you (CrowdMood, 3S, and districts' look after a choice), and a power look you earn (a suit or effect variant). Built on the existing flags and branches; old saves keep their picks.
+- **A set piece list per mission:** every main mission names its set piece or arena twist (a falling tower, a train, a flooded tunnel, a skyscraper fight, a fight that moves) in `Config.Story`; Duet writes the list for every Act 1-3 mission and shows it to nate in pictures before building.
+- Cutscenes: as above (the player's hero stars, short, skippable, straight into control, the tone of section 1).
+- **Phones:** tower floors stream in one or two at a time; the press-moments have big touch targets.
+**Done when (adds to the above):** Crane Tower's climb plays floor to floor on PC, phone and pad, with the floor-by-floor punch moment; each act has a choice that changes an ally, a boss or how the city treats you; every main mission's set piece list is written and shown to nate before building.
+
 **Order:** with the prologue rebuild and story adjustments in section 6 step 8 (after the feel test); the first set piece is the prologue's.
 **Done when:** every Act 1 story beat that was a comic page or a standing shot is either an in-engine scene starring the player's hero or a playable moment; each act has one big playable set piece; every scene is skippable once seen and hands control back without a fade; phones hold 30 FPS through them; before/after clips.
 
@@ -513,7 +526,7 @@ Everything nate decided is marked APPROVED or DECIDED in its section. What's lef
 - Citizens (3S): the new cap and district densities, impostors on phones, fade timings, the Fame and Infamy amounts, the extra interactions.
 - Living city (3U): the seeded design, distance bands, caps and the order of the move; numbers to be measured.
 - Robux sets (3V): the second gate kind, migration, free try and price numbers.
-- Story (3AC): which beats become scenes or playable moments, the set piece per act.
+- Story (3AC): which beats become scenes or playable moments, the set piece list per mission (show nate in pictures), the Crane Tower floors, which choices change allies, bosses and the city.
 - Fights that move (3AB): which missions and bosses, the catch-up rule.
 - Enemies (3AA): the named enemy supers' crews and names, attack tokens, learning numbers.
 - Capes and moving things (3Y): the order after swing line and chain weapons, bone counts, the spring sim (own or a licensed module), collision capsules, per-preset caps.
