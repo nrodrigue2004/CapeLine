@@ -106,6 +106,15 @@ PITCHED details (nate raised no objection): weak robots break in one or two hits
 ### K. Audits still to do (all approved)
 Every side quest and mission start to finish, cutscenes, animations, 3D models, particles, effects, sound, UI, PvP, camera, currency, purchases (all products), saves, cheating, empty and full servers, controller, phone speed, funnel and drop-off tracking, thumbnails and icon reworked to pop and look higher quality.
 
+### L. Ideas from a rival game (nate, 2026-12-29, after playing Superhero Sim)
+nate's words: "the side quests are like real life interactive shit that happens. the game feels way smoother, looks way more cinematic, powers look cooler. but i guess ours has better diversity and customization and a story. but i think we need to take some of these ideas. like a plane is flying around and i can literally just fly to it and enter. or grab it and destroy it. we need to think of a bunch more ideas."
+Then: "the inside of the buildings have things in them when you break in."
+- **His own example (wanted):** a plane flying around the city that you can fly to and enter, or grab and destroy.
+- **His observations to act on:** their side quests are things that just happen in the world; theirs feels smoother, looks more cinematic, powers look cooler. Capeline's strengths to keep: diversity, customization, story. Smoothness, camera and power effects come first (fits 3G, 3H, 3K).
+- **Building interiors:** today Capeline's city buildings are open shells (`Shared.Structure`: pillars, wall panels, floor slabs; a hole shows the floors behind it, nothing inside). Only separate rooms (mission pockets, HQs, hangout rooms) have furniture. nate noticed the rival's buildings have things inside when you break in. Not yet a decision on what to add; ask him.
+- **PITCHED (12-29), not picked:** world events that start on their own, which heroes can save and villains can wreck or steal, turning into PvP without a menu: 1 passenger plane (land on it, walk in, fight hijackers, carry it down or rip a wing off); 2 news helicopter (follows chaos, puts you live on the city screens, pose for it or throw it); 3 cargo plane (tear the back open, loot rains down); 4 runaway train (stop it with your body or derail it); 5 armored truck chase (peel the door off, return or keep the cash); 6 collapsing crane (hold it up or swing it); 7 bridge snapping (hold it while friends pull cars off); 8 burning tower (carry people out before it falls); 9 prison break (heroes catch, villains recruit); 10 falling satellite (catch it together or steer it into a building); 11 cruise ship heading for the pier; 12 tanker fire. Suggested first: plane, train, armored truck. Must fit the event balance in 3J (one big event at a time).
+- nate may add more notes while he plays; check `handoff/Everything Left.md` from 989.
+
 ## 4. Cut by nate (do not build)
 - Boss signature tricks for every other boss, and boss drops/trophy parts (cut 12-25). The general boss overhaul and the giant robot stay.
 - Flop button and best dive replay (Slowdraw ideas, cut 12-24).
