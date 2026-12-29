@@ -496,7 +496,8 @@ nate (07:07Z): "That's a big problem with our story too. No cool cutscenes and l
 **Design (the coordinator's, PITCHED):**
 - **A huge opening boss fight** across the city (nate: "that works"; a giant threat, many spots, the camera pulling wide), as the prologue's climax or Act 1's first mission, built with fights that move (3AB) and the giant robot tech (3I).
 - **Crane Tower rebuilt as a huge tower you fight up through,** floor by floor (offices, labs, a server floor, a gala hall, the penthouse), each floor a different arena with the interiors of 3O step 6 and breakable everything, ending in a press-moment where you punch Crane's champion down through every floor to the lobby (slow-mo, one press per floor, no long prompt chains). All press-moments follow the Spider-Man 2 opening's QTE feel. Keep the landmark's spot and pins; the inside is a mission pocket or streamed floors.
-- **Choices that matter:** each act has at least one choice that changes who's alive or allied (a character who helps you later or turns on you), which finale and boss you fight, how the city and citizens treat you (CrowdMood, 3S, and districts' look after a choice), and a power look you earn (a suit or effect variant). Built on the existing flags and branches; old saves keep their picks.
+- **APPROVED (nate, 07:11Z: "Most to me is all of those"): choices change all four: who lives, who joins you, which boss you face, and how the city treats you.**
+- **Choices that matter (details PITCHED):** each act has at least one choice that changes who's alive or allied (a character who helps you later or turns on you), which finale and boss you fight, how the city and citizens treat you (CrowdMood, 3S, and districts' look after a choice), and a power look you earn (a suit or effect variant). Built on the existing flags and branches; old saves keep their picks.
 - **A set piece list per mission:** every main mission names its set piece or arena twist (a falling tower, a train, a flooded tunnel, a skyscraper fight, a fight that moves) in `Config.Story`; Duet writes the list for every Act 1-3 mission and shows it to nate in pictures before building.
 - Cutscenes: as above (the player's hero stars, short, skippable, straight into control, the tone of section 1).
 - **Phones:** tower floors stream in one or two at a time; the press-moments have big touch targets.
@@ -526,7 +527,7 @@ Everything nate decided is marked APPROVED or DECIDED in its section. What's lef
 - Citizens (3S): the new cap and district densities, impostors on phones, fade timings, the Fame and Infamy amounts, the extra interactions.
 - Living city (3U): the seeded design, distance bands, caps and the order of the move; numbers to be measured.
 - Robux sets (3V): the second gate kind, migration, free try and price numbers.
-- Story (3AC): which beats become scenes or playable moments, the set piece list per mission (show nate in pictures), the Crane Tower floors, which choices change allies, bosses and the city.
+- Story (3AC): which beats become scenes or playable moments, the set piece list per mission (show nate in pictures), the Crane Tower floors, which choices carry which of the four approved effects.
 - Fights that move (3AB): which missions and bosses, the catch-up rule.
 - Enemies (3AA): the named enemy supers' crews and names, attack tokens, learning numbers.
 - Capes and moving things (3Y): the order after swing line and chain weapons, bone counts, the spring sim (own or a licensed module), collision capsules, per-preset caps.
