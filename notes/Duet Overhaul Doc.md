@@ -11,6 +11,7 @@ Read first: `CLAUDE.md`, `notes/Overhaul Plan.md` (12-24, older than the map, mo
 ---
 
 ## 1. nate's rules for this work
+- **QUALITY BAR (nate, 2026-12-29):** "visual stuff need to look better like the ui, box spacing, etc. needs to be higher quality like those two games. our game has headstart with story and customization but our game needs to feel and play and look as good as theirs." = Capeline must feel, play and look as good as the rival games he named (read as Superhero Sim and Marvel's Spider-Man PS4; being confirmed with him). Story and customization are our head start. Plan in 3Q.
 - **TONE (nate, 2026-12-29):** "our game needs to feel weighty and impacty like think of making a game about the boys and how raunchy that is, now take out all the gore. thats our game." = weighty, impactful, The Boys without the gore, with original characters only. Near all ages and no blood still stand. (Coordinator's reading, not nate's words: Roblox rules out sexual content and strong swearing, so the edge comes from attitude, dark humour, corrupt celebrity heroes and consequences.)
 - **Main pillar:** get players and keep them. Near all ages, but **not kiddish**: a power fantasy where you really feel how much destruction your character causes. Fair, fluid and fun for everyone.
 - **"Especially the kiddish part of Capeline"** is the top priority.
@@ -114,7 +115,7 @@ nate's words: "the side quests are like real life interactive shit that happens.
 Then: "the inside of the buildings have things in them when you break in."
 - **His own example (wanted):** a plane flying around the city that you can fly to and enter, or grab and destroy.
 - **His observations to act on:** their side quests are things that just happen in the world; theirs feels smoother, looks more cinematic, powers look cooler. Capeline's strengths to keep: diversity, customization, story. Smoothness, camera and power effects come first (fits 3G, 3H, 3K).
-- **Building interiors:** today Capeline's city buildings are open shells (`Shared.Structure`: pillars, wall panels, floor slabs; a hole shows the floors behind it, nothing inside). Only separate rooms (mission pockets, HQs, hangout rooms) have furniture. nate noticed the rival's buildings have things inside when you break in. Not yet a decision on what to add; ask him.
+- **Building interiors:** today Capeline's city buildings are open shells (`Shared.Structure`: pillars, wall panels, floor slabs; a hole shows the floors behind it, nothing inside). Only separate rooms (mission pockets, HQs, hangout rooms) have furniture. nate noticed the rival's buildings have things inside when you break in. **Decided 12-29 (card "All filled, some special"): every building gets breakable furniture; key ones (bank, diner, gym, arcade and similar) get full rooms.** How: 3O step 6.
 - **APPROVED (12-29, decision card "All twelve"): all 12** world events that start on their own, which heroes can save and villains can wreck or steal, turning into PvP without a menu: 1 passenger plane (land on it, walk in, fight hijackers, carry it down or rip a wing off); 2 news helicopter (follows chaos, puts you live on the city screens, pose for it or throw it); 3 cargo plane (tear the back open, loot rains down); 4 runaway train (stop it with your body or derail it); 5 armored truck chase (peel the door off, return or keep the cash); 6 collapsing crane (hold it up or swing it); 7 bridge snapping (hold it while friends pull cars off); 8 burning tower (carry people out before it falls); 9 prison break (heroes catch, villains recruit); 10 falling satellite (catch it together or steer it into a building); 11 cruise ship heading for the pier; 12 tanker fire (one spark takes out the block). All 12 ship in the same final build. Suggested internal order (not nate's): build one shared event system first, then the plane, train and armored truck, then the other nine on it. Must fit the event balance in 3J (one big event at a time).
 - nate may add more notes while he plays; check `handoff/Everything Left.md` from 989.
 
@@ -178,7 +179,7 @@ nate asked: "how will we implement every thing i talked about with you ... with 
 - Done when: front/side pictures of all 8 sets before and after; a test equips every gear piece, kit and weapon on every set with nothing floating or clipping past limits.
 
 **Step 6: interiors and world events** (3L)
-- **Interiors** (nate 12-29: "how could we do the furniture but not make it laggy"; how much gets filled is still OPEN, his card is up). Today: open shells in `Shared.Structure` (storeys of corner pillars, wall panels and floor slabs, no inner walls; at most 256 pieces a building, one bit a piece in `BuildingState` diffs and snapshots). Design (the coordinator's, PITCHED):
+- **Interiors** (nate 12-29: "how could we do the furniture but not make it laggy"; **DECIDED on his card "All filled, some special": every building gets breakable furniture, and key ones (bank, diner, gym, arcade and similar) get full rooms** that give a reason to break in). Today: open shells in `Shared.Structure` (storeys of corner pillars, wall panels and floor slabs, no inner walls; at most 256 pieces a building, one bit a piece in `BuildingState` diffs and snapshots). Design (the coordinator's, PITCHED):
   - Intact windows show a room image (a decal or SurfaceGui per window panel) until a wall panel opens; nothing 3D is inside a sealed building.
   - When a panel opens, the device builds only the storey (and part of the floor) visible through it, on the client, from a fixed seed per building id and storey (`Rng`, like `CityKit`'s seeded picks), so every player sees the same layout without the server sending it. Since Structure has no inner walls, "rooms" are zones of a storey's slab: the layout must also add light partition walls (client-only, breakable, not part of the Structure grid, so they never change supports or HP).
   - About 40 shared meshes (desks, chairs, shelves, sofas, beds, counters, vending machines, plants, screens, lamps), one Blender script like the other kits, recoloured per building kind; anchored, CanCollide off for small items and CanQuery for hits, no physics until hit; a hit swaps the piece for a few pooled chunks (`DebrisBudget`), then it stays broken.
@@ -186,7 +187,8 @@ nate asked: "how will we implement every thing i talked about with you ... with 
   - **Smashed stays smashed:** each building keeps a furniture bitset beside its piece bits (one bit per furniture slot of the seeded layout; e.g. 64 slots = 8 bytes), sent in the existing BuildingState diff/snapshot batches only after a piece is smashed; the server checks the hit is near (no trust in the client). A repair (drones) clears it with the walls. Cost: nothing for buildings nobody broke.
   - Server-side only what gameplay needs: vault cash, people to rescue, robots, quest props; these come from the server as today (SiteKit), never from the client layout.
   - Conflicts to handle: a storey that gives way or a full collapse must drop or hide its furniture at once (read `settle`'s result); pinned buildings (beacon hosts, side quest roofs) are shells and may still be filled; side quest and mission spots inside buildings must keep their clear space; robots' paths and `ray` line of sight ignore client furniture (fair in PvP: furniture never blocks shots differently on two screens, so it stays non-blocking for bullets, or the server must know it).
-  - Done when: a low phone breaks into 5 buildings in a row with no frame drop below 30; two players see the same layout and the same smashed pieces; a collapse leaves no floating furniture.
+  - Key buildings (bank, diner, gym, arcade and similar) get hand-made full rooms (a kit per kind, still client-built and capped), with gameplay where it fits (vault cash on the server).
+  - Done when: every building kind has a seeded layout and each key kind its full room; a low phone breaks into 5 buildings in a row with no frame drop below 30; two players see the same layout and the same smashed pieces; a collapse leaves no floating furniture.
 - The plane (nate's own example): an aircraft on a flight path you can fly to, enter, grab or wreck; built on `Vehicles`/`VehiclePose` and the event scheduler (`EventPlan`, `Config.Events`) with one big event at a time (3J). All 12 events in 3L are approved; build them on one shared event system (spawn, flight or road path, save/wreck/steal outcomes for heroes and villains, rewards, cleanup), plane, train and armored truck first, then the other nine, all in the final build.
 - Risks: part counts on phones; interiors must not block quest spots or robot paths; events never interrupt missions.
 - Done when: all 12 events run start to finish on a 30-player server with bots on both sides, each with its hero and villain outcome; part budget per tile holds; a 30-player server runs an event without a frame drop on a low phone.
@@ -212,6 +214,16 @@ nate: "we should add moon planets in the galaxy that are basically barren, but d
 - **Same place vs separate server:** the code is built for the same place (Config.Places keeps ids for a later move). Recommend the same place for now: parties stay together, no teleport wait, the moon counts as part of the one world; move to a separate place only if memory on phones fails the budget.
 - Done when: 30 players carve a moon for 5 minutes with server heartbeat steady and a low phone at 30 FPS; the core break and reform run start to finish; before/after pictures of the moon look; turning `Config.Space.on` on breaks no city test.
 
+### Q. Visual quality: UI, HUD, lighting, city look (nate, 2026-12-29; plan PITCHED)
+nate's ask is in section 1 (quality bar). **What exists:** `Ui/Kit` is already the one UI kit (Config.Ui colours, `Kit.font` Oswald since the 12-24 tone pass, body font GothamBold, corner 2, gaps, 56 px touch targets, safe areas, text and button size settings, ink outlines), and `tests/ui_audit.sh` draws 36 screens headless at 5 sizes (PC, Tablet, Phone, SmallPhone, TallPhone) into `notes/UI Audit.md`. Its last run found 21 Low issues: 8-10 px text in the creator ("Drag to turn", hair names) and gear list, and the Radar sitting under the Journal's tabs on every size. **But many screens bypass the kit:** raw `Color3.fromRGB` and fixed pixel sizes counted on Duet's branch: CinemaHud 249 raw colours, Hud 32 colours and 60 fixed offsets, GuideHud 27, LoadoutScreen 26 and 38 offsets, Toasts 17, WorldHud 13 and 33, PvpHud 8 and 32, Radar 10 and 22, MapScreen, GearScreen and RoguesPage 9-13 each. Those are the likeliest to look uneven (spacing, colour and size drifting screen to screen).
+**Plan (the coordinator's, PITCHED):**
+- One token set in Config.Ui/Kit for spacing (a 4/8 px scale), text sizes (a fixed type ramp), colours, corners, strokes and button styles; every screen uses it, no raw colours or pixel sizes left (a test greps for them in `src/client/Ui`).
+- HUD cut to what's needed while moving or fighting (health, Focus/Awakening, the moves, the target); everything else fades in on demand. Phone layout from `TouchLayout`; nothing under a thumb.
+- Every screen checked on phone and PC with before/after pictures (extend `tests/ui_audit.sh`; target 0 Low findings).
+- Lighting, materials and city look: Lighting/atmosphere per time of day (WorldClient), Duet's `Config.Grime` and tone pass, city MaterialVariants (`art/city/materials.py`), shadows and post effects within phone presets; before/after pictures of the same spots.
+- **Timing:** a first pass of the HUD and lighting lands **before the feel-test build** (3O step 3); every other screen and the full city look after it.
+- Done when: 0 findings in the UI audit at all 5 sizes; no raw colours or offsets in Ui files; before/after sheets for every screen and 10 city spots; phone FPS unchanged.
+
 ## 4. Cut by nate (do not build)
 - Boss signature tricks for every other boss, and boss drops/trophy parts (cut 12-25). The general boss overhaul and the giant robot stay.
 - Flop button and best dive replay (Slowdraw ideas, cut 12-24).
@@ -229,14 +241,14 @@ Steps 1-7 are section 3O; each step's design, risks and "done when" are there.
 0. Section 3A: suite green with the bench. Keep what Duet already built (grey 3x map, fight pass, bosses, tone pass) working while the steps below change the base under it.
 1. **Movement and animation base** (3O step 1).
 2. **Combat** (3O step 2).
-3. **Impact and tone** (3O step 3; also the not-kiddish items in 3B).
+3. **Impact and tone** (3O step 3; also the not-kiddish items in 3B), plus the **first pass of HUD and lighting** (3Q).
 4. **FEEL-TEST BUILD for nate** (about 10 minutes of moving and fighting). Fix what he reports before going on. This is the only build before the end.
 5. **Every mobility and power** up to that level (3O step 4; swinging per 3G).
 6. **Bodies** (3O step 5, 3M): all 8 sets, before/after picture to nate before fitting powers.
 7. **Interiors and world events** (3O step 6, 3L), city showdowns and event balance (3J), rampage timer, escalating response, bigger scale moments, private servers (3D).
 8. **Map, quests and bosses on top** (3O step 7): district detail and set pieces (3F), new side quests and main quest adjustments, prologue rebuild (3C), ragdoll and combat ideas finished (3D, 3E), bosses and difficulty (3I). Then the barren moons (3P, 3O step 7b).
 9. PvP, camera, currency, purchases, saves, cheating, server sizes, controller, funnel, phone speed (3K).
-10. UI on phone and PC, thumbnails and icon.
+10. UI on phone and PC (rest of 3Q: every screen on the token set, city look), thumbnails and icon.
 11. Notes (Decisions.md, Tasks.md Studio list, Everything Left), lint, full suite, ONE final build with before and after pictures.
 
 ## 7. How to tell each part is done
