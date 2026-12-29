@@ -468,6 +468,13 @@ nate's words: "It's just kinda lame and boring they don't really feel like enemy
 **Order:** 1, 3 and 4 in the steps before the feel test (3O steps 2-3, with 3W and 3X); then 2, 5, 6, 7 and the named enemy supers with the bosses and difficulty pass (3I, section 6 step 8).
 **Done when:** in the feel test every counterable hit flashes and every must-dodge hit shows red; no more than the set number attack one hero at once; each job needs its own answer; spam gets blocked within a few tries; a named enemy super fights with a player power set and comes back stronger; server heartbeat and phone FPS hold in a 30-player fight.
 
+### AB. Fights that move, for story fights (nate, 2026-12-29 07:07Z: "Fights that move is actually smart. Maybe for some story stuff we have stuff like that")
+**APPROVED for story fights (bosses and key missions):** a fight starts on the street, goes through a building and ends on a rooftop (the coordinator's pitch), so the place changes with the fight's phases instead of one flat arena.
+**What exists (Duet's branch):** `MissionService` runs missions as stages (`StoryPlan.stage`): shared stages (camera beat, fake, boss) and per-side tracks, with step kinds hold, break, chase (a robot or a cracked fake hops a path), reach and more; missions happen in sealed pockets at y 3,000 (`PocketLayout`) or in the city. Bosses and Act 3 fakes have per-phase move lists (`Config.Boss`, `Shared.FakeBoss`); the giant robot (3I) already marches through the city. No fight today changes place between phases.
+**Design (PITCHED):** a phase can name the next spot (`phase.move`): at the phase change the boss smashes through a wall or floor (BuildingService, inside the collapse caps), the camera follows in one short beat, and the fight carries on in the new spot (street, inside the building with the interiors of 3O step 6, up a stairwell or the outside wall, the roof); players who fall behind get a quick catch-up (a pull or short teleport to the new spot). Built on chase and reach steps, so missions keep their save points. Pins (side quest roofs, beacon hosts) still never break.
+**Where first (PITCHED):** the rebuilt prologue's fight (3C), the giant robot's three phases (3I), two or three main missions per act, and the named enemy supers' story fights (3AA).
+**Done when:** a story fight crosses at least three spots in one run on PC, phone and pad, squadmates all arrive at each spot, collapses stay inside the caps, and the mission resumes correctly after a leave and rejoin.
+
 ## 4. Cut by nate (do not build)
 - Boss signature tricks for every other boss, and boss drops/trophy parts (cut 12-25). The general boss overhaul and the giant robot stay.
 - Flop button and best dive replay (Slowdraw ideas, cut 12-24).
@@ -489,6 +496,7 @@ Everything nate decided is marked APPROVED or DECIDED in its section. What's lef
 - Citizens (3S): the new cap and district densities, impostors on phones, fade timings, the Fame and Infamy amounts, the extra interactions.
 - Living city (3U): the seeded design, distance bands, caps and the order of the move; numbers to be measured.
 - Robux sets (3V): the second gate kind, migration, free try and price numbers.
+- Fights that move (3AB): which missions and bosses, the catch-up rule.
 - Enemies (3AA): the named enemy supers' crews and names, attack tokens, learning numbers.
 - Capes and moving things (3Y): the order after swing line and chain weapons, bone counts, the spring sim (own or a licensed module), collision capsules, per-preset caps.
 - Movement and combat (3X): the PvP caps for speed hits, dodge and chase.
@@ -515,7 +523,7 @@ Steps 1-7 are section 3O; each step's design, risks and "done when" are there.
 5. **Every mobility and power** up to that level (3O step 4; 3X ideas 4, 6 and 7; swinging per 3G; power interactivity per 3R, starting with Searing Gaze and Rime Breath).
 6. **Bodies** (3O step 5, 3M), with the new Arkham-style cloth capes (3Y): all 8 sets, before/after picture to nate before fitting powers.
 7. **Interiors and world events** (3O step 6, 3L), the citizen greet button (3L), more and attackable citizens (3S), more throwables (3T), the living city with seeded citizens and traffic (3U), city showdowns and event balance (3J), rampage timer, escalating response, bigger scale moments, private servers (3D).
-8. **Map, quests and bosses on top** (3O step 7): district detail and set pieces (3F), new side quests and main quest adjustments, prologue rebuild (3C), ragdoll and combat ideas finished (3D, 3E), bosses and difficulty (3I), the rest of the enemy overhaul and the named enemy supers (3AA). Then the barren moons (3P, 3O step 7b).
+8. **Map, quests and bosses on top** (3O step 7): district detail and set pieces (3F), new side quests and main quest adjustments, prologue rebuild (3C), ragdoll and combat ideas finished (3D, 3E), bosses and difficulty (3I), the rest of the enemy overhaul and the named enemy supers (3AA), fights that move in story fights (3AB). Then the barren moons (3P, 3O step 7b).
 9. Robux power sets (3V: Time, Gravity, Reality, Magnetism, Morph); PvP, camera, currency, purchases, saves, cheating, server sizes, controller, funnel, phone speed (3K).
 10. UI on phone and PC (rest of 3Q: every screen on the token set, city look), thumbnails and icon.
 11. Notes (Decisions.md, Tasks.md Studio list, Everything Left), lint, full suite, ONE final build with before and after pictures.
@@ -528,7 +536,7 @@ Steps 1-7 are section 3O; each step's design, risks and "done when" are there.
 - **Ragdoll:** players never ragdoll before defeat; an automated test knocks robots into ground, walls and ledges and they always get up.
 - **Giant robot:** each part ripped off removes its attack; 3 phases trigger; solo and crowd fights land in the pinned time windows; it isn't won by standing still.
 - **Not kiddish:** before/after pictures of effects, UI stamps, NPCs, city and bosses; no confetti, stars or cartoon pops left; benched chains stay benched.
-- **Enemies:** per 3AA's done line.
+- **Enemies:** per 3AA's done line. **Fights that move:** per 3AB's done line.
 - **Capes:** per 3Y's done line. (Incursion, 3Z, is the first update after launch: not checked in this build.)
 - **Combat:** per 3W's done line. **Movement and combat:** per 3X's done line. **Body-size movement:** Small to Titan each feel different in the feel test while a PvP test shows equal speed and hit capsule.
 - **Robux sets:** per 3V's done line (the five: Time, Gravity, Reality, Magnetism, Morph).
