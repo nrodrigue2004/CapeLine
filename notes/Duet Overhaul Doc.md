@@ -440,16 +440,16 @@ nate's words: "our combat can be like Arkham and marvel spider man. The counters
 
 **Done when:** a cape bends and folds with running, turning, falling, landing, flying and swinging; never passes through the body on any of the four builds; own-hero cape at full detail and 30 heroes nearby keep the phone preset's frame budget; before/after clip of the same moves.
 
-### Z. Incursion event (nate, 2026-12-29 07:04Z: "We should also maybe try to do an incursion event because of doomsday"; idea APPROVED to plan, design PITCHED, timing OPEN)
+### Z. Incursion event (nate, 2026-12-29 07:04Z: "We should also maybe try to do an incursion event because of doomsday"; APPROVED; timing DECIDED 07:05Z: the first big update after launch)
 nate wants an incursion event, prompted by the buzz around the upcoming Avengers film. **Original names, look and story only; nothing from Marvel** (CLAUDE.md rule 5: original characters, powers and symbols).
-**Design (the coordinator's, PITCHED):** a rare server-wide event. A mirror version of the city appears hanging upside down in the sky, cracks spread across it, and it tears open; evil versions of heroes drop in (players' own looks and paths, darker), chunks of the other city crash down into the streets as breakable set pieces, and the server fights them off until the tear closes. Villains may side with the invaders for Infamy (opt-in PvP rules still apply). A finale where players close the tear together; the mirror city cracks apart in the sky as it goes.
+**Design (the coordinator's, PITCHED):** a rare server-wide event. A mirror version of the city appears hanging upside down in the sky, cracks spread across it, and it tears open; evil versions of heroes drop in (players' own looks and paths, darker: you fight yourself, with your own powers), chunks of the other city crash down into the streets as breakable set pieces, and the server fights them off until the tear closes. Villains may side with the invaders for Infamy (opt-in PvP rules still apply). Heroes close the rift, villains can side with the invaders; it ends with a giant boss coming through, then the mirror city cracks apart in the sky.
 **Reuse, don't build twice:**
 - **Evil heroes:** `YourDouble` ("Double Trouble", Config.Events, num 13) already spawns a hero's evil twin with their look and power path (`EnemyService.spawnTwin`), and `NemesisService` (H5) runs a personal nemesis with armour plates and a weak point. The invaders are many twins at once, picked from heroes on the server.
 - **The event system:** `EventPlan` scheduling and the one-big-event-at-a-time rule (3J, 3L), so it takes a big event's slot, never interrupts a mission, and has one small notice.
 - **Falling chunks:** the moons' breakable pieces and core break (3P) and the satellite and plane events (3L) give the falling and breaking pieces; craters through `CraterRules` caps.
 - **The sky city:** a far mesh built from the city kit (like `Fx.FarSkyline`), drawn on each device; only the pieces that land are server objects.
 **Budget:** at most a set number of invaders at once (scaled by players, like bosses), chunk count capped per area, phone presets cap the sky city's detail.
-**Timing OPEN:** part of the final build, or later. nate has said no holding content back for updates (12-25), so if it's in scope it ships in the one final build; Duet should plan it after the 12 world events (step 7) unless nate says otherwise.
+**Timing DECIDED (nate, 07:05Z: "Sure"):** the **first big update after launch**, not part of the launch build. It is the one agreed exception to "no holding content back for updates" (12-25). Duet does not build it in this overhaul; keep the systems it reuses (twins, events, falling pieces) ready for it.
 **Done when:** the event starts on the schedule, never overlaps another big event or a mission, invaders and chunks stay within caps, a phone holds 30 FPS, and it closes cleanly with rewards.
 
 ## 4. Cut by nate (do not build)
@@ -473,7 +473,6 @@ Everything nate decided is marked APPROVED or DECIDED in its section. What's lef
 - Citizens (3S): the new cap and district densities, impostors on phones, fade timings, the Fame and Infamy amounts, the extra interactions.
 - Living city (3U): the seeded design, distance bands, caps and the order of the move; numbers to be measured.
 - Robux sets (3V): the second gate kind, migration, free try and price numbers.
-- Incursion (3Z): design details, invader and chunk caps.
 - Capes and moving things (3Y): the order after swing line and chain weapons, bone counts, the spring sim (own or a licensed module), collision capsules, per-preset caps.
 - Movement and combat (3X): the PvP caps for speed hits, dodge and chase.
 - Combat (3W): the Mastery level for the second special slot; each family's combo, counter and finisher set, the counter window, the final key layout on PC, phone and pad.
@@ -486,9 +485,8 @@ Everything nate decided is marked APPROVED or DECIDED in its section. What's lef
 **B. Needs nate's answer** (changes what players get):
 1. **"Those two games"** in his quality bar: Superhero Sim and Marvel's Spider-Man PS4? (being confirmed)
 2. **Body outline:** inked shading lines only (coordinator's pick), or a full outline round each body as he floated ("maybe added outlines")?
-3. **Incursion event timing (3Z):** in the one final build after the 12 world events (Duet's plan), or later? (Moon core break DECIDED 07:04Z: moons can crack apart and reform; 3P.)
-4. Later, before ads (not part of the build): friend playtests and target numbers.
-5. **Rating:** re-answer Roblox's maturity questionnaire on the final build now that citizens can be knocked out (3S), and record the answer in Decisions.md (no answers are recorded in the repo today).
+3. Later, before ads (not part of the build): friend playtests and target numbers.
+4. **Rating:** re-answer Roblox's maturity questionnaire on the final build now that citizens can be knocked out (3S), and record the answer in Decisions.md (no answers are recorded in the repo today).
 
 ## 6. Build order (approved 12-29: character first, one feel test)
 Steps 1-7 are section 3O; each step's design, risks and "done when" are there.
@@ -499,7 +497,7 @@ Steps 1-7 are section 3O; each step's design, risks and "done when" are there.
 4. **FEEL-TEST BUILD for nate** (about 10 minutes of moving and fighting). Judged on his bar: power, nasty, fluid, fun (section 1). Fix what he reports before going on. This is the only build before the end.
 5. **Every mobility and power** up to that level (3O step 4; 3X ideas 4, 6 and 7; swinging per 3G; power interactivity per 3R, starting with Searing Gaze and Rime Breath).
 6. **Bodies** (3O step 5, 3M), with the new Arkham-style cloth capes (3Y): all 8 sets, before/after picture to nate before fitting powers.
-7. **Interiors and world events** (3O step 6, 3L), then the incursion event (3Z) if nate keeps it in this build, the citizen greet button (3L), more and attackable citizens (3S), more throwables (3T), the living city with seeded citizens and traffic (3U), city showdowns and event balance (3J), rampage timer, escalating response, bigger scale moments, private servers (3D).
+7. **Interiors and world events** (3O step 6, 3L), the citizen greet button (3L), more and attackable citizens (3S), more throwables (3T), the living city with seeded citizens and traffic (3U), city showdowns and event balance (3J), rampage timer, escalating response, bigger scale moments, private servers (3D).
 8. **Map, quests and bosses on top** (3O step 7): district detail and set pieces (3F), new side quests and main quest adjustments, prologue rebuild (3C), ragdoll and combat ideas finished (3D, 3E), bosses and difficulty (3I). Then the barren moons (3P, 3O step 7b).
 9. Robux power sets (3V: Time, Gravity, Reality, Magnetism, Morph); PvP, camera, currency, purchases, saves, cheating, server sizes, controller, funnel, phone speed (3K).
 10. UI on phone and PC (rest of 3Q: every screen on the token set, city look), thumbnails and icon.
@@ -513,7 +511,7 @@ Steps 1-7 are section 3O; each step's design, risks and "done when" are there.
 - **Ragdoll:** players never ragdoll before defeat; an automated test knocks robots into ground, walls and ledges and they always get up.
 - **Giant robot:** each part ripped off removes its attack; 3 phases trigger; solo and crowd fights land in the pinned time windows; it isn't won by standing still.
 - **Not kiddish:** before/after pictures of effects, UI stamps, NPCs, city and bosses; no confetti, stars or cartoon pops left; benched chains stay benched.
-- **Capes:** per 3Y's done line. **Incursion:** per 3Z's done line.
+- **Capes:** per 3Y's done line. (Incursion, 3Z, is the first update after launch: not checked in this build.)
 - **Combat:** per 3W's done line. **Movement and combat:** per 3X's done line. **Body-size movement:** Small to Titan each feel different in the feel test while a PvP test shows equal speed and hit capsule.
 - **Robux sets:** per 3V's done line (the five: Time, Gravity, Reality, Magnetism, Morph).
 - **Power interactivity:** per 3R's done line. **Weapons:** per 3R2's done line (all 40 kept).
