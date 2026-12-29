@@ -137,6 +137,55 @@ The coordinator suggested a reference per system; nate answered "genius" and swa
 nate also said: **"our combat can take ideas from arkham games too actually"** (approved: fold Arkham-style combat ideas into the combat overhaul) and **"our movement has to be 10x more fluid than it is now"** (approved goal for every mobility type and the base movement). He observed: "its like they're building their characters animations/movement/fluidity/combat and then building the game around it."
 - **PITCHED (asked, no answer yet): "character feel first" build order:** do movement, animation, combat and camera feel before the map detail, events and content, so the rest is built around it. Until nate answers, keep the order in section 6.
 
+### O. How everything from 12-29 gets built (implementation plan, written 12-29 from Duet's branch `claude/capeline-overhaul-if89fv` at 20913f61)
+nate asked: "how will we implement every thing i talked about with you ... with a senior level design/engineer/thought process/complexity."
+**The step ORDER below is PITCHED** (the coordinator's proposal; nate has not approved it, and "character feel first" in 3N is still a question). The goals inside each step are nate's (3G, 3L, 3M, 3N, tone). Details marked PITCHED are suggestions.
+
+**Ground rules for every step**
+- Server stays the judge of damage, cooldowns, speed and money. The client may *show* things early, never *decide* them. Every new remote goes through `Shared.Net`/`NetSchema` with a rate limit.
+- Fair PvP: anything that makes you faster or more precise must also exist for the other side and pass `MoveCheck`; lag rewind stays `PosHistory` (30 Hz).
+- Phones: every new effect, body or ragdoll is counted against `Config.Presets` budgets and `DebrisBudget`; target 30 FPS on a low phone, client memory under 1.2 GB. Every new control has a touch and gamepad path.
+- 30 players: per-player work on the server stays O(players); new per-frame broadcasts use the existing batches (`EnemyBuffer`, attributes) instead of new remotes.
+- Don't break powers or quests: run the full suite plus `tests/overhaul_map_test.luau`; every power path has a smoke test that casts each move on ground, in the air, swinging and wall-running.
+- Before/after pictures or short clips of every visible change; anything only Studio proves goes on the Tasks.md Studio list from 4451.
+
+**Step 1: movement and animation base** (3N "10x more fluid", feel targets)
+- Today: ground walk, run, idle and jump are Roblox's stock Animate; `HeroAnimator` layers `Shared.HeroAnim` clips over it by writing Motor6D.Transform (action fade in 0.06 s, out 0.14 s, mode crossfade 0.2 s; 673 uploaded clips in `Config.AnimIds` via `Shared.AnimTracks`). No run starts or stops, turn leans or foot planting. Duet has rebuilt momentum, swing v2 and per-pick tricks in `MoveController`/`MoveMath`/`SwingMath` but only touched HeroAnimator lightly.
+- Design: replace stock Animate with our own locomotion layer in HeroAnimator: a speed- and direction-driven blend (idle, walk, jog, run, sprint), start and stop clips, turn-in-place and lean from angular velocity, landing by fall speed, and foot planting (a light IK on the legs, like `RigMath` joints; PITCHED technique). Every mode change goes through one blend graph with per-pair transition times instead of fixed fades. Camera (`CameraController`, `CinemaPlan`): speed-scaled distance and FOV, tilt into turns, a soft lag so it never snaps; keep Duet's fight shots and phone steering help.
+- Risks: other players' heroes must look the same (drive the blend from the replicated Move attribute and velocity, as today); bodies of every build (`BodyShape`) and Morph/Mimic forms must still fit the clips; phones: blend cost per visible hero, so far heroes drop to fewer layers.
+- Done when: no stock Animate left; a recorded run-turn-stop-jump-land has no pose pop over 1 frame; every mobility mode enters and leaves through a blend; 30 heroes on screen stay within the phone frame budget.
+
+**Step 2: combat** (Arkham ideas, Invincible weight)
+- Today (`CombatClient`, `CombatService`, `AbilityRules`, `HitQuery`, `Config.Combat`): bolts, cones, punches and dashes are predicted; fields, beams, throws, walls, landings and combos only draw when the server's 10 Hz result arrives. Combo strings allow a 1.0 s gap (+0.3 s slack, `AbilityRules.comboClaim`). No input buffering for attacks (only weapon swaps queue) and no cancel windows. Soft and hard lock exist; phone/pad auto-aim snaps within 25 degrees and 60 studs. Duet added finishers, clashes, air combos, weapon and friend throws (FinisherService, ClashService, AirCombo, WeaponThrowService).
+- Design: an input buffer (~0.2 s, PITCHED value) so a press during a move fires at the next cancel window; per-move cancel windows in data (`Config.Abilities`: startup, active, recovery, cancel-into dodge/next hit); Arkham-style free-flow targeting: the stick or mouse direction picks the next robot, and the hero closes the gap with a short lunge (server-checked like dashes); counter prompts on robot swings (the counter cue in the old Combat Camera Plan); instant local hit feedback (hitstop, flash, sound, shake) on contact with the predicted hit, while damage numbers and kills still wait for the server; draw the remaining move kinds locally too.
+- Risks: PvP: the lunge and auto-target must not lock onto flagged players in a way they can't escape (free-flow targets robots first; PvP keeps the current rules); cheating: the server re-checks lunge distance and cancel timing (`MoveCheck` style budgets); feedback shown on a hit the server rejects must stay small (no damage number, no kill).
+- Done when: a press made 150 ms early still fires; every move lists its windows in data and a test checks them; a crowd of 10 robots can be chained without stopping, by mouse, touch and gamepad; hit feedback appears within one frame of contact on the device.
+
+**Step 3: impact and tone** (The Boys without the gore, Red Faction destruction)
+- Files: `Juice`/`JuiceFx`, `FxLib`, `CombatFx`, `Shared.FxTone` and `Config.Grime` (Duet's tone pass), `Config.Audio`, `ImpactRules`/`ImpactService`, `BuildingFx`, `CraterRules`, cutscenes in `CinemaPlan`/`StoryHud`, NPC lines.
+- Design: hitstop and screen weight scaled by hit size; heavy layered sounds; debris and dust that stay; attitude in writing (dark humour, corrupt celebrity heroes, consequences: coordinator's reading). Check what Duet's tone pass already changed before redoing it.
+- Done when: before/after clips of light, heavy and super hits; no confetti, stars or cartoon pops left; lines reviewed against the tone.
+
+**Step 4: every mobility and power up to that level** (3G, 3N)
+- Swing to the Spider-Man PS4 feel breakdown in 3G (on top of Duet's swing v2); leap with targeted Hulk-style jumps; flight with Man of Steel speed and booms; super-speed with Quicksilver-style slow-mo moments; acrobat Arkham + Mirror's Edge; wall-running to the Superhero Sim feel. Then each of the 28 power paths gets the step 1-3 animation, cancel and impact treatment.
+- Risks: travel speeds and `MoveCheck` caps must rise together or honest players get pulled back; PvP chase balance between picks; phones get simple inputs (one hold to swing, tap to target a leap).
+- Done when: the swinger vs flyer race test from 3G passes; each pick has its signature trick tested on the 3x map; every power path's smoke test passes in every mode.
+
+**Step 5: big bodies** (3M; style is OPEN, wait for nate)
+- Today: own blocky meshes per set from `art/blender/bodies.py`, stretched by `BodyShape` factors; collider never changes.
+- Design, once nate picks a style: reshape the Large and Titan sets (and any new clips they need) so they read heavy, keeping the R15 joints, attachments and collider so every power, weapon, cape, gear piece, emote and form still fits.
+- Done when: front/side pictures of all 8 sets before and after; a test equips every kit and weapon on every set with nothing floating or clipping past limits.
+
+**Step 6: interiors and world events** (3L)
+- Interiors (today: open shells in `Shared.Structure`): PITCHED: a light set of breakable furniture and props per building kind, drawn only near the camera like `CityProps`, with server-side pieces only where gameplay needs them. Ask nate what he wants inside before building.
+- The plane (nate's own example): an aircraft on a flight path you can fly to, enter, grab or wreck; built on `Vehicles`/`VehiclePose` and the event scheduler (`EventPlan`, `Config.Events`) with one big event at a time (3J). The 12-event list stays PITCHED until he picks.
+- Risks: part counts on phones; interiors must not block quest spots or robot paths; events never interrupt missions.
+- Done when: nate's picks exist; part budget per tile holds; a 30-player server runs an event without a frame drop on a low phone.
+
+**Step 7: map, quests and bosses on top**
+- Duet already built the grey 3x map (six new districts, re-placed side quests checked in eight weeks), the giant robot (TitanService) and the boss and difficulty pass. Finish district detail, set pieces, new side quests, main quest adjustments and bosses on the new feel, then the full audits in 3K and the one build.
+- Done when: section 7 checks pass and nate gets one build.
+
 ## 4. Cut by nate (do not build)
 - Boss signature tricks for every other boss, and boss drops/trophy parts (cut 12-25). The general boss overhaul and the giant robot stay.
 - Flop button and best dive replay (Slowdraw ideas, cut 12-24).
