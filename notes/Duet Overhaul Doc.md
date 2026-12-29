@@ -413,6 +413,14 @@ nate's words: "our combat can be like Arkham and marvel spider man. The counters
 - **What it touches:** `Config.Input` actions (drop `Swap`, `HoldPower`, `HoldWeapon`; add `Counter`), `Ui.Hud` buttons and `TouchLayout`, CombatClient's held-thing logic, `AbilityRules.pathReady` (no basic needed), loadouts and saves (basic slot removed; ranks refunded), Awakening and Focus that charge from basic hits (charge from weapon hits instead), weapon Mastery (re-mapped to the new special slots), HeroAnimator clips per family, tutorials and the first 30 seconds (the prologue teaches attack and counter), bots and duel AI (DuelBrain/DuelSim learn counters).
 - **Done when:** in the feel test (section 6 step 4) attack, counter, dodge and finisher work on PC, phone and pad with the free-flow glide; each family's counter and finisher animations differ; no swap button anywhere; a power set loads and plays with no basic row; old saves migrate.
 
+### X. Movement and combat as one thing (nate, 2026-12-29 07:02Z: "Those are all good ideas I think")
+**APPROVED, all 7** (the coordinator's list): 1 **speed hits harder** (punch out of a swing or sprint for a huge flying hit through a wall); 2 **dive bomb** (from high up, aim and slam down; higher means a bigger crater); 3 **swing kick and yank** (kick mid-swing, or grab a robot and drag it up with you); 4 **chase the launch** (knock someone across the street, press once to fly after them and hit again); 5 **last-second dodge** (time slows a beat on your screen and your next hit is stronger); 6 **wall takedowns** (run up a wall, flip off and drop on someone); 7 **catch yourself** (knocked flying, flip and land on your feet if you time it).
+**Check what exists first and improve it, don't build twice** (nate's 12-24 rule). On Duet's branch some already exist as mobility rank 3/5 upgrades for one pick (`Shared.MoveActs`, `Config.Move.moves`, `MoveActService` checks them): Flight's Blazing Ram and Sonic Boom Dive, Leaping's Impact Landing and Meteor Strike, Swing's Yank and Wrecking Kick, Acrobat's Kick Chain and Ceiling Drop; `Shared.ImpactRules` already sends rams and thrown things through walls by speed. So: 1 builds on Blazing Ram and ImpactRules for every pick; 2 on Sonic Boom Dive, Impact Landing and Meteor Strike; 3 on Wrecking Kick and Yank; 6 on Ceiling Drop and Kick Chain. 4, 5 and 7 are new. Each becomes a base move for everyone, with the pick's own version kept as its stronger rank upgrade.
+- **Catch yourself only on knockbacks:** players still ragdoll only when defeated (3E); recovery is a timed flip out of a knockback, never out of a defeat.
+- **PvP limits (PITCHED, the coordinator's):** speed damage capped against players (the bonus counts only up to a set speed, uses the server's own speed check from `MoveCheck`, and the target gets a short guard window after a launch); last-second dodge in PvP gives the stronger next hit but no slow-mo on anyone else's screen and a cooldown so it can't chain; chase the launch has a shorter reach against players (as 3N's glide).
+- **Order:** 1, 2, 3 and 5 go into the steps before the feel test (3O steps 1-3, section 6); 4, 6 and 7 come in step 5 with every mobility.
+- **Done when:** each works on PC, phone and pad from every mobility pick; the PvP caps hold in a test; the server checks every speed hit, dive and chase with its own numbers.
+
 ## 4. Cut by nate (do not build)
 - Boss signature tricks for every other boss, and boss drops/trophy parts (cut 12-25). The general boss overhaul and the giant robot stay.
 - Flop button and best dive replay (Slowdraw ideas, cut 12-24).
@@ -434,6 +442,7 @@ Everything nate decided is marked APPROVED or DECIDED in its section. What's lef
 - Citizens (3S): the new cap and district densities, impostors on phones, fade timings, the Fame and Infamy amounts, the extra interactions.
 - Living city (3U): the seeded design, distance bands, caps and the order of the move; numbers to be measured.
 - Robux sets (3V): the second gate kind, migration, free try and price numbers.
+- Movement and combat (3X): the PvP caps for speed hits, dodge and chase.
 - Combat (3W): the Mastery level for the second special slot; each family's combo, counter and finisher set, the counter window, the final key layout on PC, phone and pad.
 - Body-size movement (3N): how feel differs per build while speeds and the collider stay equal.
 - Throwables (3T): which new kinds and their weight classes, live caps.
@@ -452,10 +461,10 @@ Everything nate decided is marked APPROVED or DECIDED in its section. What's lef
 Steps 1-7 are section 3O; each step's design, risks and "done when" are there.
 0. Section 3A: suite green with the bench. Keep what Duet already built (grey 3x map, fight pass, bosses, tone pass) working while the steps below change the base under it.
 1. **Movement and animation base** (3O step 1).
-2. **Combat** (3O step 2), with weapons owning the basic attack and Arkham and Spider-Man counters (3W).
+2. **Combat** (3O step 2), with movement-and-combat ideas 1, 2, 3 and 5 (3X), weapons owning the basic attack and Arkham and Spider-Man counters (3W).
 3. **Impact and tone** (3O step 3; also the not-kiddish items in 3B), plus the **first pass of HUD and lighting** (3Q).
 4. **FEEL-TEST BUILD for nate** (about 10 minutes of moving and fighting). Judged on his bar: power, nasty, fluid, fun (section 1). Fix what he reports before going on. This is the only build before the end.
-5. **Every mobility and power** up to that level (3O step 4; swinging per 3G; power interactivity per 3R, starting with Searing Gaze and Rime Breath).
+5. **Every mobility and power** up to that level (3O step 4; 3X ideas 4, 6 and 7; swinging per 3G; power interactivity per 3R, starting with Searing Gaze and Rime Breath).
 6. **Bodies** (3O step 5, 3M): all 8 sets, before/after picture to nate before fitting powers.
 7. **Interiors and world events** (3O step 6, 3L), the citizen greet button (3L), more and attackable citizens (3S), more throwables (3T), the living city with seeded citizens and traffic (3U), city showdowns and event balance (3J), rampage timer, escalating response, bigger scale moments, private servers (3D).
 8. **Map, quests and bosses on top** (3O step 7): district detail and set pieces (3F), new side quests and main quest adjustments, prologue rebuild (3C), ragdoll and combat ideas finished (3D, 3E), bosses and difficulty (3I). Then the barren moons (3P, 3O step 7b).
@@ -471,7 +480,7 @@ Steps 1-7 are section 3O; each step's design, risks and "done when" are there.
 - **Ragdoll:** players never ragdoll before defeat; an automated test knocks robots into ground, walls and ledges and they always get up.
 - **Giant robot:** each part ripped off removes its attack; 3 phases trigger; solo and crowd fights land in the pinned time windows; it isn't won by standing still.
 - **Not kiddish:** before/after pictures of effects, UI stamps, NPCs, city and bosses; no confetti, stars or cartoon pops left; benched chains stay benched.
-- **Combat:** per 3W's done line. **Body-size movement:** Small to Titan each feel different in the feel test while a PvP test shows equal speed and hit capsule.
+- **Combat:** per 3W's done line. **Movement and combat:** per 3X's done line. **Body-size movement:** Small to Titan each feel different in the feel test while a PvP test shows equal speed and hit capsule.
 - **Robux sets:** per 3V's done line (the five: Time, Gravity, Reality, Magnetism, Morph).
 - **Power interactivity:** per 3R's done line. **Weapons:** per 3R2's done line (all 40 kept).
 - **Citizens:** a hero's victim always gets up; a villain's victim is knocked out, never shown dead or bloody, fades out when nobody is near or after the timer; no ambulance; quest givers and mission people can't be hit; phone FPS holds with 30 players in the busiest street.
