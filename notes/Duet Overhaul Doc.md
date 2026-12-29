@@ -16,7 +16,7 @@ Read first: `CLAUDE.md`, `notes/Overhaul Plan.md` (12-24, older than the map, mo
 - **"Especially the kiddish part of Capeline"** is the top priority.
 - **Audit every aspect:** gameplay, currency, combat, PvP, camera, bugs, online, quests, cutscenes, animations, UI, 3D models, particles, effects, sound, "literally everything". Improve, add or remove where it helps.
 - **Quality:** senior engineer and senior designer level thinking. nate wanted Opus 5.6 at high effort.
-- **ONE build at the end.** No partial builds. **Before and after pictures** along the way. **Don't break anything.**
+- **ONE build at the end**, with ONE exception: a feel-test build after step 3 of 3O (nate picked "Character first, one feel test", 12-29). No other partial builds. **Before and after pictures** along the way. **Don't break anything.**
 - **PC and mobile** fully work, UI uncluttered on both, edge cases on both, controller too. Touch controls for every move, QTE and menu.
 - **Extras he approved (12-23):** first 5 minutes, nearly empty and full servers (30 players), cheaters, saves, controller, drop-off tracking, **every purchase works correctly**.
 - **Check before building:** some approved ideas may already exist. Check the code first and improve what is there instead of building it twice.
@@ -135,11 +135,11 @@ The coordinator suggested a reference per system; nate answered "genius" and swa
 | City events | Superhero Sim (3L) |
 
 nate also said: **"our combat can take ideas from arkham games too actually"** (approved: fold Arkham-style combat ideas into the combat overhaul) and **"our movement has to be 10x more fluid than it is now"** (approved goal for every mobility type and the base movement). He observed: "its like they're building their characters animations/movement/fluidity/combat and then building the game around it."
-- **PITCHED (asked, no answer yet): "character feel first" build order:** do movement, animation, combat and camera feel before the map detail, events and content, so the rest is built around it. Until nate answers, keep the order in section 6.
+- **APPROVED (12-29, decision card "Character first, one feel test"): character feel first.** Movement, animation, combat and camera feel come before map detail, events and content, so the rest is built around it. Order in 3O and section 6.
 
 ### O. How everything from 12-29 gets built (implementation plan, written 12-29 from Duet's branch `claude/capeline-overhaul-if89fv` at 20913f61)
 nate asked: "how will we implement every thing i talked about with you ... with a senior level design/engineer/thought process/complexity."
-**The step ORDER below is PITCHED** (the coordinator's proposal; nate has not approved it, and "character feel first" in 3N is still a question). The goals inside each step are nate's (3G, 3L, 3M, 3N, tone). Details marked PITCHED are suggestions.
+**The step ORDER below is APPROVED** (nate picked "Character first, one feel test" on 12-29). **After step 3, nate gets ONE feel-test build** to play for about 10 minutes (moving and fighting; the rest may look unfinished). It is the single exception to one build at the end; fix what he finds before step 4. The goals inside each step are nate's (3G, 3L, 3M, 3N, tone). Details marked PITCHED are suggestions.
 
 **Ground rules for every step**
 - Server stays the judge of damage, cooldowns, speed and money. The client may *show* things early, never *decide* them. Every new remote goes through `Shared.Net`/`NetSchema` with a rate limit.
@@ -198,19 +198,20 @@ nate asked: "how will we implement every thing i talked about with you ... with 
 - Phone ragdoll limit; real playtests with 5-10 friends and target numbers before ads.
 - Hero vs villain events "every ~10 minutes" (nate approved showdowns but asked to balance; follow 3J, not a fixed 10 minutes).
 
-## 6. Build order
-1. Section 3A: suite green with the bench.
-2. Grey-box 3x map + new swinging; tune the size yourself (no test place, no waiting on nate).
-3. Mobility polish for all types against the new street widths and gaps.
-4. Districts one at a time, each with the quest location check; set pieces and landmarks; new side quests; main quest adjustments.
-5. Not-kiddish pass (cutscenes, sound, effects, NPCs, city look, kept chains' lines).
-6. Prologue rebuild.
-7. Ragdoll, dismemberment and the combat ideas in 3D, cinematic pass.
-8. Bosses: giant robot redesign, the rest overhauled, difficulty pass.
-9. Rampage timer, escalating response, city showdowns + event balance, private servers.
-10. PvP, camera, currency, purchases, saves, cheating, server sizes, controller, funnel, phone speed.
-11. UI on phone and PC, thumbnails and icon.
-12. Notes (Decisions.md, Tasks.md Studio list, Everything Left), lint, full suite, ONE build (gaps157 or next) with before and after pictures.
+## 6. Build order (approved 12-29: character first, one feel test)
+Steps 1-7 are section 3O; each step's design, risks and "done when" are there.
+0. Section 3A: suite green with the bench. Keep what Duet already built (grey 3x map, fight pass, bosses, tone pass) working while the steps below change the base under it.
+1. **Movement and animation base** (3O step 1).
+2. **Combat** (3O step 2).
+3. **Impact and tone** (3O step 3; also the not-kiddish items in 3B).
+4. **FEEL-TEST BUILD for nate** (about 10 minutes of moving and fighting). Fix what he reports before going on. This is the only build before the end.
+5. **Every mobility and power** up to that level (3O step 4; swinging per 3G).
+6. **Big bodies** once nate picks the style (3O step 5, 3M).
+7. **Interiors and world events** (3O step 6, 3L), city showdowns and event balance (3J), rampage timer, escalating response, bigger scale moments, private servers (3D).
+8. **Map, quests and bosses on top** (3O step 7): district detail and set pieces (3F), new side quests and main quest adjustments, prologue rebuild (3C), ragdoll and combat ideas finished (3D, 3E), bosses and difficulty (3I).
+9. PvP, camera, currency, purchases, saves, cheating, server sizes, controller, funnel, phone speed (3K).
+10. UI on phone and PC, thumbnails and icon.
+11. Notes (Decisions.md, Tasks.md Studio list, Everything Left), lint, full suite, ONE final build with before and after pictures.
 
 ## 7. How to tell each part is done
 - **Every part:** `tests/run.sh build/Capeline.rbxl` passes (one run at a time; `ONLY=` for targeted runs), `selene src tests` clean, `stylua src tests` (twice), `python3 tests/callcheck.py .`, luau-lsp type check on changed files, `rojo build default.project.json -o build/Capeline.rbxl` works. Studio-only proof goes on the Studio list in `notes/Tasks.md` from number 4451.
