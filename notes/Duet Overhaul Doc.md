@@ -13,6 +13,7 @@ Read first: `CLAUDE.md`, `notes/Overhaul Plan.md` (12-24, older than the map, mo
 ## 1. nate's rules for this work
 - **QUALITY BAR (nate, 2026-12-29):** "visual stuff need to look better like the ui, box spacing, etc. needs to be higher quality like those two games. our game has headstart with story and customization but our game needs to feel and play and look as good as theirs." = Capeline must feel, play and look as good as the rival games he named (read as Superhero Sim and Marvel's Spider-Man PS4; being confirmed with him). Story and customization are our head start. Plan in 3Q.
 - **TONE (nate, 2026-12-29):** "our game needs to feel weighty and impacty like think of making a game about the boys and how raunchy that is, now take out all the gore. thats our game." = weighty, impactful, The Boys without the gore, with original characters only. Near all ages and no blood still stand. (Coordinator's reading, not nate's words: Roblox rules out sexual content and strong swearing, so the edge comes from attitude, dark humour, corrupt celebrity heroes and consequences.)
+- **FEEL BAR (nate, 2026-12-29 07:01Z):** "Game needs to feel power nasty, fluid, fun" = **power, nasty, fluid, fun.** This is the bar the feel-test build (section 6 step 4) and the final build are judged on: every move, hit and step should feel powerful, nasty in the tone above (no gore), fluid and fun.
 - **Main pillar:** get players and keep them. Near all ages, but **not kiddish**: a power fantasy where you really feel how much destruction your character causes. Fair, fluid and fun for everyone.
 - **"Especially the kiddish part of Capeline"** is the top priority.
 - **Audit every aspect:** gameplay, currency, combat, PvP, camera, bugs, online, quests, cutscenes, animations, UI, 3D models, particles, effects, sound, "literally everything". Improve, add or remove where it helps.
@@ -453,7 +454,7 @@ Steps 1-7 are section 3O; each step's design, risks and "done when" are there.
 1. **Movement and animation base** (3O step 1).
 2. **Combat** (3O step 2), with weapons owning the basic attack and Arkham and Spider-Man counters (3W).
 3. **Impact and tone** (3O step 3; also the not-kiddish items in 3B), plus the **first pass of HUD and lighting** (3Q).
-4. **FEEL-TEST BUILD for nate** (about 10 minutes of moving and fighting). Fix what he reports before going on. This is the only build before the end.
+4. **FEEL-TEST BUILD for nate** (about 10 minutes of moving and fighting). Judged on his bar: power, nasty, fluid, fun (section 1). Fix what he reports before going on. This is the only build before the end.
 5. **Every mobility and power** up to that level (3O step 4; swinging per 3G; power interactivity per 3R, starting with Searing Gaze and Rime Breath).
 6. **Bodies** (3O step 5, 3M): all 8 sets, before/after picture to nate before fitting powers.
 7. **Interiors and world events** (3O step 6, 3L), the citizen greet button (3L), more and attackable citizens (3S), more throwables (3T), the living city with seeded citizens and traffic (3U), city showdowns and event balance (3J), rampage timer, escalating response, bigger scale moments, private servers (3D).
